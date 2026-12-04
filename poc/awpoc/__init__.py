@@ -8,5 +8,5 @@ from pathlib import Path
 POC_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = POC_DIR.parent
 SCHEMA_DIR = REPO_ROOT / "packages" / "schemas"
-LAYOUT_PACK_DIR = POC_DIR / "layout_packs"
+LAYOUT_PACK_DIR = REPO_ROOT / "services" / "renderer" / "layout_packs"  # dipindah dari poc/ di M5
 FIXTURE_DIR = REPO_ROOT / "fixtures" / "dummy"

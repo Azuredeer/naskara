@@ -11,7 +11,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.enums import ExtractionMethod, IssueStatus, RuleStatus, ScopeType
+from app.core.enums import ExtractionMethod, GuidelineStatus, IssueStatus, RuleStatus, ScopeType
 from app.modules.guidelines.models import Guideline, GuidelineIssue, GuidelineRule
 from app.modules.org.models import Faculty, University
 from app.modules.templates.models import Template, TemplateVersion
@@ -42,7 +42,7 @@ def seed_fmipa(db: Session, seed_file: Path = SEED_FILE) -> list[str]:
                       issuer=meta["issuer"], document_number=meta["document_number"],
                       issued_on=_date(meta["issued_on"]), effective_from=_date(meta["effective_from"]),
                       page_count=meta["page_count"], printed_page_offset=meta["printed_page_offset"],
-                      notes=meta["notes"])
+                      notes=meta["notes"], status=GuidelineStatus(meta.get("status", "draft")))
         db.add(g)
         db.flush()
         log.append(f"pedoman {g.code}")

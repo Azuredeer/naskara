@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -e ../../packages/core -e ".[dev]"
+      - run: pip install -c requirements.lock -e ../../packages/core -e ../../services/renderer -e ".[dev]"
       - run: ruff check .
       - run: pytest
       - name: Model dan migrasi sinkron
@@ -47,6 +47,20 @@ jobs:
           python-version: "3.11"
       - run: pip install -e ".[dev]"
       - run: pytest
+
+  renderer:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/renderer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -c ../../apps/api/requirements.lock -e ../../packages/core -e ".[dev]"
+      - name: Test generator (tanpa TeX Live; kompilasi PDF diuji lewat image worker)
+        run: pytest -m "not latex"
 
   web:
     runs-on: ubuntu-latest
@@ -100,7 +114,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -e packages/core -e "apps/api[dev]"
+      - run: pip install -c apps/api/requirements.lock -e packages/core -e services/renderer -e "apps/api[dev]"
       - uses: actions/setup-node@v4
         with:
           node-version: "24"

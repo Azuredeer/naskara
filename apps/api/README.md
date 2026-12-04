@@ -8,7 +8,7 @@ Butuh PostgreSQL 16 yang sudah berjalan.
 ```bash
 cd apps/api
 python -m venv .venv
-.venv/Scripts/python -m pip install -e ../../packages/core -e ".[dev]"   # Windows (Linux/macOS: .venv/bin/python)
+.venv/Scripts/python -m pip install -c requirements.lock -e ../../packages/core -e ../../services/renderer -e ".[dev]"
 cp .env.example .env                                  # sesuaikan DATABASE_URL
 .venv/Scripts/python -m alembic upgrade head
 .venv/Scripts/python -m app.cli seed-org
@@ -91,6 +91,23 @@ lengkap tetap bisa disimpan. **Kelengkapan** (section wajib, metadata, referensi
 menjadi syarat render di M5.
 
 Storage file: `STORAGE_BACKEND=local` menyimpan ke `STORAGE_LOCAL_DIR` (default `var/storage`); backend S3/MinIO di M5.
+
+**Render (M5a)** — hanya pemilik dokumen:
+
+| Method | Path | Isi |
+|---|---|---|
+| POST | `/api/v1/documents/{id}/renders` | `{kind: preview \| export}` → 202 + job. Ditolak 422 `document_incomplete` bila kelengkapan belum terpenuhi. Membuat revisi `render`; memakai cache bila isi, template, referensi, aset, layout pack, dan versi renderer sama |
+| GET | `/api/v1/documents/{id}/renders`, `/api/v1/renders/{job}` | Riwayat / status job (`queued → running → succeeded \| failed`, kode error ramah pengguna) |
+| GET | `/api/v1/renders/{job}/pdf[?download=1]` | PDF dari storage |
+
+**Aset institusi & PDF pedoman (M5a)**: `GET/POST /api/v1/admin/institution-assets` (logo, di-re-encode), `GET .../{id}/file`,
+`POST/GET /api/v1/admin/guidelines/{id}/file` (PDF maks. 50 MB).
+
+Worker: `celery -A app.worker worker` (image `services/renderer/Dockerfile`). `RENDER_EAGER=true` menjalankan render langsung
+di proses API (test/dev tanpa worker; butuh TeX Live lokal).
+
+Dependensi dipasang dengan constraint `requirements.lock` (versi persis, termasuk transitif) agar image Docker sama dengan
+lingkungan yang lulus test.
 
 Aturan alur kerja: hanya draft yang bisa diubah. Pembuat versi tidak boleh me-review atau menerbitkannya. Publish
 butuh review `approve` setelah pengajuan terakhir dan lolos `publish_blockers`. Snapshot dibekukan bersama `content_hash`.

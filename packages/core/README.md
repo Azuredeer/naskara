@@ -12,7 +12,7 @@ Logika template yang dipakai bersama oleh API (M3) dan renderer (M5). Fungsi mur
 
 Snapshot = objek sesuai `packages/schemas/template.schema.json`.
 
-> Layout pack sementara masih dibaca dari `poc/layout_packs`; dipindah ke `services/renderer` di M5.
+> Layout pack dibaca dari `services/renderer/layout_packs` (dipindah dari `poc/` di M5).
 > `poc/awpoc` sengaja tidak diubah (artefak PoC); logika di sini adalah turunannya untuk produksi.
 
 ```bash

@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "usk-dev",
+      "credentials": [{ "accessKey": "usk-dev", "secretKey": "usk-dev-secret-key" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

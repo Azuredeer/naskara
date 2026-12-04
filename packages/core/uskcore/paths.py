@@ -9,4 +9,4 @@ def schema_dir() -> Path:
 
 
 def layout_pack_dir() -> Path:
-    return Path(os.environ.get("USK_LAYOUT_PACK_DIR") or _REPO / "poc" / "layout_packs")
+    return Path(os.environ.get("USK_LAYOUT_PACK_DIR") or _REPO / "services" / "renderer" / "layout_packs")

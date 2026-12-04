@@ -49,6 +49,7 @@ class GuidelineOut(BaseModel):
     page_count: int | None
     printed_page_offset: int | None
     notes: str | None
+    file_id: uuid.UUID | None = None
     created_at: datetime
 
 

@@ -1,0 +1,22 @@
+[project]
+name = "uskrender"
+version = "0.1.0"
+description = "USK Academic Writer — mesin render (document JSON + snapshot template -> LaTeX -> PDF)"
+requires-python = ">=3.11"
+dependencies = ["Jinja2==3.1.6", "pypdf==7.2.0"]
+# uskcore (packages/core) dipasang dari path lokal: pip install -e ../../packages/core
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "pdfplumber==0.11.11"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["uskrender*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["latex: butuh TeX Live (lualatex + biber)"]

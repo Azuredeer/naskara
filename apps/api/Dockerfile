@@ -6,11 +6,11 @@ WORKDIR /repo/apps/api
 
 COPY packages/schemas /repo/packages/schemas
 COPY packages/core /repo/packages/core
-COPY poc/layout_packs /repo/poc/layout_packs
+COPY services/renderer /repo/services/renderer
 COPY template-library /repo/template-library
 COPY fixtures/dummy /repo/fixtures/dummy
 COPY apps/api /repo/apps/api
-RUN pip install --upgrade pip && pip install -e /repo/packages/core -e ".[dev]"
+RUN pip install --upgrade pip && pip install -c requirements.lock -e /repo/packages/core -e /repo/services/renderer -e ".[dev]"
 
 RUN useradd --create-home --uid 10001 app && mkdir -p /repo/apps/api/var/storage && chown -R app /repo/apps/api/var
 USER app

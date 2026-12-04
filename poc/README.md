@@ -63,7 +63,7 @@ poc/
 │   ├── compiler.py    # lualatex/xelatex + biber, no shell escape, timeout, mapping error
 │   ├── publish.py     # gating publikasi (rule wajib approved + provenance)
 │   └── __main__.py    # CLI
-├── layout_packs/basic/
+├── (layout pack kini di ../services/renderer/layout_packs/basic/)
 │   ├── pack.json      # daftar rule yang dibutuhkan + support files
 │   ├── main.tex.j2    # config -> preamble LaTeX (satu-satunya tempat nilai format diterapkan)
 │   ├── indonesian.lbx # string biblatex bahasa Indonesia (DEFAULT PACK)

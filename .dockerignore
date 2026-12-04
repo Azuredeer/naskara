@@ -9,6 +9,7 @@ template/
 **/build
 apps/web
 docs
+services/renderer/tests/__pycache__
 *.docx
 *.xlsx
 **/.env

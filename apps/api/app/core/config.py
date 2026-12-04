@@ -23,9 +23,21 @@ class Settings(BaseSettings):
     password_min_length: int = 10
 
     # Object storage (ADR: abstraksi; "local" untuk development, "s3" menyusul di M5)
-    storage_backend: Literal["local"] = "local"
+    storage_backend: Literal["local", "s3"] = "local"
     storage_local_dir: str = "var/storage"
     storage_bucket: str = "usk-academic-writer"
+    s3_endpoint_url: str | None = None  # mis. http://minio:9000; kosong = AWS S3
+    s3_region: str = "us-east-1"
+    s3_access_key: str | None = None
+    s3_secret_key: str | None = None
+
+    # Antrean render (ADR-008)
+    redis_url: str = "redis://localhost:6379/0"
+    render_eager: bool = False  # true: render dijalankan langsung di proses API (test/dev tanpa worker)
+    render_step_timeout_s: int = 120
+    render_total_timeout_s: int = 300
+    render_max_pages: int = 500
+    preview_retention_hours: int = 24
     max_asset_bytes: int = 10 * 1024 * 1024
     max_asset_pixels: int = 40_000_000
 

@@ -4,6 +4,7 @@
                                                                                  atau dari env USK_ADMIN_PASSWORD)
   python -m app.cli seed-org [--file seed/org.json]
   python -m app.cli seed-fmipa     (pedoman FMIPA USK 2024 + template draft; butuh seed-org)
+  python -m app.cli seed-assets    (logo USK; butuh seed-org)
 """
 
 import argparse
@@ -79,6 +80,25 @@ def seed_org(db: Session, data: dict) -> list[str]:
     return created
 
 
+def seed_assets(db: Session) -> list[str]:
+    """Logo USK (diekstrak dari template resmi) sebagai aset `usk-logo` di scope universitas USK."""
+    from app.core.enums import ScopeType
+    from app.core.storage import get_storage
+    from app.modules.guidelines.files import put_institution_asset
+    from app.modules.guidelines.models import InstitutionAsset
+
+    uni = db.scalar(select(University).where(University.code == "USK"))
+    if uni is None:
+        raise AppError("Universitas USK belum ada. Jalankan seed-org dulu.")
+    if db.scalar(select(InstitutionAsset).where(InstitutionAsset.asset_key == "usk-logo",
+                                                InstitutionAsset.scope_id == uni.id)):
+        return []
+    data = (SEED_FILE.parent / "assets" / "usk-logo.jpg").read_bytes()
+    put_institution_asset(db, get_storage(), get_settings(), scope=access.Scope(ScopeType.university, uni.id),
+                          asset_key="usk-logo", data=data, filename="usk-logo.jpg", actor_id=None)
+    return ["aset usk-logo (universitas USK)"]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -88,6 +108,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("seed-org")
     s.add_argument("--file", type=Path, default=SEED_FILE)
     sub.add_parser("seed-fmipa")
+    sub.add_parser("seed-assets")
     args = parser.parse_args(argv)
 
     with Session(get_engine()) as db, db.begin():
@@ -98,6 +119,9 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"super_admin aktif: {user.email} ({user.id})")
             elif args.cmd == "seed-org":
                 created = seed_org(db, json.loads(args.file.read_text(encoding="utf-8")))
+                print("\n".join(f"dibuat: {c}" for c in created) or "tidak ada perubahan")
+            elif args.cmd == "seed-assets":
+                created = seed_assets(db)
                 print("\n".join(f"dibuat: {c}" for c in created) or "tidak ada perubahan")
             else:
                 from app.seed_fmipa import seed_fmipa

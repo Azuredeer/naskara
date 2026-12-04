@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2, 0004–0005 di M3a, 0006 di M4a |
-| Versi | 0.4 (penyesuaian saat implementasi M2, M3a, M4a) |
+| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2, 0004–0005 di M3a, 0006 di M4a, 0007 di M5a |
+| Versi | 0.5 (penyesuaian saat implementasi M2–M5a) |
 | Tanggal | 2026-12-04 |
 | DBMS | PostgreSQL 16 |
 | Dasar | PRD §9, workbook sheet *Data Model*, desain teknis §7, ADR-003/004/005/009/010, hasil PoC (`packages/schemas/`, template FMIPA) |
@@ -470,6 +470,7 @@ erDiagram
 
 Catatan:
 - `cache_key = sha256(isi revisi + resolved_config + versi layout pack + versi image renderer)`, sesuai desain §6.7. Sebelum membuat job baru, API mencari `render_outputs` dengan `cache_key` yang sama dan belum kedaluwarsa. PDF dari PoC sudah terbukti byte-identik, jadi cache ini sah.
+- **M5a:** `render_jobs.error_message` (pesan aman untuk pengguna) ditambahkan di samping `error_code`. Cache dicari per dokumen; hasil `preview` kedaluwarsa (default 24 jam), sedangkan `export` yang memakai hasil yang sama mengubahnya menjadi permanen (`expires_at = NULL`). Kunci cache juga memuat referensi yang dikutip dan checksum aset serta logo.
 - `error_node_id` diisi dari pemetaan error compiler ke node (`% node:<id>` di PoC), supaya editor bisa menyorot bagian yang bermasalah.
 
 ---

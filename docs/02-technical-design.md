@@ -265,9 +265,9 @@ IR adalah daftar blok datar dengan label stabil (mis. label `fig:fig_x9`). **Cat
 | Kontrol | Nilai/cara |
 |---|---|
 | Isolasi | Container terpisah, user non-root, root FS read-only, hanya `/work` (tmpfs) yang writable |
-| Jaringan | `network_mode: none` |
+| Jaringan | Worker hanya di jaringan Docker `internal: true` (Redis, PostgreSQL, S3), tanpa akses internet. Kompilasi tidak dipisah ke container `network_mode: none` tersendiri; lihat laporan M5a |
 | Shell escape | `-no-shell-escape`; `shell_escape=f` di `texmf.cnf` |
-| Akses file TeX | `openin_any=p`, `openout_any=p` (paranoid) |
+| Akses file TeX | `openin_any=r` (baca: tolak file tersembunyi; `p` memblokir data Unicode luaotfload di Linux), `openout_any=p` (tulis: paranoid) |
 | Lua | Tidak mengizinkan `\directlua` dari input pengguna (allowlist §6.4) |
 | Batas | CPU, memori, PID, waktu (dikonfigurasi; nilai awal ditentukan saat PoC) |
 | Output | Batas jumlah halaman & ukuran PDF |

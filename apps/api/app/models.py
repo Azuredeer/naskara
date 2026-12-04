@@ -14,6 +14,7 @@ from app.modules.documents.models import (
 from app.modules.files.models import StoredFile
 from app.modules.guidelines.models import Guideline, GuidelineIssue, GuidelineRule, InstitutionAsset
 from app.modules.org.models import Department, DocumentType, Faculty, StudyProgram, University
+from app.modules.rendering.models import RenderJob, RenderOutput
 from app.modules.templates.models import (
     Template,
     TemplateApproval,
@@ -37,6 +38,8 @@ __all__ = [
     "GuidelineIssue",
     "GuidelineRule",
     "InstitutionAsset",
+    "RenderJob",
+    "RenderOutput",
     "RoleAssignment",
     "StoredFile",
     "StudyProgram",

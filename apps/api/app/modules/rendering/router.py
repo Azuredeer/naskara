@@ -1,0 +1,79 @@
+import uuid
+from datetime import datetime
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Response, status
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from app.core.config import Settings, get_settings
+from app.core.db import get_db
+from app.core.deps import Principal, current_principal
+from app.core.enums import JobStatus, RenderKind
+from app.core.storage import Storage, get_storage
+from app.modules.documents import service as docs
+from app.modules.rendering import service
+
+router = APIRouter(tags=["rendering"])
+
+
+class RenderIn(BaseModel):
+    kind: Literal["preview", "export"] = "preview"
+
+
+class RenderJobOut(BaseModel):
+    id: uuid.UUID
+    document_id: uuid.UUID
+    kind: RenderKind
+    status: JobStatus
+    revision_no: int | None
+    error_code: str | None
+    error_message: str | None
+    error_node_id: str | None
+    requested_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
+    page_count: int | None
+    expires_at: datetime | None
+    pdf_available: bool
+
+
+@router.post("/documents/{document_id}/renders", response_model=RenderJobOut, status_code=status.HTTP_202_ACCEPTED)
+def request_render(document_id: uuid.UUID, body: RenderIn, p: Principal = Depends(current_principal),
+                   db: Session = Depends(get_db), storage: Storage = Depends(get_storage),
+                   settings: Settings = Depends(get_settings)):
+    doc = docs.get_owned(db, document_id, p.user)
+    job, pending = service.request_render(db, doc, p.user, RenderKind(body.kind))
+    if pending:
+        if settings.render_eager:
+            service.run_render(db, job.id, storage, settings)
+        else:
+            db.commit()  # worker harus melihat job sebelum dikerjakan
+            from app.worker import render_document
+
+            render_document.delay(str(job.id))
+    return service.job_out(db, job)
+
+
+@router.get("/documents/{document_id}/renders", response_model=list[RenderJobOut])
+def list_renders(document_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = Depends(get_db)):
+    doc = docs.get_owned(db, document_id, p.user)
+    return [service.job_out(db, j) for j in service.list_jobs(db, doc)]
+
+
+@router.get("/renders/{job_id}", response_model=RenderJobOut)
+def get_render(job_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = Depends(get_db)):
+    job, _ = service.get_owned_job(db, job_id, p.user)
+    return service.job_out(db, job)
+
+
+@router.get("/renders/{job_id}/pdf")
+def render_pdf(job_id: uuid.UUID, download: bool = False, p: Principal = Depends(current_principal),
+               db: Session = Depends(get_db), storage: Storage = Depends(get_storage)) -> Response:
+    job, doc = service.get_owned_job(db, job_id, p.user)
+    f = service.pdf_file(db, job)
+    filename = "".join(c if c.isalnum() or c in " -_" else "_" for c in doc.title)[:80].strip() or "dokumen"
+    disposition = "attachment" if download else "inline"
+    return Response(storage.get(f.storage_key), media_type="application/pdf", headers={
+        "Content-Disposition": f'{disposition}; filename="{filename}.pdf"',
+        "Cache-Control": "private, max-age=300", "X-Content-Type-Options": "nosniff"})

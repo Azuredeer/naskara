@@ -15,6 +15,8 @@ dependencies = [
   "email-validator==2.4.0",
   "Pillow==13.0.0",
   "python-multipart==0.0.34",
+  "boto3==1.44.18",
+  "celery[redis]==5.7.0",
   # uskcore (packages/core) sengaja TIDAK dideklarasikan di sini agar pip tidak mencarinya di PyPI.
   # Pasang dari path lokal: pip install -e ../../packages/core
 ]

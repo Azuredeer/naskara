@@ -110,3 +110,16 @@ class ReferenceType(enum.StrEnum):
     thesis = "thesis"
     online = "online"
     report = "report"
+
+
+class RenderKind(enum.StrEnum):
+    preview = "preview"
+    export = "export"
+
+
+class JobStatus(enum.StrEnum):
+    queued = "queued"
+    running = "running"
+    succeeded = "succeeded"
+    failed = "failed"
+    cancelled = "cancelled"

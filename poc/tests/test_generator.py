@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from awpoc import POC_DIR
+from awpoc import LAYOUT_PACK_DIR, POC_DIR
 from awpoc.generator import generate
 from awpoc.validate import ValidationFailed
 
@@ -47,7 +47,7 @@ def test_config_change_needs_no_code_change(document, template_a, template_b, re
 
     Generator dan layout pack tidak berubah di antara dua pemanggilan ini.
     """
-    code_files = sorted((POC_DIR / "awpoc").glob("*.py")) + sorted((POC_DIR / "layout_packs").rglob("*.*"))
+    code_files = sorted((POC_DIR / "awpoc").glob("*.py")) + sorted(LAYOUT_PACK_DIR.rglob("*.*"))
     code_hash_before = hashlib.sha256(b"".join(p.read_bytes() for p in code_files)).hexdigest()
 
     a = generate(document, template_a, references, assets).main_tex
