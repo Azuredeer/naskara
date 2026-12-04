@@ -58,9 +58,9 @@ def test_error_shape_for_schema_validation(client):
 
 def test_email_domain_allowlist(client):
     from app.core.config import get_settings
-    from tests.conftest import test_settings
+    from tests.conftest import settings_for_test
 
-    s = test_settings()
+    s = settings_for_test()
     s.allowed_email_domains = ["kampus.ac.id"]
     client.app.dependency_overrides[get_settings] = lambda: s
     r = client.post("/api/v1/auth/register", json={"email": "x@gmail.com", "password": PASSWORD,

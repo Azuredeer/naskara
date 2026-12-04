@@ -13,6 +13,8 @@ dependencies = [
   "pydantic-settings==2.16.4",
   "argon2-cffi==25.1.0",
   "email-validator==2.4.0",
+  "Pillow==13.0.0",
+  "python-multipart==0.0.34",
   # uskcore (packages/core) sengaja TIDAK dideklarasikan di sini agar pip tidak mencarinya di PyPI.
   # Pasang dari path lokal: pip install -e ../../packages/core
 ]
@@ -47,7 +49,7 @@ ignore = ["S101", "B008"]  # B008: pola Depends() FastAPI
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S105", "S106"]
+"tests/*" = ["S105", "S106", "E501"]
 "alembic/*" = ["E501"]
 
 [tool.ruff.lint.isort]

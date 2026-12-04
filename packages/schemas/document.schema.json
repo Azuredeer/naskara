@@ -307,8 +307,7 @@
       "additionalProperties": false,
       "required": [
         "type",
-        "attrs",
-        "content"
+        "attrs"
       ],
       "properties": {
         "type": {

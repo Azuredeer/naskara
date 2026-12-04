@@ -88,3 +88,25 @@ class ApprovalDecision(enum.StrEnum):
     approve = "approve"
     request_changes = "request_changes"
     reject = "reject"
+
+
+class DocumentStatus(enum.StrEnum):
+    active = "active"
+    archived = "archived"
+
+
+class RevisionReason(enum.StrEnum):
+    render = "render"
+    periodic = "periodic"
+    manual = "manual"
+    migration = "migration"
+    restore = "restore"
+
+
+class ReferenceType(enum.StrEnum):
+    article = "article"
+    book = "book"
+    inproceedings = "inproceedings"
+    thesis = "thesis"
+    online = "online"
+    report = "report"

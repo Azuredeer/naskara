@@ -70,6 +70,28 @@ TEST_DATABASE_URL=postgresql+psycopg://usk:usk@localhost:5432/usk_test .venv/Scr
 | POST | `.../{id}/submit`, `.../{id}/reviews`, `.../{id}/publish`, `.../{id}/archive` | Alur kerja |
 | GET | `/api/v1/templates/published`, `/api/v1/templates/versions/{id}` | Untuk semua pengguna login: versi published & snapshot bekunya |
 
+**Dokumen (M4a)** — hanya pemilik (dokumen orang lain dijawab 404):
+
+| Method | Path | Isi |
+|---|---|---|
+| GET/POST | `/api/v1/documents` | Daftar dokumen saya / buat dari versi template **published** (section wajib & kerangka subjudul dibuat otomatis, metadata diisi dari profil & template) |
+| GET/DELETE | `/api/v1/documents/{id}` | Konten head + `head_version` / hapus (soft) |
+| PATCH | `/api/v1/documents/{id}` | Autosave `{base_version, content}`; 409 `version_conflict` + salinan server bila kalah cepat (ADR-009) |
+| GET | `.../{id}/template` | Snapshot beku template yang dikunci dokumen |
+| GET | `.../{id}/validation` | Laporan kelengkapan (errors/warnings) terhadap template |
+| GET/POST | `.../{id}/revisions` | Riwayat / simpan revisi manual (deduplikasi) |
+| GET | `.../{id}/revisions/{rev}` | Isi revisi |
+| POST | `.../{id}/revisions/{rev}/restore` | Pulihkan (keadaan sebelumnya disimpan sebagai revisi `restore`) |
+| GET/POST | `.../{id}/assets` | Daftar / unggah gambar PNG/JPEG (maks. 10 MB, di-re-encode, metadata dibuang) |
+| GET/DELETE | `.../{id}/assets/{asset}/file`, `.../{id}/assets/{asset}` | Ambil file / hapus (ditolak bila masih dipakai) |
+
+Validasi dokumen dua lapis (`uskcore.document`): **simpan** hanya menolak hal yang merusak integritas atau keamanan
+(bentuk JSON, ID unik, section tak dikenal, aset/referensi asing, persamaan di luar allowlist). Dokumen yang belum
+lengkap tetap bisa disimpan. **Kelengkapan** (section wajib, metadata, referensi silang, aturan isi) dilaporkan dan
+menjadi syarat render di M5.
+
+Storage file: `STORAGE_BACKEND=local` menyimpan ke `STORAGE_LOCAL_DIR` (default `var/storage`); backend S3/MinIO di M5.
+
 Aturan alur kerja: hanya draft yang bisa diubah. Pembuat versi tidak boleh me-review atau menerbitkannya. Publish
 butuh review `approve` setelah pengajuan terakhir dan lolos `publish_blockers`. Snapshot dibekukan bersama `content_hash`.
 Semua ini dijaga service **dan** trigger DB (migrasi 0005).

@@ -37,6 +37,9 @@ services:
       ALLOWED_ORIGINS: http://localhost:3000
       COOKIE_SECURE: "false"
       ENVIRONMENT: development
+      STORAGE_LOCAL_DIR: /repo/apps/api/var/storage
+    volumes:
+      - storage:/repo/apps/api/var/storage
     ports:
       - "8000:8000"
     depends_on:
@@ -57,3 +60,4 @@ services:
 
 volumes:
   pgdata:
+  storage:   # gambar dokumen (backend storage lokal; diganti MinIO di M5)

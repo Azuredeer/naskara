@@ -22,6 +22,16 @@ class Settings(BaseSettings):
 
     password_min_length: int = 10
 
+    # Object storage (ADR: abstraksi; "local" untuk development, "s3" menyusul di M5)
+    storage_backend: Literal["local"] = "local"
+    storage_local_dir: str = "var/storage"
+    storage_bucket: str = "usk-academic-writer"
+    max_asset_bytes: int = 10 * 1024 * 1024
+    max_asset_pixels: int = 40_000_000
+
+    # Revisi periodik dokumen saat autosave (ADR-009)
+    revision_interval_minutes: int = 10
+
     @field_validator("allowed_origins", "allowed_email_domains", mode="before")
     @classmethod
     def _split_csv(cls, v: object) -> object:

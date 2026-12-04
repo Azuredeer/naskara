@@ -12,7 +12,7 @@ COPY fixtures/dummy /repo/fixtures/dummy
 COPY apps/api /repo/apps/api
 RUN pip install --upgrade pip && pip install -e /repo/packages/core -e ".[dev]"
 
-RUN useradd --create-home --uid 10001 app
+RUN useradd --create-home --uid 10001 app && mkdir -p /repo/apps/api/var/storage && chown -R app /repo/apps/api/var
 USER app
 EXPOSE 8000
 # Migrasi dijalankan eksplisit (docker compose run --rm api alembic upgrade head), bukan otomatis saat start.

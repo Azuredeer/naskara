@@ -25,7 +25,7 @@ ORIGIN = "http://localhost:3000"
 PASSWORD = "rahasia-panjang-123"
 
 
-def test_settings() -> Settings:
+def settings_for_test() -> Settings:
     return Settings(environment="test", database_url=TEST_DATABASE_URL, cookie_secure=False,
                     allowed_origins=[ORIGIN], allowed_email_domains=[])
 
@@ -74,7 +74,7 @@ def client(db: Session) -> Iterator[TestClient]:
             raise
 
     app.dependency_overrides[get_db] = _db
-    app.dependency_overrides[get_settings] = test_settings
+    app.dependency_overrides[get_settings] = settings_for_test
     with TestClient(app, headers={"Origin": ORIGIN}) as c:
         yield c
 

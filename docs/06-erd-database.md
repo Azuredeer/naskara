@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2, 0004–0005 di M3a |
-| Versi | 0.3 (penyesuaian saat implementasi M2 & M3a) |
+| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2, 0004–0005 di M3a, 0006 di M4a |
+| Versi | 0.4 (penyesuaian saat implementasi M2, M3a, M4a) |
 | Tanggal | 2026-12-04 |
 | DBMS | PostgreSQL 16 |
 | Dasar | PRD §9, workbook sheet *Data Model*, desain teknis §7, ADR-003/004/005/009/010, hasil PoC (`packages/schemas/`, template FMIPA) |
@@ -394,6 +394,13 @@ Catatan:
 - `asset_id` dan `reference_ids` di dalam JSON adalah UUID baris `document_assets` dan `bib_references`. Foreign key tidak bisa dibuat dari dalam JSONB, jadi service memvalidasinya saat simpan. Indeks `document_citations` dibangun ulang tiap autosave untuk dua hal: mencegah penghapusan referensi yang masih dikutip, dan menjawab "dikutip di mana saja".
 - Autosave (ADR-009) dilakukan dengan `UPDATE documents SET content_json=…, head_version=head_version+1 WHERE id=… AND head_version=:base`. Kalau 0 baris yang berubah, API mengembalikan 409.
 - `document_revisions` dibuat saat render diminta, secara periodik, saat simpan manual, dan saat migrasi template. Revisi tidak dibuat tiap autosave.
+
+**Penyesuaian saat implementasi M4a (v0.4):**
+- `revision_reason` mendapat nilai `restore`: snapshot keadaan **sebelum** sebuah revisi dipulihkan, sehingga pemulihan bisa dibatalkan.
+- Revisi dideduplikasi: kalau isi head sama dengan revisi terakhir (SHA-256 kanonik), revisi baru tidak dibuat. Nomor revisi dibuat berurutan dengan mengunci baris dokumen (`SELECT … FOR UPDATE`).
+- `document_assets.id` = `asset_id` di JSON. Aset dihapus secara *soft delete*, karena revisi lama mungkin masih merujuknya. Aset yang masih dipakai di head tidak bisa dihapus.
+- `document_citations.node_id` = id block terdekat yang memuat sitasi (node `citation` sendiri tidak punya id).
+- Trigger C5 aktif pada `INSERT` dan `UPDATE OF template_version_id`. Trigger C7 aktif untuk `document_revisions`.
 
 ### 3.4 Rendering, file, audit
 

@@ -3,6 +3,14 @@
 from app.modules.access.models import RoleAssignment
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import User, UserSession
+from app.modules.documents.models import (
+    BibReference,
+    Document,
+    DocumentAsset,
+    DocumentCitation,
+    DocumentRevision,
+    DocumentTemplateMigration,
+)
 from app.modules.files.models import StoredFile
 from app.modules.guidelines.models import Guideline, GuidelineIssue, GuidelineRule, InstitutionAsset
 from app.modules.org.models import Department, DocumentType, Faculty, StudyProgram, University
@@ -14,6 +22,30 @@ from app.modules.templates.models import (
     TemplateVersionRule,
 )
 
-__all__ = ["AuditLog", "Department", "DocumentType", "Faculty", "Guideline", "GuidelineIssue", "GuidelineRule",
-           "InstitutionAsset", "RoleAssignment", "StoredFile", "StudyProgram", "Template", "TemplateApproval",
-           "TemplateVersion", "TemplateVersionExtends", "TemplateVersionRule", "University", "User", "UserSession"]
+__all__ = [
+    "AuditLog",
+    "BibReference",
+    "Department",
+    "Document",
+    "DocumentAsset",
+    "DocumentCitation",
+    "DocumentRevision",
+    "DocumentTemplateMigration",
+    "DocumentType",
+    "Faculty",
+    "Guideline",
+    "GuidelineIssue",
+    "GuidelineRule",
+    "InstitutionAsset",
+    "RoleAssignment",
+    "StoredFile",
+    "StudyProgram",
+    "Template",
+    "TemplateApproval",
+    "TemplateVersion",
+    "TemplateVersionExtends",
+    "TemplateVersionRule",
+    "University",
+    "User",
+    "UserSession",
+]

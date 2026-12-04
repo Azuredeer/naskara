@@ -23,6 +23,9 @@ class ValidationReport:
     def add(self, msg: str) -> None:
         self.errors.append(msg)
 
+    def warn(self, msg: str) -> None:
+        self.warnings.append(msg)
+
 
 @cache
 def _load(path: str) -> Any:
