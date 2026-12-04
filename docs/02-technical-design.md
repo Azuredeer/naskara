@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **DRAFT — menunggu review product owner** |
+| Status | **Disetujui** (v0.1); ADR-007 menunggu keputusan |
 | Versi | 0.1 |
 | Tanggal | 2026-12-04 |
 | Cakupan | Arsitektur MVP (M1–M6) |
@@ -245,7 +245,7 @@ flowchart LR
 
 ### 6.2 Intermediate Representation (IR)
 
-IR adalah daftar blok datar dengan nomor & label yang sudah dihitung (mis. `figure 3.2`, label `fig:fig_x9`). Tahap ini murni Python, deterministik, dan mudah dites tanpa LaTeX.
+IR adalah daftar blok datar dengan label stabil (mis. label `fig:fig_x9`). **Catatan PoC:** penomoran saat ini dilakukan counter LaTeX, bukan IR; apakah IR juga menghitung nomor untuk ditampilkan di editor diputuskan di M4 (lihat `03-poc-report.md` §3.4).
 
 ### 6.3 Layout pack: kunci “ubah konfigurasi tanpa ubah kode”
 
@@ -405,15 +405,15 @@ usk-academic-writer/
 | # | Keputusan | Status |
 |---|---|---|
 | ADR-001 | Modular monolith + render worker terpisah | Diterima (PRD) |
-| ADR-002 | JSON Schema di `packages/schemas` sebagai sumber kebenaran; generate Pydantic & TS | **Diusulkan** |
-| ADR-003 | Document schema berbasis ProseMirror JSON + `sections` sesuai structure template | **Diusulkan** |
-| ADR-004 | Nilai aturan sebagai objek `{value, status, source}`; null = unknown; gating publish | **Diusulkan** |
-| ADR-005 | Inheritance diresolusi saat publish dan dibekukan di `resolved_config_json` | **Diusulkan** |
-| ADR-006 | Generator semantik + layout pack Jinja2 (config-driven) | **Diusulkan** |
-| ADR-007 | LuaLaTeX sebagai engine kandidat utama; XeLaTeX pembanding — diputuskan setelah PoC | Terbuka |
-| ADR-008 | Celery + Redis untuk antrean render | Diusulkan (PRD) |
-| ADR-009 | Autosave head + optimistic concurrency; revisi saat render & periodik | **Diusulkan** |
-| ADR-010 | Sesi cookie HttpOnly + CSRF (bukan JWT di localStorage) | **Diusulkan** |
+| ADR-002 | JSON Schema di `packages/schemas` sebagai sumber kebenaran; generate Pydantic & TS | Diterima |
+| ADR-003 | Document schema berbasis ProseMirror JSON + `sections` sesuai structure template | Diterima |
+| ADR-004 | Nilai aturan sebagai objek `{value, status, source}`; null = unknown; gating publish | Diterima |
+| ADR-005 | Inheritance diresolusi saat publish dan dibekukan di `resolved_config_json` | Diterima |
+| ADR-006 | Generator semantik + layout pack Jinja2 (config-driven) | Diterima |
+| ADR-007 | LuaLaTeX sebagai engine kandidat utama; XeLaTeX pembanding — diputuskan setelah PoC | Terbuka — PoC merekomendasikan LuaLaTeX (lihat 03-poc-report.md) |
+| ADR-008 | Celery + Redis untuk antrean render | Diterima (PRD) |
+| ADR-009 | Autosave head + optimistic concurrency; revisi saat render & periodik | Diterima |
+| ADR-010 | Sesi cookie HttpOnly + CSRF (bukan JWT di localStorage) | Diterima |
 
 ---
 

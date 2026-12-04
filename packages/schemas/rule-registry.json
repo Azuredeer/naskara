@@ -1,0 +1,63 @@
+{
+  "registry_version": "0.1.0",
+  "description": "Daftar parameter format yang DAPAT diatur oleh template. Bukan nilai aturan USK. Nilai berasal dari pedoman resmi melalui template version.",
+  "catalog": {
+    "paper_sizes": {
+      "A4": { "width": { "amount": 21.0, "unit": "cm" }, "height": { "amount": 29.7, "unit": "cm" } },
+      "letter": { "width": { "amount": 21.59, "unit": "cm" }, "height": { "amount": 27.94, "unit": "cm" } },
+      "F4": { "width": { "amount": 21.5, "unit": "cm" }, "height": { "amount": 33.0, "unit": "cm" } }
+    },
+    "fonts": {
+      "TeX Gyre Termes": { "file": "texgyretermes", "math_file": "texgyretermes-math", "note": "Klon metrik Times (lisensi bebas)" },
+      "TeX Gyre Pagella": { "file": "texgyrepagella", "math_file": "texgyrepagella-math", "note": "Klon metrik Palatino (lisensi bebas)" },
+      "TeX Gyre Heros": { "file": "texgyreheros", "math_file": "texgyredejavu-math", "note": "Klon metrik Helvetica/Arial (lisensi bebas)" }
+    },
+    "citation_styles": ["authoryear", "numeric", "apa", "ieee"],
+    "languages": ["indonesian", "english"]
+  },
+  "rules": {
+    "document.language":            { "type": "enum", "catalog": "languages", "required": true },
+
+    "page.paper_size":              { "type": "enum", "catalog": "paper_sizes", "required": true },
+    "page.orientation":             { "type": "enum", "values": ["portrait", "landscape"], "required": true },
+    "page.margin_top":              { "type": "length", "units": ["cm", "mm"], "range_unit": "cm", "min": 0.5, "max": 8, "required": true },
+    "page.margin_bottom":           { "type": "length", "units": ["cm", "mm"], "range_unit": "cm", "min": 0.5, "max": 8, "required": true },
+    "page.margin_left":             { "type": "length", "units": ["cm", "mm"], "range_unit": "cm", "min": 0.5, "max": 8, "required": true },
+    "page.margin_right":            { "type": "length", "units": ["cm", "mm"], "range_unit": "cm", "min": 0.5, "max": 8, "required": true },
+
+    "typography.font_family":       { "type": "enum", "catalog": "fonts", "required": true },
+    "typography.font_size":         { "type": "length", "units": ["pt"], "range_unit": "pt", "min": 8, "max": 16, "required": true },
+    "typography.line_spacing":      { "type": "number", "min": 1, "max": 3, "required": true },
+
+    "paragraph.alignment":          { "type": "enum", "values": ["justify", "left"], "required": true },
+    "paragraph.first_line_indent":  { "type": "length", "units": ["cm", "mm", "pt"], "range_unit": "cm", "min": 0, "max": 3, "required": true },
+    "paragraph.indent_after_heading":{ "type": "boolean", "required": true },
+    "paragraph.space_after":        { "type": "length", "units": ["pt"], "range_unit": "pt", "min": 0, "max": 24, "required": true },
+
+    "heading.chapter.label_prefix": { "type": "string", "max_length": 20, "required": true },
+    "heading.chapter.number_style": { "type": "enum", "values": ["roman_upper", "arabic"], "required": true },
+    "heading.chapter.alignment":    { "type": "enum", "values": ["center", "left"], "required": true },
+    "heading.chapter.font_size":    { "type": "length", "units": ["pt"], "range_unit": "pt", "min": 8, "max": 24, "required": true },
+    "heading.section.font_size":    { "type": "length", "units": ["pt"], "range_unit": "pt", "min": 8, "max": 20, "required": true },
+    "heading.numbering_depth":      { "type": "integer", "min": 0, "max": 3, "required": true },
+    "heading.appendix.label_prefix":{ "type": "string", "max_length": 20, "required": true },
+
+    "pagination.front_matter_style":{ "type": "enum", "values": ["roman_lower", "arabic", "none"], "required": true },
+    "pagination.main_matter_style": { "type": "enum", "values": ["arabic"], "required": true },
+    "pagination.position":          { "type": "enum", "values": ["bottom_center", "bottom_right", "top_right"], "required": true },
+
+    "caption.figure.label":         { "type": "string", "max_length": 20, "required": true },
+    "caption.figure.position":      { "type": "enum", "values": ["above", "below"], "required": true },
+    "caption.table.label":          { "type": "string", "max_length": 20, "required": true },
+    "caption.table.position":       { "type": "enum", "values": ["above", "below"], "required": true },
+    "caption.label_separator":      { "type": "enum", "values": ["colon", "period", "space", "endash"], "required": true },
+    "numbering.float_scope":        { "type": "enum", "values": ["per_chapter", "continuous"], "required": true },
+
+    "lists.toc_title":              { "type": "string", "max_length": 60, "required": true },
+    "lists.lof_title":              { "type": "string", "max_length": 60, "required": true },
+    "lists.lot_title":              { "type": "string", "max_length": 60, "required": true },
+
+    "citation.style":               { "type": "enum", "catalog": "citation_styles", "required": true },
+    "bibliography.title":           { "type": "string", "max_length": 60, "required": true }
+  }
+}

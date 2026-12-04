@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0.0",
+  "template": {
+    "code": "DUMMY-B",
+    "name": "DUMMY Template B (BUKAN aturan resmi USK)",
+    "university": null,
+    "faculty": null,
+    "study_program": null,
+    "document_type": "undergraduate_thesis",
+    "version": "0.1.0",
+    "status": "draft",
+    "is_dummy": true,
+    "layout_pack": {
+      "name": "basic",
+      "version": "0.1.0"
+    }
+  },
+  "rules": {
+    "bibliography.title": {
+      "value": "REFERENCES",
+      "status": "dummy",
+      "source": null
+    },
+    "caption.figure.label": {
+      "value": "Figure",
+      "status": "dummy",
+      "source": null
+    },
+    "caption.figure.position": {
+      "value": "above",
+      "status": "dummy",
+      "source": null
+    },
+    "caption.label_separator": {
+      "value": "colon",
+      "status": "dummy",
+      "source": null
+    },
+    "caption.table.label": {
+      "value": "Table",
+      "status": "dummy",
+      "source": null
+    },
+    "caption.table.position": {
+      "value": "below",
+      "status": "dummy",
+      "source": null
+    },
+    "citation.style": {
+      "value": "numeric",
+      "status": "dummy",
+      "source": null
+    },
+    "document.language": {
+      "value": "english",
+      "status": "dummy",
+      "source": null
+    },
+    "heading.appendix.label_prefix": {
+      "value": "APPENDIX",
+      "status": "dummy",
+      "source": null
+    },
+    "heading.chapter.alignment": {
+      "value": "left",
+      "status": "dummy",
+      "source": null
+    },
+    "heading.chapter.font_size": {
+      "value": {
+        "amount": 16,
+        "unit": "pt"
+      },
+      "status": "dummy",
+      "source": null
+    },
+    "heading.chapter.label_prefix": {
+      "value": "CHAPTER",
+      "status": "dummy",
+      "source": null
+    },
+    "heading.chapter.number_style": {
+      "value": "arabic",
+      "status": "dummy",
+      "source": null
+    },
+    "heading.numbering_depth": {
+      "value": 2,
+      "status": "dummy",
+      "source": null
+    },
+    "heading.section.font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "dummy",
+      "source": null
+    },
+    "lists.lof_title": {
+      "value": "LIST OF FIGURES",
+      "status": "dummy",
+      "source": null
+    },
+    "lists.lot_title": {
+      "value": "LIST OF TABLES",
+      "status": "dummy",
+      "source": null
+    },
+    "lists.toc_title": {
+      "value": "CONTENTS",
+      "status": "dummy",
+      "source": null
+    },
+    "numbering.float_scope": {
+      "value": "continuous",
+      "status": "dummy",
+      "source": null
+    },
+    "page.margin_bottom": {
+      "value": {
+        "amount": 2.5,
+        "unit": "cm"
+      },
+      "status": "dummy",
+      "source": null
+    },
+    "page.margin_left": {
+      "value": {
+        "amount": 2.5,
+        "unit": "cm"
+      },
+      "status": "dummy",
+      "source": null
+    },
+    "page.margin_right": {
+      "value": {
+        "amount": 2.5,
+        "unit": "cm"
+      },
+      "status": "dummy",
+      "source": null
+    },
+    "page.margin_top": {
+      "value": {
+        "amount": 2.5,
+        "unit": "cm"
+      },
+      "status": "dummy",
+      "source": null
+    },
+    "page.orientation": {
+      "value": "portrait",
+      "status": "dummy",
+      "source": null
+    },
+    "page.paper_size": {
+      "value": "letter",
+      "status": "dummy",
+      "source": null
+    },
+    "pagination.front_matter_style": {
+      "value": "roman_lower",
+      "status": "dummy",
+      "source": null
+    },
+    "pagination.main_matter_style": {
+      "value": "arabic",
+      "status": "dummy",
+      "source": null
+    },
+    "pagination.position": {
+      "value": "top_right",
+      "status": "dummy",
+      "source": null
+    },
+    "paragraph.alignment": {
+      "value": "left",
+      "status": "dummy",
+      "source": null
+    },
+    "paragraph.first_line_indent": {
+      "value": {
+        "amount": 0,
+        "unit": "cm"
+      },
+      "status": "dummy",
+      "source": null
+    },
+    "paragraph.indent_after_heading": {
+      "value": false,
+      "status": "dummy",
+      "source": null
+    },
+    "paragraph.space_after": {
+      "value": {
+        "amount": 6,
+        "unit": "pt"
+      },
+      "status": "dummy",
+      "source": null
+    },
+    "typography.font_family": {
+      "value": "TeX Gyre Pagella",
+      "status": "dummy",
+      "source": null
+    },
+    "typography.font_size": {
+      "value": {
+        "amount": 11,
+        "unit": "pt"
+      },
+      "status": "dummy",
+      "source": null
+    },
+    "typography.line_spacing": {
+      "value": 1.0,
+      "status": "dummy",
+      "source": null
+    }
+  },
+  "structure": [
+    {
+      "key": "cover",
+      "kind": "generated",
+      "source": "cover",
+      "required": true
+    },
+    {
+      "key": "abstract",
+      "kind": "editable",
+      "render_as": "unnumbered_chapter",
+      "title": "ABSTRACT",
+      "required": true,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "key": "toc",
+      "kind": "generated",
+      "source": "toc",
+      "required": true
+    },
+    {
+      "key": "lof",
+      "kind": "generated",
+      "source": "list_of_figures"
+    },
+    {
+      "key": "lot",
+      "kind": "generated",
+      "source": "list_of_tables"
+    },
+    {
+      "key": "chapter",
+      "kind": "editable",
+      "render_as": "chapter",
+      "required": true,
+      "repeatable": true,
+      "min": 1,
+      "max": null
+    },
+    {
+      "key": "bibliography",
+      "kind": "generated",
+      "source": "bibliography",
+      "required": true
+    },
+    {
+      "key": "appendix",
+      "kind": "editable",
+      "render_as": "appendix",
+      "repeatable": true,
+      "min": 0,
+      "max": null
+    }
+  ]
+}

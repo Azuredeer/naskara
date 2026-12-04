@@ -1,0 +1,786 @@
+{
+  "schema_version": "1.0.0",
+  "template_version_id": "DUMMY",
+  "metadata": {
+    "title": "Contoh Judul Penelitian: Analisis Data & Pemodelan 100% Dummy",
+    "author": "Mahasiswa Contoh",
+    "student_id": "0000000000",
+    "study_program": "Program Studi Contoh (DUMMY)",
+    "faculty": "Fakultas Contoh (DUMMY)",
+    "year": 2026,
+    "supervisors": [
+      "Dosen Pembimbing Contoh"
+    ]
+  },
+  "sections": [
+    {
+      "id": "sec-abstract",
+      "section_key": "abstract",
+      "title": null,
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-abs-1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Ini adalah abstrak dummy untuk menguji alur JSON ke LaTeX ke PDF. "
+              },
+              {
+                "type": "text",
+                "text": "Seluruh nilai format berasal dari template DUMMY",
+                "marks": [
+                  {
+                    "type": "italic"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": ", bukan pedoman resmi."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-ch1",
+      "section_key": "chapter",
+      "title": "Pendahuluan",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-1-1",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Latar Belakang"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penulisan karya ilmiah memerlukan format yang konsisten "
+              },
+              {
+                "type": "citation",
+                "attrs": {
+                  "reference_ids": [
+                    "ref-lamport"
+                  ],
+                  "locator": "hlm. 12",
+                  "mode": "parenthetical"
+                }
+              },
+              {
+                "type": "text",
+                "text": ". Karakter khusus seperti $, %, &, #, _, {, }, ~, ^ dan \\ harus tampil apa adanya."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-2"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Teks berikut adalah upaya injeksi yang harus tampil sebagai teks biasa: "
+              },
+              {
+                "type": "text",
+                "text": "\\input{/etc/passwd} \\write18{rm -rf /} \\directlua{os.exit()}"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-3"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Format inline: "
+              },
+              {
+                "type": "text",
+                "text": "tebal",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": ", "
+              },
+              {
+                "type": "text",
+                "text": "miring",
+                "marks": [
+                  {
+                    "type": "italic"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": ", "
+              },
+              {
+                "type": "text",
+                "text": "garis bawah",
+                "marks": [
+                  {
+                    "type": "underline"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": ", H"
+              },
+              {
+                "type": "text",
+                "text": "2",
+                "marks": [
+                  {
+                    "type": "subscript"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "O, dan x"
+              },
+              {
+                "type": "text",
+                "text": "2",
+                "marks": [
+                  {
+                    "type": "superscript"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": ". Catatan kaki"
+              },
+              {
+                "type": "footnote",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Ini catatan kaki dummy "
+                  },
+                  {
+                    "type": "citation",
+                    "attrs": {
+                      "reference_ids": [
+                        "ref-knuth"
+                      ],
+                      "locator": null,
+                      "mode": "parenthetical"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " juga didukung."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-1-2",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Rumusan Masalah"
+              }
+            ]
+          },
+          {
+            "type": "ordered_list",
+            "attrs": {
+              "id": "ol-1"
+            },
+            "content": [
+              {
+                "type": "list_item",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "id": "p-ol-1"
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Bagaimana struktur JSON dikonversi secara deterministik?"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "list_item",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "id": "p-ol-2"
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Bagaimana aturan format diubah tanpa mengubah kode?"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "bullet_list",
+                    "attrs": {
+                      "id": "bl-nested"
+                    },
+                    "content": [
+                      {
+                        "type": "list_item",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "attrs": {
+                              "id": "p-bl-n1"
+                            },
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Sub-butir pertama"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "list_item",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "attrs": {
+                              "id": "p-bl-n2"
+                            },
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Sub-butir kedua"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-1-2-1",
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Batasan"
+              }
+            ]
+          },
+          {
+            "type": "blockquote",
+            "attrs": {
+              "id": "bq-1"
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "id": "p-bq-1"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Kutipan blok dummy untuk menguji gaya kutipan panjang. "
+                  },
+                  {
+                    "type": "citation",
+                    "attrs": {
+                      "reference_ids": [
+                        "ref-mittelbach"
+                      ],
+                      "locator": null,
+                      "mode": "narrative"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-ch2",
+      "section_key": "chapter",
+      "title": "Metodologi",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-2-1",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Alur Penelitian"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-4"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Alur penelitian ditunjukkan pada "
+              },
+              {
+                "type": "cross_ref",
+                "attrs": {
+                  "target_id": "fig-alur"
+                }
+              },
+              {
+                "type": "text",
+                "text": " dan ringkasan data pada "
+              },
+              {
+                "type": "cross_ref",
+                "attrs": {
+                  "target_id": "tab-data"
+                }
+              },
+              {
+                "type": "text",
+                "text": ". Model dinyatakan dalam "
+              },
+              {
+                "type": "cross_ref",
+                "attrs": {
+                  "target_id": "eq-model"
+                }
+              },
+              {
+                "type": "text",
+                "text": ", dijelaskan pada subbab "
+              },
+              {
+                "type": "cross_ref",
+                "attrs": {
+                  "target_id": "h-2-2"
+                }
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          },
+          {
+            "type": "figure",
+            "attrs": {
+              "id": "fig-alur",
+              "asset_id": "ASSET-001",
+              "caption": "Alur penelitian (gambar dummy)",
+              "width_ratio": 0.6
+            }
+          },
+          {
+            "type": "table",
+            "attrs": {
+              "id": "tab-data",
+              "caption": "Ringkasan data dummy"
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": true,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-1"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Variabel"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": true,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-2"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Nilai"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": true,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-3"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Satuan"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-4"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Suhu rata-rata"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-5"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "27,5"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-6"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "°C"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-7"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Kelembapan"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-8"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "80"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-9"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "%"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 3,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-10"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Catatan: baris gabungan (colspan)"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-2-2",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Model Matematis"
+              }
+            ]
+          },
+          {
+            "type": "equation",
+            "attrs": {
+              "id": "eq-model",
+              "latex_math": "y = \\beta_0 + \\sum_{i=1}^{n} \\beta_i x_i + \\varepsilon",
+              "numbered": true
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-5"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Persamaan tak bernomor:"
+              }
+            ]
+          },
+          {
+            "type": "equation",
+            "attrs": {
+              "id": "eq-2",
+              "latex_math": "\\bar{x} = \\frac{1}{n} \\sum_{i=1}^{n} x_i",
+              "numbered": false
+            }
+          },
+          {
+            "type": "page_break",
+            "attrs": {
+              "id": "pb-1"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-6"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Paragraf setelah pemisah halaman, mengutip beberapa sumber sekaligus "
+              },
+              {
+                "type": "citation",
+                "attrs": {
+                  "reference_ids": [
+                    "ref-lamport",
+                    "ref-who"
+                  ],
+                  "locator": null,
+                  "mode": "parenthetical"
+                }
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-app1",
+      "section_key": "appendix",
+      "title": "Data Mentah",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-app-1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Lampiran dummy."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

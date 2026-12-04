@@ -1,0 +1,58 @@
+[
+  {
+    "id": "ref-lamport",
+    "type": "book",
+    "title": "LaTeX: A Document Preparation System",
+    "authors": [
+      {
+        "family": "Lamport",
+        "given": "Leslie"
+      }
+    ],
+    "year": 1994,
+    "publisher": "Addison-Wesley"
+  },
+  {
+    "id": "ref-knuth",
+    "type": "book",
+    "title": "The TeXbook",
+    "authors": [
+      {
+        "family": "Knuth",
+        "given": "Donald E."
+      }
+    ],
+    "year": 1984,
+    "publisher": "Addison-Wesley"
+  },
+  {
+    "id": "ref-mittelbach",
+    "type": "book",
+    "title": "The LaTeX Companion",
+    "authors": [
+      {
+        "family": "Mittelbach",
+        "given": "Frank"
+      },
+      {
+        "family": "Goossens",
+        "given": "Michel"
+      }
+    ],
+    "year": 2004,
+    "publisher": "Addison-Wesley"
+  },
+  {
+    "id": "ref-who",
+    "type": "online",
+    "title": "Contoh Sumber Daring Dummy",
+    "authors": [
+      {
+        "organization": "Organisasi Contoh"
+      }
+    ],
+    "year": 2024,
+    "url": "https://example.org/dummy-source",
+    "urldate": "2026-12-01"
+  }
+]

@@ -1,0 +1,25 @@
+\ProvidesFile{indonesian.lbx}[2026/12/04 v0.1 USK Academic Writer PoC - DEFAULT PACK, bukan istilah resmi USK]
+% biblatex 3.19 belum menyediakan modul bahasa Indonesia.
+% File ini mewarisi English lalu menimpa string yang paling umum.
+% Istilah final (mis. "dkk." vs "et al.", "diakses" vs "diunduh") menunggu pedoman prodi pilot.
+\InheritBibliographyExtras{english}
+\DeclareBibliographyStrings{%
+  inherit       = {english},
+  and           = {{dan}{dan}},
+  andothers     = {{dan lain-lain}{dkk\adddot}},
+  andmore       = {{dan lain-lain}{dkk\adddot}},
+  in            = {{dalam}{dalam}},
+  editor        = {{penyunting}{peny\adddot}},
+  editors       = {{penyunting}{peny\adddot}},
+  edition       = {{edisi}{ed\adddot}},
+  volume        = {{volume}{vol\adddot}},
+  number        = {{nomor}{no\adddot}},
+  page          = {{halaman}{hlm\adddot}},
+  pages         = {{halaman}{hlm\adddot}},
+  urlseen       = {{diakses}{diakses}},
+  nodate        = {{tanpa tahun}{t\adddot th\adddot}},
+  phdthesis     = {{disertasi}{disertasi}},
+  mathesis      = {{tesis}{tesis}},
+  techreport    = {{laporan teknis}{lap\adddot\ teknis}},
+}
+\endinput

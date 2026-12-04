@@ -1,0 +1,49 @@
+{
+  "name": "basic",
+  "version": "0.1.0",
+  "description": "Layout pack PoC. Menerjemahkan resolved template config menjadi preamble LaTeX. Tidak berisi nilai aturan USK; desain sampul adalah DUMMY.",
+  "engines": [
+    "lualatex",
+    "xelatex"
+  ],
+  "support_files": [
+    "indonesian.lbx"
+  ],
+  "required_rules": [
+    "bibliography.title",
+    "caption.figure.label",
+    "caption.figure.position",
+    "caption.label_separator",
+    "caption.table.label",
+    "caption.table.position",
+    "citation.style",
+    "document.language",
+    "heading.appendix.label_prefix",
+    "heading.chapter.alignment",
+    "heading.chapter.font_size",
+    "heading.chapter.label_prefix",
+    "heading.chapter.number_style",
+    "heading.numbering_depth",
+    "heading.section.font_size",
+    "lists.lof_title",
+    "lists.lot_title",
+    "lists.toc_title",
+    "numbering.float_scope",
+    "page.margin_bottom",
+    "page.margin_left",
+    "page.margin_right",
+    "page.margin_top",
+    "page.orientation",
+    "page.paper_size",
+    "pagination.front_matter_style",
+    "pagination.main_matter_style",
+    "pagination.position",
+    "paragraph.alignment",
+    "paragraph.first_line_indent",
+    "paragraph.indent_after_heading",
+    "paragraph.space_after",
+    "typography.font_family",
+    "typography.font_size",
+    "typography.line_spacing"
+  ]
+}

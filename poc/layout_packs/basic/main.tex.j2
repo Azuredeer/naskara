@@ -1,0 +1,231 @@
+<#
+  Layout pack "basic" v0.1.0
+  ---------------------------------------------------------------------------
+  Menerjemahkan resolved template config (variabel `rule`) menjadi LaTeX.
+  - Semua nilai yang diatur pedoman berasal dari `rule[...]`.
+  - Variabel non-Tex otomatis di-escape oleh generator (finalize).
+  - Pilihan desain yang BELUM ada di rule registry (tebal judul, jarak
+    sebelum/sesudah judul, gaya garis tabel, desain sampul) adalah default
+    teknis layout pack, bukan aturan USK, dan ditandai "DEFAULT PACK".
+#>
+% Dihasilkan otomatis oleh USK Academic Writer PoC — jangan diedit manual.
+% Template: << template_code >><% if is_dummy %> (DUMMY — bukan format resmi USK)<% endif %>
+
+\documentclass[oneside,openany]{report}
+<# ID PDF tetap (LuaTeX) agar PDF byte-identik antar render; pdf_id sudah berbentuk <HEX> #>
+\ifdefined\pdfvariable\pdfvariable trailerid {[<< pdf_id >> << pdf_id >>]}\fi
+\usepackage[fontsize=<< rule["typography.font_size"]|len >>]{scrextend}
+
+% --- Font & bahasa ----------------------------------------------------------
+\usepackage{fontspec}
+\setmainfont{<< font.file >>}[
+  Extension=.otf,
+  UprightFont=*-regular,
+  BoldFont=*-bold,
+  ItalicFont=*-italic,
+  BoldItalicFont=*-bolditalic]
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{<< font.math_file >>.otf}
+\usepackage[<< rule["document.language"] >>]{babel}
+\usepackage{csquotes}
+<% if rule["document.language"] == "indonesian" %>
+\DeclareQuoteAlias[american]{english}{indonesian}
+<% endif %>
+
+% --- Halaman ----------------------------------------------------------------
+\usepackage[
+  paperwidth=<< paper.width|len >>,
+  paperheight=<< paper.height|len >>,
+<% if rule["page.orientation"] == "landscape" %>
+  landscape,
+<% endif %>
+  top=<< rule["page.margin_top"]|len >>,
+  bottom=<< rule["page.margin_bottom"]|len >>,
+  left=<< rule["page.margin_left"]|len >>,
+  right=<< rule["page.margin_right"]|len >>,
+  headheight=<< rule["typography.font_size"].amount * 1.25 >>pt]{geometry}
+
+% --- Paragraf ---------------------------------------------------------------
+\usepackage{setspace}
+\setstretch{<< rule["typography.line_spacing"] >>}
+\usepackage{ragged2e}
+\setlength{\parindent}{<< rule["paragraph.first_line_indent"]|len >>}
+\setlength{\parskip}{<< rule["paragraph.space_after"]|len >>}
+<% if rule["paragraph.alignment"] == "left" %>
+\setlength{\RaggedRightParindent}{<< rule["paragraph.first_line_indent"]|len >>}
+\AtBeginDocument{\RaggedRight}
+<% endif %>
+<% if rule["paragraph.indent_after_heading"] %>
+\usepackage{indentfirst}
+<% endif %>
+
+% --- Paket umum -------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[normalem]{ulem}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+% --- Penomoran --------------------------------------------------------------
+\setcounter{secnumdepth}{<< rule["heading.numbering_depth"] >>}
+\setcounter{tocdepth}{<< rule["heading.numbering_depth"] >>}
+\newcommand{\uskChapNum}{\arabic{chapter}}
+\newcommand{\uskChapterPrefix}{<< rule["heading.chapter.label_prefix"] >>}
+<% if rule["heading.chapter.number_style"] == "roman_upper" %>
+\renewcommand{\thechapter}{\Roman{chapter}}
+<% endif %>
+\renewcommand{\thesection}{\uskChapNum.\arabic{section}}
+<% if rule["numbering.float_scope"] == "per_chapter" %>
+\renewcommand{\thefigure}{\uskChapNum.\arabic{figure}}
+\renewcommand{\thetable}{\uskChapNum.\arabic{table}}
+\renewcommand{\theequation}{\uskChapNum.\arabic{equation}}
+<% else %>
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\counterwithout{equation}{chapter}
+<% endif %>
+
+% --- Judul bab & subbab (DEFAULT PACK: tebal, jarak) -------------------------
+\newcommand{\uskChapterFont}{\normalfont\bfseries\fontsize{<< rule["heading.chapter.font_size"]|len >>}{<< rule["heading.chapter.font_size"].amount * 1.2 >>pt}\selectfont<% if rule["heading.chapter.alignment"] == "center" %>\centering<% else %>\raggedright<% endif %>}
+\titleformat{\chapter}[display]{\uskChapterFont}{\uskChapterPrefix~\thechapter}{0.5em}{}
+\titleformat{name=\chapter,numberless}[block]{\uskChapterFont}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{2em}
+\titleformat{\section}{\normalfont\bfseries\fontsize{<< rule["heading.section.font_size"]|len >>}{<< rule["heading.section.font_size"].amount * 1.2 >>pt}\selectfont}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\bfseries\itshape}{\thesubsubsection}{1em}{}
+
+% --- Nomor halaman ----------------------------------------------------------
+\newcommand{\uskPageStyle}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+<% if rule["pagination.position"] == "bottom_center" %>
+  \fancyfoot[C]{\thepage}%
+<% elif rule["pagination.position"] == "bottom_right" %>
+  \fancyfoot[R]{\thepage}%
+<% else %>
+  \fancyhead[R]{\thepage}%
+<% endif %>
+}
+\fancypagestyle{plain}{\uskPageStyle}
+\pagestyle{fancy}\uskPageStyle
+
+\newcommand{\uskFrontMatter}{%
+<% if rule["pagination.front_matter_style"] == "roman_lower" %>
+  \pagenumbering{roman}%
+<% elif rule["pagination.front_matter_style"] == "arabic" %>
+  \pagenumbering{arabic}%
+<% else %>
+  \pagenumbering{gobble}%
+<% endif %>
+}
+\newcommand{\uskMainMatter}{\clearpage\pagenumbering{<< rule["pagination.main_matter_style"] >>}}
+\newcommand{\uskBackMatter}{\clearpage}
+\newcommand{\uskAppendixStart}{%
+  \appendix
+  \renewcommand{\uskChapNum}{\Alph{chapter}}%
+  \renewcommand{\uskChapterPrefix}{<< rule["heading.appendix.label_prefix"] >>}%
+}
+
+% --- Struktur ---------------------------------------------------------------
+\newcommand{\uskChapter}[1]{\chapter{#1}}
+\newcommand{\uskUnnumberedChapter}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}}
+\newcommand{\uskSection}{\section}
+\newcommand{\uskSubsection}{\subsection}
+\newcommand{\uskSubsubsection}{\subsubsection}
+\newcommand{\uskPageBreak}{\clearpage}
+\newcommand{\uskUnderline}{\uline}
+\newenvironment{uskQuote}{\begin{quote}}{\end{quote}}
+
+\newcommand{\uskTableOfContents}{%
+  \renewcommand{\contentsname}{<< rule["lists.toc_title"] >>}\tableofcontents}
+\newcommand{\uskListOfFigures}{%
+  \clearpage\renewcommand{\listfigurename}{<< rule["lists.lof_title"] >>}%
+  \addcontentsline{toc}{chapter}{\listfigurename}\listoffigures}
+\newcommand{\uskListOfTables}{%
+  \clearpage\renewcommand{\listtablename}{<< rule["lists.lot_title"] >>}%
+  \addcontentsline{toc}{chapter}{\listtablename}\listoftables}
+
+% --- Sampul (DEFAULT PACK — desain sampul resmi menunggu pedoman) ------------
+\newcommand{\uskCover}{%
+  \begin{titlepage}
+    \centering
+<% if is_dummy %>
+    {\small\textbf{TEMPLATE DUMMY << template_code >> --- BUKAN FORMAT RESMI USK}\par}
+    \vspace{2cm}
+<% endif %>
+    {\large\bfseries << meta.title >>\par}
+    \vspace{3cm}
+    {<< meta.author >>\par}
+<% if meta.student_id %>
+    {<< meta.student_id >>\par}
+<% endif %>
+    \vfill
+<% if meta.study_program %>
+    {<< meta.study_program >>\par}
+<% endif %>
+<% if meta.faculty %>
+    {<< meta.faculty >>\par}
+<% endif %>
+<% if meta.year %>
+    {<< meta.year >>\par}
+<% endif %>
+  \end{titlepage}}
+
+% --- Gambar & tabel ---------------------------------------------------------
+\captionsetup{labelsep=<< rule["caption.label_separator"] >>}
+\captionsetup[figure]{name={<< rule["caption.figure.label"] >>}, position=<< rule["caption.figure.position"] >>}
+\captionsetup[table]{name={<< rule["caption.table.label"] >>}, position=<< rule["caption.table.position"] >>}
+
+\newcommand{\uskFigure}[4]{%
+  \begin{figure}[htbp]
+    \centering
+<% if rule["caption.figure.position"] == "above" %>
+    \caption{#3}\label{#4}
+    \includegraphics[width=#2\linewidth]{#1}
+<% else %>
+    \includegraphics[width=#2\linewidth]{#1}
+    \caption{#3}\label{#4}
+<% endif %>
+  \end{figure}}
+
+\newcommand{\uskTableHeader}[1]{\textbf{#1}}
+\newcommand{\uskTableHeadRule}{\midrule}
+\NewDocumentEnvironment{uskTable}{m m m +b}{%
+  \begin{table}[htbp]
+    \centering
+<% if rule["caption.table.position"] == "above" %>
+    \caption{#1}\label{#2}
+<% endif %>
+    \begin{tabularx}{\linewidth}{*{#3}{X}}
+      \toprule
+      #4
+      \bottomrule
+    \end{tabularx}
+<% if rule["caption.table.position"] == "below" %>
+    \caption{#1}\label{#2}
+<% endif %>
+  \end{table}}{}
+
+% --- Referensi silang --------------------------------------------------------
+\newcommand{\uskFigureRef}[1]{<< rule["caption.figure.label"] >>~\ref{#1}}
+\newcommand{\uskTableRef}[1]{<< rule["caption.table.label"] >>~\ref{#1}}
+\newcommand{\uskEquationRef}[1]{\eqref{#1}}
+\newcommand{\uskHeadingRef}[1]{\ref{#1}}
+
+<% if has_bibliography %>
+% --- Sitasi & daftar pustaka ------------------------------------------------
+<# String bahasa Indonesia untuk biblatex disediakan oleh indonesian.lbx (support file pack) #>
+\usepackage[backend=biber, style=<< rule["citation.style"] >>]{biblatex}
+\addbibresource{refs.bib}
+\newcommand{\uskCite}[2]{\ifblank{#1}{\parencite{#2}}{\parencite[#1]{#2}}}
+\newcommand{\uskCiteNarrative}[2]{\ifblank{#1}{\textcite{#2}}{\textcite[#1]{#2}}}
+\newcommand{\uskBibliography}{%
+  \printbibliography[title={<< rule["bibliography.title"] >>}, heading=bibintoc]}
+<% endif %>
+
+\begin{document}
+<< body >>
+\end{document}
