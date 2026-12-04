@@ -153,3 +153,8 @@ def test_change_password_wrong_current(client):
     r = client.post("/api/v1/auth/change-password", headers=csrf_headers(client),
                     json={"current_password": "salah-salah-salah", "new_password": "password-baru-456"})
     assert r.status_code == 400
+
+
+def test_json_responses_not_cacheable(client):
+    register(client)
+    assert client.get(ME).headers["cache-control"] == "no-store"

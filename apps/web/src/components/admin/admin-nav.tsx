@@ -11,6 +11,7 @@ export function AdminNav() {
   const items = [
     { href: "/admin/guidelines", label: "Pedoman" },
     { href: "/admin/templates", label: "Template", also: "/admin/template-versions" },
+    { href: "/admin/assets", label: "Aset institusi" },
     ...(isSuperAdmin(me)
       ? [
           { href: "/admin/org", label: "Organisasi" },

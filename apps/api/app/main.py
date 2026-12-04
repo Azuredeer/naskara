@@ -28,6 +28,14 @@ def create_app() -> FastAPI:
     )
     install_error_handlers(app)
 
+    @app.middleware("http")
+    async def no_store_json(request, call_next):  # type: ignore[no-untyped-def]
+        # Respons JSON API berisi data pribadi/terkini: jangan disimpan cache browser/proxy.
+        response = await call_next(request)
+        if response.headers.get("content-type", "").startswith("application/json"):
+            response.headers.setdefault("Cache-Control", "no-store")
+        return response
+
     v1 = APIRouter(prefix="/api/v1", dependencies=[Depends(check_origin)])
     v1.include_router(auth_router)
     v1.include_router(org_router)

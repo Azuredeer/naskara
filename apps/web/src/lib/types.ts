@@ -22,6 +22,7 @@ export type GuidelineSummary = {
   page_count: number | null;
   printed_page_offset: number | null;
   notes: string | null;
+  file_id?: string | null;
   created_at: string;
   rule_counts?: Partial<Record<RuleStatus, number>>;
   open_issues?: number;

@@ -33,7 +33,9 @@ class Settings(BaseSettings):
 
     # Antrean render (ADR-008)
     redis_url: str = "redis://localhost:6379/0"
-    render_eager: bool = False  # true: render dijalankan langsung di proses API (test/dev tanpa worker)
+    # celery: lewat worker (produksi/Docker). background: di proses API setelah respons (dev/e2e tanpa Redis).
+    # inline: di dalam request (pytest).
+    render_mode: Literal["celery", "background", "inline"] = "celery"
     render_step_timeout_s: int = 120
     render_total_timeout_s: int = 300
     render_max_pages: int = 500

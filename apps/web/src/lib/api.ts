@@ -49,7 +49,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const csrf = readCookie(CSRF_COOKIE);
   if (UNSAFE.has(method) && csrf) headers.set("X-CSRF-Token", decodeURIComponent(csrf));
 
-  const res = await fetch(`/api/v1${path}`, { ...init, method, headers, credentials: "same-origin" });
+  // no-store: data API tidak boleh disajikan dari cache browser (mis. setelah unggah lalu muat ulang).
+  const res = await fetch(`/api/v1${path}`, { cache: "no-store", ...init, method, headers, credentials: "same-origin" });
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => null);
   if (!res.ok) {

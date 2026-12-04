@@ -16,7 +16,8 @@ npm run lint && npm test && npm run build
 | `/` | Halaman awal |
 | `/login`, `/register` | Form auth (Client Component, `src/components/auth-form.tsx`) |
 | `/dashboard` | Dilindungi `src/proxy.ts` (cek cookie) dan `requireMe()` (validasi sesi ke API) |
-| `/documents/[id]` | **Editor dokumen** (Tiptap): navigasi section sesuai template, toolbar (judul, format, daftar, kutipan, tabel berjudul, gambar dari pemilih aset, halaman baru), data dokumen, panel kelengkapan & riwayat revisi, autosave |
+| `/documents/[id]` | **Editor dokumen** (Tiptap): navigasi section sesuai template, toolbar (judul, format, daftar, kutipan, tabel berjudul, gambar dari pemilih aset, halaman baru), data dokumen, panel kelengkapan & riwayat revisi, autosave, **panel PDF** (pratinjau/ekspor, status job, viewer, unduh, riwayat render) |
+| `/admin/assets` | Aset institusi (logo per universitas/fakultas/prodi) |
 | `/admin/guidelines`, `/admin/guidelines/[id]` | Pedoman: aturan + sumber (halaman, kutipan), verifikasi/setujui/tolak (satuan & massal), ubah aturan, isu K1–K13 |
 | `/admin/templates`, `/admin/template-versions/[id]` | Template: impor JSON, versi baru, pemeriksaan syarat terbit, aturan & sumbernya, struktur, induk, alur ajukan → review → terbit → arsip |
 | `/admin/org`, `/admin/users` | Super admin: struktur organisasi, pengguna & peran berscope |
@@ -39,6 +40,7 @@ dan venv API di `apps/api/.venv` (atau `E2E_PYTHON`). API (port 8000) dan web (p
 ```bash
 npm run build
 E2E_DATABASE_URL=postgresql+psycopg://usk:usk@localhost:5432/usk_e2e npm run e2e
+E2E_RENDER=1 ... npm run e2e   # juga uji render PDF (butuh TeX Live lokal; API dijalankan dengan RENDER_MODE=background)
 ```
 
 > `AGENTS.md` dibuat otomatis oleh `next dev`/`create-next-app`.

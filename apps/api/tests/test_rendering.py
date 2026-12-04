@@ -38,7 +38,7 @@ def w(db, client, tmp_path):
     db.commit()
     storage = LocalStorage(tmp_path, "test-bucket")
     s = settings_for_test()
-    s.render_eager = True
+    s.render_mode = "inline"
     client.app.dependency_overrides[get_storage] = lambda: storage
     client.app.dependency_overrides[get_settings] = lambda: s
     world.storage = storage

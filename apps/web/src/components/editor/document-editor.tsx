@@ -14,6 +14,7 @@ import { errorMessage } from "@/lib/use-api";
 import { Badge, Button, ErrorBox, inputClass, Loading, Notice } from "../ui";
 import { DocumentIdContext } from "./document-context";
 import { MetadataDialog } from "./metadata-dialog";
+import { RenderPanel } from "./render-panel";
 import { ConflictDialog, RevisionsPanel, ValidationPanel } from "./panels";
 import { SectionEditor } from "./section-editor";
 
@@ -83,7 +84,7 @@ function Workspace({ doc, template, draft }: Loaded) {
   const contentRef = useRef(content);
   const [activeId, setActiveId] = useState<string | undefined>(doc.content.sections[0]?.id);
   const [epoch, setEpoch] = useState(0); // naikkan untuk me-mount ulang editor setelah konten diganti dari luar
-  const [panel, setPanel] = useState<"none" | "revisions" | "validation">("none");
+  const [panel, setPanel] = useState<"none" | "revisions" | "validation" | "render">("none");
   const [metaOpen, setMetaOpen] = useState(false);
   const [pendingDraft, setPendingDraft] = useState(draft && !sameJson(draft.content, doc.content) ? draft : undefined);
   const autosave = useAutosave(doc.id, doc.head_version, doc.last_saved_at);
@@ -167,6 +168,7 @@ function Workspace({ doc, template, draft }: Loaded) {
         <Button size="sm" onClick={() => setMetaOpen(true)}>Data dokumen</Button>
         <Button size="sm" variant={panel === "validation" ? "primary" : "secondary"} onClick={() => setPanel(panel === "validation" ? "none" : "validation")}>Kelengkapan</Button>
         <Button size="sm" variant={panel === "revisions" ? "primary" : "secondary"} onClick={() => setPanel(panel === "revisions" ? "none" : "revisions")}>Riwayat</Button>
+        <Button size="sm" variant={panel === "render" ? "primary" : "secondary"} onClick={() => setPanel(panel === "render" ? "none" : "render")}>PDF</Button>
       </div>
 
       {pendingDraft && (
@@ -263,8 +265,10 @@ function Workspace({ doc, template, draft }: Loaded) {
 
         {panel !== "none" && (
           <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-surface p-4">
-            <h2 className="mb-3 font-semibold">{panel === "revisions" ? "Riwayat revisi" : "Kelengkapan dokumen"}</h2>
-            {panel === "revisions" ? (
+            <h2 className="mb-3 font-semibold">{panel === "revisions" ? "Riwayat revisi" : panel === "render" ? "PDF" : "Kelengkapan dokumen"}</h2>
+            {panel === "render" ? (
+              <RenderPanel documentId={doc.id} flush={flush} onShowCompleteness={() => setPanel("validation")} />
+            ) : panel === "revisions" ? (
               <RevisionsPanel
                 documentId={doc.id}
                 flush={flush}

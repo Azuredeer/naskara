@@ -103,8 +103,8 @@ Storage file: `STORAGE_BACKEND=local` menyimpan ke `STORAGE_LOCAL_DIR` (default 
 **Aset institusi & PDF pedoman (M5a)**: `GET/POST /api/v1/admin/institution-assets` (logo, di-re-encode), `GET .../{id}/file`,
 `POST/GET /api/v1/admin/guidelines/{id}/file` (PDF maks. 50 MB).
 
-Worker: `celery -A app.worker worker` (image `services/renderer/Dockerfile`). `RENDER_EAGER=true` menjalankan render langsung
-di proses API (test/dev tanpa worker; butuh TeX Live lokal).
+Worker: `celery -A app.worker worker` (image `services/renderer/Dockerfile`). `RENDER_MODE=background` menjalankan render di proses API
+setelah respons (dev/e2e tanpa Redis; butuh TeX Live lokal); `inline` untuk pytest.
 
 Dependensi dipasang dengan constraint `requirements.lock` (versi persis, termasuk transitif) agar image Docker sama dengan
 lingkungan yang lulus test.

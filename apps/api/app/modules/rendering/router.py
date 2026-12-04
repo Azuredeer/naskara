@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Response, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -39,20 +39,30 @@ class RenderJobOut(BaseModel):
 
 
 @router.post("/documents/{document_id}/renders", response_model=RenderJobOut, status_code=status.HTTP_202_ACCEPTED)
-def request_render(document_id: uuid.UUID, body: RenderIn, p: Principal = Depends(current_principal),
-                   db: Session = Depends(get_db), storage: Storage = Depends(get_storage),
-                   settings: Settings = Depends(get_settings)):
+def request_render(document_id: uuid.UUID, body: RenderIn, background: BackgroundTasks,
+                   p: Principal = Depends(current_principal), db: Session = Depends(get_db),
+                   storage: Storage = Depends(get_storage), settings: Settings = Depends(get_settings)):
     doc = docs.get_owned(db, document_id, p.user)
     job, pending = service.request_render(db, doc, p.user, RenderKind(body.kind))
     if pending:
-        if settings.render_eager:
+        if settings.render_mode == "inline":
             service.run_render(db, job.id, storage, settings)
         else:
-            db.commit()  # worker harus melihat job sebelum dikerjakan
-            from app.worker import render_document
+            db.commit()  # worker/tugas latar harus melihat job sebelum dikerjakan
+            if settings.render_mode == "background":
+                background.add_task(_run_in_new_session, job.id, storage, settings)
+            else:
+                from app.worker import render_document
 
-            render_document.delay(str(job.id))
+                render_document.delay(str(job.id))
     return service.job_out(db, job)
+
+
+def _run_in_new_session(job_id: uuid.UUID, storage: Storage, settings: Settings) -> None:
+    from app.core.db import get_engine
+
+    with Session(get_engine()) as db, db.begin():
+        service.run_render(db, job_id, storage, settings)
 
 
 @router.get("/documents/{document_id}/renders", response_model=list[RenderJobOut])

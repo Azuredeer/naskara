@@ -531,6 +531,52 @@ function AddIssueDialog({ guidelineId, open, onClose, onDone }: { guidelineId: s
 
 // --- info ----------------------------------------------------------------------------------------
 
+function GuidelineFile({ g, canEdit, reload }: { g: GuidelineSummary; canEdit: boolean; reload: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  async function upload(file: File) {
+    setBusy(true);
+    setError(undefined);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      await api(`/admin/guidelines/${g.id}/file`, { method: "POST", body });
+      reload();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="space-y-2 rounded-md border border-border p-3 text-sm">
+      <p className="font-medium">File PDF pedoman</p>
+      {g.file_id ? (
+        <a className="text-accent underline" href={`/api/v1/admin/guidelines/${g.id}/file`} target="_blank" rel="noreferrer">Lihat PDF</a>
+      ) : (
+        <p className="text-muted">Belum diunggah.</p>
+      )}
+      {canEdit && (
+        <label className="block text-xs">
+          <span className="text-muted">{g.file_id ? "Ganti file" : "Unggah file"} (PDF, maks. 50 MB): </span>
+          <input
+            type="file"
+            accept="application/pdf"
+            disabled={busy}
+            aria-label="Unggah PDF pedoman"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void upload(f);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      )}
+      <ErrorBox>{error}</ErrorBox>
+    </div>
+  );
+}
+
 function InfoTab({ g, canEdit, reload }: { g: GuidelineSummary; canEdit: boolean; reload: () => void }) {
   const [error, setError] = useState<string>();
   const [saved, setSaved] = useState(false);
@@ -581,7 +627,7 @@ function InfoTab({ g, canEdit, reload }: { g: GuidelineSummary; canEdit: boolean
           </div>
           <Field label="Catatan"><textarea name="notes" rows={3} defaultValue={g.notes ?? ""} className={inputClass} /></Field>
         </fieldset>
-        <p className="text-xs text-muted">File PDF pedoman dapat diunggah setelah object storage tersedia (M5).</p>
+        <GuidelineFile g={g} canEdit={canEdit} reload={reload} />
         <ErrorBox>{error}</ErrorBox>
         {canEdit && (
           <div className="flex items-center justify-end gap-3">

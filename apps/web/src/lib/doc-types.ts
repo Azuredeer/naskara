@@ -74,3 +74,20 @@ export type Asset = {
   created_at: string;
   in_use: boolean;
 };
+
+export type RenderJob = {
+  id: string;
+  document_id: string;
+  kind: "preview" | "export";
+  status: "queued" | "running" | "succeeded" | "failed" | "cancelled";
+  revision_no: number | null;
+  error_code: string | null;
+  error_message: string | null;
+  error_node_id: string | null;
+  requested_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  page_count: number | null;
+  expires_at: string | null;
+  pdf_available: boolean;
+};

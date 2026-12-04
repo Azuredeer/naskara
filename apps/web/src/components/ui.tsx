@@ -102,12 +102,14 @@ export function Dialog({
   title,
   children,
   wide = false,
+  full = false,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
   wide?: boolean;
+  full?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -130,7 +132,7 @@ export function Dialog({
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-3xl" : "max-w-lg"} rounded-lg border border-border bg-surface p-0 text-foreground shadow-xl backdrop:bg-black/30`}
+      className={`m-auto w-[calc(100%-2rem)] ${full ? "max-w-6xl" : wide ? "max-w-3xl" : "max-w-lg"} rounded-lg border border-border bg-surface p-0 text-foreground shadow-xl backdrop:bg-black/30`}
     >
       {open && (
         <div>
@@ -140,7 +142,7 @@ export function Dialog({
               ✕
             </button>
           </header>
-          <div className="max-h-[75vh] overflow-y-auto px-5 py-4">{children}</div>
+          <div className={full ? "px-2 py-2" : "max-h-[75vh] overflow-y-auto px-5 py-4"}>{children}</div>
         </div>
       )}
     </dialog>
