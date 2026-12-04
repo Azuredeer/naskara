@@ -1,0 +1,94 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { ApiError, api, type Me } from "@/lib/api";
+
+type Field = { name: string; label: string; type?: string; autoComplete?: string; required?: boolean; hint?: string };
+
+const FIELDS: Record<"login" | "register", Field[]> = {
+  login: [
+    { name: "email", label: "Email", type: "email", autoComplete: "email", required: true },
+    { name: "password", label: "Password", type: "password", autoComplete: "current-password", required: true },
+  ],
+  register: [
+    { name: "display_name", label: "Nama lengkap", autoComplete: "name", required: true },
+    { name: "email", label: "Email", type: "email", autoComplete: "email", required: true },
+    { name: "student_id", label: "NPM", hint: "Opsional" },
+    { name: "password", label: "Password", type: "password", autoComplete: "new-password", required: true, hint: "Minimal 10 karakter" },
+  ],
+};
+
+// Hanya path internal; mencegah open redirect lewat ?next=https://...
+function safeNext(next: string | null): string {
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+}
+
+export function AuthForm({ mode }: { mode: "login" | "register" }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setPending(true);
+    const body = Object.fromEntries(
+      [...new FormData(e.currentTarget).entries()].filter(([, v]) => String(v).trim() !== ""),
+    );
+    try {
+      await api<Me>(`/auth/${mode}`, { method: "POST", body: JSON.stringify(body) });
+      router.replace(safeNext(params.get("next")));
+      router.refresh();
+    } catch (err) {
+      if (err instanceof ApiError && err.body.code === "validation_error") {
+        setError("Periksa kembali isian formulir.");
+      } else {
+        setError(err instanceof ApiError ? err.body.message : "Tidak dapat terhubung ke server.");
+      }
+      setPending(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4" noValidate={false}>
+      {FIELDS[mode].map((f) => (
+        <label key={f.name} className="block">
+          <span className="flex justify-between text-sm font-medium">
+            {f.label}
+            {f.hint && <span className="font-normal text-muted">{f.hint}</span>}
+          </span>
+          <input
+            name={f.name}
+            type={f.type ?? "text"}
+            autoComplete={f.autoComplete}
+            required={f.required}
+            minLength={f.name === "password" && mode === "register" ? 10 : undefined}
+            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+          />
+        </label>
+      ))}
+      {error && (
+        <p role="alert" className="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+          {error}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={pending}
+        className="w-full rounded-md bg-accent px-4 py-2 font-medium text-white hover:opacity-90 disabled:opacity-60"
+      >
+        {pending ? "Memproses…" : mode === "login" ? "Masuk" : "Daftar"}
+      </button>
+      <p className="text-center text-sm text-muted">
+        {mode === "login" ? (
+          <>Belum punya akun? <Link href="/register" className="text-accent underline">Daftar</Link></>
+        ) : (
+          <>Sudah punya akun? <Link href="/login" className="text-accent underline">Masuk</Link></>
+        )}
+      </p>
+    </form>
+  );
+}

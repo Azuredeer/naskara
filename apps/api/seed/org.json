@@ -1,0 +1,12 @@
+{
+  "_note": "Hanya data yang tertulis di pedoman FMIPA USK 2024 (docs/04). Departemen dan prodi ditambahkan setelah prodi pilot diputuskan.",
+  "universities": [
+    {
+      "code": "USK",
+      "name": "Universitas Syiah Kuala",
+      "faculties": [
+        {"code": "FMIPA", "name": "Fakultas Matematika dan Ilmu Pengetahuan Alam", "departments": [], "study_programs": []}
+      ]
+    }
+  ]
+}

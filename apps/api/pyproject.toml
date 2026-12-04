@@ -1,0 +1,53 @@
+[project]
+name = "usk-academic-writer-api"
+version = "0.1.0"
+description = "USK Academic Writer — API (FastAPI)"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.165.1",
+  "uvicorn[standard]==0.55.0",
+  "SQLAlchemy==2.1.9",
+  "psycopg[binary]==3.3.9",
+  "alembic==1.20.1",
+  "pydantic==2.14.4",
+  "pydantic-settings==2.16.4",
+  "argon2-cffi==25.1.0",
+  "email-validator==2.4.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "httpx==0.29.0", "ruff==0.17.6"]
+
+[project.scripts]
+usk-api = "app.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101", "B008"]  # B008: pola Depends() FastAPI
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106"]
+"alembic/*" = ["E501"]
+
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"]
+known-first-party = ["app"]

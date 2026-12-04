@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **DRAFT — menunggu review** |
-| Versi | 0.1 |
+| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2 |
+| Versi | 0.2 (penyesuaian saat implementasi M2) |
 | Tanggal | 2026-12-04 |
 | DBMS | PostgreSQL 16 |
 | Dasar | PRD §9, workbook sheet *Data Model*, desain teknis §7, ADR-003/004/005/009/010, hasil PoC (`packages/schemas/`, template FMIPA) |
@@ -22,7 +22,7 @@ Dokumen ini menjadi dasar migrasi Alembic pada M2 (identitas & organisasi), M3 (
 6. **Konvensi:**
    - PK `uuid`, diisi UUIDv7 dari aplikasi supaya terurut waktu dan ramah indeks.
    - Waktu memakai `timestamptz` (UTC).
-   - Email memakai `citext`.
+   - Email disimpan `text` dan dinormalisasi huruf kecil oleh aplikasi; keunikan dijaga indeks `UNIQUE (lower(email))`. Tanpa extension `citext`, sehingga skema berjalan di PostgreSQL mana pun (revisi M2).
    - Nama tabel jamak, `snake_case`.
    - *Soft delete* (`deleted_at`) hanya untuk data milik pengguna.
 
@@ -108,7 +108,7 @@ erDiagram
   }
   users {
     uuid id PK
-    citext email UK
+    text email UK "unik lower(email)"
     text password_hash "nullable bila SSO"
     text display_name
     text student_id "NPM, nullable"
@@ -550,7 +550,7 @@ Skrip seed M3 dapat langsung memuat pedoman FMIPA dan template draft dari artefa
 
 | Migrasi | Milestone | Isi |
 |---|---|---|
-| 0001 | M2 | Extensions (`citext`, `pgcrypto`), enum dasar, `universities`, `faculties`, `departments`, `study_programs`, `document_types` |
+| 0001 | M2 | Enum dasar (tanpa extension; UUID dibuat aplikasi), `universities`, `faculties`, `departments`, `study_programs`, `document_types` |
 | 0002 | M2 | `users`, `sessions`, `role_assignments`, `audit_logs` (+ trigger append-only) |
 | 0003 | M2 | `stored_files` |
 | 0004 | M3 | `guidelines`, `guideline_rules`, `guideline_issues`, `institution_assets` |

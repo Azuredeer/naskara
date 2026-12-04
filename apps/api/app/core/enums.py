@@ -1,0 +1,45 @@
+"""Enum PostgreSQL (docs/06-erd-database.md §4). Tipe dibuat oleh migrasi, bukan oleh model."""
+
+import enum
+
+from sqlalchemy.dialects.postgresql import ENUM
+
+
+class DegreeLevel(enum.StrEnum):
+    D3 = "D3"
+    S1 = "S1"
+    S2 = "S2"
+    S3 = "S3"
+
+
+class UserStatus(enum.StrEnum):
+    pending = "pending"
+    active = "active"
+    disabled = "disabled"
+
+
+class AppRole(enum.StrEnum):
+    student = "student"
+    reviewer = "reviewer"
+    template_admin = "template_admin"
+    template_approver = "template_approver"
+    super_admin = "super_admin"
+
+
+class ScopeType(enum.StrEnum):
+    global_ = "global"
+    university = "university"
+    faculty = "faculty"
+    study_program = "study_program"
+
+
+class FilePurpose(enum.StrEnum):
+    guideline = "guideline"
+    document_asset = "document_asset"
+    institution_asset = "institution_asset"
+    render_pdf = "render_pdf"
+    render_log = "render_log"
+
+
+def pg_enum(py_enum: type[enum.StrEnum], name: str) -> ENUM:
+    return ENUM(py_enum, name=name, create_type=False, values_callable=lambda e: [m.value for m in e])

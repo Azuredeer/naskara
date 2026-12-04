@@ -3,8 +3,19 @@
 Platform penulisan akademik berbasis web untuk mahasiswa Universitas Syiah Kuala.
 Mahasiswa menulis melalui editor visual; backend mengubah dokumen terstruktur menjadi LaTeX dan PDF sesuai pedoman resmi yang telah diverifikasi.
 
-> **Status:** M0 — Discovery & pengumpulan pedoman.
-> Pedoman resmi USK belum tersedia. Tidak ada nilai format (margin, font, spasi, struktur bab, sitasi) yang boleh dianggap resmi sampai diverifikasi.
+> **Status:** M2 — Foundation (API, web, database, login).
+> Aturan pedoman FMIPA USK 2024 sudah diekstrak tetapi **belum diverifikasi** pemilik pedoman. Tidak ada nilai format yang boleh dianggap resmi sampai berstatus `approved`.
+
+## Menjalankan (development)
+```bash
+docker compose up -d --build
+docker compose run --rm api alembic upgrade head
+docker compose run --rm api python -m app.cli seed-org
+docker compose run --rm -it api python -m app.cli create-superadmin --email admin@example.ac.id --name "Admin"
+```
+Web: http://localhost:3000 · Dokumentasi API: http://localhost:8000/api/docs · Test API: `docker compose run --rm api pytest`
+
+Tanpa Docker: lihat `apps/api/README.md` dan `apps/web/README.md`.
 
 ## Dokumen acuan
 - `USK_Academic_Writer_PRD_Technical_Handoff.docx` — PRD & arsitektur

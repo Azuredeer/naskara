@@ -1,0 +1,106 @@
+"""CLI operasional.
+
+  python -m app.cli create-superadmin --email admin@example.com --name "Admin"   (password diminta interaktif
+                                                                                 atau dari env USK_ADMIN_PASSWORD)
+  python -m app.cli seed-org [--file seed/org.json]
+"""
+
+import argparse
+import getpass
+import json
+import os
+import sys
+from pathlib import Path
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core import security
+from app.core.config import get_settings
+from app.core.db import get_engine
+from app.core.enums import AppRole, DegreeLevel, UserStatus
+from app.core.errors import AppError
+from app.modules.access import service as access
+from app.modules.audit.service import record
+from app.modules.auth.models import User
+from app.modules.auth.service import check_password_policy, find_user_by_email, normalize_email
+from app.modules.org.models import Department, Faculty, StudyProgram, University
+
+SEED_FILE = Path(__file__).resolve().parent.parent / "seed" / "org.json"
+
+
+def create_superadmin(db: Session, email: str, name: str, password: str) -> User:
+    settings = get_settings()
+    check_password_policy(password, settings, email=email)
+    user = find_user_by_email(db, email)
+    if user is None:
+        user = User(email=normalize_email(email), display_name=name, status=UserStatus.active,
+                    password_hash=security.hash_password(password))
+        db.add(user)
+        db.flush()
+    if not access.has_role(db, user.id, {AppRole.super_admin}):
+        access.grant(db, user_id=user.id, role=AppRole.super_admin, scope=access.GLOBAL, granted_by=None)
+    record(db, action="role.granted", entity_type="user", entity_id=user.id, via="cli", role="super_admin")
+    return user
+
+
+def _get_or_create(db: Session, model: type, lookup: dict, values: dict) -> tuple[object, bool]:
+    obj = db.scalar(select(model).filter_by(**lookup))
+    if obj:
+        return obj, False
+    obj = model(**lookup, **values)
+    db.add(obj)
+    db.flush()
+    return obj, True
+
+
+def seed_org(db: Session, data: dict) -> list[str]:
+    created = []
+    for u in data["universities"]:
+        uni, new = _get_or_create(db, University, {"code": u["code"]}, {"name": u["name"]})
+        created += [f"university {u['code']}"] if new else []
+        for f in u.get("faculties", []):
+            fac, new = _get_or_create(db, Faculty, {"university_id": uni.id, "code": f["code"]}, {"name": f["name"]})
+            created += [f"faculty {f['code']}"] if new else []
+            deps = {}
+            for d in f.get("departments", []):
+                dep, new = _get_or_create(db, Department, {"faculty_id": fac.id, "code": d["code"]},
+                                          {"name": d["name"]})
+                deps[d["code"]] = dep
+                created += [f"department {d['code']}"] if new else []
+            for sp in f.get("study_programs", []):
+                dep = deps.get(sp.get("department_code"))
+                _, new = _get_or_create(db, StudyProgram, {"faculty_id": fac.id, "code": sp["code"]}, {
+                    "name": sp["name"], "department_id": dep.id if dep else None,
+                    "degree_level": DegreeLevel(sp["degree_level"]), "degree_title": sp.get("degree_title")})
+                created += [f"study_program {sp['code']}"] if new else []
+    return created
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m app.cli")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("create-superadmin")
+    p.add_argument("--email", required=True)
+    p.add_argument("--name", required=True)
+    s = sub.add_parser("seed-org")
+    s.add_argument("--file", type=Path, default=SEED_FILE)
+    args = parser.parse_args(argv)
+
+    with Session(get_engine()) as db, db.begin():
+        try:
+            if args.cmd == "create-superadmin":
+                password = os.environ.get("USK_ADMIN_PASSWORD") or getpass.getpass("Password: ")
+                user = create_superadmin(db, args.email, args.name, password)
+                print(f"super_admin aktif: {user.email} ({user.id})")
+            else:
+                created = seed_org(db, json.loads(args.file.read_text(encoding="utf-8")))
+                print("\n".join(f"dibuat: {c}" for c in created) or "tidak ada perubahan")
+        except AppError as e:
+            print(f"Gagal: {e.message}", file=sys.stderr)
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

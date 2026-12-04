@@ -1,0 +1,119 @@
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import func, select, update
+from sqlalchemy.orm import Session
+
+from app.core import security
+from app.core.config import Settings
+from app.core.enums import AppRole, UserStatus
+from app.core.errors import AppError, Conflict, Forbidden, Unauthenticated
+from app.modules.access import service as access
+from app.modules.audit.service import record
+from app.modules.auth.models import User, UserSession
+
+
+@dataclass
+class IssuedSession:
+    session: UserSession
+    token: str       # hanya dikirim ke cookie, tidak disimpan
+    csrf_token: str
+
+
+def normalize_email(email: str) -> str:
+    return email.strip().lower()
+
+
+def check_password_policy(password: str, settings: Settings, *, email: str | None = None) -> None:
+    problems = []
+    if len(password) < settings.password_min_length:
+        problems.append(f"minimal {settings.password_min_length} karakter")
+    if email and password.lower() == email.lower():
+        problems.append("tidak boleh sama dengan email")
+    if problems:
+        raise AppError("Password tidak memenuhi syarat: " + "; ".join(problems) + ".",
+                       code="weak_password", details=problems, status_code=422)
+
+
+def find_user_by_email(db: Session, email: str) -> User | None:
+    return db.scalar(select(User).where(func.lower(User.email) == normalize_email(email)))
+
+
+def register(db: Session, settings: Settings, *, email: str, password: str, display_name: str,
+             student_id: str | None, ip: str | None) -> User:
+    email = normalize_email(email)
+    domain = email.rsplit("@", 1)[-1]
+    if settings.allowed_email_domains and domain not in settings.allowed_email_domains:
+        raise Forbidden("Domain email ini tidak diizinkan mendaftar.", code="email_domain_not_allowed")
+    check_password_policy(password, settings, email=email)
+    if find_user_by_email(db, email):
+        raise Conflict("Email sudah terdaftar.", code="email_taken")
+    user = User(email=email, password_hash=security.hash_password(password), display_name=display_name.strip(),
+                student_id=(student_id or "").strip() or None, status=UserStatus.active)
+    db.add(user)
+    db.flush()
+    # Mahasiswa mandiri mendapat peran student global; scope prodi menyusul setelah prodi dipilih.
+    access.grant(db, user_id=user.id, role=AppRole.student, scope=access.GLOBAL, granted_by=None)
+    record(db, action="user.registered", entity_type="user", entity_id=user.id, actor_id=user.id, ip=ip)
+    return user
+
+
+def authenticate(db: Session, *, email: str, password: str, ip: str | None) -> User:
+    user = find_user_by_email(db, email)
+    if not security.verify_password(user.password_hash if user else None, password) or user is None:
+        record(db, action="auth.login_failed", entity_type="user", entity_id=user.id if user else None,
+               ip=ip, email=normalize_email(email))
+        db.commit()  # jejak percobaan gagal tetap tersimpan walau request berakhir error
+        raise Unauthenticated("Email atau password salah.", code="invalid_credentials")
+    if user.status != UserStatus.active:
+        raise Forbidden("Akun tidak aktif. Hubungi admin.", code="account_inactive")
+    if security.needs_rehash(user.password_hash or ""):
+        user.password_hash = security.hash_password(password)
+    return user
+
+
+def issue_session(db: Session, settings: Settings, user: User, *, ip: str | None,
+                  user_agent: str | None) -> IssuedSession:
+    token, csrf = security.new_token(), security.new_token()
+    now = datetime.now(UTC)
+    s = UserSession(id=security.token_hash(token), user_id=user.id, csrf_token_hash=security.token_hash(csrf),
+                    ip=ip, user_agent=(user_agent or "")[:500] or None,
+                    expires_at=now + timedelta(hours=settings.session_ttl_hours))
+    db.add(s)
+    user.last_login_at = now
+    record(db, action="auth.login", entity_type="user", entity_id=user.id, actor_id=user.id, ip=ip)
+    return IssuedSession(s, token, csrf)
+
+
+def resolve_session(db: Session, token: str | None) -> tuple[UserSession, User] | None:
+    if not token:
+        return None
+    s = db.get(UserSession, security.token_hash(token))
+    if s is None or s.revoked_at is not None or s.expires_at <= datetime.now(UTC):
+        return None
+    user = db.get(User, s.user_id)
+    if user is None or user.status != UserStatus.active:
+        return None
+    return s, user
+
+
+def revoke_session(db: Session, s: UserSession, *, ip: str | None) -> None:
+    s.revoked_at = datetime.now(UTC)
+    record(db, action="auth.logout", entity_type="user", entity_id=s.user_id, actor_id=s.user_id, ip=ip)
+
+
+def revoke_all_sessions(db: Session, user: User, *, except_id: str | None = None) -> None:
+    stmt = update(UserSession).where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None))
+    if except_id:
+        stmt = stmt.where(UserSession.id != except_id)
+    db.execute(stmt.values(revoked_at=datetime.now(UTC)))
+
+
+def change_password(db: Session, settings: Settings, user: User, current: UserSession, *,
+                    current_password: str, new_password: str, ip: str | None) -> None:
+    if not security.verify_password(user.password_hash, current_password):
+        raise AppError("Password saat ini salah.", code="invalid_credentials", status_code=400)
+    check_password_policy(new_password, settings, email=user.email)
+    user.password_hash = security.hash_password(new_password)
+    revoke_all_sessions(db, user, except_id=current.id)
+    record(db, action="auth.password_changed", entity_type="user", entity_id=user.id, actor_id=user.id, ip=ip)
