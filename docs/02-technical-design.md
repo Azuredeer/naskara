@@ -290,6 +290,8 @@ IR adalah daftar blok datar dengan label stabil (mis. label `fig:fig_x9`). **Cat
 
 ## 7. Data model
 
+> Desain rinci (kolom, tipe, constraint, indeks, urutan migrasi): **`docs/06-erd-database.md`**. Bagian ini ringkasan awal.
+
 Mengikuti sheet *Data Model*, dengan penyesuaian berikut:
 
 | Perubahan | Alasan |
