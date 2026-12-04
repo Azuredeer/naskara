@@ -57,3 +57,18 @@ body {
 .doc-editor .figure-node { margin: 1em 0; text-align: center; font-family: var(--font-sans); }
 .doc-editor .figure-node img { display: inline-block; max-width: 100%; }
 .doc-editor .figure-node.is-selected img, .doc-editor .ProseMirror-selectednode { outline: 2px solid var(--accent); }
+
+.doc-editor .heading-number { margin-right: 0.35em; color: var(--accent); user-select: none; }
+.doc-editor .table-caption-plain { color: var(--muted); font-style: italic; font-size: 0.8rem; font-family: var(--font-sans); }
+.doc-editor .equation-node { margin: 0.8em 0; padding: 0.2em 0.4em; border-radius: 4px; }
+.doc-editor .equation-node.is-selected, .doc-editor .equation-node:hover { background: #f6f6f1; }
+.doc-editor .equation-number { white-space: nowrap; font-size: 0.95rem; }
+.doc-editor .equation-edit { display: none; font-family: var(--font-sans); font-size: 0.75rem; color: var(--accent); }
+.doc-editor .equation-node:hover .equation-edit, .doc-editor .equation-node.is-selected .equation-edit { display: inline; }
+.doc-editor .citation-chip, .doc-editor .crossref-chip { cursor: pointer; padding: 0 0.15em; border-radius: 3px; background: #eef2f7; color: var(--accent); }
+.doc-editor .crossref-chip { cursor: default; }
+.doc-editor .crossref-chip.is-missing { background: #fbeaea; color: var(--danger); }
+.doc-editor .footnote-chip { cursor: pointer; vertical-align: super; font-size: 0.75em; color: var(--accent); font-weight: 700; padding: 0 0.1em; }
+.doc-editor .is-selected.citation-chip, .doc-editor .is-selected.crossref-chip { outline: 2px solid var(--accent); }
+.doc-editor .equation-left .katex-display { text-align: left; margin: 0.4em 0; }
+.doc-editor .equation-left .katex-display > .katex { text-align: left; }

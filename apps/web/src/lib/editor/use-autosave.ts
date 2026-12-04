@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api } from "../api";
 import type { DocContent } from "../doc-types";
-import { missingCaptions } from "./convert";
+import { emptyEquations, missingCaptions } from "./convert";
 import { localDraft } from "./local-draft";
 
 export type SaveStatus =
@@ -39,6 +39,10 @@ export function useAutosave(documentId: string, initialVersion: number, initialS
     const missing = missingCaptions({ type: "doc", content: content.sections.flatMap((s) => s.content.content) });
     if (missing.length) {
       setStatus({ kind: "blocked", message: `Isi judul ${missing[0].type === "table" ? "tabel" : "gambar"} terlebih dahulu agar dapat disimpan.` });
+      return;
+    }
+    if (emptyEquations({ type: "doc", content: content.sections.flatMap((s) => s.content.content) }).length) {
+      setStatus({ kind: "blocked", message: "Isi persamaan terlebih dahulu agar dapat disimpan." });
       return;
     }
     inFlight.current = true;

@@ -68,7 +68,7 @@ test("menyisipkan tabel berjudul dan gambar; judul gambar wajib", async ({ page 
   const tdialog = page.getByRole("dialog");
   await tdialog.getByLabel("Judul tabel").fill("Alat dan bahan uji");
   await tdialog.getByRole("button", { name: "Sisipkan" }).click();
-  await expect(page.locator(".table-caption")).toHaveText("Tabel: Alat dan bahan uji");
+  await expect(page.locator(".table-caption")).toHaveText(/^Tabel (…|[0-9.]+). Alat dan bahan uji$/);
   await page.keyboard.type("Termometer");
   await saved(page);
 

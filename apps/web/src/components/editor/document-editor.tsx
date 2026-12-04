@@ -5,18 +5,21 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { DocContent, DocumentOut, Metadata, Section, TemplateSnapshot } from "@/lib/doc-types";
-import { newId, type SchemaDoc } from "@/lib/editor/convert";
+import { citationStyle, type Reference } from "@/lib/editor/citation-format";
+import { newId, plainText, walk, type SchemaDoc } from "@/lib/editor/convert";
 import { localDraft, type LocalDraft } from "@/lib/editor/local-draft";
 import { useAutosave, type SaveStatus } from "@/lib/editor/use-autosave";
 import { formatDate } from "@/lib/format";
 import type { StructureItem } from "@/lib/types";
-import { errorMessage } from "@/lib/use-api";
+import { errorMessage, useApi } from "@/lib/use-api";
 import { Badge, Button, ErrorBox, inputClass, Loading, Notice } from "../ui";
 import { DocumentIdContext } from "./document-context";
 import { MetadataDialog } from "./metadata-dialog";
 import { RenderPanel } from "./render-panel";
 import { ConflictDialog, RevisionsPanel, ValidationPanel } from "./panels";
-import { SectionEditor } from "./section-editor";
+import type { NumberEntry } from "./academic-context";
+import type { Target } from "./academic-dialogs";
+import { SectionEditor, type AcademicBase } from "./section-editor";
 
 type Loaded = { doc: DocumentOut; template: TemplateSnapshot; draft: LocalDraft | undefined };
 
@@ -89,6 +92,52 @@ function Workspace({ doc, template, draft }: Loaded) {
   const [pendingDraft, setPendingDraft] = useState(draft && !sameJson(draft.content, doc.content) ? draft : undefined);
   const autosave = useAutosave(doc.id, doc.head_version, doc.last_saved_at);
   const { schedule, reset, flush, headVersion, status } = autosave;
+  const refs = useApi<Reference[]>("/references");
+  const [numbering, setNumbering] = useState<Record<string, NumberEntry>>({});
+  const savedAt = status.kind === "saved" ? status.at : null;
+
+  // Nomor dihitung server dari konten tersimpan: muat saat dibuka & setiap kali tersimpan.
+  useEffect(() => {
+    if (status.kind !== "saved") return;
+    let alive = true;
+    api<Record<string, NumberEntry>>(`/documents/${doc.id}/numbering`).then((n) => alive && setNumbering(n)).catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [doc.id, savedAt, status.kind]);
+
+  const targets = useMemo<Target[]>(() => {
+    const out: Target[] = [];
+    for (const sec of content.sections) {
+      walk(sec.content.content, (n) => {
+        const id = n.attrs?.id as string | undefined;
+        const num = id ? numbering[id] : undefined;
+        if (!num || !["table", "figure", "equation", "heading"].includes(num.kind)) return;
+        const text = n.type === "equation" ? String(n.attrs?.latex_math ?? "") : n.type === "heading" ? plainText(n.content) : String(n.attrs?.caption ?? "");
+        out.push({ id: id!, kind: num.kind, label: num.label, text: text.slice(0, 90) });
+      });
+    }
+    return out;
+  }, [content.sections, numbering]);
+
+  const academic = useMemo<AcademicBase>(
+    () => ({
+      references: refs.data ?? [],
+      reloadReferences: refs.reload,
+      numbering,
+      style: citationStyle(template.rules),
+      equationNumberRequired: template.rules["equation.numbering_required"]?.value === true,
+      equationAlign: {
+        left: template.rules["equation.alignment"]?.value === "left",
+        indentCm: (() => {
+          const v = template.rules["equation.indent"]?.value as { amount: number; unit: string } | undefined;
+          return v ? (v.unit === "mm" ? v.amount / 10 : v.unit === "pt" ? v.amount / 28.35 : v.amount) : 0;
+        })(),
+      },
+      targets,
+    }),
+    [refs.data, refs.reload, numbering, template.rules, targets],
+  );
 
   const structure = template.structure;
   const order = useMemo(() => new Map(structure.map((s, i) => [s.key, i])), [structure]);
@@ -236,6 +285,7 @@ function Workspace({ doc, template, draft }: Loaded) {
         <main className="min-w-0 flex-1 overflow-y-auto bg-background px-6 py-6">
           {active && activeItem ? (
             <div className="mx-auto max-w-4xl space-y-3">
+              {numbering[active.id] && <p className="text-sm font-semibold tracking-wide text-muted">{numbering[active.id].label}</p>}
               {activeItem.title_locked ? (
                 <h1 className="text-xl font-semibold">{activeItem.title}</h1>
               ) : (
@@ -255,6 +305,7 @@ function Workspace({ doc, template, draft }: Loaded) {
                 label={activeItem.title ?? active.title ?? "Isi bagian"}
                 content={active.content}
                 maxHeadingLevel={maxHeading}
+                academic={academic}
                 onChange={(d) => onSectionChange(active.id, d)}
               />
             </div>

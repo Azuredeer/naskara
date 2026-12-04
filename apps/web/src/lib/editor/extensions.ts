@@ -4,11 +4,11 @@ import { Subscript } from "@tiptap/extension-subscript";
 import { Superscript } from "@tiptap/extension-superscript";
 import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
-import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { ReactNodeViewRenderer, type ReactNodeViewProps } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import type { ComponentType } from "react";
 import { BLOCK_ID_TYPES, newId } from "./convert";
+import { Numbering } from "./numbering-plugin";
 
 /** Atribut `id` untuk semua block node + plugin yang mengisi id kosong/duplikat (mis. setelah Enter memecah paragraf). */
 export const BlockId = Extension.create({
@@ -65,36 +65,8 @@ const CaptionedTable = Table.extend({
       ...this.parent?.(),
       caption: { default: "", parseHTML: (el) => el.getAttribute("data-caption") ?? "", renderHTML: (a) => ({ "data-caption": a.caption }) },
       note: { default: null, parseHTML: (el) => el.getAttribute("data-note"), renderHTML: (a) => (a.note ? { "data-note": a.note } : {}) },
+      numbered: { default: true, parseHTML: (el) => el.getAttribute("data-numbered") !== "false", renderHTML: (a) => (a.numbered === false ? { "data-numbered": "false" } : {}) },
     };
-  },
-  addProseMirrorPlugins() {
-    return [
-      ...(this.parent?.() ?? []),
-      new Plugin({
-        key: new PluginKey("tableCaption"),
-        props: {
-          // Judul ditampilkan di atas tabel sebagai widget (diubah lewat panel properti tabel).
-          decorations: (state) => {
-            const decos: Decoration[] = [];
-            state.doc.descendants((node, pos) => {
-              if (node.type.name !== "table") return true;
-              const caption = String(node.attrs.caption ?? "").trim();
-              decos.push(
-                Decoration.widget(pos, () => {
-                  const el = document.createElement("div");
-                  el.className = caption ? "table-caption" : "table-caption table-caption-missing";
-                  el.textContent = caption ? `Tabel: ${caption}` : "Tabel belum berjudul — klik tabel lalu isi judul di panel";
-                  el.contentEditable = "false";
-                  return el;
-                }, { side: -1, key: `cap-${node.attrs.id}-${caption}` }),
-              );
-              return false;
-            });
-            return DecorationSet.create(state.doc, decos);
-          },
-        },
-      }),
-    ];
   },
 });
 
@@ -111,18 +83,29 @@ export const PageBreak = Node.create({
   renderHTML: ({ HTMLAttributes }) => ["div", mergeAttributes(HTMLAttributes, { "data-page-break": "", class: "page-break" }), "Halaman baru"],
 });
 
-/** Persamaan (M6): dibawa utuh, ditampilkan read-only. */
-export const EquationBlock = Node.create({
-  name: "equationBlock",
-  group: "block",
-  atom: true,
-  selectable: true,
-  addAttributes: () => ({ id: { default: null }, latex_math: { default: "" }, numbered: { default: undefined } }),
-  parseHTML: () => [{ tag: "div[data-equation]" }],
-  renderHTML: ({ node }) => ["div", { "data-equation": "", class: "readonly-node" }, `Persamaan: ${node.attrs.latex_math}`],
-});
+export type NodeViews = {
+  figure: FigureView;
+  equation: FigureView;
+  citation: FigureView;
+  crossRef: FigureView;
+  footnote: FigureView;
+};
 
-function inlineAtom(name: string, label: (attrs: Record<string, unknown>) => string, attrs: Record<string, { default: unknown }>) {
+function blockAtom(name: string, attrs: Record<string, { default: unknown }>, view: FigureView) {
+  return Node.create({
+    name,
+    group: "block",
+    atom: true,
+    selectable: true,
+    draggable: true,
+    addAttributes: () => attrs,
+    parseHTML: () => [{ tag: `div[data-${name}]` }],
+    renderHTML: ({ HTMLAttributes }) => ["div", mergeAttributes(HTMLAttributes, { [`data-${name}`]: "" })],
+    addNodeView: () => ReactNodeViewRenderer(view),
+  });
+}
+
+function inlineAtom(name: string, attrs: Record<string, { default: unknown }>, view: FigureView) {
   return Node.create({
     name,
     group: "inline",
@@ -131,18 +114,10 @@ function inlineAtom(name: string, label: (attrs: Record<string, unknown>) => str
     selectable: true,
     addAttributes: () => attrs,
     parseHTML: () => [{ tag: `span[data-${name}]` }],
-    renderHTML: ({ node }) => ["span", { [`data-${name}`]: "", class: "readonly-chip" }, label(node.attrs)],
+    renderHTML: ({ HTMLAttributes }) => ["span", mergeAttributes(HTMLAttributes, { [`data-${name}`]: "" })],
+    addNodeView: () => ReactNodeViewRenderer(view, { as: "span" }),
   });
 }
-
-// Sitasi, referensi silang, dan catatan kaki (M6): read-only di M4 agar data tidak hilang.
-export const Citation = inlineAtom("citation", (a) => `[sitasi${a.locator ? `, ${a.locator}` : ""}]`, {
-  reference_ids: { default: [] },
-  locator: { default: undefined },
-  mode: { default: undefined },
-});
-export const CrossRef = inlineAtom("crossRef", (a) => `[ref: ${a.target_id}]`, { target_id: { default: "" } });
-export const Footnote = inlineAtom("footnote", () => "[catatan kaki]", { content: { default: [] } });
 
 export type FigureView = ComponentType<ReactNodeViewProps>;
 
@@ -160,7 +135,7 @@ export function createFigure(view: FigureView) {
   });
 }
 
-export function editorExtensions({ maxHeadingLevel, figureView }: { maxHeadingLevel: number; figureView: FigureView }): AnyExtension[] {
+export function editorExtensions({ maxHeadingLevel, views }: { maxHeadingLevel: number; views: NodeViews }): AnyExtension[] {
   const levels = ([1, 2, 3] as const).filter((l) => l <= maxHeadingLevel);
   return [
     StarterKit.configure({
@@ -178,11 +153,12 @@ export function editorExtensions({ maxHeadingLevel, figureView }: { maxHeadingLe
     ParagraphHeader,
     ParagraphCell,
     PageBreak,
-    EquationBlock,
-    Citation,
-    CrossRef,
-    Footnote,
-    createFigure(figureView),
+    blockAtom("equationBlock", { id: { default: null }, latex_math: { default: "" }, numbered: { default: undefined } }, views.equation),
+    inlineAtom("citation", { reference_ids: { default: [] }, locator: { default: undefined }, mode: { default: undefined } }, views.citation),
+    inlineAtom("crossRef", { target_id: { default: "" } }, views.crossRef),
+    inlineAtom("footnote", { content: { default: [] } }, views.footnote),
+    createFigure(views.figure),
+    Numbering,
     BlockId,
   ];
 }

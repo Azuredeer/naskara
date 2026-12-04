@@ -30,7 +30,10 @@ export function DocumentList() {
     <section className="mt-10 space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Dokumen saya</h2>
-        <Button variant="primary" onClick={() => setCreating(true)}>Dokumen baru</Button>
+        <div className="flex items-center gap-3">
+          <Link href="/references" className="text-sm text-accent underline">Pustaka referensi</Link>
+          <Button variant="primary" onClick={() => setCreating(true)}>Dokumen baru</Button>
+        </div>
       </div>
       <ErrorBox>{error || (docs.error && errorMessage(docs.error))}</ErrorBox>
       {docs.loading && !docs.data ? (

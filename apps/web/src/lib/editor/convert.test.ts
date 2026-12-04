@@ -69,6 +69,14 @@ describe("konversi schema <-> Tiptap", () => {
     expect(back.content[0].content?.[0].content?.[0].attrs).toEqual({ header: true, colspan: 2, rowspan: 1 });
   });
 
+  it("tabel tanpa nomor: atribut dibawa dan judul kosong diizinkan", () => {
+    const doc = fromTiptap({ type: "doc", content: [{ type: "table", attrs: { id: "t1", caption: "", numbered: false }, content: [
+      { type: "tableRow", content: [{ type: "tableCell", attrs: { colspan: 1 }, content: [{ type: "paragraph", attrs: { id: "p1" } }] }] },
+    ] }] });
+    expect(doc.content[0].attrs).toEqual({ id: "t1", caption: "", note: null, numbered: false });
+    expect(missingCaptions(doc)).toEqual([]);
+  });
+
   it("mendeteksi judul tabel/gambar kosong", () => {
     const doc: SchemaDoc = { type: "doc", content: [
       { type: "figure", attrs: { id: "f1", asset_id: "a", caption: " " } },

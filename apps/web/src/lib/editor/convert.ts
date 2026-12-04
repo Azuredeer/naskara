@@ -150,7 +150,9 @@ function nodeFromTiptap(n: JSONNode, seen: Set<string>): JSONNode[] {
     case "table": {
       const rows = (n.content ?? []).flatMap((c) => nodeFromTiptap(c, seen)).filter((r) => r.content?.length);
       if (!rows.length) return [];
-      return [{ type: "table", attrs: { id: blockId(a, seen, "t"), caption: String(a.caption ?? ""), note: (a.note as string) || null }, content: rows }];
+      const tattrs: Record<string, unknown> = { id: blockId(a, seen, "t"), caption: String(a.caption ?? ""), note: (a.note as string) || null };
+      if (a.numbered === false) tattrs.numbered = false;
+      return [{ type: "table", attrs: tattrs, content: rows }];
     }
     case "tableRow": {
       const cells = (n.content ?? []).flatMap((c) => nodeFromTiptap(c, seen));
@@ -202,11 +204,20 @@ export function walk(nodes: JSONNode[] | undefined, fn: (n: JSONNode) => void): 
   }
 }
 
+/** Isi wajib yang belum ada (schema menolak): persamaan kosong. */
+export function emptyEquations(doc: SchemaDoc): string[] {
+  const out: string[] = [];
+  walk(doc.content, (n) => {
+    if (n.type === "equation" && !String(n.attrs?.latex_math ?? "").trim()) out.push(String(n.attrs?.id));
+  });
+  return out;
+}
+
 /** Judul tabel/gambar wajib diisi (schema). Mengembalikan daftar node yang belum lengkap. */
 export function missingCaptions(doc: SchemaDoc): { id: string; type: "table" | "figure" }[] {
   const out: { id: string; type: "table" | "figure" }[] = [];
   walk(doc.content, (n) => {
-    if ((n.type === "table" || n.type === "figure") && !String(n.attrs?.caption ?? "").trim()) {
+    if ((n.type === "table" || n.type === "figure") && n.attrs?.numbered !== false && !String(n.attrs?.caption ?? "").trim()) {
       out.push({ id: String(n.attrs?.id), type: n.type });
     }
   });

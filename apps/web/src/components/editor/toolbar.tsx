@@ -4,6 +4,7 @@ import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
 import { useState, type ReactNode } from "react";
 import { Button, Dialog, Field, inputBase, inputClass } from "../ui";
+import { useAcademic } from "./academic-context";
 import { AssetPicker } from "./asset-picker";
 
 const HEADING_LABEL: Record<number, string> = { 1: "Subjudul (1.1)", 2: "Sub-subjudul (1.1.1)", 3: "Tingkat 3 (1.1.1.1)" };
@@ -43,11 +44,12 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
       level: ([1, 2, 3] as const).find((l) => e.isActive("heading", { level: l })) ?? 0,
       canUndo: e.can().undo(),
       canRedo: e.can().redo(),
-      table: e.getAttributes("table") as { caption?: string; note?: string | null },
+      table: e.getAttributes("table") as { caption?: string; note?: string | null; numbered?: boolean },
     }),
   });
   const [tableDialog, setTableDialog] = useState(false);
   const [imageDialog, setImageDialog] = useState(false);
+  const academic = useAcademic();
   const c = () => editor.chain().focus();
 
   return (
@@ -83,15 +85,30 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
         <Tool label="Sisipkan gambar" onClick={() => setImageDialog(true)}>🖼 Gambar</Tool>
         <Tool label="Halaman baru" onClick={() => c().insertContent({ type: "pageBreak" }).run()}>⤓ Halaman baru</Tool>
         <Sep />
+        <Tool label="Sisipkan persamaan" onClick={() => c().insertContent({ type: "equationBlock", attrs: { latex_math: "" } }).run()}>∑ Persamaan</Tool>
+        <Tool label="Sisipkan sitasi" onClick={() => academic.openCitation()}>❞ Sitasi</Tool>
+        <Tool label="Sisipkan referensi silang" onClick={() => academic.openCrossRef()}>↗ Ref. silang</Tool>
+        <Tool label="Sisipkan catatan kaki" onClick={() => academic.openFootnote()}>¹ Catatan kaki</Tool>
+        <Sep />
         <Tool label="Batalkan" disabled={!s.canUndo} onClick={() => c().undo().run()}>↶</Tool>
         <Tool label="Ulangi" disabled={!s.canRedo} onClick={() => c().redo().run()}>↷</Tool>
       </div>
       {s.inTable && (
         <div className="flex flex-wrap items-center gap-2 border-t border-border bg-background px-3 py-1.5 text-sm">
           <span className="font-medium">Tabel:</span>
+          <label className="flex items-center gap-1 text-xs">
+            <input
+              type="checkbox"
+              aria-label="Tabel tanpa nomor"
+              checked={s.table.numbered === false}
+              onChange={(e) => editor.commands.updateAttributes("table", { numbered: e.target.checked ? false : true })}
+            />
+            Tanpa nomor (biodata)
+          </label>
           <input
             aria-label="Judul tabel"
-            className={`${inputBase} w-72 py-1 ${s.table.caption?.trim() ? "" : "border-danger"}`}
+            disabled={s.table.numbered === false}
+            className={`${inputBase} w-72 py-1 ${s.table.caption?.trim() || s.table.numbered === false ? "" : "border-danger"}`}
             placeholder="Judul tabel (wajib)"
             value={s.table.caption ?? ""}
             onChange={(e) => editor.commands.updateAttributes("table", { caption: e.target.value })}

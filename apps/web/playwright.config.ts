@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import path from "node:path";
 
+// File spec diberi awalan nomor: urutan penting (01-admin menguji keadaan awal seed sebelum template diterbitkan).
 // E2E memerlukan PostgreSQL dengan database khusus e2e (skemanya dibuat ulang setiap run):
 //   E2E_DATABASE_URL=postgresql+psycopg://usk:usk@localhost:5432/usk_e2e npm run e2e
 // Web harus sudah di-build dengan API_ORIGIN=http://localhost:8000 (default).

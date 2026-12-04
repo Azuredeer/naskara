@@ -1,11 +1,19 @@
 "use client";
 
 import { EditorContent, useEditor } from "@tiptap/react";
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { fromTiptap, toTiptap, type SchemaDoc } from "@/lib/editor/convert";
 import { editorExtensions } from "@/lib/editor/extensions";
+import { numberingKey } from "@/lib/editor/numbering-plugin";
+import { AcademicContext, type Academic } from "./academic-context";
+import { CitationDialog, CrossRefDialog, FootnoteDialog, type CitationAttrs, type Target } from "./academic-dialogs";
+import { CitationView, CrossRefView, EquationView, FootnoteView } from "./academic-views";
 import { FigureView } from "./figure-view";
 import { Toolbar } from "./toolbar";
+
+export type AcademicBase = Omit<Academic, "openCitation" | "openCrossRef" | "openFootnote"> & { targets: Target[] };
+
+const VIEWS = { figure: FigureView, equation: EquationView, citation: CitationView, crossRef: CrossRefView, footnote: FootnoteView };
 
 /** Editor satu section. Di-mount ulang (key = id section) saat berpindah section. */
 export function SectionEditor({
@@ -13,13 +21,15 @@ export function SectionEditor({
   maxHeadingLevel,
   onChange,
   label,
+  academic,
 }: {
   content: SchemaDoc;
   maxHeadingLevel: number;
   onChange: (doc: SchemaDoc) => void;
   label: string;
+  academic: AcademicBase;
 }) {
-  const extensions = useMemo(() => editorExtensions({ maxHeadingLevel, figureView: FigureView }), [maxHeadingLevel]);
+  const extensions = useMemo(() => editorExtensions({ maxHeadingLevel, views: VIEWS }), [maxHeadingLevel]);
   const editor = useEditor({
     extensions,
     content: toTiptap(content),
@@ -27,11 +37,76 @@ export function SectionEditor({
     editorProps: { attributes: { class: "doc-editor", "aria-label": label, role: "textbox", "aria-multiline": "true" } },
     onUpdate: ({ editor: e }) => onChange(fromTiptap(e.getJSON())),
   });
+
+  const [citation, setCitation] = useState<{ pos?: number; attrs?: CitationAttrs } | null>(null);
+  const [crossRef, setCrossRef] = useState(false);
+  const [footnote, setFootnote] = useState<{ pos?: number; text?: string } | null>(null);
+
+  // Nomor dari server -> dekorasi subjudul & judul tabel.
+  useEffect(() => {
+    if (editor && !editor.isDestroyed) editor.view.dispatch(editor.state.tr.setMeta(numberingKey, academic.numbering).setMeta("addToHistory", false));
+  }, [editor, academic.numbering]);
+
+  const ctx: Academic = useMemo(
+    () => ({
+      ...academic,
+      openCitation: (edit) => setCitation(edit ? { pos: edit.pos, attrs: edit.attrs as CitationAttrs } : {}),
+      openCrossRef: () => setCrossRef(true),
+      openFootnote: (edit) => setFootnote(edit ?? {}),
+    }),
+    [academic],
+  );
+
+  const replaceAt = useCallback(
+    (pos: number, attrs: Record<string, unknown>) => {
+      if (!editor) return;
+      const node = editor.state.doc.nodeAt(pos);
+      if (node) editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...attrs }));
+    },
+    [editor],
+  );
+
   if (!editor) return <div className="doc-editor text-muted">Memuat editor…</div>;
   return (
-    <div className="rounded-lg border border-border bg-surface">
-      <Toolbar editor={editor} maxHeadingLevel={maxHeadingLevel} />
-      <EditorContent editor={editor} />
-    </div>
+    <AcademicContext value={ctx}>
+      <div className="rounded-lg border border-border bg-surface">
+        <Toolbar editor={editor} maxHeadingLevel={maxHeadingLevel} />
+        <EditorContent editor={editor} />
+      </div>
+      {citation && (
+        <CitationDialog
+          open
+          initial={citation.attrs}
+          onClose={() => setCitation(null)}
+          onSubmit={(attrs) => {
+            if (citation.pos !== undefined) replaceAt(citation.pos, attrs);
+            else editor.chain().focus().insertContent({ type: "citation", attrs }).run();
+            setCitation(null);
+          }}
+        />
+      )}
+      <CrossRefDialog
+        open={crossRef}
+        targets={academic.targets}
+        onClose={() => setCrossRef(false)}
+        onSubmit={(id) => {
+          editor.chain().focus().insertContent({ type: "crossRef", attrs: { target_id: id } }).run();
+          setCrossRef(false);
+        }}
+      />
+      {footnote && (
+        <FootnoteDialog
+          open
+          initial={footnote.text}
+          onClose={() => setFootnote(null)}
+          onSubmit={(text) => {
+            const attrs = { content: [{ type: "text", text }] };
+            if (footnote.pos !== undefined) replaceAt(footnote.pos, attrs);
+            else editor.chain().focus().insertContent({ type: "footnote", attrs }).run();
+            setFootnote(null);
+          }}
+        />
+      )}
+    </AcademicContext>
   );
 }
