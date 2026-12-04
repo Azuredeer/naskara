@@ -12,10 +12,18 @@
     "is_dummy": true,
     "layout_pack": {
       "name": "basic",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   },
   "rules": {
+    "bibliography.hanging_indent": {
+      "value": {
+        "amount": 0.5,
+        "unit": "cm"
+      },
+      "status": "dummy",
+      "source": null
+    },
     "bibliography.title": {
       "value": "REFERENCES",
       "status": "dummy",
@@ -31,8 +39,23 @@
       "status": "dummy",
       "source": null
     },
+    "caption.label_bold": {
+      "value": true,
+      "status": "dummy",
+      "source": null
+    },
     "caption.label_separator": {
       "value": "colon",
+      "status": "dummy",
+      "source": null
+    },
+    "caption.multiline_hang": {
+      "value": false,
+      "status": "dummy",
+      "source": null
+    },
+    "caption.single_line_center": {
+      "value": true,
       "status": "dummy",
       "source": null
     },
@@ -46,6 +69,16 @@
       "status": "dummy",
       "source": null
     },
+    "citation.language": {
+      "value": "english",
+      "status": "dummy",
+      "source": null
+    },
+    "citation.parenthetical_conjunction": {
+      "value": "default",
+      "status": "dummy",
+      "source": null
+    },
     "citation.style": {
       "value": "numeric",
       "status": "dummy",
@@ -56,8 +89,36 @@
       "status": "dummy",
       "source": null
     },
+    "equation.alignment": {
+      "value": "center",
+      "status": "dummy",
+      "source": null
+    },
+    "equation.indent": {
+      "value": {
+        "amount": 0,
+        "unit": "cm"
+      },
+      "status": "dummy",
+      "source": null
+    },
+    "equation.numbering_required": {
+      "value": false,
+      "status": "dummy",
+      "source": null
+    },
+    "heading.appendix.alignment": {
+      "value": "left",
+      "status": "dummy",
+      "source": null
+    },
     "heading.appendix.label_prefix": {
       "value": "APPENDIX",
+      "status": "dummy",
+      "source": null
+    },
+    "heading.appendix.number_style": {
+      "value": "alpha_upper",
       "status": "dummy",
       "source": null
     },
@@ -84,6 +145,16 @@
       "status": "dummy",
       "source": null
     },
+    "heading.chapter.uppercase": {
+      "value": false,
+      "status": "dummy",
+      "source": null
+    },
+    "heading.max_level": {
+      "value": 3,
+      "status": "dummy",
+      "source": null
+    },
     "heading.numbering_depth": {
       "value": 2,
       "status": "dummy",
@@ -97,13 +168,28 @@
       "status": "dummy",
       "source": null
     },
+    "heading.section.uppercase": {
+      "value": false,
+      "status": "dummy",
+      "source": null
+    },
     "lists.lof_title": {
       "value": "LIST OF FIGURES",
       "status": "dummy",
       "source": null
     },
+    "lists.lol_title": {
+      "value": "LIST OF APPENDICES",
+      "status": "dummy",
+      "source": null
+    },
     "lists.lot_title": {
       "value": "LIST OF TABLES",
+      "status": "dummy",
+      "source": null
+    },
+    "lists.toc_chapter_page_numbers": {
+      "value": true,
       "status": "dummy",
       "source": null
     },
@@ -159,18 +245,31 @@
       "status": "dummy",
       "source": null
     },
+    "pagination.footer_distance": {
+      "value": {
+        "amount": 1.5,
+        "unit": "cm"
+      },
+      "status": "dummy",
+      "source": null
+    },
+    "pagination.front_matter_position": {
+      "value": "top_right",
+      "status": "dummy",
+      "source": null
+    },
     "pagination.front_matter_style": {
       "value": "roman_lower",
       "status": "dummy",
       "source": null
     },
-    "pagination.main_matter_style": {
-      "value": "arabic",
+    "pagination.main_matter_position": {
+      "value": "top_right",
       "status": "dummy",
       "source": null
     },
-    "pagination.position": {
-      "value": "top_right",
+    "pagination.main_matter_style": {
+      "value": "arabic",
       "status": "dummy",
       "source": null
     },
@@ -195,6 +294,94 @@
     "paragraph.space_after": {
       "value": {
         "amount": 6,
+        "unit": "pt"
+      },
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.abstract": {
+      "value": 1,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.bibliography": {
+      "value": 1,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.caption_multiline": {
+      "value": 1,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.chapter_number_to_title": {
+      "value": 1,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.chapter_title_after": {
+      "value": 2,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.float_after": {
+      "value": 1.5,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.float_before": {
+      "value": 1.5,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.heading_multiline": {
+      "value": 1,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.quote": {
+      "value": 1,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.section_after": {
+      "value": 1,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.section_before": {
+      "value": 2,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.subsection_after": {
+      "value": 1,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.subsection_before": {
+      "value": 1,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.table_content": {
+      "value": 1,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.toc": {
+      "value": 1,
+      "status": "dummy",
+      "source": null
+    },
+    "spacing.toc_chapter_gap": {
+      "value": 1.5,
+      "status": "dummy",
+      "source": null
+    },
+    "table.note_font_size": {
+      "value": {
+        "amount": 9,
         "unit": "pt"
       },
       "status": "dummy",
@@ -233,7 +420,8 @@
       "title": "ABSTRACT",
       "required": true,
       "min": 1,
-      "max": 1
+      "max": 1,
+      "toc_title": "ABSTRACT"
     },
     {
       "key": "toc",
@@ -244,12 +432,14 @@
     {
       "key": "lof",
       "kind": "generated",
-      "source": "list_of_figures"
+      "source": "list_of_figures",
+      "toc_title": "LIST OF FIGURES"
     },
     {
       "key": "lot",
       "kind": "generated",
-      "source": "list_of_tables"
+      "source": "list_of_tables",
+      "toc_title": "LIST OF TABLES"
     },
     {
       "key": "chapter",
@@ -272,7 +462,8 @@
       "render_as": "appendix",
       "repeatable": true,
       "min": 0,
-      "max": null
+      "max": null,
+      "toc_title": "APPENDICES"
     }
   ]
 }

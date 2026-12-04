@@ -1,8 +1,11 @@
 % Dihasilkan otomatis oleh USK Academic Writer PoC — jangan diedit manual.
 % Template: DUMMY-A (DUMMY — bukan format resmi USK)
 \documentclass[oneside,openany]{report}
-\ifdefined\pdfvariable\pdfvariable trailerid {[<09778714AC68D7F8BB689C8ABA85174D> <09778714AC68D7F8BB689C8ABA85174D>]}\fi
+\ifdefined\pdfvariable\pdfvariable trailerid {[<C8203DF3710846189F6A6EBD07EC0E24> <C8203DF3710846189F6A6EBD07EC0E24>]}\fi
 \usepackage[fontsize=12pt]{scrextend}
+\usepackage{etoolbox}
+% Penanda di pojok kiri atas setiap halaman (di luar area teks, tidak menggeser tata letak)
+\AddToHook{shipout/foreground}{\put(28,-20){\makebox[0pt][l]{\fontsize{7}{8}\selectfont TEMPLATE DUMMY DUMMY-A --- BUKAN FORMAT RESMI USK}}}
 
 % --- Font & bahasa ----------------------------------------------------------
 \usepackage{fontspec}
@@ -12,7 +15,7 @@
   BoldFont=*-bold,
   ItalicFont=*-italic,
   BoldItalicFont=*-bolditalic]
-\usepackage{amsmath}
+\usepackage[]{amsmath}
 \usepackage{unicode-math}
 \setmathfont{texgyretermes-math.otf}
 \usepackage[indonesian]{babel}
@@ -27,11 +30,20 @@
   bottom=3cm,
   left=4cm,
   right=3cm,
-  headheight=15pt]{geometry}
+  headheight=15pt,
+  footskip=1.5cm]{geometry}
+
+% --- Spasi ------------------------------------------------------------------
+\usepackage{setspace}
+\newlength{\uskSpasi}\setlength{\uskSpasi}{13.8pt}
+\newlength{\uskBaseSkip}\setlength{\uskBaseSkip}{\baselineskip}
+% \uskStretch{n}: faktor setspace agar jarak baris = n spasi
+\newcommand{\uskStretch}[1]{\fpeval{(#1)*\uskSpasi/\uskBaseSkip}}
+\newcommand{\uskSetSpasi}[1]{\setstretch{\uskStretch{#1}}}
+\uskSetSpasi{1.5}
+\newenvironment{uskSpacing}[1]{\par\uskSetSpasi{#1}}{\par}
 
 % --- Paragraf ---------------------------------------------------------------
-\usepackage{setspace}
-\setstretch{1.5}
 \usepackage{ragged2e}
 \setlength{\parindent}{1.25cm}
 \setlength{\parskip}{0pt}
@@ -39,11 +51,13 @@
 
 % --- Paket umum -------------------------------------------------------------
 \usepackage{graphicx}
-\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
 \usepackage{booktabs}
 \usepackage[normalem]{ulem}
 \usepackage{caption}
 \usepackage{titlesec}
+\usepackage{titletoc}
 \usepackage{fancyhdr}
 
 % --- Penomoran --------------------------------------------------------------
@@ -57,74 +71,159 @@
 \renewcommand{\thetable}{\uskChapNum.\arabic{table}}
 \renewcommand{\theequation}{\uskChapNum.\arabic{equation}}
 
-% --- Judul bab & subbab (DEFAULT PACK: tebal, jarak) -------------------------
-\newcommand{\uskChapterFont}{\normalfont\bfseries\fontsize{14pt}{16.8pt}\selectfont\centering}
-\titleformat{\chapter}[display]{\uskChapterFont}{\uskChapterPrefix~\thechapter}{0.5em}{}
-\titleformat{name=\chapter,numberless}[block]{\uskChapterFont}{}{0pt}{}
-\titlespacing*{\chapter}{0pt}{0pt}{2em}
-\titleformat{\section}{\normalfont\bfseries\fontsize{12pt}{14.4pt}\selectfont}{\thesection}{1em}{}
-\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{1em}{}
-\titleformat{\subsubsection}{\normalfont\bfseries\itshape}{\thesubsubsection}{1em}{}
+% --- Judul bab & subbab -----------------------------------------------------
+\newcommand{\uskChapterFont}{\normalfont\bfseries\fontsize{14pt}{16.1pt}\selectfont\centering}
+\newcommand{\uskChapterCase}[1]{\MakeUppercase{#1}}
+\titleformat{\chapter}[display]{\uskChapterFont}{\uskChapterPrefix~\thechapter}{0pt}{\uskChapterCase}
+\titleformat{name=\chapter,numberless}[block]{\uskChapterFont}{}{0pt}{\uskChapterCase}
+\titlespacing*{\chapter}{0pt}{0pt}{1.5\uskSpasi}
+\titleformat{\section}[hang]{\normalfont\bfseries\fontsize{12pt}{13.8pt}\selectfont\raggedright}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{1.5\uskSpasi}{0\uskSpasi}
+\titleformat{\subsection}[hang]{\normalfont\bfseries\fontsize{12pt}{13.8pt}\selectfont\raggedright}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{0\uskSpasi}{0\uskSpasi}
+\titleformat{\subsubsection}[hang]{\normalfont\bfseries\itshape\raggedright}{\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{0\uskSpasi}{0\uskSpasi}
 
 % --- Nomor halaman ----------------------------------------------------------
-\newcommand{\uskPageStyle}{%
-  \fancyhf{}%
-  \renewcommand{\headrulewidth}{0pt}%
-  \fancyfoot[C]{\thepage}%
-}
-\fancypagestyle{plain}{\uskPageStyle}
-\pagestyle{fancy}\uskPageStyle
-
+\newcommand{\uskPosReset}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
+\newcommand{\uskPosBottomCenter}{\uskPosReset\fancyfoot[C]{\thepage}}
+\newcommand{\uskPosBottomRight}{\uskPosReset\fancyfoot[R]{\thepage}}
+\newcommand{\uskPosTopRight}{\uskPosReset\fancyhead[R]{\thepage}}
+\fancypagestyle{uskfront}{\uskPosBottomCenter}
+\fancypagestyle{uskmain}{\uskPosBottomCenter}
 \newcommand{\uskFrontMatter}{%
   \pagenumbering{roman}%
-}
-\newcommand{\uskMainMatter}{\clearpage\pagenumbering{arabic}}
+  \pagestyle{uskfront}\fancypagestyle{plain}{\uskPosBottomCenter}}
+\newcommand{\uskMainMatter}{%
+  \clearpage\pagenumbering{arabic}%
+  \pagestyle{uskmain}\fancypagestyle{plain}{\uskPosBottomCenter}}
 \newcommand{\uskBackMatter}{\clearpage}
-\newcommand{\uskAppendixStart}{%
-  \appendix
-  \renewcommand{\uskChapNum}{\Alph{chapter}}%
-  \renewcommand{\uskChapterPrefix}{LAMPIRAN}%
-}
+\newcommand{\uskHidePageNumber}{\thispagestyle{empty}}
+
+% --- Daftar isi -------------------------------------------------------------
+\newcommand{\uskTocChapterGap}{\addvspace{1\uskSpasi}}
+\newcommand{\uskTocFiller}{\titlerule*[0.6em]{.}\contentspage}
+\newcommand{\uskTocLabelChapter}{\gdef\uskTocPage{\uskTocFiller}\uskChapterPrefix~\thecontentslabel\enspace}
+\newcommand{\uskTocLabelNone}{\gdef\uskTocPage{\uskTocFiller}}
+\newcommand{\uskListSep}{}
+\makeatletter
+\def\toclevel@uskfront{0}
+\def\toclevel@uskappendix{0}
+\makeatother
+\contentsuse{uskfront}{toc}
+\contentsuse{uskappendix}{loa}
+\titlecontents{uskfront}[0pt]{}{}{}{\uskTocFiller}
+\titlecontents{chapter}[0pt]{\uskTocChapterGap}{\uskTocLabelChapter}{\uskTocLabelNone}{\uskTocPage}
+\titlecontents{section}[2.2em]{}{\contentslabel{2.2em}}{}{\uskTocFiller}
+\titlecontents{subsection}[5em]{}{\contentslabel{2.8em}}{}{\uskTocFiller}
+\titlecontents{subsubsection}[8.5em]{}{\contentslabel{3.5em}}{}{\uskTocFiller}
+\titlecontents{figure}[0pt]{}{Gambar~\thecontentslabel\uskListSep\ }{}{\uskTocFiller}
+\titlecontents{table}[0pt]{}{Tabel~\thecontentslabel\uskListSep\ }{}{\uskTocFiller}
+\titlecontents{uskappendix}[0pt]{}{}{}{\uskTocFiller}
+\newcommand{\uskPageHeader}{\hfill Halaman\par}
+\makeatletter
+\newcommand{\uskListBody}[1]{\begin{uskSpacing}{1}\uskPageHeader\@starttoc{#1}\end{uskSpacing}}
+\makeatother
 
 % --- Struktur ---------------------------------------------------------------
+% \uskFrontChapter{judul}{entri daftar isi}: bab tak bernomor di bagian pembuka
+\newcommand{\uskFrontChapter}[2]{\chapter*{#1}\ifblank{#2}{}{\addcontentsline{toc}{uskfront}{#2}}}
+% \uskBackChapter{judul}{entri daftar isi}: bab tak bernomor setelah isi
+\newcommand{\uskBackChapter}[2]{\chapter*{#1}\ifblank{#2}{}{\addcontentsline{toc}{chapter}{#2}}}
+\newcommand{\uskFrontTocEntry}[1]{\addcontentsline{toc}{uskfront}{#1}}
+\newcommand{\uskBackTocEntry}[1]{\addcontentsline{toc}{chapter}{#1}}
 \newcommand{\uskChapter}[1]{\chapter{#1}}
-\newcommand{\uskUnnumberedChapter}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}}
 \newcommand{\uskSection}{\section}
 \newcommand{\uskSubsection}{\subsection}
 \newcommand{\uskSubsubsection}{\subsubsection}
 \newcommand{\uskPageBreak}{\clearpage}
 \newcommand{\uskUnderline}{\uline}
-\newenvironment{uskQuote}{\begin{quote}}{\end{quote}}
+\newenvironment{uskQuote}{\begin{quote}\uskSetSpasi{1}}{\end{quote}}
 
-\newcommand{\uskTableOfContents}{%
-  \renewcommand{\contentsname}{DAFTAR ISI}\tableofcontents}
-\newcommand{\uskListOfFigures}{%
-  \clearpage\renewcommand{\listfigurename}{DAFTAR GAMBAR}%
-  \addcontentsline{toc}{chapter}{\listfigurename}\listoffigures}
-\newcommand{\uskListOfTables}{%
-  \clearpage\renewcommand{\listtablename}{DAFTAR TABEL}%
-  \addcontentsline{toc}{chapter}{\listtablename}\listoftables}
+\newcommand{\uskTableOfContents}[2]{\uskFrontChapter{#1}{#2}\uskListBody{toc}}
+\newcommand{\uskListOfFigures}[2]{\uskFrontChapter{#1}{#2}\uskListBody{lof}}
+\newcommand{\uskListOfTables}[2]{\uskFrontChapter{#1}{#2}\uskListBody{lot}}
+\newcommand{\uskListOfAppendices}[2]{\uskFrontChapter{#1}{#2}\uskListBody{loa}}
 
-% --- Sampul (DEFAULT PACK — desain sampul resmi menunggu pedoman) ------------
-\newcommand{\uskCover}{%
-  \begin{titlepage}
-    \centering
-    {\small\textbf{TEMPLATE DUMMY DUMMY-A --- BUKAN FORMAT RESMI USK}\par}
-    \vspace{2cm}
-    {\large\bfseries Contoh Judul Penelitian: Analisis Data \& Pemodelan 100\% Dummy\par}
-    \vspace{3cm}
-    {Mahasiswa Contoh\par}
-    {0000000000\par}
+% Abstrak: isi dengan spasi khusus + kata kunci
+\newenvironment{uskAbstract}{\begin{uskSpacing}{1}}{\end{uskSpacing}}
+\newcommand{\uskKeywords}[2]{\par\noindent\textit{#1} #2\par}
+
+% Lampiran: "<prefix> <nomor>. <judul>" (DEFAULT PACK: tebal)
+\newcounter{uskappendix}
+\newcommand{\uskAppendixLabel}{LAMPIRAN~\Alph{uskappendix}}
+\newcommand{\uskAppendixStart}{\clearpage}
+\newcommand{\uskAppendix}[1]{%
+  \clearpage\refstepcounter{uskappendix}%
+  {\normalfont\bfseries\raggedright\uskAppendixLabel.\ #1\par}%
+  \addcontentsline{loa}{uskappendix}{\uskAppendixLabel.\ #1}%
+  \vspace{0\uskSpasi}}
+
+% --- Halaman judul (tata letak DEFAULT PACK; ukuran dari rule cover.*) -------
+\newcommand{\uskCoverFont}[1]{\fontsize{#1}{\fpeval{#1*1.15}pt}\selectfont}
+\newcommand{\uskLogoPlaceholder}{\fbox{\parbox[c][3cm][c]{3cm}{\centering\small LOGO\\(aset belum ada)}}}
+\newcommand{\uskTitlePage}[7]{% judul, jenis, tujuan, oleh, nama, npm, logo
+  \clearpage\thispagestyle{empty}%
+  \begin{center}
+    \vspace*{0\uskSpasi}
+    {\uskCoverFont{18}\bfseries\MakeUppercase{#1}\par}
+    \vspace{1\uskSpasi}
+    {\uskCoverFont{16}\bfseries\MakeUppercase{#2}\par}
+    \vspace{1\uskSpasi}
+    {\uskCoverFont{12}#3\par}
+    \vspace{1\uskSpasi}
+    {\uskCoverFont{14}#4\par}
+    \vspace{1\uskSpasi}
+    {\uskCoverFont{14}\bfseries\uline{\MakeUppercase{#5}}\par #6\par}
     \vfill
-    {Program Studi Contoh (DUMMY)\par}
-    {Fakultas Contoh (DUMMY)\par}
-    {2026\par}
-  \end{titlepage}}
+    #7
+    \vfill
+  \end{center}}
+\newcommand{\uskTitlePageFooter}[1]{%
+  \begin{center}{\uskCoverFont{14}\bfseries\MakeUppercase{#1}\par}\end{center}\clearpage}
+
+% --- Halaman pengesahan & pernyataan (tata letak DEFAULT PACK) ---------------
+\newcommand{\uskFormPage}[1]{\clearpage\thispagestyle{empty}\begin{center}#1\end{center}}
+\newcommand{\uskApprovalHead}[4]{% heading, judul, judul EN, oleh
+  \uskFormPage{%
+    \vspace*{1\uskSpasi}
+    {\uskCoverFont{16}\bfseries\MakeUppercase{#1}\par}
+    \vspace{2\uskSpasi}
+    {\uskCoverFont{16}\bfseries\MakeUppercase{#2}\par}
+    \ifblank{#3}{}{\vspace{1\uskSpasi}{\uskCoverFont{16}\bfseries\MakeUppercase{#3}\par}}
+    \vspace{2\uskSpasi}
+    {\uskCoverFont{14}#4\par}}
+  \vspace{1\uskSpasi}}
+\newenvironment{uskIdentity}{\par\uskSetSpasi{1}\noindent\hspace*{0cm}\begin{tabular}{@{}l@{\ :\ }l@{}}}{\end{tabular}\par}
+\newcommand{\uskIdentityRow}[2]{#1 & #2\\}
+\newcommand{\uskCenterLabel}[1]{\par\vspace{1\uskSpasi}{\centering #1\par}\vspace{0.5\uskSpasi}}
+\newcommand{\uskSignaturePair}[6]{% peran kiri, nama kiri, NIP kiri, peran kanan, nama kanan, NIP kanan
+  \par\noindent{\uskSetSpasi{1}%
+  \begin{tabular*}{\linewidth}{@{}>{\centering\arraybackslash}p{0.48\linewidth}@{\extracolsep{\fill}}>{\centering\arraybackslash}p{0.48\linewidth}@{}}
+    #1 & #4 \\[3\uskSpasi]
+    \uline{#2} & \uline{#5} \\
+    #3 & #6
+  \end{tabular*}\par}}
+\newcommand{\uskFormFooter}[1]{\vfill{\centering\uskSetSpasi{1}#1\par}\clearpage}
+\newcommand{\uskStatementHead}[1]{\uskFormPage{\vspace*{1\uskSpasi}{\uskCoverFont{14}\bfseries\MakeUppercase{#1}\par}}\vspace{2\uskSpasi}}
+\newcommand{\uskSignatureBlock}[4]{% tempat-tanggal, label, nama, id
+  \par\vspace{2\uskSpasi}\hfill\begin{minipage}{0.45\linewidth}\uskSetSpasi{1}#1\\#2\\[3\uskSpasi]\uline{#3}\\#4\end{minipage}\par\clearpage}
 
 % --- Gambar & tabel ---------------------------------------------------------
-\captionsetup{labelsep=space}
+\edef\uskCaptionStretch{\uskStretch{1}}
+\captionsetup{
+  labelsep=space,
+  labelfont=bf,
+  singlelinecheck=true,
+  format=hang,
+  justification=raggedright,
+  font={stretch=\uskCaptionStretch}}
 \captionsetup[figure]{name={Gambar}, position=below}
 \captionsetup[table]{name={Tabel}, position=above}
+\setlength{\intextsep}{1.5\uskSpasi}
+\setlength{\LTpre}{1.5\uskSpasi}
+\setlength{\LTpost}{0pt}
+\setlength{\LTcapwidth}{\linewidth}
 
 \newcommand{\uskFigure}[4]{%
   \begin{figure}[htbp]
@@ -133,18 +232,25 @@
     \caption{#3}\label{#4}
   \end{figure}}
 
+% Tabel (longtable, judul kolom berulang di halaman lanjutan):
+%   \uskTableBegin{kolom}{caption}{label} [judul kolom] \uskTableFirstHead [judul kolom] \uskTableRepeatHead
+%   [baris isi] \uskTableEnd{caption}{label}{catatan}
 \newcommand{\uskTableHeader}[1]{\textbf{#1}}
-\newcommand{\uskTableHeadRule}{\midrule}
-\NewDocumentEnvironment{uskTable}{m m m +b}{%
-  \begin{table}[htbp]
-    \centering
-    \caption{#1}\label{#2}
-    \begin{tabularx}{\linewidth}{*{#3}{X}}
-      \toprule
-      #4
-      \bottomrule
-    \end{tabularx}
-  \end{table}}{}
+\newlength{\uskColW}
+\newcolumntype{U}{>{\raggedright\arraybackslash}p{\uskColW}}
+\newcommand{\uskTableBegin}[3]{%
+  \par\begingroup\uskSetSpasi{1}%
+  \setlength{\uskColW}{\dimexpr(\linewidth-#1\tabcolsep*2)/#1\relax}%
+  \begin{longtable}{*{#1}{U}}
+  \caption{#2}\label{#3}\\
+  \toprule}
+\newcommand{\uskTableFirstHead}{\midrule\endfirsthead\toprule}
+\newcommand{\uskTableRepeatHead}{\midrule\endhead}
+\newcommand{\uskTableEnd}[3]{%
+  \bottomrule
+  \end{longtable}\endgroup
+  \ifblank{#3}{}{{\fontsize{10}{11.5}\selectfont\noindent #3\par}}%
+  \vspace{1.5\uskSpasi}\par}
 
 % --- Referensi silang --------------------------------------------------------
 \newcommand{\uskFigureRef}[1]{Gambar~\ref{#1}}
@@ -153,33 +259,36 @@
 \newcommand{\uskHeadingRef}[1]{\ref{#1}}
 
 % --- Sitasi & daftar pustaka ------------------------------------------------
-\usepackage[backend=biber, style=authoryear]{biblatex}
+\usepackage[backend=biber, style=authoryear, autolang=none]{biblatex}
 \addbibresource{refs.bib}
+\setlength{\bibhang}{1cm}
+\setlength{\bibitemsep}{0pt}
+\AtBeginBibliography{\uskSetSpasi{1}}
 \newcommand{\uskCite}[2]{\ifblank{#1}{\parencite{#2}}{\parencite[#1]{#2}}}
 \newcommand{\uskCiteNarrative}[2]{\ifblank{#1}{\textcite{#2}}{\textcite[#1]{#2}}}
-\newcommand{\uskBibliography}{%
-  \printbibliography[title={DAFTAR PUSTAKA}, heading=bibintoc]}
+\newcommand{\uskBibliography}[2]{\uskBackChapter{#1}{#2}\printbibliography[heading=none]}
 
 \begin{document}
 \uskFrontMatter
 
-\uskCover
+\uskTitlePage{Contoh Judul Penelitian: Analisis Data \& Pemodelan 100\% Dummy}{}{}{}{Mahasiswa Contoh}{0000000000}{\uskLogoPlaceholder}
+\uskTitlePageFooter{Program Studi Contoh (DUMMY)\\Fakultas Contoh (DUMMY)\\2026}
 
 % section:sec-abstract
-\uskUnnumberedChapter{ABSTRAK}
+\uskFrontChapter{ABSTRAK}{ABSTRAK}
 
 % node:p-abs-1
 Ini adalah abstrak dummy untuk menguji alur JSON ke LaTeX ke PDF. \textit{Seluruh nilai format berasal dari template DUMMY}, bukan pedoman resmi.\par
 
-\uskTableOfContents
+\uskTableOfContents{DAFTAR ISI}{}
 
-\uskListOfFigures
+\uskListOfFigures{DAFTAR GAMBAR}{DAFTAR GAMBAR}
 
-\uskListOfTables
-
-\uskMainMatter
+\uskListOfTables{DAFTAR TABEL}{DAFTAR TABEL}
 
 % section:sec-ch1
+\uskMainMatter
+
 \uskChapter{Pendahuluan}\label{chap:sec-ch1}
 
 % node:h-1-1
@@ -233,13 +342,15 @@ Alur penelitian ditunjukkan pada \uskFigureRef{fig:fig-alur} dan ringkasan data 
 \uskFigure{assets/ASSET-001.png}{0.600}{Alur penelitian (gambar dummy)}{fig:fig-alur}
 
 % node:tab-data
-\begin{uskTable}{Ringkasan data dummy}{tab:tab-data}{3}
+\uskTableBegin{3}{Ringkasan data dummy}{tab:tab-data}
 \uskTableHeader{Variabel} & \uskTableHeader{Nilai} & \uskTableHeader{Satuan} \\
-\uskTableHeadRule
+\uskTableFirstHead
+\uskTableHeader{Variabel} & \uskTableHeader{Nilai} & \uskTableHeader{Satuan} \\
+\uskTableRepeatHead
 Suhu rata-rata & 27,5 & °C \\
 Kelembapan & 80 & \% \\
 \multicolumn{3}{l}{Catatan: baris gabungan (colspan)} \\
-\end{uskTable}
+\uskTableEnd{Ringkasan data dummy}{tab:tab-data}{}
 
 % node:h-2-2
 \uskSection{Model Matematis}\label{sec:h-2-2}
@@ -264,13 +375,13 @@ Persamaan tak bernomor:\par
 Paragraf setelah pemisah halaman, mengutip beberapa sumber sekaligus \uskCite{}{ref-lamport,ref-who}.\par
 
 \uskBackMatter
-
-\uskBibliography
-
-\uskAppendixStart
+\uskBibliography{DAFTAR PUSTAKA}{DAFTAR PUSTAKA}
 
 % section:sec-app1
-\uskChapter{Data Mentah}\label{chap:sec-app1}
+\uskAppendixStart
+\uskBackTocEntry{LAMPIRAN}
+
+\uskAppendix{Data Mentah}
 
 % node:p-app-1
 Lampiran dummy.\par

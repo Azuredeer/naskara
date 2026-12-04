@@ -9,7 +9,10 @@
     "faculty": "Fakultas Contoh (DUMMY)",
     "year": 2026,
     "supervisors": [
-      "Dosen Pembimbing Contoh"
+      {
+        "name": "Dosen Pembimbing Contoh",
+        "nip": null
+      }
     ]
   },
   "sections": [

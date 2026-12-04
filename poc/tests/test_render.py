@@ -70,7 +70,7 @@ def test_margins_measured_from_pdf(pdfs, key, left_cm, right_cm):
     with pdfplumber.open(pdfs[key].pdf_path) as pdf:
         i = _page_index([p.extract_text() or "" for p in pdf.pages], "Pendahuluan")
         page = pdf.pages[i]
-        body_chars = [c for c in page.chars if c["top"] < page.height * 0.8]  # abaikan footnote/nomor halaman
+        body_chars = [c for c in page.chars if 1.5 * PT_PER_CM < c["top"] < page.height * 0.8]  # abaikan penanda dummy, footnote, nomor halaman
         x0 = min(c["x0"] for c in body_chars)
         x1 = max(c["x1"] for c in body_chars)
         assert x0 == pytest.approx(left_cm * PT_PER_CM, abs=1.5)

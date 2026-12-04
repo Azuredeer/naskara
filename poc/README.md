@@ -28,6 +28,13 @@ python -m venv .venv
 # Bandingkan engine
 .venv/Scripts/python -m awpoc render --template ../fixtures/dummy/template-a.json --out build/a-xe.pdf --engine xelatex
 
+# Template draft FMIPA USK 2024 (Laporan TA empiris) dengan dokumen contoh DUMMY
+.venv/Scripts/python -m awpoc render --template ../template-library/fmipa-usk-2024/laporan-ta-empiris.json   --document ../fixtures/dummy/document-fmipa.json --references ../fixtures/dummy/references-fmipa.json --out build/fmipa.pdf
+
+# Bangun ulang template FMIPA / fixture-nya
+.venv/Scripts/python scripts/build_fmipa_template.py
+.venv/Scripts/python scripts/build_fmipa_fixture.py
+
 # Validasi saja
 .venv/Scripts/python -m awpoc validate --template ../fixtures/dummy/template-a.json
 
@@ -59,7 +66,9 @@ poc/
 ├── layout_packs/basic/
 │   ├── pack.json      # daftar rule yang dibutuhkan + support files
 │   ├── main.tex.j2    # config -> preamble LaTeX (satu-satunya tempat nilai format diterapkan)
-│   └── indonesian.lbx # string biblatex bahasa Indonesia (DEFAULT PACK)
-└── tests/             # 93 test; snapshots/ berisi golden .tex
+│   ├── indonesian.lbx # string biblatex bahasa Indonesia (DEFAULT PACK)
+│   └── indonesian-apa.lbx
+├── scripts/           # pembangun template FMIPA & fixture-nya
+└── tests/             # 112 test; snapshots/ berisi golden .tex
 ```
-Schema ada di `../packages/schemas/`, fixture di `../fixtures/dummy/`. Hasil dan batasan: `../docs/03-poc-report.md`.
+Schema ada di `../packages/schemas/`, fixture di `../fixtures/dummy/`. Hasil dan batasan: `../docs/03-poc-report.md` dan `../docs/05-template-fmipa-draft.md`.

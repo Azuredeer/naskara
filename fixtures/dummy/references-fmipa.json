@@ -1,0 +1,82 @@
+[
+  {
+    "id": "ref-pan",
+    "type": "article",
+    "title": "Recent advances in synthesis of micro/nano-structured materials",
+    "authors": [
+      {
+        "family": "Pan",
+        "given": "Y."
+      },
+      {
+        "family": "Yuan",
+        "given": "X."
+      },
+      {
+        "family": "Jiang",
+        "given": "L."
+      }
+    ],
+    "year": 2018,
+    "journal": "Chemical Engineering Journal",
+    "volume": "354",
+    "pages": "407-431"
+  },
+  {
+    "id": "ref-kim",
+    "type": "book",
+    "title": "Contoh buku tunggal",
+    "authors": [
+      {
+        "family": "Kim",
+        "given": "J."
+      }
+    ],
+    "year": 2002,
+    "publisher": "Penerbit Contoh"
+  },
+  {
+    "id": "ref-kimlee",
+    "type": "article",
+    "title": "Contoh artikel dua penulis",
+    "authors": [
+      {
+        "family": "Kim",
+        "given": "J."
+      },
+      {
+        "family": "Lee",
+        "given": "S."
+      }
+    ],
+    "year": 2002,
+    "journal": "Jurnal Contoh",
+    "volume": "1",
+    "issue": "2",
+    "pages": "10-20"
+  },
+  {
+    "id": "ref-miller",
+    "type": "article",
+    "title": "Contoh artikel tiga penulis atau lebih",
+    "authors": [
+      {
+        "family": "Miller",
+        "given": "A."
+      },
+      {
+        "family": "Brown",
+        "given": "B."
+      },
+      {
+        "family": "Clark",
+        "given": "C."
+      }
+    ],
+    "year": 2002,
+    "journal": "Jurnal Contoh",
+    "volume": "3",
+    "pages": "1-9",
+    "doi": "10.1234/contoh.2002.001"
+  }
+]

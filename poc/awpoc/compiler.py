@@ -64,6 +64,7 @@ def _env() -> dict[str, str]:
     return env
 
 
+RERUN_PATTERN = re.compile(r"Please rerun LaTeX|Rerun to get|Label\(s\) may have changed")
 _ERROR_LINE = re.compile(r"^(?:\./)?([\w.-]+):(\d+): (.*)$", re.MULTILINE)
 
 
@@ -142,6 +143,20 @@ def compile_pdf(
                     if name == "biber":
                         raise RenderError("BIBLIOGRAPHY_FAILED", "Daftar pustaka gagal diproses.", internal_log=log)
                     raise _map_error(workdir, log)
+
+            # Jalankan ulang (maks. 2x) jika LaTeX/biblatex meminta, seperti latexmk
+            for extra in range(2):
+                log_text = (workdir / "main.log").read_text(encoding="utf-8", errors="replace")
+                if not RERUN_PATTERN.search(log_text):
+                    break
+                remaining = total_timeout - (time.perf_counter() - started)
+                if remaining <= 0:
+                    raise RenderError("RENDER_TIMEOUT", "Waktu render habis. Coba sederhanakan dokumen atau hubungi admin.")
+                t0 = time.perf_counter()
+                code, output = _run(tex_cmd, workdir, min(step_timeout, remaining))
+                steps.append((f"tex-rerun-{extra + 1}", round(time.perf_counter() - t0, 2)))
+                if code != 0:
+                    raise _map_error(workdir, (workdir / "main.log").read_text(encoding="utf-8", errors="replace"))
 
             pdf = workdir / "main.pdf"
             pages = len(PdfReader(str(pdf)).pages)

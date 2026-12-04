@@ -1,0 +1,5263 @@
+{
+  "schema_version": "1.0.0",
+  "template_version_id": "FMIPA-USK-2024-TA-EMPIRIS@0.1.0",
+  "metadata": {
+    "title": "Analisis Data Contoh untuk Pengujian Template Laporan Tugas Akhir FMIPA",
+    "title_en": "Analysis of Sample Data for Testing the FMIPA Undergraduate Thesis Template",
+    "author": "Mahasiswa Contoh",
+    "student_id": "0000000000",
+    "birth_place_date": "Banda Aceh, 1 Januari 2004",
+    "degree": "Sarjana Sains",
+    "study_program": "Contoh (DUMMY)",
+    "department": "Contoh (DUMMY)",
+    "faculty": "Matematika dan Ilmu Pengetahuan Alam",
+    "university": "Universitas Syiah Kuala",
+    "city": "Banda Aceh",
+    "month": "Desember",
+    "year": 2026,
+    "supervisors": [
+      {
+        "name": "Dosen Pembimbing Satu (DUMMY)",
+        "nip": "000000000000000001"
+      },
+      {
+        "name": "Dosen Pembimbing Dua (DUMMY)",
+        "nip": "000000000000000002"
+      }
+    ],
+    "dean": {
+      "name": "Nama Dekan (DUMMY)",
+      "nip": "000000000000000003"
+    },
+    "program_coordinator": {
+      "name": "Nama Koordinator Prodi (DUMMY)",
+      "nip": "000000000000000004"
+    },
+    "passed_date": "Senin, 14 Desember 2026",
+    "approved_date": "Senin, 21 Desember 2026",
+    "signed_date": "21 Desember 2026",
+    "keywords_id": [
+      "template",
+      "tugas akhir",
+      "LaTeX",
+      "pengujian",
+      "dokumen terstruktur"
+    ],
+    "keywords_en": [
+      "template",
+      "undergraduate thesis",
+      "LaTeX",
+      "testing",
+      "structured document"
+    ]
+  },
+  "sections": [
+    {
+      "id": "sec-abstract_id",
+      "section_key": "abstract_id",
+      "title": null,
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dokumen ini adalah contoh fiktif laporan tugas akhir yang digunakan untuk menguji template Fakultas Matematika dan Ilmu Pengetahuan Alam. Pengujian mencakup halaman judul, halaman pengesahan, abstrak, daftar isi, penomoran bab, tabel, gambar, persamaan, sitasi, daftar kepustakaan, dan lampiran. Seluruh isi tidak memiliki makna ilmiah. Hasil pengujian menunjukkan bahwa format dapat diatur melalui konfigurasi tanpa mengubah kode generator."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-abstract_en",
+      "section_key": "abstract_en",
+      "title": null,
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-2"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "This document is a fictitious example of an undergraduate thesis used to test the template of the Faculty of Mathematics and Natural Sciences. The test covers the title page, approval page, abstract, table of contents, chapter numbering, tables, figures, equations, citations, references, and appendices. The content has no scientific meaning."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-foreword",
+      "section_key": "foreword",
+      "title": null,
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-3"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Puji syukur dipanjatkan ke hadirat Allah SWT sehingga contoh laporan ini dapat diselesaikan. Ucapan terima kasih disampaikan kepada pihak-pihak fiktif yang namanya tidak dicantumkan."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-4"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penelitian ini merupakan contoh fiktif yang disusun untuk menguji tata letak template tugas akhir. Kalimat-kalimat di dalamnya tidak memiliki makna ilmiah dan hanya berfungsi mengisi ruang halaman. Setiap paragraf diharapkan menunjukkan perataan kiri-kanan, indentasi baris pertama, dan jarak antarbaris sesuai konfigurasi template yang sedang diuji."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-5"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Banda Aceh, Desember 2026"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-chapter_1",
+      "section_key": "chapter_1",
+      "title": null,
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-6",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Latar Belakang"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-7"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penulisan tugas akhir memerlukan format yang konsisten "
+              },
+              {
+                "type": "citation",
+                "attrs": {
+                  "reference_ids": [
+                    "ref-pan"
+                  ],
+                  "locator": null,
+                  "mode": "parenthetical"
+                }
+              },
+              {
+                "type": "text",
+                "text": ". "
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-8"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penelitian ini merupakan contoh fiktif yang disusun untuk menguji tata letak template tugas akhir. Kalimat-kalimat di dalamnya tidak memiliki makna ilmiah dan hanya berfungsi mengisi ruang halaman. Setiap paragraf diharapkan menunjukkan perataan kiri-kanan, indentasi baris pertama, dan jarak antarbaris sesuai konfigurasi template yang sedang diuji."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-9"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penelitian ini merupakan contoh fiktif yang disusun untuk menguji tata letak template tugas akhir. Kalimat-kalimat di dalamnya tidak memiliki makna ilmiah dan hanya berfungsi mengisi ruang halaman. Setiap paragraf diharapkan menunjukkan perataan kiri-kanan, indentasi baris pertama, dan jarak antarbaris sesuai konfigurasi template yang sedang diuji."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-10",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Rumusan Masalah"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-11"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penelitian ini merupakan contoh fiktif yang disusun untuk menguji tata letak template tugas akhir. Kalimat-kalimat di dalamnya tidak memiliki makna ilmiah dan hanya berfungsi mengisi ruang halaman. Setiap paragraf diharapkan menunjukkan perataan kiri-kanan, indentasi baris pertama, dan jarak antarbaris sesuai konfigurasi template yang sedang diuji."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-12",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Tujuan Penelitian"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-13"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penelitian ini merupakan contoh fiktif yang disusun untuk menguji tata letak template tugas akhir. Kalimat-kalimat di dalamnya tidak memiliki makna ilmiah dan hanya berfungsi mengisi ruang halaman. Setiap paragraf diharapkan menunjukkan perataan kiri-kanan, indentasi baris pertama, dan jarak antarbaris sesuai konfigurasi template yang sedang diuji."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-14",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Manfaat Penelitian"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-15"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penelitian ini merupakan contoh fiktif yang disusun untuk menguji tata letak template tugas akhir. Kalimat-kalimat di dalamnya tidak memiliki makna ilmiah dan hanya berfungsi mengisi ruang halaman. Setiap paragraf diharapkan menunjukkan perataan kiri-kanan, indentasi baris pertama, dan jarak antarbaris sesuai konfigurasi template yang sedang diuji."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-chapter_2",
+      "section_key": "chapter_2",
+      "title": null,
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-teori",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Landasan Teori"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-16"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Menurut "
+              },
+              {
+                "type": "citation",
+                "attrs": {
+                  "reference_ids": [
+                    "ref-kim"
+                  ],
+                  "locator": null,
+                  "mode": "narrative"
+                }
+              },
+              {
+                "type": "text",
+                "text": ", tata letak dokumen memengaruhi keterbacaan. Hal serupa dilaporkan oleh beberapa peneliti "
+              },
+              {
+                "type": "citation",
+                "attrs": {
+                  "reference_ids": [
+                    "ref-kimlee"
+                  ],
+                  "locator": null,
+                  "mode": "parenthetical"
+                }
+              },
+              {
+                "type": "text",
+                "text": " dan "
+              },
+              {
+                "type": "citation",
+                "attrs": {
+                  "reference_ids": [
+                    "ref-miller"
+                  ],
+                  "locator": null,
+                  "mode": "parenthetical"
+                }
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-17",
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Model regresi sederhana"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-18"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Hubungan antara dua peubah dinyatakan pada "
+              },
+              {
+                "type": "cross_ref",
+                "attrs": {
+                  "target_id": "eq-reg"
+                }
+              },
+              {
+                "type": "text",
+                "text": ":"
+              }
+            ]
+          },
+          {
+            "type": "equation",
+            "attrs": {
+              "id": "eq-reg",
+              "latex_math": "y = \\beta_0 + \\beta_1 x + \\varepsilon",
+              "numbered": true
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-19"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "dengan y adalah peubah tak bebas dan x adalah peubah bebas. Rata-rata sampel dihitung dengan "
+              },
+              {
+                "type": "cross_ref",
+                "attrs": {
+                  "target_id": "eq-mean"
+                }
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          },
+          {
+            "type": "equation",
+            "attrs": {
+              "id": "eq-mean",
+              "latex_math": "\\bar{x} = \\frac{1}{n} \\sum_{i=1}^{n} x_i",
+              "numbered": true
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-20",
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penelitian terdahulu"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-21"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penelitian ini merupakan contoh fiktif yang disusun untuk menguji tata letak template tugas akhir. Kalimat-kalimat di dalamnya tidak memiliki makna ilmiah dan hanya berfungsi mengisi ruang halaman. Setiap paragraf diharapkan menunjukkan perataan kiri-kanan, indentasi baris pertama, dan jarak antarbaris sesuai konfigurasi template yang sedang diuji."
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "attrs": {
+              "id": "tab-terdahulu",
+              "caption": "Ringkasan penelitian terdahulu yang relevan dengan penelitian ini dan menjadi dasar perumusan hipotesis",
+              "note": "Sumber: diolah dari berbagai rujukan fiktif."
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": true,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-22"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "No."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": true,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-23"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Peneliti"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": true,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-24"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Metode"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": true,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-25"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Temuan"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-26"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "1"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-27"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Kim (2002)"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-28"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Survei"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-29"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Tata letak memengaruhi keterbacaan"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-30"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "2"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-31"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Kim dan Lee (2002)"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-32"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Eksperimen"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-33"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Spasi baris berpengaruh"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-34"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "3"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-35"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Miller dkk. (2002)"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-36"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Kajian pustaka"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-37"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Konsistensi format penting"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "figure",
+            "attrs": {
+              "id": "fig-kerangka",
+              "asset_id": "ASSET-001",
+              "caption": "Kerangka pemikiran penelitian",
+              "width_ratio": 0.7
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-chapter_3",
+      "section_key": "chapter_3",
+      "title": null,
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-38",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Tempat dan Waktu Penelitian"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-39"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penelitian ini merupakan contoh fiktif yang disusun untuk menguji tata letak template tugas akhir. Kalimat-kalimat di dalamnya tidak memiliki makna ilmiah dan hanya berfungsi mengisi ruang halaman. Setiap paragraf diharapkan menunjukkan perataan kiri-kanan, indentasi baris pertama, dan jarak antarbaris sesuai konfigurasi template yang sedang diuji."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-40",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Alat dan Bahan"
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "attrs": {
+              "id": "tab-alat",
+              "caption": "Alat dan bahan penelitian",
+              "note": null
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": true,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-41"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Nama"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": true,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-42"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Spesifikasi"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": true,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-43"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Jumlah"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-44"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Komputer"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-45"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Prosesor 8 inti"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-46"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "1 unit"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-47"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Perangkat lunak"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-48"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Python 3.11"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-49"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "1 lisensi"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-50",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Prosedur Penelitian"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-51"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Alur penelitian ditunjukkan pada "
+              },
+              {
+                "type": "cross_ref",
+                "attrs": {
+                  "target_id": "fig-alur"
+                }
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          },
+          {
+            "type": "figure",
+            "attrs": {
+              "id": "fig-alur",
+              "asset_id": "ASSET-001",
+              "caption": "Diagram alir prosedur penelitian",
+              "width_ratio": 0.7
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-chapter_4",
+      "section_key": "chapter_4",
+      "title": null,
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-52",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Hasil Pengamatan"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-53"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Data hasil pengamatan disajikan pada "
+              },
+              {
+                "type": "cross_ref",
+                "attrs": {
+                  "target_id": "tab-hasil"
+                }
+              },
+              {
+                "type": "text",
+                "text": ". Tabel ini sengaja dibuat panjang untuk menguji pengulangan judul kolom pada halaman lanjutan."
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "attrs": {
+              "id": "tab-hasil",
+              "caption": "Data hasil pengamatan sampel (dummy)",
+              "note": "Ket: data fiktif untuk pengujian tabel lintas halaman."
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": true,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-54"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "No."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": true,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-55"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Kode sampel"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": true,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-56"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Suhu (°C)"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": true,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-57"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Kelembapan (%)"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-58"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "1"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-59"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 01"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-60"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "20,37"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-61"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "77"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-62"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "2"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-63"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 02"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-64"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "20,74"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-65"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "84"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-66"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "3"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-67"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 03"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-68"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "21,11"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-69"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "71"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-70"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "4"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-71"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 04"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-72"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "21,48"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-73"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "78"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-74"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "5"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-75"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 05"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-76"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "21,85"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-77"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "85"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-78"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "6"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-79"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 06"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-80"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "22,22"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-81"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "72"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-82"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "7"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-83"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 07"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-84"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "22,59"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-85"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "79"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-86"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "8"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-87"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 08"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-88"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "22,96"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-89"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "86"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-90"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "9"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-91"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 09"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-92"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "23,33"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-93"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "73"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-94"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "10"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-95"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 10"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-96"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "23,70"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-97"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "80"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-98"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "11"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-99"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 11"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-100"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "24,07"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-101"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "87"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-102"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "12"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-103"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 12"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-104"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "24,44"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-105"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "74"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-106"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "13"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-107"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 13"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-108"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "24,81"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-109"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "81"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-110"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "14"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-111"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 14"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-112"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "25,18"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-113"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "88"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-114"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "15"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-115"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 15"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-116"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "25,55"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-117"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "75"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-118"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "16"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-119"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 16"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-120"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "25,92"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-121"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "82"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-122"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "17"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-123"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 17"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-124"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "26,29"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-125"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "89"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-126"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "18"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-127"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 18"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-128"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "26,66"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-129"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "76"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-130"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "19"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-131"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 19"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-132"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "27,03"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-133"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "83"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-134"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "20"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-135"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 20"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-136"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "27,40"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-137"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "70"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-138"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "21"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-139"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 21"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-140"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "27,77"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-141"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "77"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-142"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "22"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-143"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 22"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-144"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "28,14"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-145"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "84"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-146"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "23"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-147"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 23"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-148"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "28,51"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-149"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "71"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-150"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "24"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-151"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 24"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-152"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "28,88"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-153"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "78"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-154"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "25"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-155"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 25"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-156"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "29,25"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-157"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "85"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-158"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "26"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-159"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 26"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-160"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "29,62"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-161"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "72"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-162"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "27"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-163"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 27"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-164"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "29,99"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-165"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "79"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-166"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "28"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-167"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 28"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-168"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "30,36"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-169"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "86"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-170"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "29"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-171"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 29"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-172"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "30,73"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-173"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "73"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-174"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "30"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-175"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 30"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-176"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "31,10"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-177"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "80"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-178"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "31"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-179"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 31"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-180"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "31,47"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-181"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "87"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-182"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "32"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-183"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 32"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-184"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "31,84"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-185"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "74"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-186"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "33"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-187"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 33"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-188"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "32,21"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-189"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "81"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-190"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "34"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-191"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 34"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-192"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "32,58"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-193"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "88"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-194"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "35"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-195"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 35"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-196"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "32,95"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-197"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "75"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-198"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "36"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-199"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 36"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-200"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "33,32"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-201"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "82"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-202"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "37"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-203"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 37"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-204"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "33,69"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-205"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "89"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-206"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "38"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-207"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 38"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-208"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "34,06"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-209"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "76"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-210"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "39"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-211"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 39"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-212"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "34,43"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-213"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "83"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "table_row",
+                "content": [
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-214"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "40"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-215"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sampel 40"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-216"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "34,80"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table_cell",
+                    "attrs": {
+                      "header": false,
+                      "colspan": 1,
+                      "rowspan": 1
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "id": "c-217"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "70"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-218",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Pembahasan"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-219"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Sebaran data ditunjukkan pada "
+              },
+              {
+                "type": "cross_ref",
+                "attrs": {
+                  "target_id": "fig-sebaran"
+                }
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-220"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penelitian ini merupakan contoh fiktif yang disusun untuk menguji tata letak template tugas akhir. Kalimat-kalimat di dalamnya tidak memiliki makna ilmiah dan hanya berfungsi mengisi ruang halaman. Setiap paragraf diharapkan menunjukkan perataan kiri-kanan, indentasi baris pertama, dan jarak antarbaris sesuai konfigurasi template yang sedang diuji."
+              }
+            ]
+          },
+          {
+            "type": "figure",
+            "attrs": {
+              "id": "fig-sebaran",
+              "asset_id": "ASSET-001",
+              "caption": "Sebaran suhu terhadap kelembapan sampel (dimodifikasi dari Kim, 2002)",
+              "width_ratio": 0.7
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-221"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penelitian ini merupakan contoh fiktif yang disusun untuk menguji tata letak template tugas akhir. Kalimat-kalimat di dalamnya tidak memiliki makna ilmiah dan hanya berfungsi mengisi ruang halaman. Setiap paragraf diharapkan menunjukkan perataan kiri-kanan, indentasi baris pertama, dan jarak antarbaris sesuai konfigurasi template yang sedang diuji."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-chapter_5",
+      "section_key": "chapter_5",
+      "title": null,
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-222",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Kesimpulan"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-223"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penelitian ini merupakan contoh fiktif yang disusun untuk menguji tata letak template tugas akhir. Kalimat-kalimat di dalamnya tidak memiliki makna ilmiah dan hanya berfungsi mengisi ruang halaman. Setiap paragraf diharapkan menunjukkan perataan kiri-kanan, indentasi baris pertama, dan jarak antarbaris sesuai konfigurasi template yang sedang diuji."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "h-224",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Saran"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-225"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Penelitian ini merupakan contoh fiktif yang disusun untuk menguji tata letak template tugas akhir. Kalimat-kalimat di dalamnya tidak memiliki makna ilmiah dan hanya berfungsi mengisi ruang halaman. Setiap paragraf diharapkan menunjukkan perataan kiri-kanan, indentasi baris pertama, dan jarak antarbaris sesuai konfigurasi template yang sedang diuji."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-appendix",
+      "section_key": "appendix",
+      "title": "Data Mentah Pengamatan",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-226"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Isi lampiran pertama (dummy)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-appendix-2",
+      "section_key": "appendix",
+      "title": "Kode Program Analisis",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-227"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Isi lampiran kedua (dummy)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec-biodata",
+      "section_key": "biodata",
+      "title": null,
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-228"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Nama: Mahasiswa Contoh"
+              },
+              {
+                "type": "hard_break"
+              },
+              {
+                "type": "text",
+                "text": "Tempat, tanggal lahir: Banda Aceh, 1 Januari 2004"
+              },
+              {
+                "type": "hard_break"
+              },
+              {
+                "type": "text",
+                "text": "Alamat: Jalan Contoh No. 1, Banda Aceh"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "id": "p-229"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Riwayat pendidikan: SD Contoh (2016), SMP Contoh (2019), SMA Contoh (2022)."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

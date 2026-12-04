@@ -5,78 +5,248 @@
   "description": "Snapshot template version yang sudah diresolusi (ADR-005). Nilai tiap rule divalidasi lebih lanjut terhadap rule-registry.json oleh kode.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "template", "rules", "structure"],
+  "required": [
+    "schema_version",
+    "template",
+    "rules",
+    "structure"
+  ],
   "properties": {
-    "schema_version": { "const": "1.0.0" },
+    "schema_version": {
+      "const": "1.0.0"
+    },
     "template": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["code", "name", "document_type", "version", "status", "is_dummy", "layout_pack"],
+      "required": [
+        "code",
+        "name",
+        "document_type",
+        "version",
+        "status",
+        "is_dummy",
+        "layout_pack"
+      ],
       "properties": {
-        "code": { "type": "string", "pattern": "^[A-Z0-9-]{3,64}$" },
-        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
-        "university": { "type": ["string", "null"] },
-        "faculty": { "type": ["string", "null"] },
-        "study_program": { "type": ["string", "null"] },
-        "document_type": { "enum": ["undergraduate_thesis"] },
-        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
-        "status": { "enum": ["draft", "in_review", "published", "archived"] },
-        "is_dummy": { "type": "boolean" },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9-]{3,64}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "university": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "faculty": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "study_program": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "document_type": {
+          "enum": [
+            "undergraduate_thesis",
+            "undergraduate_thesis_proposal",
+            "masters_thesis"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "in_review",
+            "published",
+            "archived"
+          ]
+        },
+        "is_dummy": {
+          "type": "boolean"
+        },
         "layout_pack": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["name", "version"],
+          "required": [
+            "name",
+            "version"
+          ],
           "properties": {
-            "name": { "type": "string", "pattern": "^[a-z0-9_]{1,40}$" },
-            "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" }
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]{1,40}$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            }
+          }
+        },
+        "variant": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 60,
+          "description": "mis. empirical / literature_review"
+        },
+        "guideline": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "issued": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "scope": {
+              "enum": [
+                "university",
+                "faculty",
+                "study_program"
+              ]
+            }
           }
         }
       }
     },
     "rules": {
       "type": "object",
-      "propertyNames": { "pattern": "^[a-z_]+(\\.[a-z_]+)+$" },
-      "additionalProperties": { "$ref": "#/$defs/rule_value" }
+      "propertyNames": {
+        "pattern": "^[a-z_]+(\\.[a-z_]+)+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/rule_value"
+      }
     },
     "structure": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/structure_item" }
+      "items": {
+        "$ref": "#/$defs/structure_item"
+      }
     }
   },
   "$defs": {
     "length": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["amount", "unit"],
+      "required": [
+        "amount",
+        "unit"
+      ],
       "properties": {
-        "amount": { "type": "number" },
-        "unit": { "enum": ["cm", "mm", "pt"] }
+        "amount": {
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "cm",
+            "mm",
+            "pt"
+          ]
+        }
       }
     },
     "rule_value": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["value", "status"],
+      "required": [
+        "value",
+        "status"
+      ],
       "properties": {
         "value": {
           "oneOf": [
-            { "type": "null" },
-            { "type": "string" },
-            { "type": "number" },
-            { "type": "boolean" },
-            { "$ref": "#/$defs/length" }
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/length"
+            }
           ]
         },
-        "status": { "enum": ["unknown", "extracted", "verified", "approved", "deprecated", "dummy"] },
+        "status": {
+          "enum": [
+            "unknown",
+            "extracted",
+            "verified",
+            "approved",
+            "deprecated",
+            "dummy"
+          ]
+        },
         "source": {
-          "type": ["object", "null"],
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false,
           "properties": {
-            "guideline_rule_id": { "type": ["string", "null"] },
-            "page": { "type": ["integer", "null"], "minimum": 1 },
-            "quote": { "type": ["string", "null"] },
-            "inherited_from": { "type": ["string", "null"] }
+            "guideline_rule_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "page": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "quote": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "inherited_from": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "note": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 1000
+            }
           }
         }
       }
@@ -84,21 +254,178 @@
     "structure_item": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["key", "kind"],
+      "required": [
+        "key",
+        "kind"
+      ],
       "properties": {
-        "key": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" },
-        "kind": { "enum": ["generated", "editable"] },
-        "source": { "enum": ["cover", "toc", "list_of_figures", "list_of_tables", "bibliography"] },
-        "render_as": { "enum": ["unnumbered_chapter", "chapter", "appendix"] },
-        "title": { "type": ["string", "null"], "maxLength": 120 },
-        "required": { "type": "boolean", "default": false },
-        "repeatable": { "type": "boolean", "default": false },
-        "min": { "type": "integer", "minimum": 0 },
-        "max": { "type": ["integer", "null"], "minimum": 1 }
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "kind": {
+          "enum": [
+            "generated",
+            "editable"
+          ]
+        },
+        "source": {
+          "enum": [
+            "cover",
+            "title_page",
+            "approval_page",
+            "statement",
+            "toc",
+            "list_of_figures",
+            "list_of_tables",
+            "list_of_appendices",
+            "bibliography"
+          ]
+        },
+        "render_as": {
+          "enum": [
+            "unnumbered_chapter",
+            "chapter",
+            "appendix",
+            "abstract"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120
+        },
+        "title_locked": {
+          "type": "boolean",
+          "default": false,
+          "description": "Judul dari template, tidak dapat diubah mahasiswa"
+        },
+        "toc_title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120,
+          "description": "Teks entri daftar isi; null = tidak masuk daftar isi"
+        },
+        "hide_page_number": {
+          "type": "boolean",
+          "default": false,
+          "description": "Halaman dihitung tetapi nomornya tidak dicetak"
+        },
+        "min_items": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Daftar hanya dibuat jika jumlah item minimal sebanyak ini"
+        },
+        "required": {
+          "type": "boolean",
+          "default": false
+        },
+        "repeatable": {
+          "type": "boolean",
+          "default": false
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "default_headings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": "Kerangka subjudul awal yang dibuat editor untuk bab ini"
+        },
+        "requires_metadata": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.]+$"
+          },
+          "description": "Field metadata dokumen yang wajib ada untuk halaman ini"
+        },
+        "params": {
+          "type": "object",
+          "description": "Teks baku dari pedoman. Placeholder {field} diganti metadata (di-escape).",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "array",
+                "maxItems": 30,
+                "items": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              }
+            ]
+          }
+        },
+        "source_ref": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "page": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "quote": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
       },
       "allOf": [
-        { "if": { "properties": { "kind": { "const": "generated" } } }, "then": { "required": ["source"] } },
-        { "if": { "properties": { "kind": { "const": "editable" } } }, "then": { "required": ["render_as"] } }
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "generated"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "editable"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "render_as"
+            ]
+          }
+        }
       ]
     }
   }

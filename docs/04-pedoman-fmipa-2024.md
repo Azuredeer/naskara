@@ -205,6 +205,12 @@ Artinya, satu pedoman fakultas menghasilkan beberapa **template version** (jenis
 
 ---
 
+### 3.1 Keputusan sementara product owner (2026-12-04)
+
+Product owner menyetujui **semua usulan sementara** di tabel §3 (K1–K13) dan menetapkan pilot **Laporan TA (S1) penelitian empiris**. Keputusan ini dicatat di `source.note` tiap rule pada template draft. Status rule tetap `extracted`: keputusan product owner **bukan** verifikasi oleh pemilik pedoman. Verifikasi oleh koordinator TA prodi pilot tetap diperlukan sebelum publikasi.
+
+Prodi pilot belum ditentukan. Pedoman berlaku untuk seluruh FMIPA, jadi template draft berlaku untuk semua prodi FMIPA sampai ada aturan tambahan prodi (K13).
+
 ## 4. Analisis celah: apa yang belum didukung sistem PoC
 
 | Kebutuhan pedoman | Status PoC | Perubahan yang dibutuhkan |

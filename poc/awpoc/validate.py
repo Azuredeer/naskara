@@ -24,6 +24,7 @@ from .mathguard import MathError, check_math
 @dataclass
 class ValidationReport:
     errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)  # tidak memblokir render
 
     @property
     def ok(self) -> bool:
@@ -31,6 +32,9 @@ class ValidationReport:
 
     def add(self, msg: str) -> None:
         self.errors.append(msg)
+
+    def warn(self, msg: str) -> None:
+        self.warnings.append(msg)
 
 
 class ValidationFailed(ValueError):
@@ -90,7 +94,7 @@ def _check_rule_value(key: str, spec: dict, value: Any, reg: dict) -> str | None
         if not spec.get("min", float("-inf")) <= amount <= spec.get("max", float("inf")):
             return (f"nilai {value['amount']}{value['unit']} di luar rentang "
                     f"{spec.get('min')}–{spec.get('max')} {spec['range_unit']}")
-    elif t in ("number", "integer"):
+    elif t in ("number", "integer", "spasi"):
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             return "harus angka"
         if t == "integer" and not isinstance(value, int):
@@ -132,7 +136,12 @@ def validate_template(template: dict) -> ValidationReport:
     pack = layout_pack_manifest(template["template"]["layout_pack"]["name"])
     if pack["version"] != template["template"]["layout_pack"]["version"]:
         report.add("template: versi layout pack tidak cocok")
-    for key in pack["required_rules"]:
+    needed = list(pack["required_rules"])
+    sources = {s.get("source") for s in template["structure"]}
+    for source, keys in pack.get("conditional_rules", {}).items():
+        if source in sources:
+            needed += keys
+    for key in needed:
         rule = template["rules"].get(key)
         if rule is None or rule["value"] is None:
             report.add(f"template: rule '{key}' wajib diisi untuk layout pack '{pack['name']}' (nilai belum diketahui)")
@@ -187,7 +196,10 @@ def validate_document(
             report.add(f"document: section '{sec['id']}' ('{key}') tidak sesuai urutan structure template")
         last_index = max(last_index, idx)
         counts[key] = counts.get(key, 0) + 1
-        if item["render_as"] in ("chapter", "appendix") and not (sec.get("title") or "").strip():
+        if item.get("title_locked"):
+            if sec.get("title") and sec["title"] != item.get("title"):
+                report.warn(f"document: judul section '{sec['id']}' diabaikan; judul ditetapkan template: {item.get('title')}")
+        elif item["render_as"] in ("chapter", "appendix") and not (sec.get("title") or "").strip():
             report.add(f"document: section '{sec['id']}' wajib memiliki judul")
     for key, item in structure.items():
         if item["kind"] != "editable":
@@ -199,6 +211,17 @@ def validate_document(
             report.add(f"document: section '{key}' minimal {item['min']}")
         if item.get("max") is not None and n > item["max"]:
             report.add(f"document: section '{key}' maksimal {item['max']}")
+
+    # --- metadata wajib per halaman -------------------------------------------
+    present_keys = {s["section_key"] for s in document["sections"]}
+    for item in template["structure"]:
+        if item["kind"] == "editable" and item["key"] not in present_keys:
+            continue
+        for path in item.get("requires_metadata", []):
+            if not _has_meta(document["metadata"], path):
+                report.add(f"document: metadata '{path}' wajib diisi untuk halaman '{item['key']}'")
+
+    _check_content_rules(document, template, report)
 
     # --- ID unik & indeks target --------------------------------------------
     seen: set[str] = set()
@@ -248,6 +271,64 @@ def validate_document(
                 except MathError as exc:
                     report.add(f"document: persamaan '{node['attrs']['id']}': {exc}")
     return report
+
+
+def _has_meta(meta: dict, path: str) -> bool:
+    cur: Any = meta
+    for part in path.split("."):
+        if isinstance(cur, list) and part.isdigit():
+            cur = cur[int(part)] if int(part) < len(cur) else None
+        elif isinstance(cur, dict):
+            cur = cur.get(part)
+        else:
+            cur = None
+        if cur in (None, "", []):
+            return False
+    return True
+
+
+def _plain_text(nodes: list) -> str:
+    return " ".join(n["text"] for n in iter_nodes(nodes) if n["type"] == "text")
+
+
+def _rule(template: dict, key: str):
+    r = template["rules"].get(key)
+    return None if r is None else r["value"]
+
+
+def _check_content_rules(document: dict, template: dict, report: ValidationReport) -> None:
+    """Aturan isi dari pedoman yang bisa diperiksa otomatis."""
+    structure = {s["key"]: s for s in template["structure"]}
+    max_level = _rule(template, "heading.max_level")
+    eq_required = _rule(template, "equation.numbering_required")
+    max_words = _rule(template, "abstract.max_words")
+    kw_min, kw_max = _rule(template, "abstract.keywords_min"), _rule(template, "abstract.keywords_max")
+
+    for sec in document["sections"]:
+        item = structure.get(sec["section_key"])
+        if item is None:
+            continue
+        nodes = sec["content"]["content"]
+        for n in iter_nodes(nodes):
+            a = n.get("attrs") or {}
+            if n["type"] == "heading":
+                if max_level and a["level"] > max_level:
+                    report.add(f"document: judul '{a['id']}' tingkat {a['level']} melebihi batas template ({max_level})")
+                if _plain_text(n.get("content", [])).rstrip().endswith("."):
+                    report.warn(f"document: judul '{a['id']}' tidak boleh diakhiri titik")
+            elif n["type"] == "equation" and eq_required and not a.get("numbered", True):
+                report.add(f"document: persamaan '{a['id']}' wajib bernomor menurut template")
+            elif n["type"] in ("figure", "table") and a.get("caption", "").rstrip().endswith("."):
+                report.warn(f"document: keterangan '{a['id']}' tidak boleh diakhiri titik")
+        if item.get("render_as") == "abstract":
+            words = len(_plain_text(nodes).split())
+            if max_words and words > max_words:
+                report.warn(f"document: abstrak '{sec['id']}' {words} kata, melebihi batas {max_words}")
+            field_name = (item.get("params") or {}).get("keywords_field")
+            if field_name:
+                n_kw = len(document["metadata"].get(field_name) or [])
+                if (kw_min and n_kw < kw_min) or (kw_max and n_kw > kw_max):
+                    report.warn(f"document: jumlah kata kunci '{field_name}' {n_kw}, seharusnya {kw_min}–{kw_max}")
 
 
 def _iter_all_inline(blocks: list) -> Iterator[dict]:

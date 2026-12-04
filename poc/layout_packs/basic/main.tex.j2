@@ -1,13 +1,18 @@
 <#
-  Layout pack "basic" v0.1.0
+  Layout pack "basic" v0.2.0
   ---------------------------------------------------------------------------
   Menerjemahkan resolved template config (variabel `rule`) menjadi LaTeX.
   - Semua nilai yang diatur pedoman berasal dari `rule[...]`.
   - Variabel non-Tex otomatis di-escape oleh generator (finalize).
-  - Pilihan desain yang BELUM ada di rule registry (tebal judul, jarak
-    sebelum/sesudah judul, gaya garis tabel, desain sampul) adalah default
-    teknis layout pack, bukan aturan USK, dan ditandai "DEFAULT PACK".
+  - Satuan "spasi" = satu spasi tunggal ala Word = font_size x cal.single_line_em
+    (konstanta kalibrasi di pack.json, menunggu golden document — K11).
+  - Aturan "jarak X spasi" ditafsirkan sebagai jarak baseline-ke-baseline;
+    ruang tambahan = (X - spasi baris isi) x \uskSpasi (filter `spasi`, min 0).
+  - Pilihan desain yang belum ada di rule registry ditandai "DEFAULT PACK".
 #>
+<% set ls = rule["typography.line_spacing"] %>
+<% set fs = rule["typography.font_size"].amount %>
+<% set posmacro = {"bottom_center": "BottomCenter", "bottom_right": "BottomRight", "top_right": "TopRight"} %>
 % Dihasilkan otomatis oleh USK Academic Writer PoC — jangan diedit manual.
 % Template: << template_code >><% if is_dummy %> (DUMMY — bukan format resmi USK)<% endif %>
 
@@ -15,6 +20,11 @@
 <# ID PDF tetap (LuaTeX) agar PDF byte-identik antar render; pdf_id sudah berbentuk <HEX> #>
 \ifdefined\pdfvariable\pdfvariable trailerid {[<< pdf_id >> << pdf_id >>]}\fi
 \usepackage[fontsize=<< rule["typography.font_size"]|len >>]{scrextend}
+\usepackage{etoolbox}
+<% if is_dummy or is_unverified %>
+% Penanda di pojok kiri atas setiap halaman (di luar area teks, tidak menggeser tata letak)
+\AddToHook{shipout/foreground}{\put(28,-20){\makebox[0pt][l]{\fontsize{7}{8}\selectfont <% if is_dummy %>TEMPLATE DUMMY << template_code >> --- BUKAN FORMAT RESMI USK<% else %>DRAF << template_code >> --- ATURAN TEMPLATE BELUM DIVERIFIKASI, BUKAN UNTUK PENGUMPULAN<% endif %>}}}
+<% endif %>
 
 % --- Font & bahasa ----------------------------------------------------------
 \usepackage{fontspec}
@@ -24,7 +34,7 @@
   BoldFont=*-bold,
   ItalicFont=*-italic,
   BoldItalicFont=*-bolditalic]
-\usepackage{amsmath}
+\usepackage[<% if rule["equation.alignment"] == "left" %>fleqn<% endif %>]{amsmath}
 \usepackage{unicode-math}
 \setmathfont{<< font.math_file >>.otf}
 \usepackage[<< rule["document.language"] >>]{babel}
@@ -44,11 +54,20 @@
   bottom=<< rule["page.margin_bottom"]|len >>,
   left=<< rule["page.margin_left"]|len >>,
   right=<< rule["page.margin_right"]|len >>,
-  headheight=<< rule["typography.font_size"].amount * 1.25 >>pt]{geometry}
+  headheight=<< fs * 1.25 >>pt,
+  footskip=<< (rule["page.margin_bottom"]|cm - rule["pagination.footer_distance"]|cm)|round(3) >>cm]{geometry}
+
+% --- Spasi ------------------------------------------------------------------
+\usepackage{setspace}
+\newlength{\uskSpasi}\setlength{\uskSpasi}{<< (fs * cal.single_line_em)|round(3) >>pt}
+\newlength{\uskBaseSkip}\setlength{\uskBaseSkip}{\baselineskip}
+% \uskStretch{n}: faktor setspace agar jarak baris = n spasi
+\newcommand{\uskStretch}[1]{\fpeval{(#1)*\uskSpasi/\uskBaseSkip}}
+\newcommand{\uskSetSpasi}[1]{\setstretch{\uskStretch{#1}}}
+\uskSetSpasi{<< ls >>}
+\newenvironment{uskSpacing}[1]{\par\uskSetSpasi{#1}}{\par}
 
 % --- Paragraf ---------------------------------------------------------------
-\usepackage{setspace}
-\setstretch{<< rule["typography.line_spacing"] >>}
 \usepackage{ragged2e}
 \setlength{\parindent}{<< rule["paragraph.first_line_indent"]|len >>}
 \setlength{\parskip}{<< rule["paragraph.space_after"]|len >>}
@@ -62,11 +81,13 @@
 
 % --- Paket umum -------------------------------------------------------------
 \usepackage{graphicx}
-\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
 \usepackage{booktabs}
 \usepackage[normalem]{ulem}
 \usepackage{caption}
 \usepackage{titlesec}
+\usepackage{titletoc}
 \usepackage{fancyhdr}
 
 % --- Penomoran --------------------------------------------------------------
@@ -87,31 +108,32 @@
 \counterwithout{table}{chapter}
 \counterwithout{equation}{chapter}
 <% endif %>
+<% if rule["equation.alignment"] == "left" %>
+\setlength{\mathindent}{<< rule["equation.indent"]|len >>}
+<% endif %>
 
-% --- Judul bab & subbab (DEFAULT PACK: tebal, jarak) -------------------------
-\newcommand{\uskChapterFont}{\normalfont\bfseries\fontsize{<< rule["heading.chapter.font_size"]|len >>}{<< rule["heading.chapter.font_size"].amount * 1.2 >>pt}\selectfont<% if rule["heading.chapter.alignment"] == "center" %>\centering<% else %>\raggedright<% endif %>}
-\titleformat{\chapter}[display]{\uskChapterFont}{\uskChapterPrefix~\thechapter}{0.5em}{}
-\titleformat{name=\chapter,numberless}[block]{\uskChapterFont}{}{0pt}{}
-\titlespacing*{\chapter}{0pt}{0pt}{2em}
-\titleformat{\section}{\normalfont\bfseries\fontsize{<< rule["heading.section.font_size"]|len >>}{<< rule["heading.section.font_size"].amount * 1.2 >>pt}\selectfont}{\thesection}{1em}{}
-\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{1em}{}
-\titleformat{\subsubsection}{\normalfont\bfseries\itshape}{\thesubsubsection}{1em}{}
+% --- Judul bab & subbab -----------------------------------------------------
+<% set chs = rule["heading.chapter.font_size"].amount %>
+<% set ses = rule["heading.section.font_size"].amount %>
+\newcommand{\uskChapterFont}{\normalfont\bfseries\fontsize{<< chs >>pt}{<< (chs * cal.single_line_em * rule["spacing.chapter_number_to_title"])|round(2) >>pt}\selectfont<% if rule["heading.chapter.alignment"] == "center" %>\centering<% else %>\raggedright<% endif %>}
+\newcommand{\uskChapterCase}[1]{<% if rule["heading.chapter.uppercase"] %>\MakeUppercase{#1}<% else %>#1<% endif %>}
+\titleformat{\chapter}[display]{\uskChapterFont}{\uskChapterPrefix~\thechapter}{0pt}{\uskChapterCase}
+\titleformat{name=\chapter,numberless}[block]{\uskChapterFont}{}{0pt}{\uskChapterCase}
+\titlespacing*{\chapter}{0pt}{0pt}{<< (rule["spacing.chapter_title_after"] - ls)|spasi >>}
+\titleformat{\section}[hang]{\normalfont\bfseries\fontsize{<< ses >>pt}{<< (ses * cal.single_line_em * rule["spacing.heading_multiline"])|round(2) >>pt}\selectfont\raggedright}{\thesection}{1em}{<% if rule["heading.section.uppercase"] %>\MakeUppercase<% endif %>}
+\titlespacing*{\section}{0pt}{<< (rule["spacing.section_before"] - ls)|spasi >>}{<< (rule["spacing.section_after"] - ls)|spasi >>}
+\titleformat{\subsection}[hang]{\normalfont\bfseries\fontsize{<< fs >>pt}{<< (fs * cal.single_line_em * rule["spacing.heading_multiline"])|round(2) >>pt}\selectfont\raggedright}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{<< (rule["spacing.subsection_before"] - ls)|spasi >>}{<< (rule["spacing.subsection_after"] - ls)|spasi >>}
+\titleformat{\subsubsection}[hang]{\normalfont\bfseries\itshape\raggedright}{\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{<< (rule["spacing.subsection_before"] - ls)|spasi >>}{<< (rule["spacing.subsection_after"] - ls)|spasi >>}
 
 % --- Nomor halaman ----------------------------------------------------------
-\newcommand{\uskPageStyle}{%
-  \fancyhf{}%
-  \renewcommand{\headrulewidth}{0pt}%
-<% if rule["pagination.position"] == "bottom_center" %>
-  \fancyfoot[C]{\thepage}%
-<% elif rule["pagination.position"] == "bottom_right" %>
-  \fancyfoot[R]{\thepage}%
-<% else %>
-  \fancyhead[R]{\thepage}%
-<% endif %>
-}
-\fancypagestyle{plain}{\uskPageStyle}
-\pagestyle{fancy}\uskPageStyle
-
+\newcommand{\uskPosReset}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
+\newcommand{\uskPosBottomCenter}{\uskPosReset\fancyfoot[C]{\thepage}}
+\newcommand{\uskPosBottomRight}{\uskPosReset\fancyfoot[R]{\thepage}}
+\newcommand{\uskPosTopRight}{\uskPosReset\fancyhead[R]{\thepage}}
+\fancypagestyle{uskfront}{\uskPos<< posmacro[rule["pagination.front_matter_position"]] >>}
+\fancypagestyle{uskmain}{\uskPos<< posmacro[rule["pagination.main_matter_position"]] >>}
 \newcommand{\uskFrontMatter}{%
 <% if rule["pagination.front_matter_style"] == "roman_lower" %>
   \pagenumbering{roman}%
@@ -120,64 +142,138 @@
 <% else %>
   \pagenumbering{gobble}%
 <% endif %>
-}
-\newcommand{\uskMainMatter}{\clearpage\pagenumbering{<< rule["pagination.main_matter_style"] >>}}
+  \pagestyle{uskfront}\fancypagestyle{plain}{\uskPos<< posmacro[rule["pagination.front_matter_position"]] >>}}
+\newcommand{\uskMainMatter}{%
+  \clearpage\pagenumbering{<< rule["pagination.main_matter_style"] >>}%
+  \pagestyle{uskmain}\fancypagestyle{plain}{\uskPos<< posmacro[rule["pagination.main_matter_position"]] >>}}
 \newcommand{\uskBackMatter}{\clearpage}
-\newcommand{\uskAppendixStart}{%
-  \appendix
-  \renewcommand{\uskChapNum}{\Alph{chapter}}%
-  \renewcommand{\uskChapterPrefix}{<< rule["heading.appendix.label_prefix"] >>}%
-}
+\newcommand{\uskHidePageNumber}{\thispagestyle{empty}}
+
+% --- Daftar isi -------------------------------------------------------------
+\newcommand{\uskTocChapterGap}{\addvspace{<< (rule["spacing.toc_chapter_gap"] - rule["spacing.toc"])|spasi >>}}
+\newcommand{\uskTocFiller}{\titlerule*[0.6em]{.}\contentspage}
+\newcommand{\uskTocLabelChapter}{\gdef\uskTocPage{<% if rule["lists.toc_chapter_page_numbers"] %>\uskTocFiller<% endif %>}\uskChapterPrefix~\thecontentslabel\enspace}
+\newcommand{\uskTocLabelNone}{\gdef\uskTocPage{\uskTocFiller}}
+\newcommand{\uskListSep}{<% if rule["caption.label_separator"] == "period" %>.<% elif rule["caption.label_separator"] == "colon" %>:<% elif rule["caption.label_separator"] == "endash" %>~--<% endif %>}
+\makeatletter
+\def\toclevel@uskfront{0}
+\def\toclevel@uskappendix{0}
+\makeatother
+\contentsuse{uskfront}{toc}
+\contentsuse{uskappendix}{loa}
+\titlecontents{uskfront}[0pt]{}{}{}{\uskTocFiller}
+\titlecontents{chapter}[0pt]{\uskTocChapterGap}{\uskTocLabelChapter}{\uskTocLabelNone}{\uskTocPage}
+\titlecontents{section}[2.2em]{}{\contentslabel{2.2em}}{}{\uskTocFiller}
+\titlecontents{subsection}[5em]{}{\contentslabel{2.8em}}{}{\uskTocFiller}
+\titlecontents{subsubsection}[8.5em]{}{\contentslabel{3.5em}}{}{\uskTocFiller}
+\titlecontents{figure}[0pt]{}{<< rule["caption.figure.label"] >>~\thecontentslabel\uskListSep\ }{}{\uskTocFiller}
+\titlecontents{table}[0pt]{}{<< rule["caption.table.label"] >>~\thecontentslabel\uskListSep\ }{}{\uskTocFiller}
+\titlecontents{uskappendix}[0pt]{}{}{}{\uskTocFiller}
+\newcommand{\uskPageHeader}{<% if rule.get("lists.page_column_header") %>\hfill << rule["lists.page_column_header"] >>\par<% endif %>}
+\makeatletter
+\newcommand{\uskListBody}[1]{\begin{uskSpacing}{<< rule["spacing.toc"] >>}\uskPageHeader\@starttoc{#1}\end{uskSpacing}}
+\makeatother
 
 % --- Struktur ---------------------------------------------------------------
+% \uskFrontChapter{judul}{entri daftar isi}: bab tak bernomor di bagian pembuka
+\newcommand{\uskFrontChapter}[2]{\chapter*{#1}\ifblank{#2}{}{\addcontentsline{toc}{uskfront}{#2}}}
+% \uskBackChapter{judul}{entri daftar isi}: bab tak bernomor setelah isi
+\newcommand{\uskBackChapter}[2]{\chapter*{#1}\ifblank{#2}{}{\addcontentsline{toc}{chapter}{#2}}}
+\newcommand{\uskFrontTocEntry}[1]{\addcontentsline{toc}{uskfront}{#1}}
+\newcommand{\uskBackTocEntry}[1]{\addcontentsline{toc}{chapter}{#1}}
 \newcommand{\uskChapter}[1]{\chapter{#1}}
-\newcommand{\uskUnnumberedChapter}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}}
 \newcommand{\uskSection}{\section}
 \newcommand{\uskSubsection}{\subsection}
 \newcommand{\uskSubsubsection}{\subsubsection}
 \newcommand{\uskPageBreak}{\clearpage}
 \newcommand{\uskUnderline}{\uline}
-\newenvironment{uskQuote}{\begin{quote}}{\end{quote}}
+\newenvironment{uskQuote}{\begin{quote}\uskSetSpasi{<< rule["spacing.quote"] >>}}{\end{quote}}
 
-\newcommand{\uskTableOfContents}{%
-  \renewcommand{\contentsname}{<< rule["lists.toc_title"] >>}\tableofcontents}
-\newcommand{\uskListOfFigures}{%
-  \clearpage\renewcommand{\listfigurename}{<< rule["lists.lof_title"] >>}%
-  \addcontentsline{toc}{chapter}{\listfigurename}\listoffigures}
-\newcommand{\uskListOfTables}{%
-  \clearpage\renewcommand{\listtablename}{<< rule["lists.lot_title"] >>}%
-  \addcontentsline{toc}{chapter}{\listtablename}\listoftables}
+\newcommand{\uskTableOfContents}[2]{\uskFrontChapter{#1}{#2}\uskListBody{toc}}
+\newcommand{\uskListOfFigures}[2]{\uskFrontChapter{#1}{#2}\uskListBody{lof}}
+\newcommand{\uskListOfTables}[2]{\uskFrontChapter{#1}{#2}\uskListBody{lot}}
+\newcommand{\uskListOfAppendices}[2]{\uskFrontChapter{#1}{#2}\uskListBody{loa}}
 
-% --- Sampul (DEFAULT PACK — desain sampul resmi menunggu pedoman) ------------
-\newcommand{\uskCover}{%
-  \begin{titlepage}
-    \centering
-<% if is_dummy %>
-    {\small\textbf{TEMPLATE DUMMY << template_code >> --- BUKAN FORMAT RESMI USK}\par}
-    \vspace{2cm}
-<% endif %>
-    {\large\bfseries << meta.title >>\par}
-    \vspace{3cm}
-    {<< meta.author >>\par}
-<% if meta.student_id %>
-    {<< meta.student_id >>\par}
-<% endif %>
+% Abstrak: isi dengan spasi khusus + kata kunci
+\newenvironment{uskAbstract}{\begin{uskSpacing}{<< rule["spacing.abstract"] >>}}{\end{uskSpacing}}
+\newcommand{\uskKeywords}[2]{\par\noindent\textit{#1} #2\par}
+
+% Lampiran: "<prefix> <nomor>. <judul>" (DEFAULT PACK: tebal)
+\newcounter{uskappendix}
+\newcommand{\uskAppendixLabel}{<< rule["heading.appendix.label_prefix"] >>~<% if rule["heading.appendix.number_style"] == "alpha_upper" %>\Alph{uskappendix}<% else %>\arabic{uskappendix}<% endif %>}
+\newcommand{\uskAppendixStart}{\clearpage}
+\newcommand{\uskAppendix}[1]{%
+  \clearpage\refstepcounter{uskappendix}%
+  {\normalfont\bfseries<% if rule["heading.appendix.alignment"] == "center" %>\centering<% else %>\raggedright<% endif %>\uskAppendixLabel.\ #1\par}%
+  \addcontentsline{loa}{uskappendix}{\uskAppendixLabel.\ #1}%
+  \vspace{<< (rule["spacing.section_after"] - ls)|spasi >>}}
+
+% --- Halaman judul (tata letak DEFAULT PACK; ukuran dari rule cover.*) -------
+<% set cg = rule.get("cover.block_gap") or 2 %>
+\newcommand{\uskCoverFont}[1]{\fontsize{#1}{\fpeval{#1*<< cal.single_line_em >>}pt}\selectfont}
+\newcommand{\uskLogoPlaceholder}{\fbox{\parbox[c][3cm][c]{3cm}{\centering\small LOGO\\(aset belum ada)}}}
+\newcommand{\uskTitlePage}[7]{% judul, jenis, tujuan, oleh, nama, npm, logo
+  \clearpage\thispagestyle{empty}%
+  \begin{center}
+    \vspace*{<< ((rule.get("cover.title_top_space") or 1) - 1)|spasi >>}
+    {\uskCoverFont{<< (rule.get("cover.title_font_size") or {"amount": 18}).amount >>}\bfseries\MakeUppercase{#1}\par}
+    \vspace{<< (cg - 1)|spasi >>}
+    {\uskCoverFont{<< (rule.get("cover.doctype_font_size") or {"amount": 16}).amount >>}\bfseries\MakeUppercase{#2}\par}
+    \vspace{<< (cg - 1)|spasi >>}
+    {\uskCoverFont{<< (rule.get("cover.purpose_font_size") or {"amount": 12}).amount >>}#3\par}
+    \vspace{<< (cg - 1)|spasi >>}
+    {\uskCoverFont{<< (rule.get("cover.name_font_size") or {"amount": 14}).amount >>}#4\par}
+    \vspace{<< (cg - 1)|spasi >>}
+    {\uskCoverFont{<< (rule.get("cover.name_font_size") or {"amount": 14}).amount >>}\bfseries\uline{\MakeUppercase{#5}}\par #6\par}
     \vfill
-<% if meta.study_program %>
-    {<< meta.study_program >>\par}
-<% endif %>
-<% if meta.faculty %>
-    {<< meta.faculty >>\par}
-<% endif %>
-<% if meta.year %>
-    {<< meta.year >>\par}
-<% endif %>
-  \end{titlepage}}
+    #7
+    \vfill
+  \end{center}}
+\newcommand{\uskTitlePageFooter}[1]{%
+  \begin{center}{\uskCoverFont{<< (rule.get("cover.footer_font_size") or {"amount": 14}).amount >>}\bfseries\MakeUppercase{#1}\par}\end{center}\clearpage}
+
+% --- Halaman pengesahan & pernyataan (tata letak DEFAULT PACK) ---------------
+\newcommand{\uskFormPage}[1]{\clearpage\thispagestyle{empty}\begin{center}#1\end{center}}
+\newcommand{\uskApprovalHead}[4]{% heading, judul, judul EN, oleh
+  \uskFormPage{%
+    \vspace*{1\uskSpasi}
+    {\uskCoverFont{<< (rule.get("approval.heading_font_size") or {"amount": 16}).amount >>}\bfseries\MakeUppercase{#1}\par}
+    \vspace{2\uskSpasi}
+    {\uskCoverFont{<< (rule.get("approval.title_font_size") or {"amount": 16}).amount >>}\bfseries\MakeUppercase{#2}\par}
+    \ifblank{#3}{}{\vspace{1\uskSpasi}{\uskCoverFont{<< (rule.get("approval.title_font_size") or {"amount": 16}).amount >>}\bfseries\MakeUppercase{#3}\par}}
+    \vspace{2\uskSpasi}
+    {\uskCoverFont{<< (rule.get("approval.by_font_size") or {"amount": 14}).amount >>}#4\par}}
+  \vspace{1\uskSpasi}}
+\newenvironment{uskIdentity}{\par\uskSetSpasi{1}\noindent\hspace*{<< (rule.get("approval.identity_indent") or {"amount": 0, "unit": "cm"})|len >>}\begin{tabular}{@{}l@{\ :\ }l@{}}}{\end{tabular}\par}
+\newcommand{\uskIdentityRow}[2]{#1 & #2\\}
+\newcommand{\uskCenterLabel}[1]{\par\vspace{1\uskSpasi}{\centering #1\par}\vspace{0.5\uskSpasi}}
+\newcommand{\uskSignaturePair}[6]{% peran kiri, nama kiri, NIP kiri, peran kanan, nama kanan, NIP kanan
+  \par\noindent{\uskSetSpasi{1}%
+  \begin{tabular*}{\linewidth}{@{}>{\centering\arraybackslash}p{0.48\linewidth}@{\extracolsep{\fill}}>{\centering\arraybackslash}p{0.48\linewidth}@{}}
+    #1 & #4 \\[3\uskSpasi]
+    \uline{#2} & \uline{#5} \\
+    #3 & #6
+  \end{tabular*}\par}}
+\newcommand{\uskFormFooter}[1]{\vfill{\centering\uskSetSpasi{1}#1\par}\clearpage}
+\newcommand{\uskStatementHead}[1]{\uskFormPage{\vspace*{1\uskSpasi}{\uskCoverFont{<< (rule.get("approval.heading_font_size") or {"amount": 14}).amount >>}\bfseries\MakeUppercase{#1}\par}}\vspace{2\uskSpasi}}
+\newcommand{\uskSignatureBlock}[4]{% tempat-tanggal, label, nama, id
+  \par\vspace{2\uskSpasi}\hfill\begin{minipage}{0.45\linewidth}\uskSetSpasi{1}#1\\#2\\[3\uskSpasi]\uline{#3}\\#4\end{minipage}\par\clearpage}
 
 % --- Gambar & tabel ---------------------------------------------------------
-\captionsetup{labelsep=<< rule["caption.label_separator"] >>}
+\edef\uskCaptionStretch{\uskStretch{<< rule["spacing.caption_multiline"] >>}}
+\captionsetup{
+  labelsep=<< rule["caption.label_separator"] >>,
+  labelfont=<% if rule["caption.label_bold"] %>bf<% else %>{}<% endif %>,
+  singlelinecheck=<% if rule["caption.single_line_center"] %>true<% else %>false<% endif %>,
+  format=<% if rule["caption.multiline_hang"] %>hang<% else %>plain<% endif %>,
+  justification=raggedright,
+  font={stretch=\uskCaptionStretch}}
 \captionsetup[figure]{name={<< rule["caption.figure.label"] >>}, position=<< rule["caption.figure.position"] >>}
 \captionsetup[table]{name={<< rule["caption.table.label"] >>}, position=<< rule["caption.table.position"] >>}
+\setlength{\intextsep}{<< (rule["spacing.float_before"] - ls)|spasi >>}
+\setlength{\LTpre}{<< (rule["spacing.float_before"] - ls)|spasi >>}
+\setlength{\LTpost}{0pt}
+\setlength{\LTcapwidth}{\linewidth}
 
 \newcommand{\uskFigure}[4]{%
   \begin{figure}[htbp]
@@ -191,23 +287,30 @@
 <% endif %>
   \end{figure}}
 
+% Tabel (longtable, judul kolom berulang di halaman lanjutan):
+%   \uskTableBegin{kolom}{caption}{label} [judul kolom] \uskTableFirstHead [judul kolom] \uskTableRepeatHead
+%   [baris isi] \uskTableEnd{caption}{label}{catatan}
 \newcommand{\uskTableHeader}[1]{\textbf{#1}}
-\newcommand{\uskTableHeadRule}{\midrule}
-\NewDocumentEnvironment{uskTable}{m m m +b}{%
-  \begin{table}[htbp]
-    \centering
+\newlength{\uskColW}
+\newcolumntype{U}{>{\raggedright\arraybackslash}p{\uskColW}}
+\newcommand{\uskTableBegin}[3]{%
+  \par\begingroup\uskSetSpasi{<< rule["spacing.table_content"] >>}%
+  \setlength{\uskColW}{\dimexpr(\linewidth-#1\tabcolsep*2)/#1\relax}%
+  \begin{longtable}{*{#1}{U}}
 <% if rule["caption.table.position"] == "above" %>
-    \caption{#1}\label{#2}
+  \caption{#2}\label{#3}\\
 <% endif %>
-    \begin{tabularx}{\linewidth}{*{#3}{X}}
-      \toprule
-      #4
-      \bottomrule
-    \end{tabularx}
+  \toprule}
+\newcommand{\uskTableFirstHead}{\midrule\endfirsthead\toprule}
+\newcommand{\uskTableRepeatHead}{\midrule\endhead}
+\newcommand{\uskTableEnd}[3]{%
+  \bottomrule
 <% if rule["caption.table.position"] == "below" %>
-    \caption{#1}\label{#2}
+  \caption{#1}\label{#2}\\
 <% endif %>
-  \end{table}}{}
+  \end{longtable}\endgroup
+  \ifblank{#3}{}{{\fontsize{<< rule["table.note_font_size"].amount >>}{<< (rule["table.note_font_size"].amount * cal.single_line_em)|round(2) >>}\selectfont\noindent #3\par}}%
+  \vspace{<< (rule["spacing.float_after"] - ls)|spasi >>}\par}
 
 % --- Referensi silang --------------------------------------------------------
 \newcommand{\uskFigureRef}[1]{<< rule["caption.figure.label"] >>~\ref{#1}}
@@ -217,13 +320,23 @@
 
 <% if has_bibliography %>
 % --- Sitasi & daftar pustaka ------------------------------------------------
-<# String bahasa Indonesia untuk biblatex disediakan oleh indonesian.lbx (support file pack) #>
-\usepackage[backend=biber, style=<< rule["citation.style"] >>]{biblatex}
+\usepackage[backend=biber, style=<< rule["citation.style"] >>, autolang=none]{biblatex}
 \addbibresource{refs.bib}
+<% if rule["citation.language"] != rule["document.language"] %>
+% Istilah sitasi memakai bahasa lain dari bahasa dokumen (mis. "and", "et al." pada naskah berbahasa Indonesia)
+\DeclareLanguageMapping{<< rule["document.language"] >>}{<< rule["citation.language"] >><% if rule["citation.style"] == "apa" %>-apa<% endif %>}
+<% endif %>
+<% if rule["citation.parenthetical_conjunction"] == "and" %>
+\DeclareDelimFormat[parencite]{finalnamedelim}{\ifnum\value{liststop}>2 \finalandcomma\fi\addspace\bibstring{and}\space}
+<% elif rule["citation.parenthetical_conjunction"] == "&" %>
+\DeclareDelimFormat[parencite]{finalnamedelim}{\ifnum\value{liststop}>2 \finalandcomma\fi\addspace\&\space}
+<% endif %>
+\setlength{\bibhang}{<< rule["bibliography.hanging_indent"]|len >>}
+\setlength{\bibitemsep}{0pt}
+\AtBeginBibliography{\uskSetSpasi{<< rule["spacing.bibliography"] >>}}
 \newcommand{\uskCite}[2]{\ifblank{#1}{\parencite{#2}}{\parencite[#1]{#2}}}
 \newcommand{\uskCiteNarrative}[2]{\ifblank{#1}{\textcite{#2}}{\textcite[#1]{#2}}}
-\newcommand{\uskBibliography}{%
-  \printbibliography[title={<< rule["bibliography.title"] >>}, heading=bibintoc]}
+\newcommand{\uskBibliography}[2]{\uskBackChapter{#1}{#2}\printbibliography[heading=none]}
 <% endif %>
 
 \begin{document}

@@ -27,8 +27,23 @@ def test_deterministic(document, template_a, references, assets):
     assert a1 == a2
 
 
+def _config_strings(template):
+    """Semua string yang berasal dari konfigurasi template (rule + structure)."""
+    out = {r["value"] for r in template["rules"].values() if isinstance(r["value"], str)}
+    for item in template["structure"]:
+        out |= {item.get(k) for k in ("title", "toc_title") if item.get(k)}
+    return out
+
+
+def _normalize(tex, template):
+    from awpoc.escape import escape_tex
+    for value in sorted(_config_strings(template), key=len, reverse=True):
+        tex = tex.replace("{" + escape_tex(value) + "}", "{<CFG>}")
+    return tex
+
+
 def test_config_change_needs_no_code_change(document, template_a, template_b, references, assets):
-    """Bukti utama PoC: dua config berbeda -> body identik, preamble berbeda sesuai config.
+    """Bukti utama PoC: dua config berbeda -> body identik (selain string dari config), preamble berbeda.
 
     Generator dan layout pack tidak berubah di antara dua pemanggilan ini.
     """
@@ -40,18 +55,18 @@ def test_config_change_needs_no_code_change(document, template_a, template_b, re
 
     code_hash_after = hashlib.sha256(b"".join(p.read_bytes() for p in code_files)).hexdigest()
     assert code_hash_before == code_hash_after
-    # Body hanya boleh berbeda pada judul yang berasal dari structure template (juga konfigurasi).
-    body_diff = [(x, y) for x, y in zip(body(a).splitlines(), body(b).splitlines()) if x != y]
-    assert body_diff == [(r"\uskUnnumberedChapter{ABSTRAK}", r"\uskUnnumberedChapter{ABSTRACT}")]
+    assert body(a) != body(b)
+    assert _normalize(body(a), template_a) == _normalize(body(b), template_b)
     pa, pb = preamble(a), preamble(b)
     for expected_a, expected_b in [
         ("paperheight=29.7cm", "paperheight=27.94cm"),
         ("left=4cm", "left=2.5cm"),
-        ("\\setmainfont{texgyretermes}", "\\setmainfont{texgyrepagella}"),
-        ("\\setstretch{1.5}", "\\setstretch{1}"),
+        (r"\setmainfont{texgyretermes}", r"\setmainfont{texgyrepagella}"),
+        ("\\uskSetSpasi{1.5}\n", "\\uskSetSpasi{1}\n"),
         ("style=authoryear", "style=numeric"),
         ("name={Gambar}", "name={Figure}"),
-        ("\\renewcommand{\\thechapter}{\\Roman{chapter}}", "\\counterwithout{figure}{chapter}"),
+        (r"\renewcommand{\thechapter}{\Roman{chapter}}", r"\counterwithout{figure}{chapter}"),
+        (r"\fancypagestyle{uskmain}{\uskPosBottomCenter}", r"\fancypagestyle{uskmain}{\uskPosTopRight}"),
     ]:
         assert expected_a in pa and expected_a not in pb, expected_a
         assert expected_b in pb and expected_b not in pa, expected_b
