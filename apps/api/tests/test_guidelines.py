@@ -112,3 +112,19 @@ def test_issue_decision(client, w):
     assert r["status"] == "resolved" and r["decided_by"] == str(w.approver.id)
     [g] = client.get(f"{API}/guidelines").json()
     assert g["open_issues"] == 12
+
+
+def test_rule_registry_endpoint(client, w):
+    login(client, w.student)
+    reg = client.get("/api/v1/templates/rule-registry").json()
+    assert reg["registry_version"] == "0.2.0" and reg["rules"]["page.margin_left"]["type"] == "length"
+
+
+def test_people_lookup_staff_only(client, w):
+    ids = f"{w.approver.id},{w.admin.id}"
+    login(client, w.admin)
+    names = {p["display_name"] for p in client.get(f"{API}/people", params={"ids": ids}).json()}
+    assert names == {"approver", "admin"}
+    assert client.get(f"{API}/people", params={"ids": "bukan-uuid"}).status_code == 422
+    login(client, w.student)
+    assert client.get(f"{API}/people", params={"ids": ids}).status_code == 403

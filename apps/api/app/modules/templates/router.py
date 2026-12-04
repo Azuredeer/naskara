@@ -3,6 +3,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
+from uskcore.validate import registry
 
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
@@ -152,6 +153,12 @@ def archive(version_id: uuid.UUID, p: Principal = Depends(current_principal), db
     v, t = service.get_version(db, version_id)
     service.archive(db, v, t, p.user.id)
     return service.version_detail(db, v, t)
+
+
+@public.get("/rule-registry")
+def rule_registry(_: Principal = Depends(current_principal)) -> dict[str, Any]:
+    """Daftar parameter yang dapat diatur (bukan nilai USK); dipakai editor nilai di UI admin."""
+    return registry()
 
 
 # --- untuk semua pengguna login (mahasiswa memilih template di M4) ---

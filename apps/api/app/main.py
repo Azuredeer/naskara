@@ -6,6 +6,7 @@ from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.deps import check_origin
 from app.core.errors import install_error_handlers
+from app.modules.access.router import people_router
 from app.modules.access.router import router as admin_router
 from app.modules.auth.router import router as auth_router
 from app.modules.guidelines.router import router as guidelines_router
@@ -28,6 +29,7 @@ def create_app() -> FastAPI:
     v1.include_router(auth_router)
     v1.include_router(org_router)
     v1.include_router(admin_router)
+    v1.include_router(people_router)
     v1.include_router(guidelines_router)
     v1.include_router(templates_admin_router)
     v1.include_router(templates_router)

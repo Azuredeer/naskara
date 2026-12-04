@@ -77,3 +77,37 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Test cepat (tanpa TeX Live)
         run: pytest -m "not latex"
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: usk
+          POSTGRES_PASSWORD: usk
+          POSTGRES_DB: usk_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U usk" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      E2E_DATABASE_URL: postgresql+psycopg://usk:usk@localhost:5432/usk_e2e
+      E2E_PYTHON: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e packages/core -e "apps/api[dev]"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - working-directory: apps/web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run build
+          npm run e2e

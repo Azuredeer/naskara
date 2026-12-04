@@ -3,7 +3,7 @@
 Platform penulisan akademik berbasis web untuk mahasiswa Universitas Syiah Kuala.
 Mahasiswa menulis melalui editor visual; backend mengubah dokumen terstruktur menjadi LaTeX dan PDF sesuai pedoman resmi yang telah diverifikasi.
 
-> **Status:** M2 — Foundation (API, web, database, login).
+> **Status:** M3 — Template Management (pedoman, aturan bersumber, versi template, alur review & terbit, UI admin).
 > Aturan pedoman FMIPA USK 2024 sudah diekstrak tetapi **belum diverifikasi** pemilik pedoman. Tidak ada nilai format yang boleh dianggap resmi sampai berstatus `approved`.
 
 ## Menjalankan (development)
@@ -11,6 +11,7 @@ Mahasiswa menulis melalui editor visual; backend mengubah dokumen terstruktur me
 docker compose up -d --build
 docker compose run --rm api alembic upgrade head
 docker compose run --rm api python -m app.cli seed-org
+docker compose run --rm api python -m app.cli seed-fmipa
 docker compose run --rm -it api python -m app.cli create-superadmin --email admin@example.ac.id --name "Admin"
 ```
 Web: http://localhost:3000 · Dokumentasi API: http://localhost:8000/api/docs · Test API: `docker compose run --rm api pytest`

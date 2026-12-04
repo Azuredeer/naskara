@@ -28,3 +28,9 @@ class AuditLogOut(BaseModel):
     entity_id: uuid.UUID | None
     metadata: dict[str, Any] = Field(validation_alias="metadata_")
     created_at: datetime
+
+
+class PersonOut(BaseModel):
+    id: uuid.UUID
+    display_name: str
+    email: str

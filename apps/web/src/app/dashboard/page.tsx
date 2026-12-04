@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { LogoutButton } from "@/components/logout-button";
+import { AppHeader, HeaderShell } from "@/components/app-header";
 import { ROLE_LABELS } from "@/lib/api";
 import { requireMe } from "@/lib/session";
 
@@ -9,29 +9,16 @@ export const metadata: Metadata = { title: "Dashboard" };
 export default function DashboardPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3">
-          <span className="font-semibold text-accent">USK Academic Writer</span>
-          <Suspense fallback={<span className="h-8 w-40" />}>
-            <UserMenu />
-          </Suspense>
-        </div>
-      </header>
+      <HeaderShell>
+        <Suspense fallback={<span className="h-8 w-40" />}>
+          <AppHeader />
+        </Suspense>
+      </HeaderShell>
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
         <Suspense fallback={<p className="text-muted">Memuat…</p>}>
           <Overview />
         </Suspense>
       </main>
-    </div>
-  );
-}
-
-async function UserMenu() {
-  const { user } = await requireMe();
-  return (
-    <div className="flex items-center gap-3 text-sm">
-      <span className="text-muted">{user.display_name}</span>
-      <LogoutButton />
     </div>
   );
 }

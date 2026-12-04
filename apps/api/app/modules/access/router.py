@@ -5,12 +5,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
-from app.core.deps import Principal, client_ip, require_role
+from app.core.deps import Principal, client_ip, current_principal, require_role
 from app.core.enums import AppRole
-from app.core.errors import AppError, NotFound
+from app.core.errors import AppError, Forbidden, NotFound
 from app.modules.access import service
 from app.modules.access.models import RoleAssignment
-from app.modules.access.schemas import AdminUserOut, AuditLogOut, GrantRoleIn
+from app.modules.access.schemas import AdminUserOut, AuditLogOut, GrantRoleIn, PersonOut
 from app.modules.audit.models import AuditLog
 from app.modules.audit.service import record
 from app.modules.auth.models import User
@@ -71,3 +71,23 @@ def audit_logs(entity_type: str | None = None, entity_id: uuid.UUID | None = Non
     if entity_id:
         stmt = stmt.where(AuditLog.entity_id == entity_id)
     return list(db.scalars(stmt))
+
+
+people_router = APIRouter(prefix="/admin", tags=["admin"])
+STAFF_ROLES = {AppRole.template_admin, AppRole.template_approver, AppRole.super_admin}
+
+
+@people_router.get("/people", response_model=list[PersonOut])
+def people(ids: str = Query(max_length=4000), p: Principal = Depends(current_principal),
+           db: Session = Depends(get_db)) -> list[PersonOut]:
+    """Nama pengguna untuk ditampilkan di jejak verifikasi/review (khusus staf template)."""
+    if not any(r.role in STAFF_ROLES for r in service.active_roles(db, p.user.id)):
+        raise Forbidden("Hanya staf template yang dapat melihat data ini.")
+    try:
+        wanted = {uuid.UUID(x) for x in ids.split(",") if x.strip()}
+    except ValueError as e:
+        raise AppError("Parameter ids tidak valid.", code="invalid_ids", status_code=422) from e
+    if not wanted:
+        return []
+    return [PersonOut(id=u.id, display_name=u.display_name, email=u.email)
+            for u in db.scalars(select(User).where(User.id.in_(list(wanted)[:200])))]
