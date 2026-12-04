@@ -163,7 +163,8 @@ def validate_complete(document: dict, template: dict, *, asset_ids: set[str],
             continue
         for path in item.get("requires_metadata", []):
             if not has_meta(document["metadata"], path):
-                report.add(f"metadata '{path}' wajib diisi untuk halaman '{item.get('title') or item['key']}'")
+                page = item.get("title") or item.get("toc_title") or item["key"]
+                report.add(f"metadata '{path}' wajib diisi untuk halaman '{page}'")
 
     targets: set[str] = set()
     for sec in document["sections"]:

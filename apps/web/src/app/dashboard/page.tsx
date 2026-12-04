@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppHeader, HeaderShell } from "@/components/app-header";
+import { DocumentList } from "@/components/documents/document-list";
 import { ROLE_LABELS } from "@/lib/api";
 import { requireMe } from "@/lib/session";
 
@@ -41,13 +42,7 @@ async function Overview() {
         ))}
       </div>
 
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold">Dokumen saya</h2>
-        <div className="mt-3 rounded-lg border border-dashed border-border bg-surface px-6 py-10 text-center text-muted">
-          Belum ada dokumen. Pembuatan dokumen dari template prodi tersedia setelah modul template (M3) dan
-          editor (M4) selesai.
-        </div>
-      </section>
+      <DocumentList />
     </>
   );
 }

@@ -26,3 +26,34 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+/* --- Editor dokumen ------------------------------------------------------------------------- */
+.doc-editor {
+  min-height: 60vh;
+  padding: 2rem 2.5rem;
+  outline: none;
+  font-family: "Times New Roman", "TeX Gyre Termes", serif;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+.doc-editor p { margin: 0 0 0.6em; text-indent: 1.25cm; text-align: justify; }
+.doc-editor li p, .doc-editor td p, .doc-editor th p, .doc-editor blockquote p { text-indent: 0; }
+.doc-editor h1 { font-size: 1.1rem; font-weight: 700; text-transform: uppercase; margin: 1.2em 0 0.5em; }
+.doc-editor h2 { font-size: 1.05rem; font-weight: 700; margin: 1em 0 0.4em; }
+.doc-editor h3 { font-size: 1rem; font-weight: 700; font-style: italic; margin: 0.9em 0 0.4em; }
+.doc-editor h1:empty::before, .doc-editor h2:empty::before { content: "Judul…"; color: var(--muted); font-weight: 400; }
+.doc-editor ul { list-style: disc; padding-left: 1.6em; }
+.doc-editor ol { list-style: decimal; padding-left: 1.6em; }
+.doc-editor blockquote { margin: 0.8em 0 0.8em 1.25cm; padding-left: 0.8em; border-left: 3px solid var(--border); }
+.doc-editor table { table-layout: fixed; border-collapse: collapse; width: 100%; margin: 0.4em 0 1em; font-size: 0.95rem; }
+.doc-editor td, .doc-editor th { border: 1px solid #b9b9b2; padding: 0.25em 0.5em; vertical-align: top; }
+.doc-editor th { background: #f1f1ec; font-weight: 700; }
+.doc-editor .selectedCell { background: rgba(31, 78, 121, 0.08); }
+.doc-editor .table-caption { display: block; width: 100%; white-space: normal; margin-top: 1em; text-align: center; font-size: 0.95rem; color: var(--foreground); user-select: none; }
+.doc-editor .table-caption-missing { color: var(--danger); font-style: italic; }
+.doc-editor .page-break { margin: 1.2em 0; border-top: 2px dashed var(--border); color: var(--muted); font-family: var(--font-sans); font-size: 0.75rem; text-align: center; user-select: none; }
+.doc-editor .readonly-node { margin: 0.8em 0; padding: 0.4em 0.8em; background: #f4f3ee; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 0.85rem; color: var(--muted); }
+.doc-editor .readonly-chip { padding: 0 0.3em; background: #eef2f7; border-radius: 3px; font-family: var(--font-sans); font-size: 0.8em; color: var(--accent); }
+.doc-editor .figure-node { margin: 1em 0; text-align: center; font-family: var(--font-sans); }
+.doc-editor .figure-node img { display: inline-block; max-width: 100%; }
+.doc-editor .figure-node.is-selected img, .doc-editor .ProseMirror-selectednode { outline: 2px solid var(--accent); }

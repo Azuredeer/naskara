@@ -1,0 +1,76 @@
+import type { SchemaDoc } from "./editor/convert";
+import type { StructureItem } from "./types";
+
+export type Person = { name: string; nip?: string | null };
+
+export type Metadata = {
+  title: string;
+  author: string;
+  title_en?: string | null;
+  student_id?: string | null;
+  birth_place_date?: string | null;
+  degree?: string | null;
+  study_program?: string | null;
+  department?: string | null;
+  faculty?: string | null;
+  university?: string | null;
+  city?: string | null;
+  month?: string | null;
+  year?: number | null;
+  supervisors?: Person[];
+  dean?: Person | null;
+  program_coordinator?: Person | null;
+  passed_date?: string | null;
+  approved_date?: string | null;
+  signed_date?: string | null;
+  keywords_id?: string[];
+  keywords_en?: string[];
+};
+
+export type Section = { id: string; section_key: string; title?: string | null; content: SchemaDoc };
+
+export type DocContent = { schema_version: string; template_version_id: string; metadata: Metadata; sections: Section[] };
+
+export type DocumentSummary = {
+  id: string;
+  title: string;
+  status: "active" | "archived";
+  template_version_id: string;
+  template_code: string;
+  template_name: string;
+  template_version: string;
+  head_version: number;
+  created_at: string;
+  updated_at: string;
+  last_saved_at: string | null;
+};
+
+export type DocumentOut = DocumentSummary & { schema_version: string; content: DocContent };
+
+export type TemplateSnapshot = {
+  template: { code: string; name: string; version: string; is_dummy: boolean };
+  rules: Record<string, { value: unknown; status: string }>;
+  structure: StructureItem[];
+};
+
+export type Revision = {
+  id: string;
+  revision_no: number;
+  head_version: number;
+  reason: "render" | "periodic" | "manual" | "migration" | "restore";
+  content_sha256: string;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type Asset = {
+  id: string;
+  width_px: number;
+  height_px: number;
+  dpi: number | null;
+  mime_type: string;
+  size_bytes: number;
+  original_filename: string | null;
+  created_at: string;
+  in_use: boolean;
+};

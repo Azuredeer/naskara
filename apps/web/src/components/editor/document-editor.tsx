@@ -1,0 +1,311 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { api } from "@/lib/api";
+import type { DocContent, DocumentOut, Metadata, Section, TemplateSnapshot } from "@/lib/doc-types";
+import { newId, type SchemaDoc } from "@/lib/editor/convert";
+import { localDraft, type LocalDraft } from "@/lib/editor/local-draft";
+import { useAutosave, type SaveStatus } from "@/lib/editor/use-autosave";
+import { formatDate } from "@/lib/format";
+import type { StructureItem } from "@/lib/types";
+import { errorMessage } from "@/lib/use-api";
+import { Badge, Button, ErrorBox, inputClass, Loading, Notice } from "../ui";
+import { DocumentIdContext } from "./document-context";
+import { MetadataDialog } from "./metadata-dialog";
+import { ConflictDialog, RevisionsPanel, ValidationPanel } from "./panels";
+import { SectionEditor } from "./section-editor";
+
+type Loaded = { doc: DocumentOut; template: TemplateSnapshot; draft: LocalDraft | undefined };
+
+export function DocumentEditor() {
+  const { id } = useParams<{ id: string }>();
+  const [loaded, setLoaded] = useState<Loaded>();
+  const [error, setError] = useState<string>();
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    Promise.all([api<DocumentOut>(`/documents/${id}`), api<TemplateSnapshot>(`/documents/${id}/template`), localDraft.get(id)])
+      .then(([doc, template, draft]) => {
+        if (!alive) return;
+        setError(undefined);
+        setLoaded({ doc, template, draft });
+      })
+      .catch((e) => alive && setError(errorMessage(e)));
+    return () => {
+      alive = false;
+    };
+  }, [id, attempt]);
+
+  if (error) {
+    return (
+      <div className="space-y-3 p-10">
+        <ErrorBox>{error}</ErrorBox>
+        <Button onClick={() => setAttempt((a) => a + 1)}>Coba lagi</Button>
+      </div>
+    );
+  }
+  if (!loaded) return <Loading label="Membuka dokumen…" />;
+  return (
+    <DocumentIdContext value={id}>
+      <Workspace key={id} {...loaded} />
+    </DocumentIdContext>
+  );
+}
+
+function statusLabel(s: SaveStatus): { text: string; tone: "gray" | "green" | "amber" | "red" } {
+  switch (s.kind) {
+    case "saved":
+      return { text: s.at ? `Tersimpan ${formatDate(s.at, true)}` : "Tersimpan", tone: "green" };
+    case "dirty":
+      return { text: "Belum disimpan…", tone: "gray" };
+    case "saving":
+      return { text: "Menyimpan…", tone: "gray" };
+    case "retrying":
+      return { text: `Gagal menyimpan, mencoba lagi (${s.attempt})`, tone: "amber" };
+    case "blocked":
+      return { text: s.message, tone: "amber" };
+    case "invalid":
+      return { text: "Ditolak server", tone: "red" };
+    case "conflict":
+      return { text: "Konflik versi", tone: "red" };
+  }
+}
+
+function sameJson(a: unknown, b: unknown) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+function Workspace({ doc, template, draft }: Loaded) {
+  const [content, setContent] = useState<DocContent>(doc.content);
+  const contentRef = useRef(content);
+  const [activeId, setActiveId] = useState<string | undefined>(doc.content.sections[0]?.id);
+  const [epoch, setEpoch] = useState(0); // naikkan untuk me-mount ulang editor setelah konten diganti dari luar
+  const [panel, setPanel] = useState<"none" | "revisions" | "validation">("none");
+  const [metaOpen, setMetaOpen] = useState(false);
+  const [pendingDraft, setPendingDraft] = useState(draft && !sameJson(draft.content, doc.content) ? draft : undefined);
+  const autosave = useAutosave(doc.id, doc.head_version, doc.last_saved_at);
+  const { schedule, reset, flush, headVersion, status } = autosave;
+
+  const structure = template.structure;
+  const order = useMemo(() => new Map(structure.map((s, i) => [s.key, i])), [structure]);
+  const maxHeading = Number(template.rules["heading.max_level"]?.value ?? 3) || 3;
+  const requiredMeta = useMemo(() => {
+    const present = new Set(content.sections.map((s) => s.section_key));
+    return new Set(structure.filter((s) => s.kind === "generated" || present.has(s.key)).flatMap((s) => (s.requires_metadata as string[] | undefined) ?? []));
+  }, [structure, content.sections]);
+
+  const update = useCallback(
+    (fn: (c: DocContent) => DocContent) => {
+      const next = fn(contentRef.current);
+      contentRef.current = next;
+      setContent(next);
+      schedule(next);
+    },
+    [schedule],
+  );
+
+  const replaceAll = useCallback((next: DocContent) => {
+    contentRef.current = next;
+    setContent(next);
+    setActiveId((cur) => (next.sections.some((s) => s.id === cur) ? cur : next.sections[0]?.id));
+    setEpoch((e) => e + 1);
+  }, []);
+
+  const active = content.sections.find((s) => s.id === activeId);
+  const activeItem = active ? structure.find((s) => s.key === active.section_key) : undefined;
+
+  const onSectionChange = useCallback(
+    (sectionId: string, doc: SchemaDoc) =>
+      update((c) => ({ ...c, sections: c.sections.map((s) => (s.id === sectionId ? { ...s, content: doc } : s)) })),
+    [update],
+  );
+
+  function addSection(item: StructureItem) {
+    const section: Section = {
+      id: newId("s"),
+      section_key: item.key,
+      title: item.title_locked ? (item.title ?? null) : item.render_as === "appendix" ? "" : (item.title ?? null),
+      content: { type: "doc", content: [{ type: "paragraph", attrs: { id: newId("p") } }] },
+    };
+    update((c) => {
+      const idx = order.get(item.key) ?? 0;
+      let pos = c.sections.length;
+      for (let i = 0; i < c.sections.length; i++) {
+        if ((order.get(c.sections[i].section_key) ?? 0) > idx) {
+          pos = i;
+          break;
+        }
+      }
+      return { ...c, sections: [...c.sections.slice(0, pos), section, ...c.sections.slice(pos)] };
+    });
+    setActiveId(section.id);
+  }
+
+  function removeSection(s: Section) {
+    if (!confirm(`Hapus bagian "${s.title || s.section_key}" beserta isinya? Isi lama masih ada di riwayat revisi.`)) return;
+    update((c) => ({ ...c, sections: c.sections.filter((x) => x.id !== s.id) }));
+    if (activeId === s.id) setActiveId(content.sections.find((x) => x.id !== s.id)?.id);
+  }
+
+  const st = statusLabel(status);
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex flex-wrap items-center gap-3 border-b border-border bg-surface px-5 py-2">
+        <Link href="/dashboard" className="text-sm text-muted hover:text-foreground">← Dokumen</Link>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-medium">{content.metadata.title}</p>
+          <p className="truncate text-xs text-muted">
+            {doc.template_name} · v{doc.template_version}
+            {template.template.is_dummy && " · DUMMY"}
+          </p>
+        </div>
+        <span role="status" aria-live="polite"><Badge tone={st.tone}>{st.text}</Badge></span>
+        <Button size="sm" onClick={() => setMetaOpen(true)}>Data dokumen</Button>
+        <Button size="sm" variant={panel === "validation" ? "primary" : "secondary"} onClick={() => setPanel(panel === "validation" ? "none" : "validation")}>Kelengkapan</Button>
+        <Button size="sm" variant={panel === "revisions" ? "primary" : "secondary"} onClick={() => setPanel(panel === "revisions" ? "none" : "revisions")}>Riwayat</Button>
+      </div>
+
+      {pendingDraft && (
+        <div className="border-b border-amber-200 bg-amber-50 px-5 py-2 text-sm text-amber-900">
+          Ada perubahan yang belum tersimpan di perangkat ini ({formatDate(pendingDraft.savedAt, true)}).{" "}
+          <button
+            type="button"
+            className="font-medium underline"
+            onClick={() => {
+              replaceAll(pendingDraft.content);
+              schedule(pendingDraft.content);
+              setPendingDraft(undefined);
+            }}
+          >
+            Pulihkan
+          </button>{" "}
+          ·{" "}
+          <button type="button" className="underline" onClick={() => { void localDraft.remove(doc.id); setPendingDraft(undefined); }}>Buang</button>
+        </div>
+      )}
+      {status.kind === "invalid" && (
+        <div className="border-b border-danger/30 bg-danger/5 px-5 py-2 text-sm text-danger">
+          Perubahan terakhir ditolak server: {status.details.slice(0, 3).join("; ")}
+        </div>
+      )}
+
+      <div className="flex min-h-0 flex-1">
+        <nav aria-label="Bagian dokumen" className="w-64 shrink-0 overflow-y-auto border-r border-border bg-surface px-2 py-3 text-sm">
+          {structure.map((item) => {
+            const label = item.title ?? (item.toc_title as string | undefined) ?? item.key;
+            if (item.kind === "generated") {
+              return <p key={item.key} className="px-2 py-1 text-xs text-muted" title="Dibuat otomatis saat PDF dirender">{label} · otomatis</p>;
+            }
+            const secs = content.sections.filter((s) => s.section_key === item.key);
+            const max = (item.max as number | null | undefined) ?? (item.repeatable ? null : 1);
+            const min = Math.max((item.min as number | undefined) ?? 0, item.required ? 1 : 0);
+            const canAdd = max === null || secs.length < max;
+            return (
+              <div key={item.key} className="py-0.5">
+                {secs.map((s, i) => (
+                  <div key={s.id} className="group flex items-center">
+                    <button
+                      type="button"
+                      onClick={() => setActiveId(s.id)}
+                      aria-current={s.id === activeId ? "true" : undefined}
+                      className={`flex-1 truncate rounded px-2 py-1 text-left ${s.id === activeId ? "bg-accent/10 font-medium text-accent" : "hover:bg-background"}`}
+                    >
+                      {item.title_locked ? label : s.title || `${label} ${secs.length > 1 ? i + 1 : ""}`.trim() || "(tanpa judul)"}
+                    </button>
+                    {secs.length > min && (
+                      <button type="button" aria-label={`Hapus ${s.title || label}`} className="invisible px-1 text-muted hover:text-danger group-hover:visible" onClick={() => removeSection(s)}>✕</button>
+                    )}
+                  </div>
+                ))}
+                {canAdd && (secs.length === 0 || item.repeatable) && (
+                  <button type="button" className="w-full rounded px-2 py-1 text-left text-xs text-accent hover:bg-background" onClick={() => addSection(item)}>
+                    + {secs.length ? "Tambah" : ""} {label}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+
+        <main className="min-w-0 flex-1 overflow-y-auto bg-background px-6 py-6">
+          {active && activeItem ? (
+            <div className="mx-auto max-w-4xl space-y-3">
+              {activeItem.title_locked ? (
+                <h1 className="text-xl font-semibold">{activeItem.title}</h1>
+              ) : (
+                <input
+                  aria-label="Judul bagian"
+                  className={`${inputClass} text-lg font-semibold`}
+                  placeholder={activeItem.render_as === "appendix" ? "Judul lampiran" : "Judul bagian"}
+                  value={active.title ?? ""}
+                  onChange={(e) => update((c) => ({ ...c, sections: c.sections.map((s) => (s.id === active.id ? { ...s, title: e.target.value } : s)) }))}
+                />
+              )}
+              {activeItem.render_as === "abstract" && (
+                <Notice>Kata kunci abstrak diisi di <button type="button" className="underline" aria-label="Isi kata kunci di data dokumen" onClick={() => setMetaOpen(true)}>Data dokumen</button>.</Notice>
+              )}
+              <SectionEditor
+                key={`${active.id}-${epoch}`}
+                label={activeItem.title ?? active.title ?? "Isi bagian"}
+                content={active.content}
+                maxHeadingLevel={maxHeading}
+                onChange={(d) => onSectionChange(active.id, d)}
+              />
+            </div>
+          ) : (
+            <p className="text-muted">Pilih bagian di sebelah kiri.</p>
+          )}
+        </main>
+
+        {panel !== "none" && (
+          <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-surface p-4">
+            <h2 className="mb-3 font-semibold">{panel === "revisions" ? "Riwayat revisi" : "Kelengkapan dokumen"}</h2>
+            {panel === "revisions" ? (
+              <RevisionsPanel
+                documentId={doc.id}
+                flush={flush}
+                headVersion={headVersion}
+                onRestored={(d) => {
+                  replaceAll(d.content);
+                  reset(d.head_version, d.last_saved_at, false);
+                }}
+              />
+            ) : (
+              <ValidationPanel documentId={doc.id} flush={flush} />
+            )}
+          </aside>
+        )}
+      </div>
+
+      <MetadataDialog
+        key={metaOpen ? "open" : "closed"}
+        open={metaOpen}
+        metadata={content.metadata}
+        required={requiredMeta}
+        onClose={() => setMetaOpen(false)}
+        onSave={(m: Metadata) => {
+          update((c) => ({ ...c, metadata: m }));
+          setMetaOpen(false);
+        }}
+      />
+      <ConflictDialog
+        open={status.kind === "conflict"}
+        onUseServer={() => {
+          if (status.kind !== "conflict") return;
+          replaceAll(status.serverContent);
+          reset(status.serverVersion, null, false);
+        }}
+        onKeepMine={async () => {
+          if (status.kind !== "conflict") return;
+          // Catat versi server di riwayat sebelum ditimpa.
+          await api(`/documents/${doc.id}/revisions`, { method: "POST" }).catch(() => undefined);
+          reset(status.serverVersion, null, true);
+        }}
+      />
+    </div>
+  );
+}

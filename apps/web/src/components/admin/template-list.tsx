@@ -96,6 +96,7 @@ function NewVersionDialog({ template, onClose }: { template: Template | null; on
         method: "POST",
         body: JSON.stringify({ version: f.get("version"), based_on_version_id: f.get("based_on") || null }),
       });
+      onClose();
       router.push(`/admin/template-versions/${d.version.id}`);
     } catch (err) {
       setError(errorMessage(err));
@@ -158,6 +159,7 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
         method: "POST",
         body: JSON.stringify({ scope_type, scope_id: scope_id || null, is_base: f.get("is_base") === "on", snapshot }),
       });
+      onClose();
       router.push(`/admin/template-versions/${d.version.id}`);
     } catch (err) {
       setError(errorMessage(err));

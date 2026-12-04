@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { Tone } from "@/lib/format";
 
 const TONES: Record<Tone, string> = {
@@ -110,22 +110,32 @@ export function Dialog({
   wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
   }, [open]);
+  // Next.js menyimpan halaman sebelumnya tersembunyi (React Activity) tanpa unmount. Dialog modal yang
+  // tetap terbuka membuat halaman baru tidak dapat diklik, jadi tutup saat efek dibersihkan.
+  useEffect(() => {
+    const d = ref.current;
+    return () => {
+      if (d?.open) d.close();
+    };
+  }, []);
   return (
     <dialog
       ref={ref}
+      aria-labelledby={titleId}
       onClose={onClose}
       className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-3xl" : "max-w-lg"} rounded-lg border border-border bg-surface p-0 text-foreground shadow-xl backdrop:bg-black/30`}
     >
       {open && (
         <div>
           <header className="flex items-center justify-between border-b border-border px-5 py-3">
-            <h2 className="font-semibold">{title}</h2>
+            <h2 id={titleId} className="font-semibold">{title}</h2>
             <button type="button" onClick={onClose} className="text-muted hover:text-foreground" aria-label="Tutup">
               ✕
             </button>
