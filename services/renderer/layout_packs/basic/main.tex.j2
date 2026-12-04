@@ -211,10 +211,13 @@
 % --- Halaman judul (tata letak DEFAULT PACK; ukuran dari rule cover.*) -------
 <% set cg = rule.get("cover.block_gap") or 2 %>
 \newcommand{\uskCoverFont}[1]{\fontsize{#1}{\fpeval{#1*<< cal.single_line_em >>}pt}\selectfont}
+% Baris yang dipusatkan (halaman judul/pengesahan): tanpa indentasi paragraf (indentfirst) dan \newline
+% memakai pemisah baris milik center agar tiap baris benar-benar di tengah.
+\newcommand{\uskCenteredLines}{\setlength{\parindent}{0pt}\renewcommand{\newline}{\\}}
 \newcommand{\uskLogoPlaceholder}{\fbox{\parbox[c][3cm][c]{3cm}{\centering\small LOGO\\(aset belum ada)}}}
 \newcommand{\uskTitlePage}[7]{% judul, jenis, tujuan, oleh, nama, npm, logo
   \clearpage\thispagestyle{empty}%
-  \begin{center}
+  \begin{center}\uskCenteredLines
     \vspace*{<< ((rule.get("cover.title_top_space") or 1) - 1)|spasi >>}
     {\uskCoverFont{<< (rule.get("cover.title_font_size") or {"amount": 18}).amount >>}\bfseries\MakeUppercase{#1}\par}
     \vspace{<< (cg - 1)|spasi >>}
@@ -233,7 +236,7 @@
   \begin{center}{\uskCoverFont{<< (rule.get("cover.footer_font_size") or {"amount": 14}).amount >>}\bfseries\MakeUppercase{#1}\par}\end{center}\clearpage}
 
 % --- Halaman pengesahan & pernyataan (tata letak DEFAULT PACK) ---------------
-\newcommand{\uskFormPage}[1]{\clearpage\thispagestyle{empty}\begin{center}#1\end{center}}
+\newcommand{\uskFormPage}[1]{\clearpage\thispagestyle{empty}\begin{center}\uskCenteredLines#1\end{center}}
 \newcommand{\uskApprovalHead}[4]{% heading, judul, judul EN, oleh
   \uskFormPage{%
     \vspace*{1\uskSpasi}
@@ -310,6 +313,19 @@
 <% endif %>
   \end{longtable}\endgroup
   \ifblank{#3}{}{{\fontsize{<< rule["table.note_font_size"].amount >>}{<< (rule["table.note_font_size"].amount * cal.single_line_em)|round(2) >>}\selectfont\noindent #3\par}}%
+  \vspace{<< (rule["spacing.float_after"] - ls)|spasi >>}\par}
+
+% Tabel tanpa nomor & judul (mis. biodata): tidak masuk Daftar Tabel, tidak dapat dirujuk.
+\newcommand{\uskTableBeginPlain}[1]{%
+  \par\begingroup\uskSetSpasi{<< rule["spacing.table_content"] >>}%
+  \setlength{\uskColW}{\dimexpr(\linewidth-#1\tabcolsep*2)/#1\relax}%
+  \begin{longtable}{*{#1}{U}}
+  \toprule}
+\newcommand{\uskTableEndPlain}[1]{%
+  \bottomrule
+  \end{longtable}\endgroup
+  \addtocounter{table}{-1}% longtable menaikkan counter tabel walau tanpa \caption
+  \ifblank{#1}{}{{\fontsize{<< rule["table.note_font_size"].amount >>}{<< (rule["table.note_font_size"].amount * cal.single_line_em)|round(2) >>}\selectfont\noindent #1\par}}%
   \vspace{<< (rule["spacing.float_after"] - ls)|spasi >>}\par}
 
 % --- Referensi silang --------------------------------------------------------

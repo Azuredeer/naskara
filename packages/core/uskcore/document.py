@@ -170,8 +170,8 @@ def validate_complete(document: dict, template: dict, *, asset_ids: set[str],
     for sec in document["sections"]:
         for node in iter_nodes(sec["content"]["content"]):
             a = node.get("attrs") or {}
-            if node["type"] in ("figure", "table", "heading") or (
-                    node["type"] == "equation" and a.get("numbered", True)):
+            if node["type"] in ("figure", "heading") or (
+                    node["type"] in ("equation", "table") and a.get("numbered", True)):
                 targets.add(a["id"])
     for sec in document["sections"]:
         for node in iter_nodes(sec["content"]["content"]):
@@ -211,7 +211,7 @@ def _content_rules(document: dict, template: dict, report: ValidationReport) -> 
                     report.warn(f"judul '{a['id']}' tidak boleh diakhiri titik")
             elif n["type"] == "equation" and eq_required and not a.get("numbered", True):
                 report.add(f"persamaan '{a['id']}' wajib bernomor menurut template")
-            elif n["type"] in ("figure", "table") and a.get("caption", "").rstrip().endswith("."):
+            elif n["type"] in ("figure", "table") and str(a.get("caption") or "").rstrip().endswith("."):
                 report.warn(f"keterangan '{a['id']}' tidak boleh diakhiri titik")
         if item.get("render_as") == "abstract":
             words = len(plain_text(nodes).split())

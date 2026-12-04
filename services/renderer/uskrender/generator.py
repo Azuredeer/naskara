@@ -221,9 +221,16 @@ class _Body:
                 break
         head = "\n".join(self._row(r, ncols) for r in rows[:n_head])
         body = "\n".join(self._row(r, ncols) for r in rows[n_head:])
+        note = escape_tex(n["attrs"].get("note") or "")
+        if not n["attrs"].get("numbered", True):
+            # Tabel tanpa nomor & judul (biodata, rincian biaya): tidak masuk Daftar Tabel.
+            out = [f"\\uskTableBeginPlain{{{ncols}}}"]
+            if head:
+                out += [head, r"\uskTableFirstHead", head, r"\uskTableRepeatHead"]
+            out += [body, f"\\uskTableEndPlain{{{note}}}"]
+            return "\n".join(out) + "\n\n"
         cap = escape_tex(n["attrs"]["caption"])
         lab = label("table", n["attrs"]["id"])
-        note = escape_tex(n["attrs"].get("note") or "")
         out = [f"\\uskTableBegin{{{ncols}}}{{{cap}}}{{{lab}}}"]
         if head:
             out += [head, r"\uskTableFirstHead", head, r"\uskTableRepeatHead"]

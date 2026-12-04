@@ -109,6 +109,16 @@ setelah respons (dev/e2e tanpa Redis; butuh TeX Live lokal); `inline` untuk pyte
 Dependensi dipasang dengan constraint `requirements.lock` (versi persis, termasuk transitif) agar image Docker sama dengan
 lingkungan yang lulus test.
 
+**Komponen akademik (M6a)** — milik pengguna:
+
+| Method | Path | Isi |
+|---|---|---|
+| GET/POST | `/api/v1/references` | Pustaka referensi (cari `?q=`) / tambah (divalidasi `reference.schema.json`, DOI dinormalkan & unik) |
+| GET/PUT/DELETE | `/api/v1/references/{id}` | Detail / ubah / hapus (409 `reference_in_use` bila masih dikutip) |
+| GET | `/api/v1/references/{id}/usage` | Dokumen yang mengutip |
+| GET | `/api/v1/documents/{id}/numbering` | Nomor yang akan dicetak (`uskcore.numbering`) |
+| POST | `/api/v1/math/check` | Validasi persamaan (allowlist renderer) |
+
 Aturan alur kerja: hanya draft yang bisa diubah. Pembuat versi tidak boleh me-review atau menerbitkannya. Publish
 butuh review `approve` setelah pengajuan terakhir dan lolos `publish_blockers`. Snapshot dibekukan bersama `content_hash`.
 Semua ini dijaga service **dan** trigger DB (migrasi 0005).

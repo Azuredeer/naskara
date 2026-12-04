@@ -472,7 +472,6 @@
             },
             "caption": {
               "type": "string",
-              "minLength": 1,
               "maxLength": 500
             },
             "note": {
@@ -482,8 +481,35 @@
               ],
               "maxLength": 1000,
               "description": "Sumber/keterangan di bawah tabel"
+            },
+            "numbered": {
+              "type": "boolean",
+              "default": true,
+              "description": "false = tabel tanpa nomor & judul (mis. biodata, rincian biaya); tidak masuk Daftar Tabel dan tidak dapat dirujuk"
             }
-          }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "numbered": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "numbered"
+                ]
+              },
+              "then": {},
+              "else": {
+                "properties": {
+                  "caption": {
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          ]
         },
         "content": {
           "type": "array",

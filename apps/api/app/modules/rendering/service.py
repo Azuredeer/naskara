@@ -5,7 +5,6 @@ isi revisi, snapshot template, referensi, aset, layout pack, dan versi renderer 
 """
 
 import hashlib
-import json
 import os
 import socket
 import tempfile
@@ -14,12 +13,10 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 from uskcore.canonical import canonical_json
 from uskcore.document import iter_nodes, validate_complete
-from uskcore.paths import schema_dir
 
 from app.core.config import Settings
 from app.core.enums import JobStatus, RenderKind, RevisionReason
@@ -32,6 +29,7 @@ from app.modules.documents import service as docs
 from app.modules.documents.models import BibReference, Document, DocumentAsset, DocumentRevision
 from app.modules.files.models import StoredFile
 from app.modules.guidelines.models import InstitutionAsset
+from app.modules.references.service import reference_dict, reference_errors
 from app.modules.rendering.models import RenderJob, RenderOutput
 from app.modules.templates.models import Template, TemplateVersion
 
@@ -45,27 +43,6 @@ def renderer_version() -> str:
 
 
 # --- data masukan ---------------------------------------------------------------------------------
-
-def reference_dict(r: BibReference) -> dict[str, Any]:
-    """Baris bib_references -> bentuk reference.schema.json (dipakai generator .bib)."""
-    d: dict[str, Any] = {"id": str(r.id), "type": r.type.value, "title": r.title, "authors": r.authors, "year": r.year}
-    if r.container_title:
-        d["booktitle" if r.type.value == "inproceedings" else "journal"] = r.container_title
-    if r.publisher:
-        d["institution" if r.type.value in ("report", "thesis") else "publisher"] = r.publisher
-    for f in ("volume", "issue", "pages", "doi", "url"):
-        if getattr(r, f):
-            d[f] = getattr(r, f)
-    if r.accessed_on:
-        d["urldate"] = r.accessed_on.isoformat()
-    return d
-
-
-def _reference_errors(refs: list[dict]) -> list[str]:
-    schema = json.loads((schema_dir() / "reference.schema.json").read_text(encoding="utf-8"))
-    return [f"referensi: {'/'.join(map(str, e.absolute_path))}: {e.message[:200]}"
-            for e in Draft202012Validator(schema).iter_errors(refs)]
-
 
 def _cited_reference_ids(content: dict) -> set[str]:
     return {rid for s in content["sections"] for n in iter_nodes(s["content"]["content"])
@@ -203,7 +180,7 @@ def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Setti
     assert doc and revision and version and template
     snapshot, refs, cited, assets, logos = _inputs(db, doc, revision.content_json, version, template)
     used_refs = [r for r in refs if r["id"] in cited]
-    ref_errors = _reference_errors(used_refs)
+    ref_errors = reference_errors(used_refs)
     if ref_errors:
         _fail(job, "REFERENCE_INVALID", "; ".join(ref_errors[:5]))
         return job
