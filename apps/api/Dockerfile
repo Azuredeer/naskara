@@ -1,13 +1,16 @@
+# Build context = root repo (API memakai packages/core, packages/schemas, layout pack, template-library).
+#   docker build -f apps/api/Dockerfile .
 FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
-WORKDIR /app
+WORKDIR /repo/apps/api
 
-COPY pyproject.toml alembic.ini ./
-COPY app ./app
-COPY alembic ./alembic
-COPY seed ./seed
-COPY tests ./tests
-RUN pip install --upgrade pip && pip install -e ".[dev]"
+COPY packages/schemas /repo/packages/schemas
+COPY packages/core /repo/packages/core
+COPY poc/layout_packs /repo/poc/layout_packs
+COPY template-library /repo/template-library
+COPY fixtures/dummy /repo/fixtures/dummy
+COPY apps/api /repo/apps/api
+RUN pip install --upgrade pip && pip install -e /repo/packages/core -e ".[dev]"
 
 RUN useradd --create-home --uid 10001 app
 USER app

@@ -13,6 +13,8 @@ dependencies = [
   "pydantic-settings==2.16.4",
   "argon2-cffi==25.1.0",
   "email-validator==2.4.0",
+  # uskcore (packages/core) sengaja TIDAK dideklarasikan di sini agar pip tidak mencarinya di PyPI.
+  # Pasang dari path lokal: pip install -e ../../packages/core
 ]
 
 [project.optional-dependencies]

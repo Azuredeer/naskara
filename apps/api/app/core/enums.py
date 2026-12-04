@@ -43,3 +43,48 @@ class FilePurpose(enum.StrEnum):
 
 def pg_enum(py_enum: type[enum.StrEnum], name: str) -> ENUM:
     return ENUM(py_enum, name=name, create_type=False, values_callable=lambda e: [m.value for m in e])
+
+
+class GuidelineStatus(enum.StrEnum):
+    draft = "draft"
+    active = "active"
+    superseded = "superseded"
+    archived = "archived"
+
+
+class ExtractionMethod(enum.StrEnum):
+    manual = "manual"
+    ai_assisted = "ai_assisted"
+
+
+class RuleStatus(enum.StrEnum):
+    unknown = "unknown"
+    extracted = "extracted"
+    verified = "verified"
+    approved = "approved"
+    deprecated = "deprecated"
+    dummy = "dummy"
+
+
+class IssueStatus(enum.StrEnum):
+    open = "open"
+    provisional = "provisional"
+    resolved = "resolved"
+
+
+class TemplateStatus(enum.StrEnum):
+    active = "active"
+    archived = "archived"
+
+
+class VersionStatus(enum.StrEnum):
+    draft = "draft"
+    in_review = "in_review"
+    published = "published"
+    archived = "archived"
+
+
+class ApprovalDecision(enum.StrEnum):
+    approve = "approve"
+    request_changes = "request_changes"
+    reject = "reject"

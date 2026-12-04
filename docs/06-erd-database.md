@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2 |
-| Versi | 0.2 (penyesuaian saat implementasi M2) |
+| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2, 0004–0005 di M3a |
+| Versi | 0.3 (penyesuaian saat implementasi M2 & M3a) |
 | Tanggal | 2026-12-04 |
 | DBMS | PostgreSQL 16 |
 | Dasar | PRD §9, workbook sheet *Data Model*, desain teknis §7, ADR-003/004/005/009/010, hasil PoC (`packages/schemas/`, template FMIPA) |
@@ -291,6 +291,15 @@ Catatan:
 - `guideline_issues` menyimpan konflik di dalam pedoman beserta keputusannya (seperti K1–K13 di `docs/04`), supaya keputusan sementara tidak hilang.
 - `institution_assets` menyimpan logo resmi yang dirujuk lewat `params.logo_asset` di structure template.
 
+**Penyesuaian saat implementasi M3a (v0.3):**
+- Kolom tambahan: `guidelines.notes` (catatan konteks, mis. pedoman yang digantikan) dan `guideline_issues.location` (teks lokasi seperti "hlm. 46 vs 106" di samping `pages`).
+- **Provenance dijaga struktural.** Baris `template_version_rules` berstatus `extracted/verified/approved` wajib menaut `guideline_rule_id` (CHECK `status_needs_source`). Nilai non-null tanpa tautan hanya boleh berstatus `dummy`, dan `null` berarti `unknown` (CHECK `null_is_unknown`).
+- Nilai baris yang tertaut **mengikuti** `guideline_rules.candidate_value`. Interpretasi nilai hanya hidup di tingkat pedoman. Versi draft disinkronkan otomatis saat aturan pedoman berubah; versi in_review/published tidak disentuh, dan publish menolak bila aturan pedoman berubah sejak versi diajukan.
+- Template hanya boleh menaut aturan dari pedoman di scope yang sama atau di atasnya (pedoman fakultas → template fakultas/prodi).
+- Aturan yang diwarisi **tidak** disimpan sebagai baris. Hasil resolusi hanya ada di `resolved_config_json` + `resolution_trace_json` saat publish (ADR-005). Kolom `inherited_from_version_id` disiapkan untuk keperluan nanti.
+- `published_by <> created_by` dijaga CHECK `publisher_not_creator` (C9), selain trigger pada `template_approvals`.
+- Verifikasi aturan pedoman cukup berdasarkan peran `template_approver` di scope pedoman (keputusan PO 2026-12-04, tanpa aturan empat mata).
+
 ### 3.3 Dokumen & referensi
 
 ```mermaid
@@ -491,7 +500,7 @@ Enum diimplementasikan sebagai tipe `ENUM` PostgreSQL untuk nilai yang stabil. K
 | C1 | Versi template `published`/`archived` tidak dapat diubah isinya | Trigger `BEFORE UPDATE` pada `template_versions`: tolak perubahan `structure_json`, `resolved_config_json`, `layout_pack_*`, `registry_version` bila `OLD.status <> 'draft'`. Transisi yang diizinkan hanya `published → archived` |
 | C2 | Nilai aturan versi non-draft tidak dapat diubah | Trigger `BEFORE INSERT/UPDATE/DELETE` pada `template_version_rules` yang memeriksa status versi induk |
 | C3 | Publish hanya jika semua rule wajib `approved`, bernilai, dan punya provenance | Service `publish_blockers()` (sudah ada di PoC), plus `CHECK (status <> 'published' OR (resolved_config_json IS NOT NULL AND published_at IS NOT NULL))` |
-| C4 | Template dummy tidak bisa dipublikasikan di production | Service + `CHECK (NOT (is_dummy AND status = 'published'))` di production (migrasi per environment) |
+| C4 | Template dummy tidak bisa dipublikasikan di production | Service (`publish_blockers`). Dalam praktik template dummy tidak pernah terbit di environment mana pun, karena aturannya berstatus `dummy`, bukan `approved` |
 | C5 | Dokumen hanya boleh mengunci versi `published` | Trigger `BEFORE INSERT OR UPDATE OF template_version_id` pada `documents` |
 | C6 | Ganti versi template hanya lewat migrasi eksplisit | `template_version_id` hanya diubah service migrasi, yang selalu menulis `document_template_migrations` |
 | C7 | Revisi dokumen dan audit log *append-only* | Trigger menolak `UPDATE`/`DELETE`, ditambah `REVOKE UPDATE, DELETE` untuk role aplikasi |

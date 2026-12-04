@@ -1,16 +1,18 @@
 # API — FastAPI
 
-Modular monolith (ADR-001): `app/modules/{auth,access,org,audit,files}`. Skema database mengikuti `docs/06-erd-database.md`.
+Modular monolith (ADR-001): `app/modules/{auth,access,org,audit,files,guidelines,templates}`. Logika template
+bersama (validasi, gating publish, resolusi inheritance) ada di `packages/core` (`uskcore`). Skema database mengikuti `docs/06-erd-database.md`.
 
 ## Menjalankan tanpa Docker
 Butuh PostgreSQL 16 yang sudah berjalan.
 ```bash
 cd apps/api
 python -m venv .venv
-.venv/Scripts/python -m pip install -e ".[dev]"     # Windows (Linux/macOS: .venv/bin/python)
+.venv/Scripts/python -m pip install -e ../../packages/core -e ".[dev]"   # Windows (Linux/macOS: .venv/bin/python)
 cp .env.example .env                                  # sesuaikan DATABASE_URL
 .venv/Scripts/python -m alembic upgrade head
 .venv/Scripts/python -m app.cli seed-org
+.venv/Scripts/python -m app.cli seed-fmipa        # pedoman FMIPA USK 2024 (85 aturan, K1–K13) + template draft
 .venv/Scripts/python -m app.cli create-superadmin --email admin@example.ac.id --name "Admin"
 .venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
 ```
@@ -31,7 +33,7 @@ TEST_DATABASE_URL=postgresql+psycopg://usk:usk@localhost:5432/usk_test .venv/Scr
 - Password di-hash Argon2id. Login gagal memberi pesan yang sama untuk email terdaftar maupun tidak, dan tercatat di audit log.
 - Mengganti password mencabut semua sesi lain.
 
-## Endpoint (M2)
+## Endpoint
 | Method | Path | Akses |
 |---|---|---|
 | POST | `/api/v1/auth/register` | publik; mendapat peran `student` global |
@@ -42,5 +44,34 @@ TEST_DATABASE_URL=postgresql+psycopg://usk:usk@localhost:5432/usk_test .venv/Scr
 | GET | `/api/v1/admin/users`, `/api/v1/admin/audit-logs` | `super_admin` |
 | POST/DELETE | `/api/v1/admin/users/{id}/roles`, `/api/v1/admin/role-assignments/{id}` | `super_admin` |
 | GET | `/api/health` | publik |
+
+**Pedoman (M3a)** — `template_admin` (ubah) / `template_approver` (verifikasi) di scope pedoman:
+
+| Method | Path | Isi |
+|---|---|---|
+| GET/POST | `/api/v1/admin/guidelines` | Daftar (dengan jumlah aturan per status & isu terbuka) / buat |
+| GET/PATCH | `/api/v1/admin/guidelines/{id}` | Detail / ubah metadata & status |
+| GET/POST | `/api/v1/admin/guidelines/{id}/rules` | Aturan + provenance (filter `status`, `rule_key`) / tambah |
+| PATCH | `/api/v1/admin/guideline-rules/{id}` | Ubah nilai/sumber → status kembali `extracted` |
+| POST | `/api/v1/admin/guideline-rules/{id}/decision` | `verify`, `approve`, `reject` (wajib catatan), `deprecate` |
+| GET/POST | `/api/v1/admin/guidelines/{id}/issues` | Konflik pedoman (K1–K13) |
+| POST | `/api/v1/admin/guideline-issues/{id}/decision` | Catat keputusan (`provisional`/`resolved`) |
+
+**Template (M3a)** — `template_admin` (draft) / `template_approver` (review & publish) di scope template:
+
+| Method | Path | Isi |
+|---|---|---|
+| GET/POST | `/api/v1/admin/templates` | Daftar / buat template + versi draft pertama |
+| POST | `/api/v1/admin/templates/import` | Impor snapshot `template.schema.json` (aturan ditautkan ke pedoman lewat kodenya) |
+| POST | `/api/v1/admin/templates/{id}/versions` | Versi baru (salinan draft dari versi lain) |
+| GET/PATCH/DELETE | `/api/v1/admin/template-versions/{id}` | Detail (aturan + sumber, struktur, induk, review) / ubah / hapus draft |
+| GET | `.../{id}/snapshot`, `.../{id}/check` | Snapshot hasil resolusi; syarat render & publikasi |
+| PUT | `.../{id}/structure`, `.../{id}/rules/{rule_key}`, `.../{id}/extends` | Ubah isi draft |
+| POST | `.../{id}/submit`, `.../{id}/reviews`, `.../{id}/publish`, `.../{id}/archive` | Alur kerja |
+| GET | `/api/v1/templates/published`, `/api/v1/templates/versions/{id}` | Untuk semua pengguna login: versi published & snapshot bekunya |
+
+Aturan alur kerja: hanya draft yang bisa diubah. Pembuat versi tidak boleh me-review atau menerbitkannya. Publish
+butuh review `approve` setelah pengajuan terakhir dan lolos `publish_blockers`. Snapshot dibekukan bersama `content_hash`.
+Semua ini dijaga service **dan** trigger DB (migrasi 0005).
 
 Format error selalu `{"error": {"code", "message", "details"}}`. OpenAPI: `/api/docs` (non-production).

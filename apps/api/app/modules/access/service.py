@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.enums import AppRole, ScopeType
-from app.core.errors import Conflict, NotFound
+from app.core.errors import Conflict, Forbidden, NotFound
 from app.modules.access.models import RoleAssignment
 from app.modules.org.models import Faculty, StudyProgram, University
 
@@ -36,7 +36,7 @@ def active_roles(db: Session, user_id: uuid.UUID) -> list[RoleAssignment]:
     ).order_by(RoleAssignment.granted_at)))
 
 
-def _ancestors(db: Session, scope: Scope) -> set[Scope]:
+def ancestors(db: Session, scope: Scope) -> set[Scope]:
     """Scope itu sendiri beserta semua scope di atasnya."""
     chain = {scope, GLOBAL}
     if scope.type == ScopeType.study_program:
@@ -55,7 +55,7 @@ def has_role(db: Session, user_id: uuid.UUID, roles: set[AppRole], scope: Scope 
     held = active_roles(db, user_id)
     if any(r.role == AppRole.super_admin and r.scope_type == ScopeType.global_ for r in held):
         return True
-    allowed = _ancestors(db, scope)
+    allowed = ancestors(db, scope)
     return any(r.role in roles and Scope(r.scope_type, r.scope_id) in allowed for r in held)
 
 
@@ -89,3 +89,31 @@ def revoke(db: Session, assignment: RoleAssignment) -> None:
     if assignment.revoked_at is not None:
         raise Conflict("Peran ini sudah dicabut.", code="role_already_revoked")
     assignment.revoked_at = datetime.now(UTC)
+
+
+def require_scope_role(db: Session, user_id: uuid.UUID, roles: set[AppRole], scope: Scope,
+                       action: str = "tindakan ini") -> None:
+    if not has_role(db, user_id, roles, scope):
+        raise Forbidden(f"Anda tidak memiliki peran {'/'.join(sorted(r.value for r in roles))} "
+                        f"di scope ini untuk {action}.")
+
+
+def scope_names(db: Session, scope: Scope) -> dict[str, str | None]:
+    """Nama universitas/fakultas/prodi untuk scope (dipakai snapshot template)."""
+    out: dict[str, str | None] = {"university": None, "faculty": None, "study_program": None}
+    fac_id = uni_id = None
+    if scope.type == ScopeType.study_program:
+        sp = db.get(StudyProgram, scope.id)
+        out["study_program"], fac_id = (sp.name, sp.faculty_id) if sp else (None, None)
+    elif scope.type == ScopeType.faculty:
+        fac_id = scope.id
+    elif scope.type == ScopeType.university:
+        uni_id = scope.id
+    if fac_id:
+        fac = db.get(Faculty, fac_id)
+        if fac:
+            out["faculty"], uni_id = fac.name, fac.university_id
+    if uni_id:
+        uni = db.get(University, uni_id)
+        out["university"] = uni.name if uni else None
+    return out

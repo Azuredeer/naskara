@@ -1,0 +1,170 @@
+import uuid
+from typing import Any
+
+from fastapi import APIRouter, Depends, Response, status
+from sqlalchemy.orm import Session
+
+from app.core.config import Settings, get_settings
+from app.core.db import get_db
+from app.core.deps import Principal, current_principal
+from app.core.enums import VersionStatus
+from app.core.errors import NotFound
+from app.modules.templates import schemas, service
+from app.modules.templates.models import Template, TemplateVersion
+from app.modules.templates.snapshot import build_snapshot
+
+admin = APIRouter(prefix="/admin", tags=["templates"])
+public = APIRouter(prefix="/templates", tags=["templates"])
+
+
+def _readable(db: Session, version_id: uuid.UUID, p: Principal) -> tuple[TemplateVersion, Template]:
+    v, t = service.get_version(db, version_id)
+    service.require(db, p.user.id, service.READERS, t, "melihat template")
+    return v, t
+
+
+@admin.get("/templates", response_model=list[schemas.TemplateDetail])
+def list_templates(p: Principal = Depends(current_principal), db: Session = Depends(get_db)):
+    return service.list_templates(db, p.user.id)
+
+
+@admin.post("/templates", response_model=schemas.VersionDetail, status_code=status.HTTP_201_CREATED)
+def create_template(body: schemas.TemplateIn, p: Principal = Depends(current_principal), db: Session = Depends(get_db)):
+    t, v = service.create_template(db, body, p.user.id)
+    return service.version_detail(db, v, t)
+
+
+@admin.post("/templates/import", response_model=schemas.VersionDetail, status_code=status.HTTP_201_CREATED)
+def import_template(body: schemas.ImportIn, p: Principal = Depends(current_principal), db: Session = Depends(get_db)):
+    t, v = service.import_snapshot(db, body, p.user.id)
+    return service.version_detail(db, v, t)
+
+
+@admin.get("/templates/{template_id}", response_model=schemas.TemplateDetail)
+def get_template(template_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = Depends(get_db)):
+    t = service.get_template(db, template_id)
+    service.require(db, p.user.id, service.READERS, t, "melihat template")
+    return service.template_detail(db, t)
+
+
+@admin.post("/templates/{template_id}/versions", response_model=schemas.VersionDetail,
+            status_code=status.HTTP_201_CREATED)
+def new_version(template_id: uuid.UUID, body: schemas.NewVersionIn, p: Principal = Depends(current_principal),
+                db: Session = Depends(get_db)):
+    t = service.get_template(db, template_id)
+    v = service.new_version(db, t, body, p.user.id)
+    return service.version_detail(db, v, t)
+
+
+@admin.get("/template-versions/{version_id}", response_model=schemas.VersionDetail)
+def version_detail(version_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = Depends(get_db)):
+    v, t = _readable(db, version_id, p)
+    return service.version_detail(db, v, t)
+
+
+@admin.patch("/template-versions/{version_id}", response_model=schemas.VersionDetail)
+def update_version(version_id: uuid.UUID, body: schemas.VersionPatch, p: Principal = Depends(current_principal),
+                   db: Session = Depends(get_db)):
+    v, t = service.get_version(db, version_id)
+    service.update_version(db, v, t, body, p.user.id)
+    return service.version_detail(db, v, t)
+
+
+@admin.delete("/template-versions/{version_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_version(version_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = Depends(get_db)):
+    v, t = service.get_version(db, version_id)
+    service.delete_version(db, v, t, p.user.id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@admin.get("/template-versions/{version_id}/snapshot")
+def snapshot(version_id: uuid.UUID, p: Principal = Depends(current_principal),
+             db: Session = Depends(get_db)) -> dict[str, Any]:
+    v, _ = _readable(db, version_id, p)
+    return build_snapshot(db, v).snapshot
+
+
+@admin.get("/template-versions/{version_id}/check", response_model=schemas.CheckOut)
+def check(version_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = Depends(get_db),
+          settings: Settings = Depends(get_settings)):
+    v, _ = _readable(db, version_id, p)
+    return service.check(db, v, settings.environment)
+
+
+@admin.put("/template-versions/{version_id}/structure", response_model=schemas.VersionDetail)
+def set_structure(version_id: uuid.UUID, body: schemas.StructureIn, p: Principal = Depends(current_principal),
+                  db: Session = Depends(get_db)):
+    v, t = service.get_version(db, version_id)
+    service.set_structure(db, v, t, body.structure, p.user.id)
+    return service.version_detail(db, v, t)
+
+
+@admin.put("/template-versions/{version_id}/rules/{rule_key}", response_model=schemas.RuleRowOut)
+def set_rule(version_id: uuid.UUID, rule_key: str, body: schemas.RuleSetIn, p: Principal = Depends(current_principal),
+             db: Session = Depends(get_db)):
+    v, t = service.get_version(db, version_id)
+    service.set_rule(db, v, t, rule_key, body, p.user.id)
+    return next(r for r in service.version_detail(db, v, t).rules if r.rule_key == rule_key)
+
+
+@admin.delete("/template-versions/{version_id}/rules/{rule_key}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_rule(version_id: uuid.UUID, rule_key: str, p: Principal = Depends(current_principal),
+                db: Session = Depends(get_db)):
+    v, t = service.get_version(db, version_id)
+    service.delete_rule(db, v, t, rule_key, p.user.id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@admin.put("/template-versions/{version_id}/extends", response_model=schemas.VersionDetail)
+def set_extends(version_id: uuid.UUID, body: schemas.ExtendsIn, p: Principal = Depends(current_principal),
+                db: Session = Depends(get_db)):
+    v, t = service.get_version(db, version_id)
+    service.set_extends(db, v, t, body.parents, p.user.id)
+    return service.version_detail(db, v, t)
+
+
+@admin.post("/template-versions/{version_id}/submit", response_model=schemas.VersionDetail)
+def submit(version_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = Depends(get_db),
+           settings: Settings = Depends(get_settings)):
+    v, t = service.get_version(db, version_id)
+    service.submit(db, v, t, p.user.id, settings.environment)
+    return service.version_detail(db, v, t)
+
+
+@admin.post("/template-versions/{version_id}/reviews", response_model=schemas.ApprovalOut,
+            status_code=status.HTTP_201_CREATED)
+def review(version_id: uuid.UUID, body: schemas.ReviewIn, p: Principal = Depends(current_principal),
+           db: Session = Depends(get_db)):
+    v, t = service.get_version(db, version_id)
+    return service.review(db, v, t, body, p.user.id)
+
+
+@admin.post("/template-versions/{version_id}/publish", response_model=schemas.VersionDetail)
+def publish(version_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = Depends(get_db),
+            settings: Settings = Depends(get_settings)):
+    v, t = service.get_version(db, version_id)
+    service.publish(db, v, t, p.user.id, settings.environment)
+    return service.version_detail(db, v, t)
+
+
+@admin.post("/template-versions/{version_id}/archive", response_model=schemas.VersionDetail)
+def archive(version_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = Depends(get_db)):
+    v, t = service.get_version(db, version_id)
+    service.archive(db, v, t, p.user.id)
+    return service.version_detail(db, v, t)
+
+
+# --- untuk semua pengguna login (mahasiswa memilih template di M4) ---
+
+@public.get("/published", response_model=list[schemas.PublishedTemplateOut])
+def published(_: Principal = Depends(current_principal), db: Session = Depends(get_db)):
+    return service.published_templates(db)
+
+
+@public.get("/versions/{version_id}")
+def published_snapshot(version_id: uuid.UUID, _: Principal = Depends(current_principal),
+                       db: Session = Depends(get_db)) -> dict[str, Any]:
+    v, _t = service.get_version(db, version_id)
+    if v.status not in (VersionStatus.published, VersionStatus.archived) or v.resolved_config_json is None:
+        raise NotFound("Versi template tidak ditemukan.")
+    return v.resolved_config_json

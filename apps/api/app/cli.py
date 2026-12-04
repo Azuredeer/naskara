@@ -3,6 +3,7 @@
   python -m app.cli create-superadmin --email admin@example.com --name "Admin"   (password diminta interaktif
                                                                                  atau dari env USK_ADMIN_PASSWORD)
   python -m app.cli seed-org [--file seed/org.json]
+  python -m app.cli seed-fmipa     (pedoman FMIPA USK 2024 + template draft; butuh seed-org)
 """
 
 import argparse
@@ -15,6 +16,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+import app.models  # noqa: F401  (registrasi semua model untuk relasi FK)
 from app.core import security
 from app.core.config import get_settings
 from app.core.db import get_engine
@@ -85,6 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--name", required=True)
     s = sub.add_parser("seed-org")
     s.add_argument("--file", type=Path, default=SEED_FILE)
+    sub.add_parser("seed-fmipa")
     args = parser.parse_args(argv)
 
     with Session(get_engine()) as db, db.begin():
@@ -93,11 +96,21 @@ def main(argv: list[str] | None = None) -> int:
                 password = os.environ.get("USK_ADMIN_PASSWORD") or getpass.getpass("Password: ")
                 user = create_superadmin(db, args.email, args.name, password)
                 print(f"super_admin aktif: {user.email} ({user.id})")
-            else:
+            elif args.cmd == "seed-org":
                 created = seed_org(db, json.loads(args.file.read_text(encoding="utf-8")))
                 print("\n".join(f"dibuat: {c}" for c in created) or "tidak ada perubahan")
-        except AppError as e:
+            else:
+                from app.seed_fmipa import seed_fmipa
+
+                created = seed_fmipa(db)
+                print("\n".join(f"dibuat: {c}" for c in created) or "tidak ada perubahan")
+        except (AppError, RuntimeError) as e:
+            if isinstance(e, RuntimeError):
+                print(f"Gagal: {e}", file=sys.stderr)
+                return 1
             print(f"Gagal: {e.message}", file=sys.stderr)
+            for d in e.details or []:
+                print(f"  - {d}", file=sys.stderr)
             return 1
     return 0
 

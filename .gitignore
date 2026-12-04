@@ -36,3 +36,4 @@ build/
 Thumbs.db
 .vscode/
 .idea/
+*.egg-info/

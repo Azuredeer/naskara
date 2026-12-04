@@ -1,0 +1,14 @@
+# Context build API = root repo. PDF pedoman (template/) dan artefak lokal tidak ikut.
+.git
+template/
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/build
+apps/web
+docs
+*.docx
+*.xlsx
+**/.env
