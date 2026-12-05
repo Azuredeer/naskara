@@ -29,6 +29,9 @@ celery_app.conf.update(
     beat_schedule={
         "cleanup-hourly": {"task": "cleanup", "schedule": 3600.0},
     },
+    # Ekstraksi butuh akses internet (Claude API): antrean terpisah yang dikerjakan worker `extractor`.
+    # Worker render (tanpa internet) hanya mengambil antrean bawaan "celery".
+    task_routes={"extract_guideline": {"queue": "extraction"}},
 )
 
 
@@ -47,3 +50,11 @@ def cleanup() -> dict[str, object]:
 
     with Session(get_engine()) as db:
         return run_cleanup(db, get_storage(), settings).as_dict()
+
+
+@celery_app.task(name="extract_guideline", time_limit=1800)
+def extract_guideline(run_id: str) -> str:
+    from app.modules.extraction.service import run_extraction
+
+    with Session(get_engine()) as db:
+        return run_extraction(db, uuid.UUID(run_id), get_storage(), settings).status.value

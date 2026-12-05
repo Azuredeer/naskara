@@ -11,6 +11,7 @@ from app.modules.documents.models import (
     DocumentRevision,
     DocumentTemplateMigration,
 )
+from app.modules.extraction.models import ExtractionRun, GuidelineSource
 from app.modules.feedback.models import Feedback
 from app.modules.files.models import StoredFile
 from app.modules.guidelines.models import Guideline, GuidelineIssue, GuidelineRule, InstitutionAsset
@@ -34,11 +35,13 @@ __all__ = [
     "DocumentRevision",
     "DocumentTemplateMigration",
     "DocumentType",
+    "ExtractionRun",
     "Feedback",
     "Faculty",
     "Guideline",
     "GuidelineIssue",
     "GuidelineRule",
+    "GuidelineSource",
     "InstitutionAsset",
     "PasswordResetToken",
     "RenderJob",

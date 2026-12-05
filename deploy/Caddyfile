@@ -23,6 +23,14 @@
 		max_size 30MB
 	}
 
+	# Impor dokumen peraturan: beberapa PDF/Word sekaligus (aplikasi membatasi total PDF 22 MB, 30 MB per berkas).
+	handle /api/v1/admin/guideline-imports {
+		request_body {
+			max_size 120MB
+		}
+		reverse_proxy api:8000
+	}
+
 	# API langsung ke FastAPI (tanpa melewati Next.js). Caddy menimpa X-Forwarded-For dengan IP klien asli.
 	handle /api/* {
 		reverse_proxy api:8000 {

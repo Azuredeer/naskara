@@ -68,6 +68,9 @@ class GuidelineRule(CreatedAt, Base):
     confidence: Mapped[Decimal | None] = mapped_column(Numeric(3, 2))
     status: Mapped[RuleStatus] = mapped_column(pg_enum(RuleStatus, "rule_status"))
     note: Mapped[str | None] = mapped_column(Text)
+    # Ekstraksi otomatis: berkas sumber kutipan & hasil verifikasi kutipan terhadap teks berkas (lihat extraction).
+    source_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("stored_files.id", ondelete="SET NULL"))
+    quote_check: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     verified_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

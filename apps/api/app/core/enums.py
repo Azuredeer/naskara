@@ -55,6 +55,7 @@ class GuidelineStatus(enum.StrEnum):
 class ExtractionMethod(enum.StrEnum):
     manual = "manual"
     ai_assisted = "ai_assisted"
+    document_style = "document_style"   # dibaca langsung dari style dokumen Word (tanpa AI)
 
 
 class RuleStatus(enum.StrEnum):
@@ -136,3 +137,17 @@ class FeedbackStatus(enum.StrEnum):
     in_progress = "in_progress"
     resolved = "resolved"
     dismissed = "dismissed"
+
+
+class SourceKind(enum.StrEnum):
+    guideline_pdf = "guideline_pdf"     # panduan/peraturan tertulis (teks atau hasil scan)
+    template_pdf = "template_pdf"       # contoh halaman/template dalam PDF
+    template_docx = "template_docx"     # template resmi dalam Word
+
+
+class QuoteCheck(enum.StrEnum):
+    verified = "verified"
+    page_corrected = "page_corrected"
+    unverifiable = "unverifiable"
+    not_found = "not_found"
+    document_style = "document_style"
