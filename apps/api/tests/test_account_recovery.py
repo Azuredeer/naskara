@@ -176,3 +176,14 @@ def test_production_config_checks():
         storage_backend="s3", s3_access_key="k", s3_secret_key="s", mail_backend="smtp", smtp_host="smtp.example.id",
         render_mode="celery")
     assert good.production_problems() == []
+
+
+def test_file_mail_backend_writes_eml(tmp_path):
+    from email import message_from_bytes, policy
+
+    s = Settings(_env_file=None, mail_backend="file", mail_file_dir=str(tmp_path / "mail"))
+    mailer.send(s, mailer.Mail(to="a@example.ac.id", subject="Uji", text="Halo\nhttps://x/reset-password#token=abc"))
+    files = list((tmp_path / "mail").glob("*.eml"))
+    assert len(files) == 1
+    msg = message_from_bytes(files[0].read_bytes(), policy=policy.default)
+    assert msg["To"] == "a@example.ac.id" and "token=abc" in msg.get_content()

@@ -17,6 +17,7 @@ export function UsersAdmin() {
   const [query, setQuery] = useState("");
   const users = useApi<AdminUser[]>(`/admin/users?limit=100${query ? `&q=${encodeURIComponent(query)}` : ""}`);
   const [granting, setGranting] = useState<AdminUser | null>(null);
+  const [tempPassword, setTempPassword] = useState<{ user: AdminUser; password: string } | null>(null);
   const [error, setError] = useState<string>();
 
   if (!isSuperAdmin(me)) return <ErrorBox>Halaman ini khusus super admin.</ErrorBox>;
@@ -26,6 +27,18 @@ export function UsersAdmin() {
     setError(undefined);
     try {
       await api(`/admin/role-assignments/${r.id}`, { method: "DELETE" });
+      users.reload();
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+
+  async function resetPassword(u: AdminUser) {
+    if (!confirm(`Reset password ${u.user.display_name}? Semua sesinya akan dikeluarkan dan ia wajib mengganti password sementara saat masuk.`)) return;
+    setError(undefined);
+    try {
+      const r = await api<{ temporary_password: string }>(`/admin/users/${u.user.id}/reset-password`, { method: "POST" });
+      setTempPassword({ user: u, password: r.temporary_password });
       users.reload();
     } catch (e) {
       setError(errorMessage(e));
@@ -65,6 +78,7 @@ export function UsersAdmin() {
                     <p className="font-medium">{u.user.display_name}</p>
                     <p className="text-xs text-muted">{u.user.email}{u.user.student_id && ` · NPM ${u.user.student_id}`}</p>
                     {u.user.status !== "active" && <Badge tone="red">{u.user.status}</Badge>}
+                    {u.user.must_change_password && <Badge tone="amber">Menunggu ganti password</Badge>}
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex flex-wrap gap-1.5">
@@ -81,13 +95,30 @@ export function UsersAdmin() {
                     </div>
                   </td>
                   <td className="px-3 py-2 text-xs text-muted">{formatDate(u.user.last_login_at, true)}</td>
-                  <td className="px-3 py-2 text-right"><Button size="sm" onClick={() => setGranting(u)}>Beri peran</Button></td>
+                  <td className="px-3 py-2 text-right">
+                    <div className="flex justify-end gap-1.5">
+                      <Button size="sm" onClick={() => setGranting(u)}>Beri peran</Button>
+                      {u.user.id !== me?.user.id && <Button size="sm" variant="ghost" onClick={() => resetPassword(u)}>Reset password</Button>}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
+      <Dialog open={!!tempPassword} onClose={() => setTempPassword(null)} title="Password sementara">
+        {tempPassword && (
+          <div className="space-y-3 text-sm">
+            <p>Berikan password ini kepada <b>{tempPassword.user.user.display_name}</b> ({tempPassword.user.user.email}) lewat saluran pribadi. Password <b>hanya ditampilkan sekali</b> dan wajib diganti saat masuk.</p>
+            <div className="flex items-center gap-2">
+              <code aria-label="Password sementara" className="flex-1 rounded-md border border-border bg-background px-3 py-2 font-mono text-base tracking-wide">{tempPassword.password}</code>
+              <Button size="sm" onClick={() => navigator.clipboard?.writeText(tempPassword.password)}>Salin</Button>
+            </div>
+            <div className="flex justify-end"><Button variant="primary" onClick={() => setTempPassword(null)}>Selesai</Button></div>
+          </div>
+        )}
+      </Dialog>
       <GrantDialog user={granting} onClose={() => setGranting(null)} onDone={() => { setGranting(null); users.reload(); }} />
     </div>
   );

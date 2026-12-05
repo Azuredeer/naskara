@@ -21,5 +21,6 @@ export async function getMe(): Promise<Me | null> {
 export async function requireMe(): Promise<Me> {
   const me = await getMe();
   if (!me) redirect("/login");
+  if (me.user.must_change_password) redirect("/change-password"); // setelah reset oleh admin
   return me;
 }

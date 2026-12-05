@@ -9,7 +9,11 @@ const DB = process.env.E2E_DATABASE_URL ?? "postgresql+psycopg://usk:usk@localho
 const apiDir = path.resolve(__dirname, "../api");
 const python = process.env.E2E_PYTHON ?? path.join(apiDir, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
 
+// Email reset password ditulis sebagai .eml (MAIL_BACKEND=file) agar e2e dapat membaca tautannya.
+const MAIL_DIR = path.resolve(__dirname, "test-results", "e2e-mail");
+
 process.env.E2E_DATABASE_URL = DB;
+process.env.E2E_MAIL_DIR = MAIL_DIR;
 process.env.E2E_PYTHON_RESOLVED = python;
 
 export default defineConfig({
@@ -23,10 +27,10 @@ export default defineConfig({
   use: { baseURL: "http://localhost:3000", trace: "retain-on-failure", ...devices["Desktop Chrome"] },
   webServer: [
     {
-      command: `"${python}" -m uvicorn app.main:app --port 8000`,
+      command: `"${python}" -m uvicorn app.main:app --port 8000 --timeout-keep-alive 65`,
       cwd: apiDir,
       url: "http://localhost:8000/api/health",
-      env: { DATABASE_URL: DB, COOKIE_SECURE: "false", ALLOWED_ORIGINS: "http://localhost:3000", ENVIRONMENT: "development", RENDER_MODE: "background", STORAGE_BACKEND: "local", REGISTER_MAX_PER_IP_PER_HOUR: "0" },
+      env: { DATABASE_URL: DB, COOKIE_SECURE: "false", ALLOWED_ORIGINS: "http://localhost:3000", ENVIRONMENT: "development", RENDER_MODE: "background", STORAGE_BACKEND: "local", REGISTER_MAX_PER_IP_PER_HOUR: "0", MAIL_BACKEND: "file", MAIL_FILE_DIR: MAIL_DIR },
       reuseExistingServer: false,
       timeout: 180_000,
     },

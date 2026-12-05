@@ -16,4 +16,6 @@ RUN useradd --create-home --uid 10001 app && mkdir -p /repo/apps/api/var/storage
 USER app
 EXPOSE 8000
 # Migrasi dijalankan eksplisit (docker compose run --rm api alembic upgrade head), bukan otomatis saat start.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+# --timeout-keep-alive 65: harus LEBIH LAMA dari idle keep-alive proxy di depannya (Caddy 30 dtk, Next).
+# Bawaan uvicorn 5 dtk membuat proxy sesekali memakai koneksi yang baru saja ditutup → ECONNRESET (M8b).
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--timeout-keep-alive", "65"]

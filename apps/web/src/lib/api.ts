@@ -17,6 +17,7 @@ export type User = {
   status: "pending" | "active" | "disabled";
   created_at: string;
   last_login_at: string | null;
+  must_change_password: boolean;
 };
 
 export type Me = { user: User; roles: Role[] };
@@ -54,6 +55,12 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => null);
   if (!res.ok) {
+    // Password sementara dari admin harus diganti dulu (API menolak endpoint lain).
+    if (res.status === 403 && data?.error?.code === "password_change_required" && window.location.pathname !== "/change-password") {
+      // Modul non-React (tanpa router); navigasi penuh juga membuang cache halaman sesi sebelumnya.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/change-password");
+    }
     throw new ApiError(res.status, data?.error ?? { code: "network_error", message: "Server tidak merespons.", details: null });
   }
   return data as T;

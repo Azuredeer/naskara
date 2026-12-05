@@ -1,0 +1,203 @@
+# Produksi (1 VPS): Caddy (HTTPS otomatis) → web (Next.js) & api (FastAPI) → PostgreSQL, Redis, SeaweedFS (S3),
+# worker render (TeX Live, tanpa internet), backup harian. Panduan lengkap: docs/19-deploy.md
+#
+#   cd deploy && ./scripts/init.sh                 # sekali: buat .env & kredensial acak
+#   ./scripts/deploy.sh                            # build, cek konfigurasi, migrasi, jalankan
+#
+# Hanya Caddy yang membuka port ke luar (80/443). Semua layanan lain hanya di jaringan internal.
+name: usk-writer
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+x-app-env: &app-env
+  ENVIRONMENT: production
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+  REDIS_URL: redis://redis:6379/0
+  STORAGE_BACKEND: s3
+  STORAGE_BUCKET: ${S3_BUCKET}
+  S3_ENDPOINT_URL: http://s3:8333
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+  S3_SECRET_KEY: ${S3_SECRET_KEY}
+  ALLOWED_ORIGINS: https://${DOMAIN}
+  PUBLIC_BASE_URL: https://${DOMAIN}
+  COOKIE_SECURE: "true"
+  RENDER_MODE: celery
+  MAIL_BACKEND: ${MAIL_BACKEND:-smtp}
+  MAIL_FROM: ${MAIL_FROM}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USERNAME: ${SMTP_USERNAME:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"   # HTTP/3
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data        # sertifikat TLS — jangan dihapus (batas penerbitan Let's Encrypt)
+      - caddy-config:/config
+    networks: [edge]
+    depends_on: [web, api]
+    logging: *logging
+
+  web:
+    build:
+      context: ../apps/web
+      args:
+        API_ORIGIN: http://api:8000
+    restart: unless-stopped
+    environment:
+      API_ORIGIN: http://api:8000
+    networks: [edge]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/login || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: *logging
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      # API tidak terjangkau dari luar (tanpa port); klien langsungnya hanya Caddy dan web. Caddy menimpa
+      # X-Forwarded-For dengan IP klien asli (tidak mempercayai header dari internet).
+      FORWARDED_ALLOW_IPS: "*"
+    # 2 proses: pembatasan laju & status job ada di PostgreSQL, jadi aman multi-proses.
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--workers", "2", "--timeout-keep-alive", "65"]
+    networks: [edge, backend]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      s3: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging: *logging
+
+  # Render LaTeX + tugas berkala (cleanup per jam). Hanya jaringan internal: tidak ada akses internet.
+  worker:
+    build:
+      context: ..
+      dockerfile: services/renderer/Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+    networks: [backend]
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m
+    volumes:
+      - texmf-var:/home/app/.texmf-var
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 2g
+    cpus: 2
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      s3: { condition: service_healthy }
+    logging: *logging
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [backend]
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    logging: *logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]   # hanya antrean; status job di PostgreSQL
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    logging: *logging
+
+  s3:
+    image: chrislusf/seaweedfs:4.56
+    restart: unless-stopped
+    command: server -dir=/data -ip.bind=0.0.0.0 -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json
+    volumes:
+      - s3-data:/data
+      - ./secrets/s3.json:/etc/seaweedfs/s3.json:ro   # dibuat oleh scripts/init.sh dari .env
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  # Backup harian 02:30 WIB: pg_dump + salinan bucket ke ./backups, disimpan BACKUP_RETENTION_DAYS hari.
+  backup:
+    build: ./backup
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      S3_ENDPOINT_URL: http://s3:8333
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_BUCKET: ${S3_BUCKET}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_SCHEDULE: ${BACKUP_SCHEDULE:-30 19 * * *}   # UTC; 19:30 UTC = 02:30 WIB
+      BACKUP_REMOTE: ${BACKUP_REMOTE:-}                  # opsional: remote rclone untuk salinan di luar VPS
+    volumes:
+      - ./backups:/backups
+      - ./secrets/rclone.conf:/config/rclone/rclone.conf:ro   # remote opsional (BACKUP_REMOTE)
+    networks: [backend, edge]   # edge: hanya untuk mengirim salinan ke BACKUP_REMOTE (internet)
+    depends_on:
+      db: { condition: service_healthy }
+      s3: { condition: service_healthy }
+    logging: *logging
+
+networks:
+  edge: {}
+  backend:
+    internal: true   # tanpa gateway ke internet
+
+volumes:
+  pgdata:
+  s3-data:
+  texmf-var:
+  caddy-data:
+  caddy-config:

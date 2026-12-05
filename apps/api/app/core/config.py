@@ -34,7 +34,8 @@ class Settings(BaseSettings):
 
     # Email. console: ditulis ke log (development); smtp: kirim lewat SMTP; disabled: reset password via
     # email dimatikan (hanya reset oleh admin).
-    mail_backend: Literal["console", "smtp", "disabled"] = "console"
+    mail_backend: Literal["console", "file", "smtp", "disabled"] = "console"
+    mail_file_dir: str = "var/mail"  # backend "file": tiap email ditulis sebagai .eml (development/e2e)
     mail_from: str = "USK Academic Writer <no-reply@localhost>"
     smtp_host: str | None = None
     smtp_port: int = 587
@@ -96,8 +97,9 @@ class Settings(BaseSettings):
             p.append("STORAGE_BACKEND=local tidak didukung di produksi (pakai s3)")
         if self.storage_backend == "s3" and (not self.s3_access_key or not self.s3_secret_key):
             p.append("S3_ACCESS_KEY/S3_SECRET_KEY wajib diisi")
-        if self.mail_backend == "console":
-            p.append("MAIL_BACKEND=console membocorkan tautan reset ke log; pakai smtp atau disabled")
+        if self.mail_backend in ("console", "file"):
+            p.append(f"MAIL_BACKEND={self.mail_backend} tidak mengirim email (tautan reset tersimpan lokal); "
+                     "pakai smtp atau disabled")
         if self.mail_backend == "smtp" and not self.smtp_host:
             p.append("SMTP_HOST wajib diisi bila MAIL_BACKEND=smtp")
         if self.render_mode == "inline":

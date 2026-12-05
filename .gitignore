@@ -40,3 +40,8 @@ Thumbs.db
 
 # Storage lokal (development)
 var/
+
+# Deploy produksi: kredensial & backup hanya di server
+deploy/.env
+deploy/secrets/
+deploy/backups/

@@ -2,6 +2,7 @@
 
 Backend dipilih lewat MAIL_BACKEND:
 - console: isi email ditulis ke log (development). Jangan dipakai di produksi (tautan reset bocor ke log).
+- file: tiap email ditulis sebagai berkas .eml di MAIL_FILE_DIR (development, e2e).
 - smtp: kirim lewat server SMTP (STARTTLS/SSL).
 - disabled: tidak mengirim apa pun; fitur yang butuh email dinonaktifkan.
 
@@ -12,9 +13,12 @@ membatalkan perubahan data dan tidak memperlambat/menandai respons (mencegah enu
 import logging
 import smtplib
 import ssl
+import time
+import uuid
 from dataclasses import dataclass
 from email.message import EmailMessage
 from email.utils import make_msgid
+from pathlib import Path
 
 from app.core.config import Settings
 
@@ -45,18 +49,32 @@ def send(settings: Settings, mail: Mail) -> None:
                 OUTBOX.append(mail)
             log.warning("EMAIL (console, tidak dikirim) ke=%s subjek=%s\n%s", mail.to, mail.subject, mail.text)
             return
+        if settings.mail_backend == "file":
+            _write_file(settings, mail)
+            return
         _send_smtp(settings, mail)
     except Exception:  # noqa: BLE001
         log.exception("gagal mengirim email ke %s (%s)", mail.to, mail.subject)
 
 
-def _send_smtp(settings: Settings, mail: Mail) -> None:
+def _message(settings: Settings, mail: Mail) -> EmailMessage:
     msg = EmailMessage()
     msg["From"] = settings.mail_from
     msg["To"] = mail.to
     msg["Subject"] = mail.subject
     msg["Message-ID"] = make_msgid(domain=settings.mail_from.rsplit("@", 1)[-1].rstrip(">") or None)
     msg.set_content(mail.text)
+    return msg
+
+
+def _write_file(settings: Settings, mail: Mail) -> None:
+    folder = Path(settings.mail_file_dir)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{time.time_ns()}-{uuid.uuid4().hex[:8]}.eml").write_bytes(bytes(_message(settings, mail)))
+
+
+def _send_smtp(settings: Settings, mail: Mail) -> None:
+    msg = _message(settings, mail)
     host, port, timeout = settings.smtp_host or "", settings.smtp_port, settings.smtp_timeout_s
     context = ssl.create_default_context()
     if settings.smtp_security == "ssl":

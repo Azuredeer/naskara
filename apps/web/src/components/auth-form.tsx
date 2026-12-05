@@ -38,10 +38,10 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       [...new FormData(e.currentTarget).entries()].filter(([, v]) => String(v).trim() !== ""),
     );
     try {
-      await api<Me>(`/auth/${mode}`, { method: "POST", body: JSON.stringify(body) });
+      const me = await api<Me>(`/auth/${mode}`, { method: "POST", body: JSON.stringify(body) });
       // Navigasi penuh (bukan router.replace + router.refresh): server merender dengan cookie sesi baru dan
       // cache router milik sesi sebelumnya terbuang; tidak ada refresh yang dapat menimpa navigasi.
-      window.location.replace(safeNext(params.get("next")));
+      window.location.replace(me.user.must_change_password ? "/change-password" : safeNext(params.get("next")));
     } catch (err) {
       if (err instanceof ApiError && err.body.code === "validation_error") {
         setError("Periksa kembali isian formulir.");
@@ -84,7 +84,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       </button>
       <p className="text-center text-sm text-muted">
         {mode === "login" ? (
-          <>Belum punya akun? <Link href="/register" className="text-accent underline">Daftar</Link></>
+          <>
+            <Link href="/forgot-password" className="text-accent underline">Lupa password?</Link>
+            <span className="mx-2" aria-hidden>·</span>
+            Belum punya akun? <Link href="/register" className="text-accent underline">Daftar</Link>
+          </>
         ) : (
           <>Sudah punya akun? <Link href="/login" className="text-accent underline">Masuk</Link></>
         )}

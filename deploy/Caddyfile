@@ -1,0 +1,55 @@
+# Caddy: HTTPS otomatis (Let's Encrypt) untuk {$DOMAIN}. Sertifikat disimpan di volume caddy-data.
+{
+	email {$ACME_EMAIL}
+	# Log akses tanpa query string: tautan reset memakai fragmen (#token) sehingga tidak pernah sampai ke server.
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Header keamanan. CSP dibatasi pada hal yang tidak mengganggu Next.js (skrip inline dengan hash/nonce
+	# belum dipakai): tidak boleh di-frame situs lain, tidak ada plugin/objek, base & form hanya origin sendiri.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+
+	# Unggahan terbesar: PDF pedoman/gambar (batas aplikasi 10 MB per gambar). Sisakan ruang untuk multipart.
+	request_body {
+		max_size 30MB
+	}
+
+	# API langsung ke FastAPI (tanpa melewati Next.js). Caddy menimpa X-Forwarded-For dengan IP klien asli.
+	handle /api/* {
+		reverse_proxy api:8000 {
+			transport http {
+				response_header_timeout 60s
+				# Lebih pendek dari --timeout-keep-alive uvicorn (65 dtk): Caddy yang menutup koneksi menganggur,
+				# bukan uvicorn, sehingga tidak ada request yang terkirim ke koneksi yang baru ditutup.
+				keepalive 30s
+			}
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000 {
+			transport http {
+				keepalive 4s   # Node.js menutup koneksi menganggur setelah 5 dtk (keepAliveTimeout bawaan)
+			}
+		}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
+
+# www → domain utama (aktifkan bila DNS www juga diarahkan ke server)
+# www.{$DOMAIN} {
+# 	redir https://{$DOMAIN}{uri} permanent
+# }

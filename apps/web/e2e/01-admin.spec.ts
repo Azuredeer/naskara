@@ -16,14 +16,14 @@ test.describe.configure({ mode: "serial" });
 
 test("mahasiswa tidak dapat membuka admin", async ({ page }) => {
   await login(page, "mhs@e2e.example.ac.id");
-  await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Admin", exact: true })).toHaveCount(0);
   await page.goto("/admin/guidelines");
   await expect(page).toHaveURL(/\/dashboard/);
 });
 
 test("admin melihat pedoman FMIPA dengan 85 aturan diekstrak", async ({ page }) => {
   await login(page, "admin@e2e.example.ac.id");
-  await page.getByRole("link", { name: "Admin" }).click();
+  await page.getByRole("link", { name: "Admin", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Pedoman" })).toBeVisible();
   await expect(page.getByText("FMIPA-USK-2024", { exact: true })).toBeVisible();
   await expect(page.getByText("Diekstrak 85")).toBeVisible();
