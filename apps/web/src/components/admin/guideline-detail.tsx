@@ -6,13 +6,14 @@ import { useMemo, useState } from "react";
 import { hasRole, scopeName } from "@/lib/access";
 import { api } from "@/lib/api";
 import { formatDate, formatValue, ISSUE_STATUS, RULE_STATUS, ruleGroup, SCOPE_LABEL } from "@/lib/format";
-import type { GuidelineIssue, GuidelineRule, GuidelineSummary, RuleStatus, RuleValue } from "@/lib/types";
+import type { GuidelineIssue, GuidelineRule, GuidelineSource, GuidelineSummary, RuleStatus, RuleValue } from "@/lib/types";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Badge, Button, Card, Dialog, Empty, ErrorBox, Field, inputClass, Loading, Notice, Tabs, inputBase } from "../ui";
 import { PersonName, useAdmin, usePeople } from "./admin-context";
 import { RuleValueInput } from "./rule-value-input";
+import { QUOTE, RuleWorkspace, SourcesPanel } from "./rule-workspace";
 
-type Tab = "rules" | "issues" | "info";
+type Tab = "compose" | "rules" | "issues" | "info";
 type Decision = "verify" | "approve" | "reject" | "deprecate";
 
 export function GuidelineDetail() {
@@ -21,13 +22,16 @@ export function GuidelineDetail() {
   const g = useApi<GuidelineSummary>(`/admin/guidelines/${id}`);
   const rules = useApi<GuidelineRule[]>(`/admin/guidelines/${id}/rules`);
   const issues = useApi<GuidelineIssue[]>(`/admin/guidelines/${id}/issues`);
-  const [tab, setTab] = useState<Tab>("rules");
+  const sources = useApi<GuidelineSource[]>(`/admin/guidelines/${id}/sources`);
+  const [chosenTab, setTab] = useState<Tab | null>(null);
 
   if (g.error) return <ErrorBox>{errorMessage(g.error)}</ErrorBox>;
   if (!g.data) return <Loading />;
   const scope = { type: g.data.scope_type, id: g.data.scope_id };
   const canEdit = hasRole(me, ["template_admin"], scope, org);
   const canReview = hasRole(me, ["template_approver"], scope, org);
+  // Bawaan per peran: admin menyusun aturan dari peraturan; approver memverifikasi.
+  const tab: Tab = chosenTab ?? (canEdit ? "compose" : "rules");
   const counts = (rules.data ?? []).reduce<Partial<Record<RuleStatus, number>>>((acc, r) => {
     acc[r.status] = (acc[r.status] ?? 0) + 1;
     return acc;
@@ -54,11 +58,18 @@ export function GuidelineDetail() {
         value={tab}
         onChange={setTab}
         tabs={[
-          { id: "rules", label: `Aturan (${rules.data?.length ?? "…"})` },
+          { id: "compose", label: "Susun dari peraturan" },
+          { id: "rules", label: `Daftar & verifikasi (${rules.data?.length ?? "…"})` },
           { id: "issues", label: `Isu & konflik${openIssues ? ` (${openIssues})` : ""}` },
           { id: "info", label: "Info" },
         ]}
       />
+      {tab === "compose" && (
+        <div className="space-y-4">
+          <SourcesPanel guidelineId={id} sources={sources.data} reload={sources.reload} canEdit={canEdit} />
+          <RuleWorkspace guidelineId={id} rules={rules.data} reloadRules={rules.reload} sources={sources.data} canEdit={canEdit} />
+        </div>
+      )}
       {tab === "rules" && (
         <RulesTab guidelineId={id} rules={rules.data} loading={rules.loading} error={rules.error} reload={rules.reload} canEdit={canEdit} canReview={canReview} />
       )}
@@ -225,6 +236,7 @@ function RulesTab({
                     <td className="max-w-sm px-3 py-2">
                       {r.source_page && <span className="text-xs text-muted">hlm. {r.source_page} · </span>}
                       <q className="text-xs italic">{r.source_quote ?? "—"}</q>
+                      {r.quote_check && <span className="ml-1"><Badge tone={QUOTE[r.quote_check].tone}>{QUOTE[r.quote_check].label}</Badge></span>}
                       {r.note && <p className="mt-1 text-xs text-amber-800">Catatan: {r.note}</p>}
                     </td>
                     <td className="px-3 py-2">
@@ -233,8 +245,10 @@ function RulesTab({
                         <p className="mt-1 text-xs text-muted">oleh <PersonName id={r.approved_by} people={people} />, {formatDate(r.approved_at)}</p>
                       ) : r.verified_by ? (
                         <p className="mt-1 text-xs text-muted">oleh <PersonName id={r.verified_by} people={people} />, {formatDate(r.verified_at)}</p>
+                      ) : r.extraction_method === "document_style" ? (
+                        <p className="mt-1 text-xs text-muted">dari template Word</p>
                       ) : r.extraction_method === "ai_assisted" ? (
-                        <p className="mt-1 text-xs text-muted">dibaca AI</p>
+                        <p className="mt-1 text-xs text-muted">diekstrak dengan bantuan AI (data awal)</p>
                       ) : null}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2 text-right">

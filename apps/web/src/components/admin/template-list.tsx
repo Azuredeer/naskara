@@ -10,11 +10,13 @@ import type { ScopeType, Template, VersionDetail } from "@/lib/types";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Badge, Button, Dialog, Empty, ErrorBox, Field, inputClass, Loading } from "../ui";
 import { useAdmin } from "./admin-context";
+import { NewTemplateDialog } from "./new-template-dialog";
 
 export function TemplateList() {
   const { me, org } = useAdmin();
   const list = useApi<Template[]>("/admin/templates");
   const [importing, setImporting] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [versioning, setVersioning] = useState<Template | null>(null);
   const isAdminSomewhere = me?.roles.some((r) => r.role === "template_admin" || r.role === "super_admin");
 
@@ -25,7 +27,12 @@ export function TemplateList() {
           <h1 className="text-2xl font-semibold">Template</h1>
           <p className="mt-1 text-sm text-muted">Versi published bersifat beku; perubahan dilakukan lewat versi baru.</p>
         </div>
-        {isAdminSomewhere && <Button variant="primary" onClick={() => setImporting(true)}>Impor JSON</Button>}
+        {isAdminSomewhere && (
+          <div className="flex gap-2">
+            <Button onClick={() => setImporting(true)}>Impor JSON</Button>
+            <Button variant="primary" onClick={() => setCreating(true)}>Template baru</Button>
+          </div>
+        )}
       </div>
       <ErrorBox>{list.error && errorMessage(list.error)}</ErrorBox>
       {list.loading && !list.data ? (
@@ -73,6 +80,7 @@ export function TemplateList() {
         </ul>
       )}
       <ImportDialog open={importing} onClose={() => setImporting(false)} />
+      <NewTemplateDialog open={creating} onClose={() => setCreating(false)} />
       <NewVersionDialog template={versioning} onClose={() => setVersioning(null)} />
     </div>
   );

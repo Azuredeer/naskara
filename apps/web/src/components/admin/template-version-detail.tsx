@@ -6,11 +6,12 @@ import { useEffect, useMemo, useState } from "react";
 import { hasRole, scopeName } from "@/lib/access";
 import { api } from "@/lib/api";
 import { formatDate, formatValue, RULE_STATUS, ruleGroup, SCOPE_LABEL, VERSION_STATUS } from "@/lib/format";
-import type { CheckResult, GuidelineRule, GuidelineSummary, RuleValue, StructureItem, Template, TemplateRuleRow, VersionDetail } from "@/lib/types";
+import type { CheckResult, GuidelineRule, GuidelineSummary, RuleValue, Template, TemplateRuleRow, VersionDetail } from "@/lib/types";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Badge, Button, Card, Dialog, Empty, ErrorBox, Field, inputClass, Loading, Notice, Tabs, inputBase } from "../ui";
 import { PersonName, useAdmin, usePeople } from "./admin-context";
 import { RuleValueInput } from "./rule-value-input";
+import { StructureEditor } from "./structure-editor";
 
 type Tab = "rules" | "structure" | "extends" | "history";
 
@@ -26,6 +27,15 @@ export function TemplateVersionDetail() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [reviewing, setReviewing] = useState<"request_changes" | "reject" | null>(null);
+  const [linkedNotice, setLinkedNotice] = useState<number | null>(null);
+  // Datang dari wizard "Template baru": tampilkan sekali berapa aturan yang otomatis ditautkan.
+  useEffect(() => {
+    const n = new URLSearchParams(window.location.search).get("linked");
+    if (n !== null) {
+      setLinkedNotice(Number(n)); // eslint-disable-line react-hooks/set-state-in-effect -- dibaca sekali dari URL
+      history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
   const people = usePeople([d.data?.version.created_by, d.data?.version.published_by, ...(d.data?.approvals.map((a) => a.reviewer_id) ?? [])]);
 
   if (d.error) return <ErrorBox>{errorMessage(d.error)}</ErrorBox>;
@@ -78,6 +88,12 @@ export function TemplateVersionDetail() {
 
   return (
     <div className="space-y-5">
+      {linkedNotice !== null && (
+        <Notice>
+          Template dibuat dari pedoman: {linkedNotice} aturan otomatis ditautkan. Lengkapi struktur di tab <b>Struktur</b>; aturan yang belum
+          ada di pedoman dicatat dulu di menu Pedoman (Susun dari peraturan), lalu pilih <b>Tautkan dari pedoman</b>.
+        </Notice>
+      )}
       <div>
         <Link href="/admin/templates" className="text-sm text-muted hover:text-foreground">← Template</Link>
         <p className="mt-2 font-mono text-xs text-muted">{t.code}</p>
@@ -140,7 +156,9 @@ export function TemplateVersionDetail() {
         ]}
       />
       {tab === "rules" && <RulesTab detail={d.data} editable={draft && canEdit} reload={reload} />}
-      {tab === "structure" && <StructureTab id={id} structure={d.data.structure} editable={draft && canEdit} reload={reload} />}
+      {tab === "structure" && (
+        <StructureEditor key={JSON.stringify(d.data.structure)} id={id} structure={d.data.structure} editable={draft && canEdit} reload={reload} />
+      )}
       {tab === "extends" && <ExtendsTab id={id} detail={d.data} editable={draft && canEdit} reload={reload} />}
       {tab === "history" &&
         (d.data.approvals.length ? (
@@ -254,7 +272,10 @@ function RulesTab({ detail, editable, reload }: { detail: VersionDetail; editabl
           <input type="checkbox" checked={onlyProblems} onChange={(e) => setOnlyProblems(e.target.checked)} /> Hanya yang belum disetujui
         </label>
         <span className="text-sm text-muted">{shown.length} aturan</span>
-        {editable && missing.length > 0 && <Button size="sm" className="ml-auto" onClick={() => setAdding(true)}>Tambah aturan</Button>}
+        <span className="ml-auto flex gap-2">
+          {editable && <LinkGuidelineButton versionId={detail.version.id} template={detail.template} onDone={reload} />}
+          {editable && missing.length > 0 && <Button size="sm" onClick={() => setAdding(true)}>Tambah aturan</Button>}
+        </span>
       </div>
       {detail.extends.length > 0 && (
         <p className="text-xs text-muted">Hanya aturan milik versi ini yang ditampilkan; aturan lain diwarisi dari induk (lihat tab Induk dan snapshot).</p>
@@ -455,72 +476,6 @@ function RuleSourceDialog({
   );
 }
 
-// --- struktur ------------------------------------------------------------------------------------
-
-function StructureTab({ id, structure, editable, reload }: { id: string; structure: StructureItem[] | null; editable: boolean; reload: () => void }) {
-  const [editing, setEditing] = useState(false);
-  const [text, setText] = useState("");
-  const [error, setError] = useState<string>();
-
-  async function save() {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      setError("Bukan JSON yang valid.");
-      return;
-    }
-    try {
-      await api(`/admin/template-versions/${id}/structure`, { method: "PUT", body: JSON.stringify({ structure: parsed }) });
-      setEditing(false);
-      reload();
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  }
-
-  return (
-    <div className="space-y-3">
-      {editable && (
-        <div className="flex justify-end">
-          <Button size="sm" onClick={() => { setText(JSON.stringify(structure ?? [], null, 2)); setError(undefined); setEditing(true); }}>Edit JSON</Button>
-        </div>
-      )}
-      {!structure?.length ? (
-        <Empty>Struktur kosong (diwarisi dari induk bila ada).</Empty>
-      ) : (
-        <ol className="divide-y divide-border rounded-lg border border-border bg-surface">
-          {structure.map((s, i) => (
-            <li key={s.key} className="flex flex-wrap items-center gap-3 px-4 py-2 text-sm">
-              <span className="w-6 text-right text-muted">{i + 1}</span>
-              <span className="font-medium">{s.title ?? s.key}</span>
-              <span className="font-mono text-xs text-muted">{s.key}</span>
-              <Badge tone={s.kind === "generated" ? "blue" : "gray"}>{s.kind === "generated" ? `otomatis: ${s.source}` : `diisi: ${s.render_as}`}</Badge>
-              {s.required && <Badge tone="amber">wajib</Badge>}
-              {s.title_locked === true && <Badge>judul dikunci</Badge>}
-              {s.repeatable && <Badge>berulang</Badge>}
-              {typeof s.min_items === "number" && <span className="text-xs text-muted">dibuat bila &gt; {s.min_items - 1} item</span>}
-            </li>
-          ))}
-        </ol>
-      )}
-      <Dialog open={editing} onClose={() => setEditing(false)} title="Edit struktur (JSON)" wide>
-        <div className="space-y-3">
-          <p className="text-sm text-muted">Format mengikuti <code>structure</code> di template.schema.json. Divalidasi saat disimpan.</p>
-          <textarea rows={20} className={`${inputClass} font-mono text-xs`} value={text} onChange={(e) => setText(e.target.value)} />
-          <ErrorBox>{error}</ErrorBox>
-          <div className="flex justify-end gap-2">
-            <Button onClick={() => setEditing(false)}>Batal</Button>
-            <Button variant="primary" onClick={save}>Simpan</Button>
-          </div>
-        </div>
-      </Dialog>
-    </div>
-  );
-}
-
-// --- induk ---------------------------------------------------------------------------------------
-
 function ExtendsTab({ id, detail, editable, reload }: { id: string; detail: VersionDetail; editable: boolean; reload: () => void }) {
   const templates = useApi<Template[]>(editable ? "/admin/templates" : null);
   const [error, setError] = useState<string>();
@@ -580,5 +535,55 @@ function ExtendsTab({ id, detail, editable, reload }: { id: string; detail: Vers
       )}
       <ErrorBox>{error}</ErrorBox>
     </div>
+  );
+}
+
+
+/** Tautkan aturan template ke aturan pedoman yang (baru) dicatat dari peraturan resmi. */
+function LinkGuidelineButton({ versionId, template, onDone }: { versionId: string; template: Template; onDone: () => void }) {
+  const { org } = useAdmin();
+  const guidelines = useApi<GuidelineSummary[]>("/admin/guidelines");
+  const [open, setOpen] = useState(false);
+  const [gid, setGid] = useState("");
+  const [overwrite, setOverwrite] = useState(false);
+  const [result, setResult] = useState<string>();
+  const [error, setError] = useState<string>();
+
+  async function link() {
+    setError(undefined);
+    try {
+      const r = await api<{ linked: string[]; skipped: string[] }>(`/admin/template-versions/${versionId}/link-guideline`, {
+        method: "POST", body: JSON.stringify({ guideline_id: gid, overwrite }),
+      });
+      setResult(`${r.linked.length} aturan ditautkan${r.skipped.length ? `, ${r.skipped.length} dilewati (sudah bersumber)` : ""}.`);
+      onDone();
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+
+  return (
+    <>
+      <Button size="sm" onClick={() => { setOpen(true); setResult(undefined); }}>Tautkan dari pedoman</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Tautkan aturan dari pedoman">
+        <div className="space-y-3 text-sm">
+          <p className="text-muted">Setiap aturan yang sudah dicatat di pedoman (beserta halaman & kutipannya) dipakai template ini. Kunci yang tidak ada di pedoman tidak berubah.</p>
+          <Field label="Pedoman">
+            <select className={inputClass} value={gid} onChange={(e) => setGid(e.target.value)}>
+              <option value="">— pilih —</option>
+              {(guidelines.data ?? []).map((g) => <option key={g.id} value={g.id}>{g.title} · {scopeName(g.scope_type, g.scope_id, org)}</option>)}
+            </select>
+          </Field>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} /> Ganti juga aturan yang sudah bersumber</label>
+          <p className="text-xs text-muted">Template: {template.name}</p>
+          {result && <p role="status" className="text-emerald-700">{result}</p>}
+          <ErrorBox>{error}</ErrorBox>
+          <div className="flex justify-end gap-2">
+            <Button onClick={() => setOpen(false)}>Tutup</Button>
+            <Button variant="primary" disabled={!gid} onClick={link}>Tautkan</Button>
+          </div>
+        </div>
+      </Dialog>
+    </>
   );
 }

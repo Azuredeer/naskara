@@ -36,10 +36,12 @@ export type GuidelineRule = {
   candidate_value: RuleValue;
   source_page: number | null;
   source_quote: string | null;
-  extraction_method: "manual" | "ai_assisted";
+  extraction_method: "manual" | "ai_assisted" | "document_style";
   confidence: string | null;
   status: RuleStatus;
   note: string | null;
+  source_file_id?: string | null;
+  quote_check?: QuoteCheck | null;
   created_by: string | null;
   verified_by: string | null;
   verified_at: string | null;
@@ -169,3 +171,46 @@ export type OrgTree = {
 };
 
 export type Person = { id: string; display_name: string; email: string };
+
+
+export type QuoteCheck = "verified" | "page_corrected" | "unverifiable" | "not_found" | "document_style";
+
+export type SourceKind = "guideline_pdf" | "template_pdf" | "template_docx";
+
+export type GuidelineSource = {
+  id: string;
+  guideline_id: string;
+  position: number;
+  kind: SourceKind;
+  file_id: string;
+  filename: string | null;
+  mime_type: string;
+  size_bytes: number;
+  page_count: number | null;
+  scanned_pages: number;
+  created_at: string;
+};
+
+export type WordSuggestion = {
+  rule_key: string;
+  value: RuleValue;
+  evidence: string;
+  existing_rule_id: string | null;
+  existing_value: RuleValue;
+  same_as_existing: boolean;
+};
+
+export type RuleHelp = {
+  groups: { id: string; label: string; keys: string[] }[];
+  descriptions: Record<string, string>;
+  metadata_fields: string[];
+};
+
+export type SectionCatalogEntry = {
+  type: string;
+  label: string;
+  group: string;
+  repeatable: boolean;
+  description: string;
+  item: StructureItem;
+};

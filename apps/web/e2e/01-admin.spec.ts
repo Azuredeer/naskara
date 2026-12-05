@@ -28,7 +28,8 @@ test("admin melihat pedoman FMIPA dengan 85 aturan diekstrak", async ({ page }) 
   await expect(page.getByText("FMIPA-USK-2024", { exact: true })).toBeVisible();
   await expect(page.getByText("Diekstrak 85")).toBeVisible();
   await page.getByText("Panduan Tugas Akhir dan Tesis FMIPA USK 2024").click();
-  await expect(page.getByRole("tab", { name: "Aturan (85)" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Susun dari peraturan" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Daftar & verifikasi (85)" }).click();
   // Admin tidak punya tombol verifikasi (peran approver)
   await expect(page.getByRole("button", { name: "Setujui", exact: true })).toHaveCount(0);
   await page.getByRole("tab", { name: /Isu & konflik/ }).click();

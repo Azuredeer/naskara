@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Tahap a (backend) selesai — menunggu review; tahap b (tampilan) berikutnya |
+| Status | **Selesai** — tahap a (backend) dan tahap b (tampilan); menunggu review |
 | Tanggal | 2026-12-05 |
 | Keputusan PO | Template **wajib** didasari peraturan resmi prodi/fakultas/universitas dan **disusun manual oleh admin** (contoh: template FMIPA). **Tanpa AI / API key.** |
 
@@ -49,3 +49,15 @@ Lainnya:
 - **Bug lama diperbaiki:** `set_rule` menambahkan baris aturan template tanpa status, sehingga autoflush gagal (NOT NULL) ketika aturan baru langsung ditautkan ke pedoman.
 
 **Pengujian:** +6 test. Unggah/daftar/unduh sumber dan validasi; hak akses (approver boleh melihat, tidak boleh mengunggah; mahasiswa 404); pemeriksaan kutipan saat simpan (terverifikasi, halaman dikoreksi 3→5, `not_found`, diperiksa ulang setelah diperbaiki), pemeriksaan langsung; berkas pedoman lain ditolak; usulan Word, "Pakai" → `document_style`; berkas yang dirujuk tidak dapat dihapus; unggah PDF lama tercatat sebagai sumber; panduan aturan (85 kunci) dan katalog; template dari pedoman (salin kerangka FMIPA tanpa rujukan asal, aturan tertaut, tautkan ulang tanpa menimpa, kerangka minimum, approver 403).
+
+## Tahap b — tampilan (selesai)
+
+| Halaman | Isi |
+|---|---|
+| Admin → Pedoman → *pedoman* → **Susun dari peraturan** (tab bawaan untuk admin; approver langsung ke Daftar & verifikasi) | **Berkas peraturan resmi**: unggah dengan jenis (panduan PDF / contoh template PDF / template Word), daftar dengan jumlah halaman & halaman scan, buka, hapus. **Lembar kerja aturan**: kiri = 85 aturan per kelompok dengan arti bahasa Indonesia, nilai, status, tanda kutipan, pencarian, dan filter "belum diisi". Klik aturan → form (nilai, berkas sumber, halaman, kutipan, catatan). Kutipan **diperiksa saat mengetik** ("Kutipan ditemukan" / "Ditemukan di halaman lain — Pakai halaman ini" / "Kutipan tidak ditemukan" / "Halaman scan"). Kanan = **PDF peraturan** yang melompat ke halaman yang sedang diisi; untuk template Word: **daftar usulan nilai** beserta buktinya dengan tombol **Pakai/Ganti** |
+| Tab **Daftar & verifikasi** | Tabel lama (verifikasi/setujui/tolak) + tanda status kutipan; sumber "dari template Word" atau "diekstrak dengan bantuan AI (data awal)" untuk aturan FMIPA lama |
+| Admin → Template → **Template baru** | Wizard: pedoman dasar (hanya yang boleh diedit), nama, jenis dokumen, varian, **mulai dari** kerangka minimum atau salinan kerangka template lain. Setelah dibuat: halaman versi menampilkan berapa aturan otomatis ditautkan dan langkah berikutnya |
+| Versi template → **Struktur** | **Editor visual** sebagai pengganti JSON. Kiri: urutan bagian dengan ↑ ↓ ✕ dan **+ Tambah bagian** dari katalog (berkelompok; Bab diberi nomor berikutnya dan disisipkan setelah bab terakhir). Kanan: rincian bagian (judul, teks daftar isi, wajib, judul ditetapkan peraturan, nomor halaman, jumlah min/maks, subjudul wajib, **teks baku halaman** sampul/pengesahan/pernyataan dengan isian `{field}`, data mahasiswa yang wajib, **dasar di peraturan**: halaman & kutipan). Kesalahan validasi server ditampilkan per butir. Edit JSON tetap ada sebagai opsi lanjutan |
+| Versi template → **Aturan** | Tombol **Tautkan dari pedoman** (opsional: ganti yang sudah bersumber) |
+
+**Pengujian:** TypeScript & ESLint bersih; Vitest 23 lulus; e2e 01 (admin, termasuk approver menyetujui 85 aturan) dan 03 (unggah PDF pedoman) tetap lulus. E2E baru `09-manual-template.spec.ts`: (1) buat pedoman → unggah PDF peraturan (12 hlm., tampil berdampingan) → isi "jumlah kata maksimal abstrak" dengan halaman salah → tanda "Ditemukan di halaman lain" → simpan → "halaman diperbaiki"; kutipan karangan → "Kutipan tidak ditemukan". (2) Template baru dari pedoman dengan salinan kerangka FMIPA → "1 aturan otomatis ditautkan" → ubah judul Bab I, catat dasarnya, tambah bab baru → simpan → tetap ada setelah dimuat ulang.
