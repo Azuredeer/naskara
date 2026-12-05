@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2, 0004–0005 di M3a, 0006 di M4a, 0007 di M5a, 0008 di M7a, 0009 di M8a |
+| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2, 0004–0005 di M3a, 0006 di M4a, 0007 di M5a, 0008 di M7a, 0009 di M8a, 0010 (impor referensi) |
 | Versi | 0.5 (penyesuaian saat implementasi M2–M5a) |
 | Tanggal | 2026-12-04 |
 | DBMS | PostgreSQL 16 |
@@ -483,7 +483,7 @@ Indeks parsial `ix_audit_logs_rate` pada `audit_logs (action, created_at DESC)` 
 
 ### 3.6 Pemulihan akun (M8a, migrasi 0009)
 
-`password_reset_tokens`: id = sha256(token) (token mentah hanya di email), user_id → users (CASCADE), expires_at, used_at, requested_ip, created_at. Indeks `user_id`. `users.must_change_password` boolean (bawaan false; true setelah reset oleh admin). `ix_audit_logs_rate` mencakup `auth.password_reset_requested`.
+`password_reset_tokens`: id = sha256(token) (token mentah hanya di email), user_id → users (CASCADE), expires_at, used_at, requested_ip, created_at. Indeks `user_id`. `users.must_change_password` boolean (bawaan false; true setelah reset oleh admin). `ix_audit_logs_rate` mencakup `auth.password_reset_requested` (0009) dan `references.doi_lookup` (0010).
 
 ## 4. Enum
 

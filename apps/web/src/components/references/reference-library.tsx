@@ -7,11 +7,13 @@ import { formatReferenceLine, type Reference } from "@/lib/editor/citation-forma
 import { errorMessage, useApi } from "@/lib/use-api";
 import { ReferenceForm } from "../editor/academic-dialogs";
 import { Button, Dialog, Empty, ErrorBox, inputClass, Loading } from "../ui";
+import { BibtexImport } from "./bibtex-import";
 
 export function ReferenceLibrary() {
   const [q, setQ] = useState("");
   const refs = useApi<Reference[]>("/references");
   const [editing, setEditing] = useState<Reference | "new" | null>(null);
+  const [importing, setImporting] = useState(false);
   const [error, setError] = useState<string>();
   const shown = (refs.data ?? []).filter((r) => !q.trim() || formatReferenceLine(r).toLowerCase().includes(q.trim().toLowerCase()));
 
@@ -34,7 +36,10 @@ export function ReferenceLibrary() {
           <h1 className="text-2xl font-semibold">Pustaka referensi</h1>
           <p className="mt-1 text-sm text-muted">Dipakai untuk sitasi di semua dokumen Anda. Daftar pustaka di PDF dibuat otomatis dari referensi yang dikutip.</p>
         </div>
-        <Button variant="primary" onClick={() => setEditing("new")}>Tambah referensi</Button>
+        <div className="flex gap-2">
+          <Button onClick={() => setImporting(true)}>Impor BibTeX</Button>
+          <Button variant="primary" onClick={() => setEditing("new")}>Tambah referensi</Button>
+        </div>
       </div>
       <input className={inputClass} placeholder="Cari penulis, judul, tahun…" value={q} onChange={(e) => setQ(e.target.value)} />
       <ErrorBox>{error}</ErrorBox>
@@ -58,6 +63,9 @@ export function ReferenceLibrary() {
           ))}
         </ul>
       )}
+      <Dialog open={importing} onClose={() => setImporting(false)} title="Impor dari BibTeX" wide>
+        {importing && <BibtexImport onDone={() => refs.reload()} />}
+      </Dialog>
       <Dialog open={!!editing} onClose={() => setEditing(null)} title={editing === "new" ? "Tambah referensi" : "Ubah referensi"} wide>
         {editing && (
           <ReferenceForm

@@ -61,3 +61,34 @@ class UsageOut(BaseModel):
     document_id: uuid.UUID
     title: str
     citations: int
+
+
+class BibtexImportIn(BaseModel):
+    bibtex: str = Field(min_length=1, max_length=2_000_000)
+
+
+class ImportItemOut(BaseModel):
+    key: str
+    line: int
+    bibtex_type: str
+    status: Literal["ok", "duplicate", "invalid"]
+    reference: dict[str, Any] | None
+    errors: list[str]
+    warnings: list[str]
+    duplicate_of: uuid.UUID | None = None
+
+
+class ImportPreviewOut(BaseModel):
+    items: list[ImportItemOut]
+    ok: int
+    duplicates: int
+    invalid: int
+
+
+class ImportIn(BaseModel):
+    references: list[ReferenceIn] = Field(min_length=1, max_length=1000)
+
+
+class ImportResultOut(BaseModel):
+    created: list[ReferenceOut]
+    skipped: list[str]

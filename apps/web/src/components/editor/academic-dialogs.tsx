@@ -104,7 +104,11 @@ export function ReferenceForm({ initial, onSaved }: { initial?: Reference; onSav
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [type, setType] = useState(initial?.type ?? "article");
-  const authorText = (initial?.authors ?? []).map((a) => a.organization ?? [a.family, a.given].filter(Boolean).join(", ")).join("\n");
+  // Isian dari pencarian DOI: form di-mount ulang (formKey) agar defaultValue terisi data baru.
+  const [prefill, setPrefill] = useState<Partial<Reference>>();
+  const [formKey, setFormKey] = useState(0);
+  const src: Partial<Reference> | undefined = prefill ?? initial;
+  const authorText = (src?.authors ?? []).map((a) => a.organization ?? [a.family, a.given].filter(Boolean).join(", ")).join("\n");
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -136,40 +140,103 @@ export function ReferenceForm({ initial, onSaved }: { initial?: Reference; onSav
   const container = type === "inproceedings" ? "Nama prosiding" : type === "article" ? "Nama jurnal" : "Judul buku/terbitan induk";
   const publisher = type === "thesis" || type === "report" ? "Institusi" : "Penerbit";
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <div className="space-y-3">
+      {!initial && (
+        <DoiLookup
+          onFound={(ref) => {
+            setPrefill(ref);
+            setType(ref.type ?? "article");
+            setFormKey((k) => k + 1);
+          }}
+        />
+      )}
+      <form key={formKey} onSubmit={submit} className="space-y-3">
       <div className="grid grid-cols-3 gap-3">
         <Field label="Jenis">
           <select className={inputClass} value={type} onChange={(e) => setType(e.target.value)}>
             {Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </Field>
-        <Field label="Tahun"><input name="year" type="number" required min={1000} max={2200} defaultValue={initial?.year} className={inputClass} /></Field>
-        <Field label="DOI" hint="opsional"><input name="doi" defaultValue={initial?.doi ?? ""} placeholder="10.xxxx/..." className={inputClass} /></Field>
+        <Field label="Tahun"><input name="year" type="number" required min={1000} max={2200} defaultValue={src?.year} className={inputClass} /></Field>
+        <Field label="DOI" hint="opsional"><input name="doi" defaultValue={src?.doi ?? ""} placeholder="10.xxxx/..." className={inputClass} /></Field>
       </div>
-      <Field label="Judul"><input name="title" required defaultValue={initial?.title} className={inputClass} /></Field>
+      <Field label="Judul"><input name="title" required defaultValue={src?.title} className={inputClass} /></Field>
       <Field label="Penulis" hint="satu per baris: Keluarga, Nama — atau nama organisasi">
         <textarea name="authors" required rows={3} defaultValue={authorText} placeholder={"Kim, Jae\nLee, S."} className={inputClass} />
       </Field>
       {type !== "book" && type !== "online" && (
-        <Field label={container}><input name="container_title" defaultValue={initial?.container_title ?? ""} className={inputClass} /></Field>
+        <Field label={container}><input name="container_title" defaultValue={src?.container_title ?? ""} className={inputClass} /></Field>
       )}
       <div className="grid grid-cols-4 gap-3">
-        {type === "article" && <Field label="Volume"><input name="volume" defaultValue={initial?.volume ?? ""} className={inputClass} /></Field>}
-        {type === "article" && <Field label="Nomor"><input name="issue" defaultValue={initial?.issue ?? ""} className={inputClass} /></Field>}
-        <Field label="Halaman" hint="mis. 10-20"><input name="pages" defaultValue={initial?.pages ?? ""} className={inputClass} /></Field>
-        {type !== "article" && <Field label={publisher}><input name="publisher" defaultValue={initial?.publisher ?? ""} className={inputClass} /></Field>}
+        {type === "article" && <Field label="Volume"><input name="volume" defaultValue={src?.volume ?? ""} className={inputClass} /></Field>}
+        {type === "article" && <Field label="Nomor"><input name="issue" defaultValue={src?.issue ?? ""} className={inputClass} /></Field>}
+        <Field label="Halaman" hint="mis. 10-20"><input name="pages" defaultValue={src?.pages ?? ""} className={inputClass} /></Field>
+        {type !== "article" && <Field label={publisher}><input name="publisher" defaultValue={src?.publisher ?? ""} className={inputClass} /></Field>}
       </div>
       {type === "online" && (
         <div className="grid grid-cols-2 gap-3">
-          <Field label="URL"><input name="url" type="url" defaultValue={initial?.url ?? ""} className={inputClass} /></Field>
-          <Field label="Tanggal diakses"><input name="accessed_on" type="date" defaultValue={initial?.accessed_on ?? ""} className={inputClass} /></Field>
+          <Field label="URL"><input name="url" type="url" defaultValue={src?.url ?? ""} className={inputClass} /></Field>
+          <Field label="Tanggal diakses"><input name="accessed_on" type="date" defaultValue={src?.accessed_on ?? ""} className={inputClass} /></Field>
         </div>
       )}
       <ErrorBox>{error}</ErrorBox>
       <div className="flex justify-end">
         <Button type="submit" variant="primary" disabled={busy}>{initial ? "Simpan perubahan" : "Simpan & pilih"}</Button>
       </div>
-    </form>
+      </form>
+    </div>
+  );
+}
+
+type Lookup = { reference: Partial<Reference>; errors: string[]; duplicate_of: string | null };
+
+/** Isi form dari DOI (Crossref). Hanya DOI yang dikirim ke layanan luar. */
+function DoiLookup({ onFound }: { onFound: (ref: Partial<Reference>) => void }) {
+  const [doi, setDoi] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ tone: "ok" | "warn" | "error"; text: string }>();
+
+  async function search() {
+    setBusy(true);
+    setNote(undefined);
+    try {
+      const r = await api<Lookup>(`/references/lookup?doi=${encodeURIComponent(doi.trim())}`);
+      onFound(r.reference);
+      if (r.duplicate_of) setNote({ tone: "warn", text: "Referensi dengan DOI ini sudah ada di pustaka Anda." });
+      else if (r.errors.length) setNote({ tone: "warn", text: `Data dari Crossref belum lengkap; lengkapi sebelum menyimpan (${r.errors[0]}).` });
+      else setNote({ tone: "ok", text: "Data terisi dari Crossref. Periksa kembali sebelum menyimpan." });
+    } catch (e) {
+      setNote({ tone: "error", text: errorMessage(e) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const tone = { ok: "text-emerald-700", warn: "text-amber-800", error: "text-danger" };
+  return (
+    <div className="rounded-md border border-border bg-background p-3">
+      <div className="flex items-end gap-2">
+        <div className="flex-1">
+          <Field label="Isi otomatis dari DOI" hint="opsional">
+            <input
+              aria-label="DOI untuk dicari"
+              className={inputClass}
+              placeholder="10.xxxx/... atau https://doi.org/..."
+              value={doi}
+              onChange={(e) => setDoi(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  if (doi.trim()) void search();
+                }
+              }}
+            />
+          </Field>
+        </div>
+        <Button disabled={busy || !doi.trim()} onClick={search}>{busy ? "Mencari…" : "Cari"}</Button>
+      </div>
+      {note && <p role="status" className={`mt-2 text-xs ${tone[note.tone]}`}>{note.text}</p>}
+    </div>
   );
 }
 

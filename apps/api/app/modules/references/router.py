@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from uskcore.mathguard import MathError, check_math
 from uskcore.numbering import numbering
 
+from app.core.config import Settings, get_settings
 from app.core.db import DbSession
 from app.core.deps import Principal, current_principal
 from app.modules.documents import service as docs
@@ -24,6 +25,25 @@ def list_references(q: str | None = Query(default=None, max_length=100), p: Prin
 def create_reference(body: schemas.ReferenceIn, p: Principal = Depends(current_principal),
                      db: Session = DbSession):
     return service.create(db, p.user, body)
+
+
+# Rute tetap (import, lookup) harus didaftarkan sebelum /references/{reference_id}.
+@router.post("/references/import/preview", response_model=schemas.ImportPreviewOut)
+def preview_bibtex(body: schemas.BibtexImportIn, p: Principal = Depends(current_principal), db: Session = DbSession):
+    """Baca BibTeX tanpa menyimpan: tiap entri berstatus ok / duplicate / invalid beserta alasannya."""
+    return service.preview_bibtex(db, p.user, body.bibtex)
+
+
+@router.post("/references/import", response_model=schemas.ImportResultOut, status_code=status.HTTP_201_CREATED)
+def import_references(body: schemas.ImportIn, p: Principal = Depends(current_principal), db: Session = DbSession):
+    return service.import_references(db, p.user, body.references)
+
+
+@router.get("/references/lookup")
+def lookup_doi(doi: str = Query(min_length=7, max_length=250), p: Principal = Depends(current_principal),
+               db: Session = DbSession, settings: Settings = Depends(get_settings)) -> dict:
+    """Metadata dari Crossref untuk mengisi form referensi (belum disimpan). Hanya DOI yang dikirim keluar."""
+    return service.lookup_doi(db, settings, p.user, doi)
 
 
 @router.get("/references/{reference_id}", response_model=schemas.ReferenceOut)

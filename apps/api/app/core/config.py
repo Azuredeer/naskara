@@ -47,6 +47,12 @@ class Settings(BaseSettings):
     password_reset_max_per_email_per_hour: int = 3
     password_reset_max_per_ip_per_hour: int = 20
 
+    # Pencarian DOI (Crossref). Kosongkan CROSSREF_ENABLED=false bila server tidak boleh mengakses internet.
+    crossref_enabled: bool = True
+    crossref_mailto: str | None = None   # opsional, kontak operator untuk "polite pool" Crossref
+    crossref_timeout_s: int = 8
+    doi_lookup_max_per_user_per_hour: int = 60
+
     # Pembersihan berkala (Celery beat / `python -m app.cli cleanup`)
     session_retention_days: int = 30
 

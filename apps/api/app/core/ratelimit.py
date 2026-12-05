@@ -14,7 +14,8 @@ from sqlalchemy.orm import Session
 from app.core.errors import TooManyRequests
 from app.modules.audit.models import AuditLog
 
-RATE_LIMITED_ACTIONS = ("auth.login_failed", "user.registered", "feedback.created", "auth.password_reset_requested")
+RATE_LIMITED_ACTIONS = ("auth.login_failed", "user.registered", "feedback.created", "auth.password_reset_requested",
+                        "references.doi_lookup")
 
 
 def _check(db: Session, *, action: str, window: timedelta, limit: int, message: str, ip: str | None = None,
@@ -64,3 +65,8 @@ def check_password_reset(db: Session, *, email: str, ip: str | None, per_email: 
     if ip:
         _check(db, action="auth.password_reset_requested", window=timedelta(hours=1), limit=per_ip, message=msg,
                ip=ip)
+
+
+def check_doi_lookup(db: Session, *, actor_id: object, per_hour: int) -> None:
+    _check(db, action="references.doi_lookup", window=timedelta(hours=1), limit=per_hour, actor_id=actor_id,
+           message="Terlalu banyak pencarian DOI. Coba lagi dalam {minutes} menit.")
