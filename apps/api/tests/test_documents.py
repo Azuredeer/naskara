@@ -161,6 +161,8 @@ def test_incomplete_document_saves_but_validation_reports(client, w):
     assert not v["ok"]
     assert any("dean.name" in e for e in v["errors"])          # metadata pengesahan belum diisi
     assert any("masih kosong" in x for x in v["warnings"])     # abstrak dsb. masih kosong
+    empty = [i for i in v["issues"] if "masih kosong" in i["message"]]
+    assert empty and all(i["severity"] == "warning" and i["section_id"] for i in empty)  # lokasi untuk penyorotan
 
 
 def test_periodic_revision(client, w):

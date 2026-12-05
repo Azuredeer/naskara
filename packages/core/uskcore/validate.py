@@ -15,16 +15,23 @@ from uskcore.paths import layout_pack_dir, schema_dir
 class ValidationReport:
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    # Sama dengan errors+warnings, ditambah lokasi (section/node) agar editor dapat menyorot bagiannya.
+    issues: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
         return not self.errors
 
-    def add(self, msg: str) -> None:
-        self.errors.append(msg)
+    def _issue(self, severity: str, msg: str, section_id: str | None, node_id: str | None) -> None:
+        self.issues.append({"severity": severity, "message": msg, "section_id": section_id, "node_id": node_id})
 
-    def warn(self, msg: str) -> None:
+    def add(self, msg: str, *, section_id: str | None = None, node_id: str | None = None) -> None:
+        self.errors.append(msg)
+        self._issue("error", msg, section_id, node_id)
+
+    def warn(self, msg: str, *, section_id: str | None = None, node_id: str | None = None) -> None:
         self.warnings.append(msg)
+        self._issue("warning", msg, section_id, node_id)
 
 
 @cache

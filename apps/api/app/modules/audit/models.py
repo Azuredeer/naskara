@@ -13,7 +13,12 @@ class AuditLog(Base):
     """Append-only (C7): trigger DB menolak UPDATE/DELETE."""
 
     __tablename__ = "audit_logs"
-    __table_args__ = (Index("ix_audit_logs_entity", "entity_type", "entity_id", text("created_at DESC")),)
+    __table_args__ = (
+        Index("ix_audit_logs_entity", "entity_type", "entity_id", text("created_at DESC")),
+        # Pembatasan laju (app.core.ratelimit) menghitung kejadian ini per jendela waktu.
+        Index("ix_audit_logs_rate", "action", text("created_at DESC"),
+              postgresql_where=text("action IN ('auth.login_failed', 'user.registered', 'feedback.created')")),
+    )
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     action: Mapped[str] = mapped_column(Text)

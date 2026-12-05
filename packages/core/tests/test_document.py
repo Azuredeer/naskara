@@ -91,3 +91,18 @@ def test_warnings_for_empty_section_and_trailing_period():
     chapter(d, "chapter_3")["content"]["content"][-1]["attrs"]["caption"] = "Diagram alir."
     r = validate_complete(d, TPL, asset_ids=ASSETS, reference_ids=REFS)
     assert any("masih kosong" in x for x in r.warnings) and any("titik" in x for x in r.warnings)
+
+
+def test_issues_carry_section_and_node_location():
+    d = doc()
+    ch1 = chapter(d, "chapter_1")
+    ch1["content"]["content"].append({"type": "heading", "attrs": {"id": "h-empty", "level": 1}})
+    ch1["content"]["content"].append({"type": "heading", "attrs": {"id": "h-dot", "level": 1},
+                                      "content": [{"type": "text", "text": "Akhir titik."}]})
+    r = validate_complete(d, TPL, asset_ids=ASSETS, reference_ids=REFS)
+    by_node = {i["node_id"]: i for i in r.issues if i["node_id"]}
+    assert by_node["h-empty"] == {"severity": "error", "message": next(e for e in r.errors if "h-empty" in e),
+                                  "section_id": ch1["id"], "node_id": "h-empty"}
+    assert by_node["h-dot"]["severity"] == "warning" and by_node["h-dot"]["section_id"] == ch1["id"]
+    # issues = errors + warnings, tidak ada yang hilang
+    assert len(r.issues) == len(r.errors) + len(r.warnings)

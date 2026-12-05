@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from app.core import security
+from app.core import ratelimit, security
 from app.core.config import Settings
 from app.core.enums import AppRole, UserStatus
 from app.core.errors import AppError, Conflict, Forbidden, Unauthenticated
@@ -45,6 +45,7 @@ def register(db: Session, settings: Settings, *, email: str, password: str, disp
     domain = email.rsplit("@", 1)[-1]
     if settings.allowed_email_domains and domain not in settings.allowed_email_domains:
         raise Forbidden("Domain email ini tidak diizinkan mendaftar.", code="email_domain_not_allowed")
+    ratelimit.check_register(db, ip=ip, per_hour=settings.register_max_per_ip_per_hour)
     check_password_policy(password, settings, email=email)
     if find_user_by_email(db, email):
         raise Conflict("Email sudah terdaftar.", code="email_taken")
@@ -58,7 +59,10 @@ def register(db: Session, settings: Settings, *, email: str, password: str, disp
     return user
 
 
-def authenticate(db: Session, *, email: str, password: str, ip: str | None) -> User:
+def authenticate(db: Session, settings: Settings, *, email: str, password: str, ip: str | None) -> User:
+    # Diperiksa sebelum verifikasi password: saat terkunci, password benar pun ditolak (anti tebak).
+    ratelimit.check_login(db, email=normalize_email(email), ip=ip, window_minutes=settings.rate_limit_window_minutes,
+                          per_email=settings.login_max_failures_per_email, per_ip=settings.login_max_failures_per_ip)
     user = find_user_by_email(db, email)
     if not security.verify_password(user.password_hash if user else None, password) or user is None:
         record(db, action="auth.login_failed", entity_type="user", entity_id=user.id if user else None,

@@ -11,6 +11,7 @@ from app.modules.documents.models import (
     DocumentRevision,
     DocumentTemplateMigration,
 )
+from app.modules.feedback.models import Feedback
 from app.modules.files.models import StoredFile
 from app.modules.guidelines.models import Guideline, GuidelineIssue, GuidelineRule, InstitutionAsset
 from app.modules.org.models import Department, DocumentType, Faculty, StudyProgram, University
@@ -33,6 +34,7 @@ __all__ = [
     "DocumentRevision",
     "DocumentTemplateMigration",
     "DocumentType",
+    "Feedback",
     "Faculty",
     "Guideline",
     "GuidelineIssue",

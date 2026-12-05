@@ -79,3 +79,36 @@ def test_numbering_matches_pdf_and_unnumbered_table(tmp_path):
         centers = [(min(w["x0"] for w in ws) + max(w["x1"] for w in ws)) / 2 for top, ws in lines.items()
                    if any(w["text"].startswith(("Diajukan", "memenuhi")) for w in ws)]
         assert len(centers) == 2 and abs(centers[0] - centers[1]) < 2
+
+
+def _line_gaps(pdf_path: Path, page_index: int, size: float = 12.0) -> list[float]:
+    """Jarak antarbaseline (pt) untuk teks berukuran `size` pada satu halaman."""
+    ys: set[float] = set()
+
+    def visit(text, cm, tm, _fd, fs):  # type: ignore[no-untyped-def]
+        m = cm or [1, 0, 0, 1, 0, 0]
+        if text.strip() and abs(fs * tm[3] * m[3] - size) < 0.3:
+            ys.add(round(m[5] + tm[5] * m[3], 1))
+
+    PdfReader(str(pdf_path)).pages[page_index].extract_text(visitor_text=visit)
+    s = sorted(ys, reverse=True)
+    return [round(a - b, 2) for a, b in zip(s, s[1:], strict=False)]
+
+
+@pytest.mark.latex
+@pytest.mark.skipif(shutil.which("lualatex") is None, reason="TeX Live tidak terpasang")
+def test_line_spacing_calibrated_to_official_template(tmp_path):
+    """K11: '1,5 spasi' Word untuk Times New Roman 12 pt = 20,7 pt antarbaseline; spasi tunggal = 13,8 pt.
+
+    Nilai acuan diukur dari `template/template TA 2024.pdf` (resmi): Kata Pengantar (hlm. 7) 20,7 pt;
+    Abstrak (hlm. 5) 13,8 pt. Lihat docs/16-m7a-pilot-backend.md.
+    """
+    result = compile_pdf(generate(DOC, TPL, REFS, FIX / "assets"), tmp_path / "out.pdf")
+    reader = PdfReader(str(result.pdf_path))
+    titles = [(p.extract_text() or "").strip().split("\n")[0] for p in reader.pages]
+    body = titles.index(next(t for t in titles if t.startswith("BAB I")))
+    abstract = titles.index("ABSTRAK")
+    gaps = _line_gaps(result.pdf_path, body)
+    assert gaps.count(20.7) + gaps.count(20.6) >= 0.7 * len(gaps), gaps
+    single = _line_gaps(result.pdf_path, abstract)
+    assert sum(1 for g in single if abs(g - 13.8) <= 0.15) >= 3, single

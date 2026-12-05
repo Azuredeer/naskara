@@ -10,11 +10,13 @@ from app.modules.access.router import people_router
 from app.modules.access.router import router as admin_router
 from app.modules.auth.router import router as auth_router
 from app.modules.documents.router import router as documents_router
+from app.modules.feedback.router import router as feedback_router
 from app.modules.guidelines.files import router as institution_files_router
 from app.modules.guidelines.router import router as guidelines_router
 from app.modules.org.router import router as org_router
 from app.modules.references.router import router as academic_router
 from app.modules.rendering.router import router as rendering_router
+from app.modules.stats.router import router as stats_router
 from app.modules.templates.router import admin as templates_admin_router
 from app.modules.templates.router import public as templates_router
 
@@ -49,6 +51,8 @@ def create_app() -> FastAPI:
     v1.include_router(documents_router)
     v1.include_router(rendering_router)
     v1.include_router(academic_router)
+    v1.include_router(feedback_router)
+    v1.include_router(stats_router)
     app.include_router(v1)
 
     @app.get("/api/health", tags=["ops"])

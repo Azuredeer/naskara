@@ -35,7 +35,7 @@ Catatan: kalimat pengantarnya "Pengetikan **diupayakan** memenuhi batas-batas ma
 |---|---|---|---|---|
 | `typography.font_family` | Times New Roman | 50 | "Times New Roman ukuran 12 poin. Seluruh bagian Pembuka, Isi dan Penutup diketik menggunakan huruf yang sama" | Tinggi (lihat K10: lisensi font) |
 | `typography.font_size` | 12 pt | 50 | idem | Tinggi |
-| `typography.line_spacing` | 1,5 spasi | 51 | "Seluruh Bagian Isi diketik dengan jarak 1,5 spasi" | Tinggi (lihat K11: kalibrasi) |
+| `typography.line_spacing` | 1,5 spasi | 51 | "Seluruh Bagian Isi diketik dengan jarak 1,5 spasi" | Tinggi (K11 terkalibrasi di M7: 20,7 pt untuk 12 pt) |
 | `paragraph.alignment` | justify | 53 | "Pengetikan dalam suatu paragraf harus rata kiri-kanan (justify)" | Tinggi |
 | `paragraph.first_line_indent` | 1,25 cm | 53 | "Paragraf baru dimulai dengan jarak 1,25 cm dari margin kiri" | Tinggi |
 | `paragraph.space_after` | 0 (jarak antarparagraf = spasi baris biasa) | 53 | "Jarak antara baris terakhir suatu paragraf dan paragraf berikutnya adalah sama 1,5 spasi" | Sedang |
@@ -202,6 +202,7 @@ Artinya, satu pedoman fakultas menghasilkan beberapa **template version** (jenis
 | **K11** | "1,5 spasi" adalah konsep Word. `\setstretch{1.5}` di LaTeX menghasilkan jarak baris sedikit berbeda | hlm. 51 | Kalibrasi terhadap contoh skripsi yang sudah disetujui (*golden document*) |
 | K12 | Nilai berupa rentang: judul sampul 18–20 pt, judul pengesahan 16–18 pt, isi tabel 1–2 spasi | hlm. 101–102, 56 | Admin template memilih satu nilai; provenance mencatat "rentang dari pedoman" |
 | K13 | Aturan tingkat prodi: "disesuaikan dengan ketentuan yang berlaku di masing-masing prodi" | hlm. 2 | Perlu dicek apakah prodi pilot punya aturan tambahan |
+| K14 | Halaman "template TA 2024.pdf" mulai di x = 4 cm, sedangkan teks pedoman menyebut margin kiri 3,50 cm | hlm. 50; template | Pakai aturan tertulis (3,5 cm); dikonfirmasi koordinator TA saat verifikasi `page.margin_left` (M7) |
 
 ---
 

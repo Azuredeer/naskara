@@ -1,0 +1,79 @@
+import uuid
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session, aliased
+
+from app.core import ratelimit
+from app.core.config import Settings
+from app.core.enums import FeedbackStatus
+from app.core.errors import NotFound
+from app.modules.audit.service import record
+from app.modules.auth.models import User
+from app.modules.documents.models import Document
+from app.modules.feedback.models import Feedback
+from app.modules.feedback.schemas import FeedbackIn, FeedbackUpdate
+from app.modules.rendering.models import RenderJob
+
+
+def create(db: Session, settings: Settings, user: User, body: FeedbackIn, *, user_agent: str | None,
+           ip: str | None) -> Feedback:
+    ratelimit.check_feedback(db, actor_id=user.id, per_hour=settings.feedback_max_per_user_per_hour)
+    context: dict[str, Any] = {}
+    if user_agent:
+        context["user_agent"] = user_agent[:300]
+    doc_id = None
+    if body.document_id:
+        # Hanya dokumen milik pengirim yang ditautkan; id asing diabaikan diam-diam (bukan oracle keberadaan).
+        doc = db.get(Document, body.document_id)
+        if doc and doc.owner_id == user.id and doc.deleted_at is None:
+            doc_id = doc.id
+            if body.render_job_id:
+                job = db.get(RenderJob, body.render_job_id)
+                if job and job.document_id == doc.id:
+                    context["render_job"] = {"id": str(job.id), "status": job.status.value,
+                                             "error_code": job.error_code, "error_node_id": job.error_node_id}
+    fb = Feedback(user_id=user.id, document_id=doc_id, category=body.category, message=body.message.strip(),
+                  page_path=(body.page_path or "").strip() or None, context=context)
+    db.add(fb)
+    db.flush()
+    record(db, action="feedback.created", entity_type="feedback", entity_id=fb.id, actor_id=user.id, ip=ip,
+           category=body.category.value)
+    return fb
+
+
+def _query():  # type: ignore[no-untyped-def]
+    handler = aliased(User)
+    return (select(Feedback, User.email, User.display_name, Document.title, handler.display_name)
+            .outerjoin(User, User.id == Feedback.user_id)
+            .outerjoin(Document, Document.id == Feedback.document_id)
+            .outerjoin(handler, handler.id == Feedback.handled_by))
+
+
+def _out(fb: Feedback, email: str | None, name: str | None, title: str | None, hname: str | None) -> dict[str, Any]:
+    return {"id": fb.id, "category": fb.category, "status": fb.status, "message": fb.message,
+            "page_path": fb.page_path, "context": fb.context or {}, "admin_note": fb.admin_note,
+            "created_at": fb.created_at, "updated_at": fb.updated_at, "user_id": fb.user_id, "user_email": email,
+            "user_name": name, "document_id": fb.document_id, "document_title": title, "handled_by_name": hname}
+
+
+def list_feedback(db: Session, *, status: FeedbackStatus | None, limit: int, offset: int) -> list[dict[str, Any]]:
+    q = _query().order_by(Feedback.created_at.desc(), Feedback.id.desc()).limit(limit).offset(offset)
+    if status:
+        q = q.where(Feedback.status == status)
+    return [_out(*row) for row in db.execute(q)]
+
+
+def update(db: Session, feedback_id: uuid.UUID, body: FeedbackUpdate, actor: User, ip: str | None) -> dict[str, Any]:
+    fb = db.get(Feedback, feedback_id)
+    if fb is None:
+        raise NotFound("Umpan balik tidak ditemukan.")
+    old = fb.status
+    fb.status = body.status
+    fb.admin_note = (body.admin_note or "").strip() or None
+    fb.handled_by = actor.id
+    db.flush()
+    db.refresh(fb)
+    record(db, action="feedback.updated", entity_type="feedback", entity_id=fb.id, actor_id=actor.id, ip=ip,
+           old_status=old.value, new_status=body.status.value)
+    return _out(*db.execute(_query().where(Feedback.id == fb.id)).one())

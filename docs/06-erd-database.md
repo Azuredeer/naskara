@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2, 0004–0005 di M3a, 0006 di M4a, 0007 di M5a |
+| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2, 0004–0005 di M3a, 0006 di M4a, 0007 di M5a, 0008 di M7a |
 | Versi | 0.5 (penyesuaian saat implementasi M2–M5a) |
 | Tanggal | 2026-12-04 |
 | DBMS | PostgreSQL 16 |
@@ -474,6 +474,12 @@ Catatan:
 - `error_node_id` diisi dari pemetaan error compiler ke node (`% node:<id>` di PoC), supaya editor bisa menyorot bagian yang bermasalah.
 
 ---
+
+### 3.5 Pilot (M7a, migrasi 0008)
+
+`feedback`: id, user_id → users (SET NULL), document_id → documents (SET NULL), category (`feedback_category`: bug/suggestion/question), message (1–4000 karakter, CHECK), page_path, context JSONB (user agent, ringkasan job render), status (`feedback_status`: new/in_progress/resolved/dismissed), admin_note, handled_by → users (SET NULL), created_at, updated_at. Indeks `(status, created_at DESC)`.
+
+Indeks parsial `ix_audit_logs_rate` pada `audit_logs (action, created_at DESC)` untuk `auth.login_failed`, `user.registered`, `feedback.created`; dipakai pembatasan laju.
 
 ## 4. Enum
 

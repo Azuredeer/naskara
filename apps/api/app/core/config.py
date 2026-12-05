@@ -22,6 +22,13 @@ class Settings(BaseSettings):
 
     password_min_length: int = 10
 
+    # Pembatasan laju (dihitung dari audit_logs, tanpa ketergantungan Redis). 0 = nonaktif.
+    rate_limit_window_minutes: int = 15
+    login_max_failures_per_email: int = 5
+    login_max_failures_per_ip: int = 30
+    register_max_per_ip_per_hour: int = 10
+    feedback_max_per_user_per_hour: int = 20
+
     # Object storage (ADR: abstraksi; "local" untuk development, "s3" menyusul di M5)
     storage_backend: Literal["local", "s3"] = "local"
     storage_local_dir: str = "var/storage"

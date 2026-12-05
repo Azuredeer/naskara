@@ -62,10 +62,18 @@ class RestoreIn(BaseModel):
     base_version: int = Field(ge=1)
 
 
+class IssueOut(BaseModel):
+    severity: str  # "error" | "warning"
+    message: str
+    section_id: str | None = None
+    node_id: str | None = None
+
+
 class ValidationOut(BaseModel):
     ok: bool
     errors: list[str]
     warnings: list[str]
+    issues: list[IssueOut] = []
 
 
 class AssetOut(BaseModel):

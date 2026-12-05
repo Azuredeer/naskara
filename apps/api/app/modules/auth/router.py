@@ -45,7 +45,7 @@ def register(body: RegisterIn, request: Request, response: Response, db: Session
 def login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db),
           settings: Settings = Depends(get_settings)) -> MeOut:
     ip = client_ip(request)
-    user = service.authenticate(db, email=body.email, password=body.password, ip=ip)
+    user = service.authenticate(db, settings, email=body.email, password=body.password, ip=ip)
     issued = service.issue_session(db, settings, user, ip=ip, user_agent=request.headers.get("user-agent"))
     _set_cookies(response, settings, issued)
     return _me(db, user)

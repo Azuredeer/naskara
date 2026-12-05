@@ -93,29 +93,31 @@ def validate_draft(document: dict, template: dict, *, asset_ids: set[str],
         item = structure.get(sec["section_key"])
         if item is None or item["kind"] != "editable":
             report.add(f"section '{sec['id']}': section_key '{sec['section_key']}' tidak ada atau tidak dapat "
-                       "diedit di template")
+                       "diedit di template", section_id=sec["id"])
         if sec["id"] in seen:
-            report.add(f"id duplikat '{sec['id']}'")
+            report.add(f"id duplikat '{sec['id']}'", section_id=sec["id"])
         seen.add(sec["id"])
         for node in iter_nodes(sec["content"]["content"]):
             attrs = node.get("attrs") or {}
             nid = attrs.get("id")
             if nid is not None:
                 if nid in seen:
-                    report.add(f"id duplikat '{nid}'")
+                    report.add(f"id duplikat '{nid}'", section_id=sec["id"], node_id=nid)
                 seen.add(nid)
             t = node["type"]
             if t == "figure" and attrs["asset_id"] not in asset_ids:
-                report.add(f"gambar '{nid}': aset '{attrs['asset_id']}' tidak ditemukan di dokumen ini")
+                report.add(f"gambar '{nid}': aset '{attrs['asset_id']}' tidak ditemukan di dokumen ini",
+                           section_id=sec["id"], node_id=nid)
             elif t == "citation":
                 for rid in attrs["reference_ids"]:
                     if rid not in reference_ids:
-                        report.add(f"sitasi ke referensi '{rid}' tidak ditemukan di pustaka Anda")
+                        report.add(f"sitasi ke referensi '{rid}' tidak ditemukan di pustaka Anda",
+                                   section_id=sec["id"], node_id=nid)
             elif t == "equation":
                 try:
                     check_math(attrs["latex_math"])
                 except MathError as exc:
-                    report.add(f"persamaan '{nid}': {exc}")
+                    report.add(f"persamaan '{nid}': {exc}", section_id=sec["id"], node_id=nid)
     return report
 
 
@@ -135,16 +137,19 @@ def validate_complete(document: dict, template: dict, *, asset_ids: set[str],
             continue
         idx = order.index(sec["section_key"])
         if idx < last_index:
-            report.add(f"section '{sec['id']}' ('{sec['section_key']}') tidak sesuai urutan template")
+            report.add(f"section '{sec['id']}' ('{sec['section_key']}') tidak sesuai urutan template",
+                       section_id=sec["id"])
         last_index = max(last_index, idx)
         counts[sec["section_key"]] = counts.get(sec["section_key"], 0) + 1
         if item.get("title_locked"):
             if sec.get("title") and sec["title"] != item.get("title"):
-                report.warn(f"judul section '{sec['id']}' diabaikan; judul ditetapkan template: {item.get('title')}")
+                report.warn(f"judul section '{sec['id']}' diabaikan; judul ditetapkan template: {item.get('title')}",
+                            section_id=sec["id"])
         elif item.get("render_as") in ("chapter", "appendix") and not (sec.get("title") or "").strip():
-            report.add(f"section '{sec['id']}' wajib memiliki judul")
+            report.add(f"section '{sec['id']}' wajib memiliki judul", section_id=sec["id"])
         if _is_empty(sec["content"]["content"]):
-            report.warn(f"section '{sec.get('title') or item.get('title') or sec['section_key']}' masih kosong")
+            report.warn(f"section '{sec.get('title') or item.get('title') or sec['section_key']}' masih kosong",
+                        section_id=sec["id"])
     for key, item in structure.items():
         if item["kind"] != "editable":
             continue
@@ -176,9 +181,10 @@ def validate_complete(document: dict, template: dict, *, asset_ids: set[str],
     for sec in document["sections"]:
         for node in iter_nodes(sec["content"]["content"]):
             if node["type"] == "cross_ref" and node["attrs"]["target_id"] not in targets:
-                report.add(f"referensi silang ke '{node['attrs']['target_id']}' tidak ditemukan (atau tidak bernomor)")
+                report.add(f"referensi silang ke '{node['attrs']['target_id']}' tidak ditemukan (atau tidak bernomor)",
+                           section_id=sec["id"], node_id=(node.get("attrs") or {}).get("id"))
             if node["type"] == "heading" and not plain_text(node.get("content", [])).strip():
-                report.add(f"judul '{node['attrs']['id']}' kosong")
+                report.add(f"judul '{node['attrs']['id']}' kosong", section_id=sec["id"], node_id=node["attrs"]["id"])
 
     _content_rules(document, template, report)
     return report
@@ -206,17 +212,19 @@ def _content_rules(document: dict, template: dict, report: ValidationReport) -> 
             a = n.get("attrs") or {}
             if n["type"] == "heading":
                 if max_level and a["level"] > max_level:
-                    report.add(f"judul '{a['id']}' tingkat {a['level']} melebihi batas template ({max_level})")
+                    report.add(f"judul '{a['id']}' tingkat {a['level']} melebihi batas template ({max_level})",
+                               section_id=sec["id"], node_id=a["id"])
                 if plain_text(n.get("content", [])).rstrip().endswith("."):
-                    report.warn(f"judul '{a['id']}' tidak boleh diakhiri titik")
+                    report.warn(f"judul '{a['id']}' tidak boleh diakhiri titik", section_id=sec["id"], node_id=a["id"])
             elif n["type"] == "equation" and eq_required and not a.get("numbered", True):
-                report.add(f"persamaan '{a['id']}' wajib bernomor menurut template")
+                report.add(f"persamaan '{a['id']}' wajib bernomor menurut template",
+                           section_id=sec["id"], node_id=a["id"])
             elif n["type"] in ("figure", "table") and str(a.get("caption") or "").rstrip().endswith("."):
-                report.warn(f"keterangan '{a['id']}' tidak boleh diakhiri titik")
+                report.warn(f"keterangan '{a['id']}' tidak boleh diakhiri titik", section_id=sec["id"], node_id=a["id"])
         if item.get("render_as") == "abstract":
             words = len(plain_text(nodes).split())
             if max_words and words > max_words:
-                report.warn(f"abstrak '{sec['id']}' {words} kata, melebihi batas {max_words}")
+                report.warn(f"abstrak '{sec['id']}' {words} kata, melebihi batas {max_words}", section_id=sec["id"])
             field_name = (item.get("params") or {}).get("keywords_field")
             if field_name:
                 n_kw = len(document["metadata"].get(field_name) or [])

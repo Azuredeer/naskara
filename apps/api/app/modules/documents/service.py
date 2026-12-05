@@ -274,7 +274,7 @@ def restore_revision(db: Session, doc: Document, rev: DocumentRevision, base_ver
 def validation(db: Session, doc: Document) -> schemas.ValidationOut:
     assets, refs = _known_ids(db, doc)
     r = validate_complete(doc.content_json, pinned_snapshot(db, doc), asset_ids=assets, reference_ids=refs)
-    return schemas.ValidationOut(ok=r.ok, errors=r.errors, warnings=r.warnings)
+    return schemas.ValidationOut(ok=r.ok, errors=r.errors, warnings=r.warnings, issues=r.issues)
 
 
 def delete_document(db: Session, doc: Document, user: User) -> None:

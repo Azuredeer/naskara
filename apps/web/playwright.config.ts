@@ -26,7 +26,7 @@ export default defineConfig({
       command: `"${python}" -m uvicorn app.main:app --port 8000`,
       cwd: apiDir,
       url: "http://localhost:8000/api/health",
-      env: { DATABASE_URL: DB, COOKIE_SECURE: "false", ALLOWED_ORIGINS: "http://localhost:3000", ENVIRONMENT: "development", RENDER_MODE: "background", STORAGE_BACKEND: "local" },
+      env: { DATABASE_URL: DB, COOKIE_SECURE: "false", ALLOWED_ORIGINS: "http://localhost:3000", ENVIRONMENT: "development", RENDER_MODE: "background", STORAGE_BACKEND: "local", REGISTER_MAX_PER_IP_PER_HOUR: "0" },
       reuseExistingServer: false,
       timeout: 180_000,
     },

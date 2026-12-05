@@ -123,3 +123,16 @@ class JobStatus(enum.StrEnum):
     succeeded = "succeeded"
     failed = "failed"
     cancelled = "cancelled"
+
+
+class FeedbackCategory(enum.StrEnum):
+    bug = "bug"
+    suggestion = "suggestion"
+    question = "question"
+
+
+class FeedbackStatus(enum.StrEnum):
+    new = "new"
+    in_progress = "in_progress"
+    resolved = "resolved"
+    dismissed = "dismissed"

@@ -12,7 +12,7 @@
   ],
   "calibration": {
     "single_line_em": 1.15,
-    "note": "Tinggi satu spasi tunggal Word untuk Times New Roman ~1,15 em. Harus dikalibrasi dengan golden document (K11)."
+    "note": "Tinggi satu spasi tunggal Word untuk Times New Roman = 1,15 em. Terkalibrasi (K11, M7) terhadap template TA 2024 resmi: 1,5 spasi 12 pt = 20,7 pt, spasi tunggal = 13,8 pt; dijaga test_line_spacing_calibrated_to_official_template."
   },
   "required_rules": [
     "bibliography.hanging_indent",
