@@ -8,6 +8,9 @@ Kontrol di level PoC (lokal):
 - batas waktu per langkah dan total
 - batas jumlah halaman output
 
+Per proses (M9): lingkungan bersih (hanya variabel yang dibutuhkan TeX; rahasia worker tidak diteruskan), rlimit
+memori/CPU/ukuran berkas/core dump (Linux), grup proses sendiri yang dimatikan seluruhnya saat waktu habis.
+
 Isolasi tambahan diterapkan di container worker (docker-compose): user non-root, root FS read-only,
 direktori kerja di tmpfs, jaringan internal tanpa akses internet, batas CPU/memori/PID.
 """
@@ -15,9 +18,11 @@ direktori kerja di tmpfs, jaringan internal tanpa akses internet, batas CPU/memo
 import os
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -49,20 +54,56 @@ class RenderResult:
     steps: list[tuple[str, float]] = field(default_factory=list)
 
 
+# Variabel lingkungan yang diteruskan ke LaTeX/biber. SELAIN INI TIDAK DITERUSKAN: rahasia worker (DATABASE_URL,
+# kunci S3, password SMTP, ...) tidak boleh terbaca oleh proses yang memproses isi tulisan pengguna (mis. lewat
+# os.getenv di Lua bila suatu hari escaping bocor).
+_ENV_ALLOW = {
+    "PATH", "HOME", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "TMPDIR", "TEMP", "TMP", "USER", "LOGNAME",
+    "TEXMFVAR", "TEXMFCACHE", "TEXMFCONFIG", "TEXMFHOME", "TEXMFLOCAL", "TEXMFSYSVAR", "TEXMFSYSCONFIG",
+    "OSFONTDIR", "FONTCONFIG_FILE", "FONTCONFIG_PATH", "PERL5LIB",
+    # Windows (development lokal): proses tidak dapat berjalan tanpa variabel sistem ini.
+    "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA",
+    "SYSTEMDRIVE", "HOMEDRIVE", "HOMEPATH", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE",
+}
+
+# Batas sumber daya per proses (Linux). Container juga dibatasi, tetapi batas per proses mencegah satu dokumen
+# menghabiskan seluruh jatah worker yang dipakai bersama job lain.
+MEMORY_LIMIT_MB = 1024   # worker: 2 job paralel × 1 GB = batas memori container (2 GB)
+MAX_OUTPUT_FILE_MB = 256
+
+
 def _env() -> dict[str, str]:
-    env = dict(os.environ)
+    env = {k: v for k, v in os.environ.items() if k.upper() in _ENV_ALLOW}
     env.update({
         "shell_escape": "f",
         # Baca: "r" (tolak file tersembunyi). "p" juga menolak path absolut sehingga luaotfload tidak dapat
         # membaca data Unicode TeX Live di Linux. Input pengguna tetap tidak dapat memanggil \input (escape_tex +
-        # mathguard), jadi ini lapisan pertahanan tambahan.
+        # mathguard), jadi ini lapisan pertahanan tambahan. Opsi LuaTeX --safer juga diuji (M9) dan ditolak:
+        # luaotfload tidak dapat memuat font sehingga kompilasi gagal.
         "openin_any": "r",
         "openout_any": "p",
         "SOURCE_DATE_EPOCH": SOURCE_DATE_EPOCH,
         "FORCE_SOURCE_DATE": "1",
     })
-    env.pop("TEXINPUTS", None)
     return env
+
+
+def _limits(cpu_seconds: float, memory_mb: int) -> Callable[[], None] | None:
+    """preexec_fn yang memasang rlimit pada proses anak (Linux saja; di Windows tidak tersedia)."""
+    if os.name != "posix":
+        return None
+    import resource
+
+    def apply() -> None:
+        cpu = int(cpu_seconds) + 5
+        resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu + 5))
+        mem = memory_mb * 1024 * 1024
+        resource.setrlimit(resource.RLIMIT_AS, (mem, mem))
+        size = MAX_OUTPUT_FILE_MB * 1024 * 1024
+        resource.setrlimit(resource.RLIMIT_FSIZE, (size, size))
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+    return apply
 
 
 RERUN_PATTERN = re.compile(r"Please rerun LaTeX|Rerun to get|Label\(s\) may have changed")
@@ -88,15 +129,34 @@ def _map_error(workdir: Path, log: str) -> RenderError:
                        node_id, detail + "\n" + log)
 
 
-def _run(cmd: list[str], workdir: Path, timeout: float) -> tuple[int, str]:
+def _run(cmd: list[str], workdir: Path, timeout: float, memory_mb: int = MEMORY_LIMIT_MB) -> tuple[int, str]:
+    # Grup proses sendiri: saat waktu habis seluruh pohon proses (mis. biber/perl) dimatikan, tidak tersisa.
+    proc = subprocess.Popen(
+        cmd, cwd=workdir, env=_env(), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, encoding="utf-8", errors="replace", start_new_session=os.name == "posix",
+        preexec_fn=_limits(timeout, memory_mb),  # noqa: PLW1509 - worker prefork (tanpa thread) & hanya setrlimit
+    )
     try:
-        proc = subprocess.run(
-            cmd, cwd=workdir, env=_env(), stdin=subprocess.DEVNULL,
-            capture_output=True, timeout=timeout, text=True, encoding="utf-8", errors="replace",
-        )
+        out, _ = proc.communicate(timeout=timeout)
     except subprocess.TimeoutExpired as exc:
+        _kill_tree(proc)
         raise RenderError("RENDER_TIMEOUT", "Waktu render habis. Coba sederhanakan dokumen atau hubungi admin.") from exc
-    return proc.returncode, proc.stdout + proc.stderr
+    if os.name == "posix" and proc.returncode in (-signal.SIGXCPU, -signal.SIGKILL, -signal.SIGXFSZ):
+        _kill_tree(proc)
+        raise RenderError("RESOURCE_LIMIT", "Dokumen melebihi batas sumber daya render. Sederhanakan dokumen atau "
+                                            "hubungi admin.", internal_log=out or "")
+    return proc.returncode, out or ""
+
+
+def _kill_tree(proc: subprocess.Popen) -> None:
+    try:
+        if os.name == "posix":
+            os.killpg(proc.pid, signal.SIGKILL)
+        else:
+            proc.kill()
+    except (ProcessLookupError, PermissionError, OSError):
+        pass
+    proc.communicate()
 
 
 def compile_pdf(
@@ -107,6 +167,7 @@ def compile_pdf(
     total_timeout: float = 300.0,
     max_pages: int = 500,
     keep_dir: Path | None = None,
+    memory_mb: int = MEMORY_LIMIT_MB,
 ) -> RenderResult:
     if engine not in ALLOWED_ENGINES:
         raise ValueError(f"engine tidak diizinkan: {engine}")
@@ -136,7 +197,7 @@ def compile_pdf(
                 if remaining <= 0:
                     raise RenderError("RENDER_TIMEOUT", "Waktu render habis. Coba sederhanakan dokumen atau hubungi admin.")
                 t0 = time.perf_counter()
-                code, output = _run(cmd, workdir, min(step_timeout, remaining))
+                code, output = _run(cmd, workdir, min(step_timeout, remaining), memory_mb)
                 steps.append((name, round(time.perf_counter() - t0, 2)))
                 if code != 0:
                     log_path = workdir / ("main.blg" if name == "biber" else "main.log")
@@ -154,7 +215,7 @@ def compile_pdf(
                 if remaining <= 0:
                     raise RenderError("RENDER_TIMEOUT", "Waktu render habis. Coba sederhanakan dokumen atau hubungi admin.")
                 t0 = time.perf_counter()
-                code, output = _run(tex_cmd, workdir, min(step_timeout, remaining))
+                code, output = _run(tex_cmd, workdir, min(step_timeout, remaining), memory_mb)
                 steps.append((f"tex-rerun-{extra + 1}", round(time.perf_counter() - t0, 2)))
                 if code != 0:
                     raise _map_error(workdir, (workdir / "main.log").read_text(encoding="utf-8", errors="replace"))

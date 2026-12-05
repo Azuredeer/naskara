@@ -193,7 +193,8 @@ def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Setti
         try:
             src = generate(revision.content_json, snapshot, used_refs, asset_dir)
             result = compile_pdf(src, Path(tmp) / "out.pdf", step_timeout=settings.render_step_timeout_s,
-                                 total_timeout=settings.render_total_timeout_s, max_pages=settings.render_max_pages)
+                                 total_timeout=settings.render_total_timeout_s, max_pages=settings.render_max_pages,
+                                 memory_mb=settings.render_memory_mb)
         except ValidationFailed as e:
             _fail(job, "CONTENT_INVALID", "; ".join(e.errors[:5]))
             return job

@@ -1,4 +1,5 @@
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -112,3 +113,58 @@ def test_line_spacing_calibrated_to_official_template(tmp_path):
     assert gaps.count(20.7) + gaps.count(20.6) >= 0.7 * len(gaps), gaps
     single = _line_gaps(result.pdf_path, abstract)
     assert sum(1 for g in single if abs(g - 13.8) <= 0.15) >= 3, single
+
+
+# --- isolasi proses (M9) ----------------------------------------------------------------------
+
+def test_latex_env_excludes_worker_secrets(monkeypatch):
+    from uskrender.compiler import _env
+
+    for k, v in {"DATABASE_URL": "postgresql://u:rahasia@db/x", "S3_SECRET_KEY": "s3", "SMTP_PASSWORD": "smtp",
+                 "REDIS_URL": "redis://r", "TEXINPUTS": "/etc//", "AWS_SECRET_ACCESS_KEY": "aws"}.items():
+        monkeypatch.setenv(k, v)
+    env = _env()
+    assert not {"DATABASE_URL", "S3_SECRET_KEY", "SMTP_PASSWORD", "REDIS_URL", "TEXINPUTS",
+                "AWS_SECRET_ACCESS_KEY"} & set(env)
+    assert "PATH" in env and env["openin_any"] == "r" and env["openout_any"] == "p" and env["shell_escape"] == "f"
+
+
+@pytest.mark.skipif(os.name != "posix", reason="rlimit hanya di Linux (worker)")
+def test_child_process_gets_resource_limits():
+    import resource
+    import subprocess
+    import sys
+
+    from uskrender.compiler import _limits
+
+    code = ("import resource as r; print(r.getrlimit(r.RLIMIT_AS)[0], r.getrlimit(r.RLIMIT_CPU)[0], "
+            "r.getrlimit(r.RLIMIT_FSIZE)[0], r.getrlimit(r.RLIMIT_CORE)[0])")
+    out = subprocess.run([sys.executable, "-c", code], preexec_fn=_limits(10, 512), capture_output=True, text=True,
+                         check=True).stdout.split()
+    assert [int(x) for x in out] == [512 * 1024 * 1024, 15, 256 * 1024 * 1024, 0]
+    assert resource.getrlimit(resource.RLIMIT_AS)[0] != 512 * 1024 * 1024    # proses induk tidak ikut dibatasi
+
+
+@pytest.mark.skipif(os.name != "posix", reason="grup proses hanya di Linux (worker)")
+def test_timeout_kills_whole_process_group(tmp_path):
+    import time
+
+    from uskrender.compiler import RenderError, _run
+
+    marker = tmp_path / "masih-hidup"
+    t0 = time.monotonic()
+    with pytest.raises(RenderError) as e:
+        _run(["sh", "-c", f"(sleep 3; touch {marker}) & sleep 30"], tmp_path, timeout=1)
+    assert e.value.code == "RENDER_TIMEOUT" and time.monotonic() - t0 < 5
+    time.sleep(3.5)
+    assert not marker.exists()                                               # anak di latar juga dimatikan
+
+
+@pytest.mark.skipif(os.name != "posix", reason="rlimit hanya di Linux (worker)")
+def test_memory_hog_is_stopped(tmp_path):
+    import sys
+
+    from uskrender.compiler import _run
+
+    code, out = _run([sys.executable, "-c", "x = bytearray(600 * 1024 * 1024)"], tmp_path, timeout=10, memory_mb=256)
+    assert code != 0 and "MemoryError" in out

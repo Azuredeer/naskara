@@ -24,7 +24,7 @@ export type PilotStats = {
 // Kode error render (uskrender/rendering service) → arti untuk admin.
 const ERROR_LABEL: Record<string, string> = {
   RENDER_FAILED: "Compile LaTeX gagal", CONTENT_INVALID: "Isi tidak lolos generator", REFERENCE_INVALID: "Referensi tidak lengkap",
-  IMAGE_INVALID: "Gambar tidak dapat diproses", DOCUMENT_TOO_LARGE: "Dokumen terlalu besar", RENDER_TIMEOUT: "Melebihi batas waktu",
+  IMAGE_INVALID: "Gambar tidak dapat diproses", DOCUMENT_TOO_LARGE: "Dokumen terlalu besar", RENDER_TIMEOUT: "Melebihi batas waktu", RESOURCE_LIMIT: "Melebihi batas memori/CPU",
   BIBLIOGRAPHY_FAILED: "Daftar pustaka (Biber) gagal", INTERNAL: "Kesalahan server render", UNKNOWN: "Tidak diketahui",
 };
 

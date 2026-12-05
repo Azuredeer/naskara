@@ -73,6 +73,7 @@ class Settings(BaseSettings):
     render_step_timeout_s: int = 120
     render_total_timeout_s: int = 300
     render_max_pages: int = 500
+    render_memory_mb: int = 1024   # batas memori per proses LaTeX/biber (Linux); worker 2 job × 1 GB = 2 GB
     preview_retention_hours: int = 24
     max_asset_bytes: int = 10 * 1024 * 1024
     max_asset_pixels: int = 40_000_000

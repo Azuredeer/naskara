@@ -54,6 +54,7 @@ Buka `https://DOMAIN`. Sertifikat diterbitkan otomatis dalam beberapa detik; kal
 | HSTS, nosniff, Referrer-Policy, Permissions-Policy, CSP `frame-ancestors 'self'`, batas body 30 MB | `Caddyfile` |
 | IP klien asli untuk audit & pembatasan laju (Caddy menimpa `X-Forwarded-For` dari internet) | `Caddyfile` + `FORWARDED_ALLOW_IPS` |
 | Worker render: root FS read-only, `cap_drop: ALL`, `no-new-privileges`, batas PID/memori/CPU, `-no-shell-escape` | `docker-compose.prod.yml`, `uskrender` |
+| Per proses LaTeX/biber: lingkungan bersih (rahasia worker tidak diteruskan), batas memori (`RENDER_MEMORY_MB`, bawaan 1 GB) / CPU / ukuran berkas / tanpa core dump, seluruh grup proses dimatikan saat waktu habis | `uskrender/compiler.py` (docs/24) |
 | Log container dirotasi (10 MB × 5) | `x-logging` |
 | Pembersihan per jam: PDF pratinjau > 24 jam, log render gagal > 30 hari, sesi & token lama | Celery beat di worker |
 
