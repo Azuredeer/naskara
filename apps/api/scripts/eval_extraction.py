@@ -52,7 +52,8 @@ def main() -> int:
         print("ANTHROPIC_API_KEY belum diisi.", file=sys.stderr)
         return 2
     datas = [p.read_bytes() for _, p in FILES]
-    docs = [sources.load(i, p.name, kind, "application/pdf", d) for i, ((kind, p), d) in enumerate(zip(FILES, datas, strict=True))]
+    docs = [sources.load(i, p.name, kind, "application/pdf", d)
+            for i, ((kind, p), d) in enumerate(zip(FILES, datas, strict=True))]
     prompt = claude.instructions(scope_label="Universitas Syiah Kuala · Fakultas Matematika dan Ilmu Pengetahuan Alam",
                                  document_type=builder.DOC_TYPE_LABEL["undergraduate_thesis"], variant="empiris",
                                  sources=docs)
