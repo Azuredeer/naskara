@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ApiError, api, type Me } from "@/lib/api";
+import { ProgramPicker } from "./program-picker";
 
 type Field = { name: string; label: string; type?: string; autoComplete?: string; required?: boolean; hint?: string };
 
@@ -70,6 +71,15 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           />
         </label>
       ))}
+      {mode === "register" && (
+        <div className="block">
+          <span className="flex justify-between text-sm font-medium">
+            Program studi
+            <span className="font-normal text-muted">Opsional, dapat dipilih nanti</span>
+          </span>
+          <div className="mt-1"><ProgramPicker /></div>
+        </div>
+      )}
       {error && (
         <p role="alert" className="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
           {error}

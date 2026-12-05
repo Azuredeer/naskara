@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { AppHeader, HeaderShell } from "@/components/app-header";
 import { DocumentList } from "@/components/documents/document-list";
@@ -41,6 +42,13 @@ async function Overview() {
           </span>
         ))}
       </div>
+
+      {!user.study_program_id && roles.some((r) => r.role === "student") && (
+        <p role="note" className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+          Program studi Anda belum diisi. <Link href="/account" className="font-medium underline">Lengkapi di halaman Akun</Link> agar
+          admin kampus Anda dapat membantu.
+        </p>
+      )}
 
       <DocumentList />
     </>

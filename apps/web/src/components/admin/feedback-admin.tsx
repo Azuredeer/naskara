@@ -1,18 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { isSuperAdmin } from "@/lib/access";
 import { api } from "@/lib/api";
 import { formatDate, type Tone } from "@/lib/format";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Badge, Button, Empty, ErrorBox, inputClass, Loading, Tabs } from "../ui";
-import { useAdmin } from "./admin-context";
+import { ScopeSelect, scopeQuery, useInsightScopes } from "./scope-select";
 
 type Status = "new" | "in_progress" | "resolved" | "dismissed";
 type FeedbackItem = {
   id: string; category: "bug" | "suggestion" | "question"; status: Status; message: string; page_path: string | null;
   context: { user_agent?: string; render_job?: { id: string; status: string; error_code: string | null; error_node_id: string | null } };
   admin_note: string | null; created_at: string; updated_at: string; user_email: string | null; user_name: string | null;
+  user_study_program: string | null;
   document_id: string | null; document_title: string | null; handled_by_name: string | null;
 };
 
@@ -29,10 +29,12 @@ const STATUS: Record<Status, { label: string; tone: Tone }> = {
 };
 
 export function FeedbackAdmin() {
-  const { me } = useAdmin();
+  const scopes = useInsightScopes();
+  const [scopeKey, setScopeKey] = useState<string>();
+  const scope = scopes.options.find((o) => o.key === scopeKey) ?? scopes.options[0];
   const [filter, setFilter] = useState<Status | "all">("new");
-  const list = useApi<FeedbackItem[]>(isSuperAdmin(me) ? `/admin/feedback?limit=200${filter === "all" ? "" : `&status=${filter}`}` : null);
-  if (!isSuperAdmin(me)) return <ErrorBox>Halaman ini khusus super admin.</ErrorBox>;
+  const list = useApi<FeedbackItem[]>(scope ? `/admin/feedback?limit=200&${scopeQuery(scope)}${filter === "all" ? "" : `&status=${filter}`}` : null);
+  if (!scopes.loading && !scope) return <ErrorBox>Anda tidak memiliki akses ke Umpan balik.</ErrorBox>;
 
   return (
     <div className="space-y-6">
@@ -40,6 +42,7 @@ export function FeedbackAdmin() {
         <h1 className="text-2xl font-semibold">Umpan balik</h1>
         <p className="mt-1 text-sm text-muted">Laporan dari pengguna lewat tombol Umpan balik. Isi dokumen tidak ikut terkirim; hanya judul dan status PDF terakhir.</p>
       </div>
+      <ScopeSelect options={scopes.options} value={scope?.key ?? ""} onChange={setScopeKey} />
       <Tabs<Status | "all"> value={filter} onChange={setFilter}
         tabs={[...(Object.keys(STATUS) as Status[]).map((k) => ({ id: k, label: STATUS[k].label })), { id: "all" as const, label: "Semua" }]} />
       <ErrorBox>{list.error && errorMessage(list.error)}</ErrorBox>
@@ -82,6 +85,7 @@ function FeedbackCard({ item, onChanged }: { item: FeedbackItem; onChanged: () =
         <Badge tone={STATUS[item.status].tone}>{STATUS[item.status].label}</Badge>
         <span className="font-medium">{item.user_name ?? "(pengguna dihapus)"}</span>
         {item.user_email && <span className="text-muted">{item.user_email}</span>}
+        <span className="text-xs text-muted">· {item.user_study_program ?? "prodi belum diisi"}</span>
         <span className="ml-auto text-xs text-muted">{formatDate(item.created_at, true)}</span>
       </div>
       <p className="whitespace-pre-wrap text-sm">{item.message}</p>

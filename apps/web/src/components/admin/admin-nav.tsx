@@ -4,10 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isSuperAdmin } from "@/lib/access";
 import { useAdmin } from "./admin-context";
+import { useInsightScopes } from "./scope-select";
 
 export function AdminNav() {
   const path = usePathname();
   const { me } = useAdmin();
+  const insight = useInsightScopes();
   const items = [
     { href: "/admin/guidelines", label: "Pedoman" },
     { href: "/admin/templates", label: "Template", also: "/admin/template-versions" },
@@ -16,6 +18,11 @@ export function AdminNav() {
       ? [
           { href: "/admin/org", label: "Organisasi" },
           { href: "/admin/users", label: "Pengguna & peran" },
+        ]
+      : []),
+    // Admin/approver berscope melihat data kampus/fakultasnya sendiri.
+    ...(insight.options.length
+      ? [
           { href: "/admin/pilot", label: "Dasbor pilot" },
           { href: "/admin/feedback", label: "Umpan balik" },
         ]

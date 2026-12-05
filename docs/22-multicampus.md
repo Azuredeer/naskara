@@ -1,10 +1,10 @@
-# Laporan — Kesiapan multi-kampus (backend)
+# Laporan — Kesiapan multi-kampus
 
 | | |
 |---|---|
 | Status | **Selesai — menunggu review** |
 | Tanggal | 2026-12-05 |
-| Lingkup | Kampus/prodi pengguna saat daftar dan di profil; dasbor pilot & umpan balik per cakupan admin (universitas/fakultas/prodi) |
+| Lingkup | Kampus/prodi pengguna saat daftar dan di profil; dasbor pilot & umpan balik per cakupan admin (universitas/fakultas/prodi). Backend: commit `f7f1e6d`; UI: §4–5 |
 | Dasar | Keputusan PO: pendaftaran terbuka untuk kampus di Aceh dan Indonesia; aplikasi akan dikomersialkan |
 
 ## 1. Kampus & prodi pengguna
@@ -43,9 +43,22 @@ Scope yang diminta di luar hak pengguna (fakultas lain, universitas di atasnya, 
 |---|---|
 | API | +3 test. Daftar kampus publik tanpa login; daftar dengan prodi (prodi tidak dikenal → 422) dan ubah/kosongkan prodi di profil; matriks cakupan: admin fakultas hanya melihat 1 dari 3 mahasiswa, boleh mempersempit ke prodinya, ditolak untuk fakultas lain/universitas/global, dan tidak bisa mengubah umpan balik fakultas lain (404); approver universitas melihat 2 (tanpa yang belum memilih prodi); super admin melihat semua; mahasiswa 403. Test dasbor & umpan balik M7 tetap lulus |
 
-## 4. Berikutnya (UI)
+## 4. UI
 
-- Form **Daftar**: pilih kampus → fakultas → prodi (berjenjang, dengan pencarian), atau "pilih nanti".
-- Halaman **Akun**: data diri & kampus, plus ganti password.
-- **Dasbor pilot** & **Umpan balik** tampil di menu admin untuk admin berscope, dengan pemilih cakupan.
-- Pengingat ringan di dashboard mahasiswa yang belum memilih prodi.
+| Bagian | Isi |
+|---|---|
+| Form **Daftar** | Kolom "Program studi (opsional)": ketik nama prodi, fakultas, atau kampus. Semua kata harus cocok (mis. "teknik syiah"), hasil menampilkan fakultas & kampus. Kalau tidak ditemukan: "Lewati dulu; admin dapat menambahkannya" |
+| Halaman **Akun** (`/account`, dari nama di header) | Ubah nama, NPM, dan prodi (bisa diganti/dikosongkan) + tautan Ganti password |
+| Dashboard mahasiswa | Pengingat bila prodi belum diisi, dengan tautan ke Akun |
+| Menu admin | **Dasbor pilot** & **Umpan balik** kini tampil untuk siapa pun yang punya cakupan (bukan hanya super admin) |
+| Pemilih **Cakupan** | Cakupan pengguna beserta turunannya, berjenjang: super admin → semua kampus → fakultas → prodi; admin fakultas → fakultasnya → prodi di bawahnya. Kalau hanya satu cakupan, ditampilkan sebagai teks |
+| Umpan balik | Tiap kartu menampilkan prodi pengirim ("prodi belum diisi" bila kosong) |
+
+Fungsi pencarian prodi dan penyusunan pilihan cakupan ada di `lib/org.ts` (fungsi murni, diuji Vitest).
+
+## 5. Pengujian UI
+
+| Lapisan | Hasil |
+|---|---|
+| Vitest | 18 → **23** (`org.test.ts`: urutan kampus/fakultas/prodi, pencarian multi-kata tanpa beda huruf besar, pilihan cakupan admin fakultas & super admin tanpa duplikat, query string) |
+| E2E | `08-multicampus.spec.ts`: prodi uji di FMIPA dan kampus lain dibuat lewat API. Daftar dengan memilih prodi lewat pencarian → tanpa pengingat; daftar tanpa prodi → pengingat → isi di Akun → pengingat hilang; admin FMIPA hanya melihat umpan balik FMIPA (cakupan tampil sebagai teks) dan dasbornya berlabel FMIPA; super admin memilih "Kampus Lain" di pemilih cakupan → hanya umpan balik kampus itu |

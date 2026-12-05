@@ -14,7 +14,7 @@ export async function AppHeader() {
         {isStaff(me) && <Link href="/admin" className="text-muted hover:text-foreground">Admin</Link>}
       </nav>
       <FeedbackButton />
-      <Link href="/change-password" className="text-muted hover:text-foreground" title="Ganti password">{me.user.display_name}</Link>
+      <Link href="/account" className="text-muted hover:text-foreground" title="Akun">{me.user.display_name}</Link>
       <LogoutButton />
     </div>
   );

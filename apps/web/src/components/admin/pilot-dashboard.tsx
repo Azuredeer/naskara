@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { isSuperAdmin } from "@/lib/access";
 import { formatDate } from "@/lib/format";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Card, ErrorBox, Loading, Tabs } from "../ui";
-import { useAdmin } from "./admin-context";
+import { ScopeSelect, scopeQuery, useInsightScopes } from "./scope-select";
 
 export type PilotStats = {
   period_days: number;
@@ -18,6 +17,7 @@ export type PilotStats = {
     avg_duration_s: number | null; p95_duration_s: number | null; cache_hits: number; by_error_code: { code: string; count: number }[];
   };
   feedback: { open: number; new: number; by_category: Record<string, number> };
+  scope: { scope_type: string; scope_id: string | null; label: string };
   daily: { date: string; renders: number; failed: number; new_users: number; active_documents: number }[];
 };
 
@@ -78,10 +78,12 @@ function DailyRenders({ daily }: { daily: PilotStats["daily"] }) {
 }
 
 export function PilotDashboard() {
-  const { me } = useAdmin();
+  const scopes = useInsightScopes();
   const [days, setDays] = useState<"7" | "30" | "90">("7");
-  const s = useApi<PilotStats>(isSuperAdmin(me) ? `/admin/stats?days=${days}` : null);
-  if (!isSuperAdmin(me)) return <ErrorBox>Halaman ini khusus super admin.</ErrorBox>;
+  const [scopeKey, setScopeKey] = useState<string>();
+  const scope = scopes.options.find((o) => o.key === scopeKey) ?? scopes.options[0];
+  const s = useApi<PilotStats>(scope ? `/admin/stats?days=${days}&${scopeQuery(scope)}` : null);
+  if (!scopes.loading && !scope) return <ErrorBox>Anda tidak memiliki akses ke Dasbor pilot.</ErrorBox>;
   const st = s.data;
 
   return (
@@ -91,6 +93,7 @@ export function PilotDashboard() {
           <h1 className="text-2xl font-semibold">Dasbor pilot</h1>
           <p className="mt-1 text-sm text-muted">Angka agregat penggunaan dan kesehatan render. Tidak memuat isi dokumen.</p>
         </div>
+        <ScopeSelect options={scopes.options} value={scope?.key ?? ""} onChange={setScopeKey} />
         <Tabs<"7" | "30" | "90"> value={days} onChange={setDays} tabs={[{ id: "7", label: "7 hari" }, { id: "30", label: "30 hari" }, { id: "90", label: "90 hari" }]} />
       </div>
       <ErrorBox>{s.error && errorMessage(s.error)}</ErrorBox>
@@ -161,7 +164,7 @@ export function PilotDashboard() {
               </table>
             </div>
           </Card>
-          <p className="text-xs text-muted">Diperbarui {formatDate(st.generated_at, true)} · tanggal dalam WIB.</p>
+          <p className="text-xs text-muted">{st.scope.label} · diperbarui {formatDate(st.generated_at, true)} · tanggal dalam WIB.</p>
         </>
       )}
     </div>
