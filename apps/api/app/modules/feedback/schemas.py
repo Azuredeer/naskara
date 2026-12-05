@@ -32,6 +32,7 @@ class FeedbackOut(BaseModel):
     user_id: uuid.UUID | None
     user_email: str | None
     user_name: str | None
+    user_study_program: str | None = None
     document_id: uuid.UUID | None
     document_title: str | None
     handled_by_name: str | None

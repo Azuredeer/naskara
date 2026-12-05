@@ -11,6 +11,13 @@ class RegisterIn(BaseModel):
     password: str = Field(min_length=1, max_length=256)
     display_name: str = Field(min_length=1, max_length=200)
     student_id: str | None = Field(default=None, max_length=50)
+    study_program_id: uuid.UUID | None = None   # opsional; dapat dipilih nanti di profil
+
+
+class ProfileIn(BaseModel):
+    display_name: str = Field(min_length=1, max_length=200)
+    student_id: str | None = Field(default=None, max_length=50)
+    study_program_id: uuid.UUID | None = None
 
 
 class LoginIn(BaseModel):

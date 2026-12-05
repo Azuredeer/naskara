@@ -16,6 +16,7 @@ from app.modules.auth.schemas import (
     MeOut,
     PasswordResetConfirmIn,
     PasswordResetRequestIn,
+    ProfileIn,
     RegisterIn,
     RoleOut,
     UserOut,
@@ -47,7 +48,8 @@ def register(body: RegisterIn, request: Request, response: Response, db: Session
              settings: Settings = Depends(get_settings)) -> MeOut:
     ip = client_ip(request)
     user = service.register(db, settings, email=body.email, password=body.password,
-                            display_name=body.display_name, student_id=body.student_id, ip=ip)
+                            display_name=body.display_name, student_id=body.student_id, ip=ip,
+                            study_program_id=body.study_program_id)
     issued = service.issue_session(db, settings, user, ip=ip, user_agent=request.headers.get("user-agent"))
     _set_cookies(response, settings, issued)
     return _me(db, user)
@@ -74,6 +76,14 @@ def logout(request: Request, response: Response, p: Principal = Depends(current_
 
 @router.get("/me", response_model=MeOut)
 def me(p: Principal = Depends(current_principal), db: Session = DbSession) -> MeOut:
+    return _me(db, p.user)
+
+
+@router.put("/me/profile", response_model=MeOut)
+def update_profile(body: ProfileIn, request: Request, p: Principal = Depends(current_principal),
+                   db: Session = DbSession) -> MeOut:
+    service.update_profile(db, p.user, display_name=body.display_name, student_id=body.student_id,
+                           study_program_id=body.study_program_id, ip=client_ip(request))
     return _me(db, p.user)
 
 

@@ -1,12 +1,14 @@
-"""Statistik pilot untuk super admin: penggunaan, kesehatan render, dan umpan balik.
+"""Statistik pilot: penggunaan, kesehatan render, dan umpan balik, untuk satu cakupan (scope).
 
-Hanya angka agregat; tidak ada isi dokumen atau data pribadi.
+Hanya angka agregat; tidak ada isi dokumen atau data pribadi. `programs=None` berarti semua kampus (super admin);
+selain itu hanya pengguna/dokumen yang prodinya termasuk dalam himpunan tersebut (lihat access.scoping).
 """
 
+import uuid
 from datetime import UTC, date, datetime, timedelta, timezone
 from typing import Any
 
-from sqlalchemy import Date, case, cast, func, select
+from sqlalchemy import Date, case, cast, func, select, true
 from sqlalchemy.orm import Session
 
 from app.core.enums import FeedbackStatus, JobStatus
@@ -24,45 +26,60 @@ def _day(col):  # type: ignore[no-untyped-def]
     return cast(func.timezone(TZ, col), Date)
 
 
-def pilot_stats(db: Session, days: int) -> dict[str, Any]:
+def pilot_stats(db: Session, days: int, programs: frozenset[uuid.UUID] | None = None) -> dict[str, Any]:
     now = datetime.now(UTC)
     since = now - timedelta(days=days)
+    in_user_scope = true() if programs is None else User.study_program_id.in_(programs)
+    in_doc_scope = true() if programs is None else Document.study_program_id.in_(programs)
 
     users_total, users_new, users_active = db.execute(select(
         func.count(),
         func.count().filter(User.created_at >= since),
         func.count().filter(User.last_login_at >= since),
-    ).select_from(User)).one()
+    ).select_from(User).where(in_user_scope)).one()
 
     live = Document.deleted_at.is_(None)
     docs_total, docs_new, docs_active = db.execute(select(
         func.count(),
         func.count().filter(Document.created_at >= since),
         func.count().filter(Document.last_saved_at >= since),
-    ).select_from(Document).where(live)).one()
+    ).select_from(Document).where(live, in_doc_scope)).one()
 
-    in_period = RenderJob.requested_at >= since
+    # Job render difilter lewat dokumennya.
+    def jobs(*cols):  # type: ignore[no-untyped-def]
+        return (select(*cols).select_from(RenderJob).join(Document, Document.id == RenderJob.document_id)
+                .where(RenderJob.requested_at >= since, in_doc_scope))
+
     duration = func.extract("epoch", RenderJob.finished_at - RenderJob.started_at)
-    r = db.execute(select(
+    r = db.execute(jobs(
         func.count(),
         func.count().filter(RenderJob.status == JobStatus.succeeded),
         func.count().filter(RenderJob.status == JobStatus.failed),
         func.count().filter(RenderJob.status.in_([JobStatus.queued, JobStatus.running])),
         func.avg(duration).filter(RenderJob.status == JobStatus.succeeded),
         func.percentile_cont(0.95).within_group(duration).filter(RenderJob.status == JobStatus.succeeded),
-    ).where(in_period)).one()
-    cache_hits = db.scalar(select(func.count()).select_from(AuditLog)
-                           .where(AuditLog.action == "render.cache_hit", AuditLog.created_at >= since)) or 0
+    )).one()
+    hits = select(func.count()).select_from(AuditLog).where(AuditLog.action == "render.cache_hit",
+                                                            AuditLog.created_at >= since)
+    if programs is not None:
+        hits = hits.join(Document, Document.id == AuditLog.entity_id).where(in_doc_scope)
+    cache_hits = db.scalar(hits) or 0
     by_error = [{"code": code or "UNKNOWN", "count": n} for code, n in db.execute(
-        select(RenderJob.error_code, func.count()).where(in_period, RenderJob.status == JobStatus.failed)
+        jobs(RenderJob.error_code, func.count()).where(RenderJob.status == JobStatus.failed)
         .group_by(RenderJob.error_code).order_by(func.count().desc()))]
 
-    fb_open, fb_new = db.execute(select(
+    def feedback(*cols):  # type: ignore[no-untyped-def]
+        q = select(*cols).select_from(Feedback)
+        if programs is not None:
+            q = q.join(User, User.id == Feedback.user_id).where(in_user_scope)
+        return q
+
+    fb_open, fb_new = db.execute(feedback(
         func.count().filter(Feedback.status.in_([FeedbackStatus.new, FeedbackStatus.in_progress])),
         func.count().filter(Feedback.created_at >= since),
-    ).select_from(Feedback)).one()
+    )).one()
     fb_by_cat = {c.value: n for c, n in db.execute(
-        select(Feedback.category, func.count()).where(Feedback.created_at >= since).group_by(Feedback.category))}
+        feedback(Feedback.category, func.count()).where(Feedback.created_at >= since).group_by(Feedback.category))}
 
     # Seri harian (diisi nol untuk hari tanpa kejadian).
     start = (now.astimezone(WIB) - timedelta(days=days - 1)).date()
@@ -71,15 +88,15 @@ def pilot_stats(db: Session, days: int) -> dict[str, Any]:
         for i in range(days)}
     rday, uday, dday = _day(RenderJob.requested_at), _day(User.created_at), _day(Document.last_saved_at)
     for d, total, failed in db.execute(
-            select(rday, func.count(), func.sum(case((RenderJob.status == JobStatus.failed, 1), else_=0)))
-            .where(in_period).group_by(rday)):
+            jobs(rday, func.count(), func.sum(case((RenderJob.status == JobStatus.failed, 1), else_=0)))
+            .group_by(rday)):
         if d in series:
             series[d].update(renders=total, failed=int(failed or 0))
-    for d, n in db.execute(select(uday, func.count()).where(User.created_at >= since).group_by(uday)):
+    for d, n in db.execute(select(uday, func.count()).where(User.created_at >= since, in_user_scope).group_by(uday)):
         if d in series:
             series[d]["new_users"] = n
     for d, n in db.execute(select(dday, func.count())
-                           .where(live, Document.last_saved_at >= since).group_by(dday)):
+                           .where(live, in_doc_scope, Document.last_saved_at >= since).group_by(dday)):
         if d in series:
             series[d]["active_documents"] = n
 

@@ -8,11 +8,13 @@ from app.core import ratelimit
 from app.core.config import Settings
 from app.core.enums import FeedbackStatus
 from app.core.errors import NotFound
+from app.modules.access import scoping
 from app.modules.audit.service import record
 from app.modules.auth.models import User
 from app.modules.documents.models import Document
 from app.modules.feedback.models import Feedback
 from app.modules.feedback.schemas import FeedbackIn, FeedbackUpdate
+from app.modules.org.models import StudyProgram
 from app.modules.rendering.models import RenderJob
 
 
@@ -44,21 +46,28 @@ def create(db: Session, settings: Settings, user: User, body: FeedbackIn, *, use
 
 def _query():  # type: ignore[no-untyped-def]
     handler = aliased(User)
-    return (select(Feedback, User.email, User.display_name, Document.title, handler.display_name)
+    return (select(Feedback, User.email, User.display_name, Document.title, handler.display_name, StudyProgram.name)
             .outerjoin(User, User.id == Feedback.user_id)
+            .outerjoin(StudyProgram, StudyProgram.id == User.study_program_id)
             .outerjoin(Document, Document.id == Feedback.document_id)
             .outerjoin(handler, handler.id == Feedback.handled_by))
 
 
-def _out(fb: Feedback, email: str | None, name: str | None, title: str | None, hname: str | None) -> dict[str, Any]:
+def _out(fb: Feedback, email: str | None, name: str | None, title: str | None, hname: str | None,
+         program: str | None = None) -> dict[str, Any]:
     return {"id": fb.id, "category": fb.category, "status": fb.status, "message": fb.message,
             "page_path": fb.page_path, "context": fb.context or {}, "admin_note": fb.admin_note,
             "created_at": fb.created_at, "updated_at": fb.updated_at, "user_id": fb.user_id, "user_email": email,
-            "user_name": name, "document_id": fb.document_id, "document_title": title, "handled_by_name": hname}
+            "user_name": name, "user_study_program": program,
+            "document_id": fb.document_id, "document_title": title, "handled_by_name": hname}
 
 
-def list_feedback(db: Session, *, status: FeedbackStatus | None, limit: int, offset: int) -> list[dict[str, Any]]:
+def list_feedback(db: Session, *, status: FeedbackStatus | None, limit: int, offset: int,
+                  programs: frozenset[uuid.UUID] | None = None) -> list[dict[str, Any]]:
+    """`programs`: hanya umpan balik dari pengguna di prodi tersebut (None = semua, untuk super admin)."""
     q = _query().order_by(Feedback.created_at.desc(), Feedback.id.desc()).limit(limit).offset(offset)
+    if programs is not None:
+        q = q.where(User.study_program_id.in_(programs))
     if status:
         q = q.where(Feedback.status == status)
     return [_out(*row) for row in db.execute(q)]
@@ -66,7 +75,9 @@ def list_feedback(db: Session, *, status: FeedbackStatus | None, limit: int, off
 
 def update(db: Session, feedback_id: uuid.UUID, body: FeedbackUpdate, actor: User, ip: str | None) -> dict[str, Any]:
     fb = db.get(Feedback, feedback_id)
-    if fb is None:
+    sender = db.get(User, fb.user_id) if fb and fb.user_id else None
+    # Di luar cakupan admin diperlakukan sama dengan tidak ada (bukan oracle keberadaan).
+    if fb is None or not scoping.can_see_program(db, actor.id, sender.study_program_id if sender else None):
         raise NotFound("Umpan balik tidak ditemukan.")
     old = fb.status
     fb.status = body.status

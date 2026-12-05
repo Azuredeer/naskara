@@ -17,6 +17,12 @@ def org_tree(_: Principal = Depends(current_principal), db: Session = DbSession)
     return service.tree(db)
 
 
+@router.get("/org/public", response_model=schemas.OrgTree)
+def public_org_tree(db: Session = DbSession) -> schemas.OrgTree:
+    """Tanpa login: daftar kampus/fakultas/prodi untuk form pendaftaran (data publik, tanpa data pengguna)."""
+    return service.tree(db)
+
+
 @router.get("/document-types", response_model=list[schemas.DocumentTypeOut])
 def document_types(_: Principal = Depends(current_principal), db: Session = DbSession) -> list:
     return list(db.scalars(select(DocumentType).order_by(DocumentType.code)))

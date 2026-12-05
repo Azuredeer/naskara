@@ -1,3 +1,4 @@
+import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
@@ -11,6 +12,7 @@ from app.core.errors import AppError, Conflict, Forbidden, Unauthenticated
 from app.modules.access import service as access
 from app.modules.audit.service import record
 from app.modules.auth.models import PasswordResetToken, User, UserSession
+from app.modules.org.models import StudyProgram
 
 
 @dataclass
@@ -39,8 +41,13 @@ def find_user_by_email(db: Session, email: str) -> User | None:
     return db.scalar(select(User).where(func.lower(User.email) == normalize_email(email)))
 
 
+def _check_program(db: Session, program_id: uuid.UUID | None) -> None:
+    if program_id is not None and db.get(StudyProgram, program_id) is None:
+        raise AppError("Program studi tidak ditemukan.", code="study_program_not_found", status_code=422)
+
+
 def register(db: Session, settings: Settings, *, email: str, password: str, display_name: str,
-             student_id: str | None, ip: str | None) -> User:
+             student_id: str | None, ip: str | None, study_program_id: uuid.UUID | None = None) -> User:
     email = normalize_email(email)
     domain = email.rsplit("@", 1)[-1]
     if settings.allowed_email_domains and domain not in settings.allowed_email_domains:
@@ -49,8 +56,10 @@ def register(db: Session, settings: Settings, *, email: str, password: str, disp
     check_password_policy(password, settings, email=email)
     if find_user_by_email(db, email):
         raise Conflict("Email sudah terdaftar.", code="email_taken")
+    _check_program(db, study_program_id)
     user = User(email=email, password_hash=security.hash_password(password), display_name=display_name.strip(),
-                student_id=(student_id or "").strip() or None, status=UserStatus.active)
+                student_id=(student_id or "").strip() or None, status=UserStatus.active,
+                study_program_id=study_program_id)
     db.add(user)
     db.flush()
     # Mahasiswa mandiri mendapat peran student global; scope prodi menyusul setelah prodi dipilih.
@@ -124,6 +133,20 @@ def change_password(db: Session, settings: Settings, user: User, current: UserSe
     user.must_change_password = False
     revoke_all_sessions(db, user, except_id=current.id)
     record(db, action="auth.password_changed", entity_type="user", entity_id=user.id, actor_id=user.id, ip=ip)
+
+
+def update_profile(db: Session, user: User, *, display_name: str, student_id: str | None,
+                   study_program_id: uuid.UUID | None, ip: str | None) -> User:
+    """Data diri & kampus. Dokumen lama tetap tercatat di prodi saat dibuat (tidak dipindahkan)."""
+    _check_program(db, study_program_id)
+    changed = {k: v for k, v in {"display_name": display_name.strip(), "student_id": (student_id or "").strip() or None,
+                                 "study_program_id": study_program_id}.items() if getattr(user, k) != v}
+    for k, v in changed.items():
+        setattr(user, k, v)
+    if changed:
+        record(db, action="user.profile_updated", entity_type="user", entity_id=user.id, actor_id=user.id, ip=ip,
+               fields=sorted(changed))
+    return user
 
 
 # --- reset password ------------------------------------------------------------------------------
