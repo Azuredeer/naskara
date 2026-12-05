@@ -3,7 +3,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.db import get_db
+from app.core.db import DbSession
 from app.core.deps import check_origin
 from app.core.errors import install_error_handlers
 from app.modules.access.router import people_router
@@ -56,7 +56,7 @@ def create_app() -> FastAPI:
     app.include_router(v1)
 
     @app.get("/api/health", tags=["ops"])
-    def health(db: Session = Depends(get_db)) -> dict[str, str]:
+    def health(db: Session = DbSession) -> dict[str, str]:
         db.execute(text("SELECT 1"))
         return {"status": "ok"}
 

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core import security
 from app.core.config import Settings, get_settings
-from app.core.db import get_db
+from app.core.db import DbSession
 from app.core.enums import AppRole
 from app.core.errors import Forbidden, Unauthenticated
 from app.modules.access import service as access
@@ -41,7 +41,7 @@ def check_origin(request: Request, settings: Settings = Depends(get_settings)) -
         raise Forbidden("Origin tidak diizinkan.", code="origin_not_allowed")
 
 
-def current_principal(request: Request, db: Session = Depends(get_db),
+def current_principal(request: Request, db: Session = DbSession,
                       settings: Settings = Depends(get_settings)) -> Principal:
     resolved = auth.resolve_session(db, request.cookies.get(settings.session_cookie_name))
     if resolved is None:
@@ -57,7 +57,7 @@ def current_principal(request: Request, db: Session = Depends(get_db),
 def require_role(*roles: AppRole) -> Callable[..., Principal]:
     """Peran global (atau super_admin). Pemeriksaan berscope dilakukan di service masing-masing modul."""
 
-    def dep(p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> Principal:
+    def dep(p: Principal = Depends(current_principal), db: Session = DbSession) -> Principal:
         if not access.has_role(db, p.user.id, set(roles)):
             raise Forbidden("Anda tidak memiliki akses untuk tindakan ini.")
         return p

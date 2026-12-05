@@ -8,6 +8,7 @@ import { ReactNodeViewRenderer, type ReactNodeViewProps } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import type { ComponentType } from "react";
 import { BLOCK_ID_TYPES, newId } from "./convert";
+import { IssueHighlight } from "./highlight-plugin";
 import { Numbering } from "./numbering-plugin";
 
 /** Atribut `id` untuk semua block node + plugin yang mengisi id kosong/duplikat (mis. setelah Enter memecah paragraf). */
@@ -159,6 +160,7 @@ export function editorExtensions({ maxHeadingLevel, views }: { maxHeadingLevel: 
     inlineAtom("footnote", { content: { default: [] } }, views.footnote),
     createFigure(views.figure),
     Numbering,
+    IssueHighlight,
     BlockId,
   ];
 }

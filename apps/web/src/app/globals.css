@@ -58,6 +58,10 @@ body {
 .doc-editor .figure-node img { display: inline-block; max-width: 100%; }
 .doc-editor .figure-node.is-selected img, .doc-editor .ProseMirror-selectednode { outline: 2px solid var(--accent); }
 
+/* Node bermasalah yang dituju dari panel Kelengkapan / error render */
+.doc-editor .issue-highlight { outline: 2px solid var(--danger); outline-offset: 3px; border-radius: 3px; background: #fef3f2; animation: issue-pulse 1.2s ease-out 2; }
+@keyframes issue-pulse { 0% { outline-color: transparent; } 50%, 100% { outline-color: var(--danger); } }
+@media (prefers-reduced-motion: reduce) { .doc-editor .issue-highlight { animation: none; } }
 .doc-editor .heading-number { margin-right: 0.35em; color: var(--accent); user-select: none; }
 .doc-editor .table-caption-plain { color: var(--muted); font-style: italic; font-size: 0.8rem; font-family: var(--font-sans); }
 .doc-editor .equation-node { margin: 0.8em 0; padding: 0.2em 0.4em; border-radius: 4px; }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FeedbackButton } from "@/components/feedback-button";
 import { LogoutButton } from "@/components/logout-button";
 import { isStaff } from "@/lib/access";
 import { requireMe } from "@/lib/session";
@@ -12,6 +13,7 @@ export async function AppHeader() {
         <Link href="/dashboard" className="text-muted hover:text-foreground">Dashboard</Link>
         {isStaff(me) && <Link href="/admin" className="text-muted hover:text-foreground">Admin</Link>}
       </nav>
+      <FeedbackButton />
       <span className="text-muted">{me.user.display_name}</span>
       <LogoutButton />
     </div>

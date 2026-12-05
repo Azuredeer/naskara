@@ -6,7 +6,9 @@ import type { RenderJob } from "@/lib/doc-types";
 import { formatDate } from "@/lib/format";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Badge, Button, Dialog, Empty, ErrorBox } from "../ui";
-import { friendly } from "./panels";
+import { friendly } from "@/lib/editor/issues";
+import { rememberRenderJob } from "@/lib/feedback";
+import type { GoTo } from "./panels";
 
 const STATUS: Record<RenderJob["status"], { label: string; tone: "gray" | "amber" | "green" | "red" }> = {
   queued: { label: "Mengantre", tone: "gray" },
@@ -22,10 +24,12 @@ export function RenderPanel({
   documentId,
   flush,
   onShowCompleteness,
+  onGoTo,
 }: {
   documentId: string;
   flush: () => Promise<boolean>;
   onShowCompleteness: () => void;
+  onGoTo: GoTo;
 }) {
   const history = useApi<RenderJob[]>(`/documents/${documentId}/renders`);
   const [current, setCurrent] = useState<RenderJob>();
@@ -33,6 +37,7 @@ export function RenderPanel({
   const [error, setError] = useState<string>();
   const [incomplete, setIncomplete] = useState<string[]>();
   const [viewing, setViewing] = useState<RenderJob>();
+  const [nodeGone, setNodeGone] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Pantau job yang belum selesai.
@@ -58,6 +63,8 @@ export function RenderPanel({
       if (!(await flush())) throw new Error("Perubahan terakhir belum tersimpan; tunggu status Tersimpan lalu coba lagi.");
       const job = await api<RenderJob>(`/documents/${documentId}/renders`, { method: "POST", body: JSON.stringify({ kind }) });
       setCurrent(job);
+      setNodeGone(false);
+      rememberRenderJob(documentId, job.id);
       history.reload();
     } catch (e) {
       if (e instanceof ApiError && e.body.code === "document_incomplete") {
@@ -99,7 +106,18 @@ export function RenderPanel({
             <Badge tone={STATUS[current.status].tone}>{STATUS[current.status].label}</Badge>
           </div>
           {working && <p className="text-muted">Membuat PDF… biasanya kurang dari satu menit.</p>}
-          {current.status === "failed" && <p className="text-danger">{current.error_message ?? "Gagal membuat PDF."}</p>}
+          {current.status === "failed" && (
+            <div className="space-y-1">
+              <p className="text-danger">{current.error_message ?? "Gagal membuat PDF."}</p>
+              {current.error_node_id && (
+                <button type="button" className="font-medium text-accent underline" onClick={() => setNodeGone(!onGoTo({ node_id: current.error_node_id }))}>
+                  Tunjukkan bagian penyebabnya
+                </button>
+              )}
+              {nodeGone && <p className="text-xs text-muted">Bagian tersebut sudah diubah atau dihapus. Coba buat PDF lagi.</p>}
+              <p className="text-xs text-muted">Masih gagal? Laporkan lewat tombol Umpan balik di atas.</p>
+            </div>
+          )}
           {current.status === "succeeded" && current.pdf_available && (
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-muted">{current.page_count} halaman</span>

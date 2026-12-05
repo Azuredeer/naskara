@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
-from app.core.db import get_db
+from app.core.db import DbSession
 from app.core.deps import Principal, current_principal
 from app.core.enums import AppRole, ScopeType
 from app.core.errors import AppError, NotFound
@@ -71,7 +71,7 @@ def put_institution_asset(db: Session, storage: Storage, settings: Settings, *, 
 
 
 @router.get("/institution-assets", response_model=list[InstitutionAssetOut])
-def list_assets(p: Principal = Depends(current_principal), db: Session = Depends(get_db)):
+def list_assets(p: Principal = Depends(current_principal), db: Session = DbSession):
     rows = db.execute(select(InstitutionAsset, StoredFile).join(StoredFile, StoredFile.id == InstitutionAsset.file_id)
                       .order_by(InstitutionAsset.asset_key))
     return [_out(a, f) for a, f in rows
@@ -81,7 +81,7 @@ def list_assets(p: Principal = Depends(current_principal), db: Session = Depends
 @router.post("/institution-assets", response_model=InstitutionAssetOut, status_code=status.HTTP_201_CREATED)
 async def upload_asset(asset_key: str = Form(pattern=r"^[a-z0-9-]{1,40}$"), scope_type: ScopeType = Form(),
                        scope_id: uuid.UUID | None = Form(default=None), file: UploadFile = File(...),
-                       p: Principal = Depends(current_principal), db: Session = Depends(get_db),
+                       p: Principal = Depends(current_principal), db: Session = DbSession,
                        storage: Storage = Depends(get_storage), settings: Settings = Depends(get_settings)):
     scope = access.Scope(scope_type, scope_id)
     access.validate_scope(db, scope)
@@ -93,7 +93,7 @@ async def upload_asset(asset_key: str = Form(pattern=r"^[a-z0-9-]{1,40}$"), scop
 
 
 @router.get("/institution-assets/{asset_id}/file")
-def asset_file(asset_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = Depends(get_db),
+def asset_file(asset_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = DbSession,
                storage: Storage = Depends(get_storage)) -> Response:
     a = db.get(InstitutionAsset, asset_id)
     if a is None or not access.has_role(db, p.user.id, gservice.READERS, access.Scope(a.scope_type, a.scope_id)):
@@ -104,7 +104,7 @@ def asset_file(asset_id: uuid.UUID, p: Principal = Depends(current_principal), d
 
 @router.post("/guidelines/{guideline_id}/file", status_code=status.HTTP_201_CREATED)
 async def upload_guideline_file(guideline_id: uuid.UUID, file: UploadFile = File(...),
-                                p: Principal = Depends(current_principal), db: Session = Depends(get_db),
+                                p: Principal = Depends(current_principal), db: Session = DbSession,
                                 storage: Storage = Depends(get_storage)) -> dict:
     g = gservice.get_guideline(db, guideline_id)
     access.require_scope_role(db, p.user.id, EDITORS, gservice.scope_of(g), "mengunggah PDF pedoman")
@@ -127,7 +127,7 @@ async def upload_guideline_file(guideline_id: uuid.UUID, file: UploadFile = File
 
 
 @router.get("/guidelines/{guideline_id}/file")
-def guideline_file(guideline_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = Depends(get_db),
+def guideline_file(guideline_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = DbSession,
                    storage: Storage = Depends(get_storage)) -> Response:
     g = gservice.get_guideline(db, guideline_id)
     access.require_scope_role(db, p.user.id, gservice.READERS, gservice.scope_of(g), "melihat PDF pedoman")

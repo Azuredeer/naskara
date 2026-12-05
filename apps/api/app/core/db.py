@@ -2,6 +2,7 @@ from collections.abc import Iterator
 from datetime import datetime
 from functools import lru_cache
 
+from fastapi import Depends
 from sqlalchemy import DateTime, MetaData, create_engine, func
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
@@ -46,3 +47,10 @@ def get_db() -> Iterator[Session]:
         raise
     finally:
         db.close()
+
+
+# Dependency sesi DB untuk router. scope="function": commit dijalankan SEBELUM respons dikirim.
+# Bawaan FastAPI untuk dependency `yield` adalah scope "request" (kode setelah yield berjalan setelah
+# respons terkirim): klien bisa menerima 200 sebelum data tersimpan (race baca-setelah-tulis, mis. 401
+# tepat setelah login) atau bahkan saat commit gagal. Ditemukan lewat e2e M7b.
+DbSession = Depends(get_db, scope="function")

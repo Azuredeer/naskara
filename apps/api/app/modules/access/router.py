@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.db import get_db
+from app.core.db import DbSession
 from app.core.deps import Principal, client_ip, current_principal, require_role
 from app.core.enums import AppRole
 from app.core.errors import AppError, Forbidden, NotFound
@@ -23,7 +23,7 @@ admin = require_role(AppRole.super_admin)
 @router.get("/users", response_model=list[AdminUserOut])
 def list_users(q: str | None = Query(default=None, max_length=100), limit: int = Query(default=50, le=200),
                offset: int = Query(default=0, ge=0), _: Principal = Depends(admin),
-               db: Session = Depends(get_db)) -> list[AdminUserOut]:
+               db: Session = DbSession) -> list[AdminUserOut]:
     stmt = select(User).order_by(User.created_at.desc()).limit(limit).offset(offset)
     if q:
         like = f"%{q.lower()}%"
@@ -35,7 +35,7 @@ def list_users(q: str | None = Query(default=None, max_length=100), limit: int =
 
 @router.post("/users/{user_id}/roles", response_model=RoleOut, status_code=status.HTTP_201_CREATED)
 def grant_role(user_id: uuid.UUID, body: GrantRoleIn, request: Request, p: Principal = Depends(admin),
-               db: Session = Depends(get_db)) -> RoleOut:
+               db: Session = DbSession) -> RoleOut:
     if db.get(User, user_id) is None:
         raise NotFound("Pengguna tidak ditemukan.")
     ra = service.grant(db, user_id=user_id, role=body.role,
@@ -48,7 +48,7 @@ def grant_role(user_id: uuid.UUID, body: GrantRoleIn, request: Request, p: Princ
 
 @router.delete("/role-assignments/{assignment_id}", status_code=status.HTTP_204_NO_CONTENT)
 def revoke_role(assignment_id: uuid.UUID, request: Request, p: Principal = Depends(admin),
-                db: Session = Depends(get_db)) -> Response:
+                db: Session = DbSession) -> Response:
     ra = db.get(RoleAssignment, assignment_id)
     if ra is None:
         raise NotFound("Penugasan peran tidak ditemukan.")
@@ -64,7 +64,7 @@ def revoke_role(assignment_id: uuid.UUID, request: Request, p: Principal = Depen
 @router.get("/audit-logs", response_model=list[AuditLogOut])
 def audit_logs(entity_type: str | None = None, entity_id: uuid.UUID | None = None,
                limit: int = Query(default=100, le=500), _: Principal = Depends(admin),
-               db: Session = Depends(get_db)) -> list[AuditLog]:
+               db: Session = DbSession) -> list[AuditLog]:
     stmt = select(AuditLog).order_by(AuditLog.id.desc()).limit(limit)
     if entity_type:
         stmt = stmt.where(AuditLog.entity_type == entity_type)
@@ -79,7 +79,7 @@ STAFF_ROLES = {AppRole.template_admin, AppRole.template_approver, AppRole.super_
 
 @people_router.get("/people", response_model=list[PersonOut])
 def people(ids: str = Query(max_length=4000), p: Principal = Depends(current_principal),
-           db: Session = Depends(get_db)) -> list[PersonOut]:
+           db: Session = DbSession) -> list[PersonOut]:
     """Nama pengguna untuk ditampilkan di jejak verifikasi/review (khusus staf template)."""
     if not any(r.role in STAFF_ROLES for r in service.active_roles(db, p.user.id)):
         raise Forbidden("Hanya staf template yang dapat melihat data ini.")

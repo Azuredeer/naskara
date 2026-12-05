@@ -1,9 +1,11 @@
 "use client";
 
+import { NodeSelection, TextSelection } from "@tiptap/pm/state";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fromTiptap, toTiptap, type SchemaDoc } from "@/lib/editor/convert";
 import { editorExtensions } from "@/lib/editor/extensions";
+import { findNodePos, highlightKey } from "@/lib/editor/highlight-plugin";
 import { numberingKey } from "@/lib/editor/numbering-plugin";
 import { AcademicContext, type Academic } from "./academic-context";
 import { CitationDialog, CrossRefDialog, FootnoteDialog, type CitationAttrs, type Target } from "./academic-dialogs";
@@ -22,12 +24,15 @@ export function SectionEditor({
   onChange,
   label,
   academic,
+  focus,
 }: {
   content: SchemaDoc;
   maxHeadingLevel: number;
   onChange: (doc: SchemaDoc) => void;
   label: string;
   academic: AcademicBase;
+  /** Node yang dituju (mis. dari panel Kelengkapan); `nonce` berubah setiap klik agar dapat dituju ulang. */
+  focus?: { nodeId: string; nonce: number };
 }) {
   const extensions = useMemo(() => editorExtensions({ maxHeadingLevel, views: VIEWS }), [maxHeadingLevel]);
   const editor = useEditor({
@@ -46,6 +51,19 @@ export function SectionEditor({
   useEffect(() => {
     if (editor && !editor.isDestroyed) editor.view.dispatch(editor.state.tr.setMeta(numberingKey, academic.numbering).setMeta("addToHistory", false));
   }, [editor, academic.numbering]);
+
+  // Gulir ke node bermasalah, pilih, dan sorot sampai pengguna mengubah dokumen.
+  useEffect(() => {
+    if (!editor || editor.isDestroyed || !focus) return;
+    const hit = findNodePos(editor.state.doc, focus.nodeId);
+    if (!hit) return;
+    const { state } = editor;
+    const sel = hit.node.isAtom ? NodeSelection.create(state.doc, hit.pos) : TextSelection.near(state.doc.resolve(hit.pos + 1));
+    editor.view.dispatch(state.tr.setSelection(sel).setMeta(highlightKey, focus.nodeId).setMeta("addToHistory", false));
+    editor.view.focus();
+    const dom = editor.view.nodeDOM(hit.pos);
+    (dom instanceof HTMLElement ? dom : dom?.parentElement)?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [editor, focus]);
 
   const ctx: Academic = useMemo(
     () => ({

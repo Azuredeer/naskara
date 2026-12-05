@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import type { DocContent, DocumentOut, Metadata, Section, TemplateSnapshot } from "@/lib/doc-types";
 import { citationStyle, type Reference } from "@/lib/editor/citation-format";
 import { newId, plainText, walk, type SchemaDoc } from "@/lib/editor/convert";
+import { locate } from "@/lib/editor/issues";
 import { localDraft, type LocalDraft } from "@/lib/editor/local-draft";
 import { useAutosave, type SaveStatus } from "@/lib/editor/use-autosave";
 import { formatDate } from "@/lib/format";
@@ -16,7 +17,7 @@ import { Badge, Button, ErrorBox, inputClass, Loading, Notice } from "../ui";
 import { DocumentIdContext } from "./document-context";
 import { MetadataDialog } from "./metadata-dialog";
 import { RenderPanel } from "./render-panel";
-import { ConflictDialog, RevisionsPanel, ValidationPanel } from "./panels";
+import { ConflictDialog, RevisionsPanel, ValidationPanel, type GoTo } from "./panels";
 import type { NumberEntry } from "./academic-context";
 import type { Target } from "./academic-dialogs";
 import { SectionEditor, type AcademicBase } from "./section-editor";
@@ -89,6 +90,8 @@ function Workspace({ doc, template, draft }: Loaded) {
   const [epoch, setEpoch] = useState(0); // naikkan untuk me-mount ulang editor setelah konten diganti dari luar
   const [panel, setPanel] = useState<"none" | "revisions" | "validation" | "render">("none");
   const [metaOpen, setMetaOpen] = useState(false);
+  const [focus, setFocus] = useState<{ nodeId: string; nonce: number }>();
+  const mainRef = useRef<HTMLElement>(null);
   const [pendingDraft, setPendingDraft] = useState(draft && !sameJson(draft.content, doc.content) ? draft : undefined);
   const autosave = useAutosave(doc.id, doc.head_version, doc.last_saved_at);
   const { schedule, reset, flush, headVersion, status } = autosave;
@@ -162,6 +165,19 @@ function Workspace({ doc, template, draft }: Loaded) {
     setContent(next);
     setActiveId((cur) => (next.sections.some((s) => s.id === cur) ? cur : next.sections[0]?.id));
     setEpoch((e) => e + 1);
+  }, []);
+
+  // Menuju lokasi masalah: pindah section, lalu SectionEditor menggulir & menyorot node-nya.
+  const goTo = useCallback<GoTo>((target) => {
+    const sectionId = locate(contentRef.current.sections, target);
+    if (!sectionId) return false;
+    setActiveId(sectionId);
+    if (target.node_id && target.node_id !== sectionId) setFocus({ nodeId: target.node_id, nonce: Date.now() });
+    else {
+      setFocus(undefined);
+      mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    return true;
   }, []);
 
   const active = content.sections.find((s) => s.id === activeId);
@@ -261,7 +277,7 @@ function Workspace({ doc, template, draft }: Loaded) {
                   <div key={s.id} className="group flex items-center">
                     <button
                       type="button"
-                      onClick={() => setActiveId(s.id)}
+                      onClick={() => { setActiveId(s.id); setFocus(undefined); }}
                       aria-current={s.id === activeId ? "true" : undefined}
                       className={`flex-1 truncate rounded px-2 py-1 text-left ${s.id === activeId ? "bg-accent/10 font-medium text-accent" : "hover:bg-background"}`}
                     >
@@ -282,7 +298,7 @@ function Workspace({ doc, template, draft }: Loaded) {
           })}
         </nav>
 
-        <main className="min-w-0 flex-1 overflow-y-auto bg-background px-6 py-6">
+        <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto bg-background px-6 py-6">
           {active && activeItem ? (
             <div className="mx-auto max-w-4xl space-y-3">
               {numbering[active.id] && <p className="text-sm font-semibold tracking-wide text-muted">{numbering[active.id].label}</p>}
@@ -306,6 +322,7 @@ function Workspace({ doc, template, draft }: Loaded) {
                 content={active.content}
                 maxHeadingLevel={maxHeading}
                 academic={academic}
+                focus={focus}
                 onChange={(d) => onSectionChange(active.id, d)}
               />
             </div>
@@ -318,7 +335,7 @@ function Workspace({ doc, template, draft }: Loaded) {
           <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-surface p-4">
             <h2 className="mb-3 font-semibold">{panel === "revisions" ? "Riwayat revisi" : panel === "render" ? "PDF" : "Kelengkapan dokumen"}</h2>
             {panel === "render" ? (
-              <RenderPanel documentId={doc.id} flush={flush} onShowCompleteness={() => setPanel("validation")} />
+              <RenderPanel documentId={doc.id} flush={flush} onShowCompleteness={() => setPanel("validation")} onGoTo={goTo} />
             ) : panel === "revisions" ? (
               <RevisionsPanel
                 documentId={doc.id}
@@ -330,7 +347,7 @@ function Workspace({ doc, template, draft }: Loaded) {
                 }}
               />
             ) : (
-              <ValidationPanel documentId={doc.id} flush={flush} />
+              <ValidationPanel documentId={doc.id} flush={flush} onGoTo={goTo} onOpenMetadata={() => setMetaOpen(true)} />
             )}
           </aside>
         )}

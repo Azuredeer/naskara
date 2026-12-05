@@ -33,3 +33,17 @@ def test_seed_org_idempotent(db):
     uni = db.scalar(select(University))
     assert uni.name == "Universitas Syiah Kuala"
     assert db.scalar(select(Faculty)).name == "Fakultas Matematika dan Ilmu Pengetahuan Alam"
+
+
+def test_db_dependency_commits_before_response():
+    """Regresi M7b: dependency `yield` bawaan FastAPI ber-scope "request" (commit SETELAH respons terkirim),
+    sehingga request berikutnya bisa belum melihat data (mis. 401 tepat setelah login)."""
+    from pathlib import Path
+
+    from app.core.db import DbSession, get_db
+
+    assert DbSession.dependency is get_db and DbSession.scope == "function"
+    app_dir = Path(__file__).resolve().parents[1] / "app"
+    offenders = [str(p.relative_to(app_dir)) for p in app_dir.rglob("*.py")
+                 if "Depends(get_db)" in p.read_text(encoding="utf-8")]
+    assert offenders == [], f"pakai DbSession, bukan Depends(get_db): {offenders}"

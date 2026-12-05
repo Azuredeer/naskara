@@ -16,6 +16,8 @@ export function AdminNav() {
       ? [
           { href: "/admin/org", label: "Organisasi" },
           { href: "/admin/users", label: "Pengguna & peran" },
+          { href: "/admin/pilot", label: "Dasbor pilot" },
+          { href: "/admin/feedback", label: "Umpan balik" },
         ]
       : []),
   ];

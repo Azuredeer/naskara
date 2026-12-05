@@ -4,6 +4,7 @@ import { useState } from "react";
 import { api } from "@/lib/api";
 import type { DocContent, DocumentOut, Revision } from "@/lib/doc-types";
 import { formatDate } from "@/lib/format";
+import { friendly, isMetadataIssue, type Issue } from "@/lib/editor/issues";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Badge, Button, Dialog, Empty, ErrorBox, Loading } from "../ui";
 
@@ -88,44 +89,73 @@ export function RevisionsPanel({
   );
 }
 
-const META_LABEL: Record<string, string> = {
-  title: "Judul", title_en: "Judul (Inggris)", author: "Nama", student_id: "NPM", birth_place_date: "Tempat, tanggal lahir",
-  degree: "Gelar", study_program: "Program studi", department: "Departemen", faculty: "Fakultas", university: "Universitas",
-  city: "Kota", month: "Bulan", year: "Tahun", "supervisors.0.name": "Nama pembimbing 1", "supervisors.1.name": "Nama pembimbing 2",
-  "dean.name": "Nama dekan", "program_coordinator.name": "Nama koordinator prodi", passed_date: "Tanggal lulus",
-  approved_date: "Tanggal disahkan", signed_date: "Tanggal pernyataan", keywords_id: "Kata kunci", keywords_en: "Keywords (Inggris)",
-};
+export type GoTo = (target: { section_id?: string | null; node_id?: string | null }) => boolean;
 
-/** Ubah pesan teknis dari API menjadi kalimat untuk mahasiswa. */
-export function friendly(msg: string): string {
-  const m = msg.match(/^metadata '([^']+)' wajib diisi untuk halaman '([^']+)'$/);
-  if (m) return `${META_LABEL[m[1]] ?? m[1]} belum diisi (dipakai di ${m[2]}) — lengkapi di Data dokumen`;
-  return msg;
+function IssueItem({ issue, onGoTo, onOpenMetadata }: { issue: Issue; onGoTo: GoTo; onOpenMetadata: () => void }) {
+  const text = friendly(issue.message);
+  const [gone, setGone] = useState(false);
+  if (isMetadataIssue(issue.message)) {
+    return (
+      <li>
+        <button type="button" className="text-left underline decoration-dotted underline-offset-2 hover:decoration-solid" onClick={onOpenMetadata}>{text}</button>
+      </li>
+    );
+  }
+  if (!issue.section_id && !issue.node_id) return <li>{text}</li>;
+  return (
+    <li>
+      <button
+        type="button"
+        title="Tunjukkan di editor"
+        className="text-left underline decoration-dotted underline-offset-2 hover:decoration-solid"
+        onClick={() => setGone(!onGoTo(issue))}
+      >
+        {text} <span aria-hidden>→</span>
+      </button>
+      {gone && <span className="block text-xs text-muted">Bagian ini sudah tidak ada; klik Periksa ulang.</span>}
+    </li>
+  );
 }
 
-export function ValidationPanel({ documentId, flush }: { documentId: string; flush: () => Promise<boolean> }) {
+export function ValidationPanel({
+  documentId,
+  flush,
+  onGoTo,
+  onOpenMetadata,
+}: {
+  documentId: string;
+  flush: () => Promise<boolean>;
+  onGoTo: GoTo;
+  onOpenMetadata: () => void;
+}) {
   const [tick, setTick] = useState(0);
-  const v = useApi<{ ok: boolean; errors: string[]; warnings: string[] }>(`/documents/${documentId}/validation?t=${tick}`);
+  const v = useApi<{ ok: boolean; errors: string[]; warnings: string[]; issues: Issue[] }>(`/documents/${documentId}/validation?t=${tick}`);
+  const errors = v.data?.issues.filter((i) => i.severity === "error") ?? [];
+  const warnings = v.data?.issues.filter((i) => i.severity === "warning") ?? [];
   return (
     <div className="space-y-3 text-sm">
       <div className="flex items-center justify-between">
         {v.data && <Badge tone={v.data.ok ? "green" : "amber"}>{v.data.ok ? "Lengkap" : `${v.data.errors.length} hal perlu dilengkapi`}</Badge>}
         <Button size="sm" onClick={async () => { await flush(); setTick((t) => t + 1); }}>Periksa ulang</Button>
       </div>
-      <p className="text-xs text-muted">Kelengkapan wajib dipenuhi sebelum PDF dapat dibuat. Dokumen tetap tersimpan walau belum lengkap.</p>
+      <p className="text-xs text-muted">Kelengkapan wajib dipenuhi sebelum PDF dapat dibuat. Klik sebuah masalah untuk menuju bagiannya. Dokumen tetap tersimpan walau belum lengkap.</p>
       {v.loading && !v.data && <Loading />}
       {v.data && (
         <>
-          {v.data.errors.length > 0 && (
-            <ul className="list-disc space-y-1 pl-5 text-danger">{v.data.errors.map((e) => <li key={e}>{friendly(e)}</li>)}</ul>
+          {errors.length > 0 && (
+            <ul aria-label="Perlu dilengkapi" className="list-disc space-y-1 pl-5 text-danger">
+              {errors.map((i, n) => <IssueItem key={`${n}-${i.message}`} issue={i} onGoTo={onGoTo} onOpenMetadata={onOpenMetadata} />)}
+            </ul>
           )}
-          {v.data.warnings.length > 0 && (
+          {warnings.length > 0 && (
             <>
               <p className="font-medium text-amber-800">Saran</p>
-              <ul className="list-disc space-y-1 pl-5 text-amber-900">{v.data.warnings.map((e) => <li key={e}>{e}</li>)}</ul>
+              <ul aria-label="Saran" className="list-disc space-y-1 pl-5 text-amber-900">
+                {warnings.map((i, n) => <IssueItem key={`${n}-${i.message}`} issue={i} onGoTo={onGoTo} onOpenMetadata={onOpenMetadata} />)}
+              </ul>
             </>
           )}
-          {v.data.ok && !v.data.warnings.length && <p className="text-emerald-700">Semua bagian wajib sudah terisi.</p>}
+          {v.data.ok && !warnings.length && <p className="text-emerald-700">Semua bagian wajib sudah terisi.</p>}
         </>
       )}
     </div>

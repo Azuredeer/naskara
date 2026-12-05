@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ApiError, api, type Me } from "@/lib/api";
 
@@ -26,7 +26,6 @@ function safeNext(next: string | null): string {
 }
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
-  const router = useRouter();
   const params = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -40,8 +39,9 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     );
     try {
       await api<Me>(`/auth/${mode}`, { method: "POST", body: JSON.stringify(body) });
-      router.replace(safeNext(params.get("next")));
-      router.refresh();
+      // Navigasi penuh (bukan router.replace + router.refresh): server merender dengan cookie sesi baru dan
+      // cache router milik sesi sebelumnya terbuang; tidak ada refresh yang dapat menimpa navigasi.
+      window.location.replace(safeNext(params.get("next")));
     } catch (err) {
       if (err instanceof ApiError && err.body.code === "validation_error") {
         setError("Periksa kembali isian formulir.");

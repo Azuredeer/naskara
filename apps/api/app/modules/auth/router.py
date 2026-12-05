@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
-from app.core.db import get_db
+from app.core.db import DbSession
 from app.core.deps import Principal, client_ip, current_principal
 from app.modules.access.service import active_roles
 from app.modules.auth import service
@@ -31,7 +31,7 @@ def _clear_cookies(response: Response, settings: Settings) -> None:
 
 
 @router.post("/register", response_model=MeOut, status_code=status.HTTP_201_CREATED)
-def register(body: RegisterIn, request: Request, response: Response, db: Session = Depends(get_db),
+def register(body: RegisterIn, request: Request, response: Response, db: Session = DbSession,
              settings: Settings = Depends(get_settings)) -> MeOut:
     ip = client_ip(request)
     user = service.register(db, settings, email=body.email, password=body.password,
@@ -42,7 +42,7 @@ def register(body: RegisterIn, request: Request, response: Response, db: Session
 
 
 @router.post("/login", response_model=MeOut)
-def login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db),
+def login(body: LoginIn, request: Request, response: Response, db: Session = DbSession,
           settings: Settings = Depends(get_settings)) -> MeOut:
     ip = client_ip(request)
     user = service.authenticate(db, settings, email=body.email, password=body.password, ip=ip)
@@ -53,7 +53,7 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(request: Request, response: Response, p: Principal = Depends(current_principal),
-           db: Session = Depends(get_db), settings: Settings = Depends(get_settings)) -> Response:
+           db: Session = DbSession, settings: Settings = Depends(get_settings)) -> Response:
     service.revoke_session(db, p.session, ip=client_ip(request))
     response.status_code = status.HTTP_204_NO_CONTENT
     _clear_cookies(response, settings)
@@ -61,13 +61,13 @@ def logout(request: Request, response: Response, p: Principal = Depends(current_
 
 
 @router.get("/me", response_model=MeOut)
-def me(p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> MeOut:
+def me(p: Principal = Depends(current_principal), db: Session = DbSession) -> MeOut:
     return _me(db, p.user)
 
 
 @router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
 def change_password(body: ChangePasswordIn, request: Request, p: Principal = Depends(current_principal),
-                    db: Session = Depends(get_db), settings: Settings = Depends(get_settings)) -> Response:
+                    db: Session = DbSession, settings: Settings = Depends(get_settings)) -> Response:
     service.change_password(db, settings, p.user, p.session, current_password=body.current_password,
                             new_password=body.new_password, ip=client_ip(request))
     return Response(status_code=status.HTTP_204_NO_CONTENT)

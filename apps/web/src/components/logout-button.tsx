@@ -1,11 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api";
 
 export function LogoutButton() {
-  const router = useRouter();
   const [pending, setPending] = useState(false);
   return (
     <button
@@ -16,8 +14,8 @@ export function LogoutButton() {
         try {
           await api("/auth/logout", { method: "POST" });
         } finally {
-          router.replace("/login");
-          router.refresh();
+          // Navigasi penuh: membuang cache router berisi halaman milik sesi lama (lihat auth-form).
+          window.location.replace("/login");
         }
       }}
       className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-background disabled:opacity-60"
