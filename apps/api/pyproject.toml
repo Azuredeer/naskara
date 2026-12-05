@@ -17,7 +17,6 @@ dependencies = [
   "python-multipart==0.0.34",
   "boto3==1.44.18",
   "celery[redis]==5.7.0",
-  "anthropic==2.17.0",   # ekstraksi aturan dari dokumen pedoman (Claude API)
   # uskcore (packages/core) sengaja TIDAK dideklarasikan di sini agar pip tidak mencarinya di PyPI.
   # Pasang dari path lokal: pip install -e ../../packages/core
 ]

@@ -1,9 +1,9 @@
-"""Membaca dokumen pedoman yang diunggah: PDF (teks/scan) dan Word .docx.
+"""Membaca dokumen peraturan yang diunggah (tanpa AI): PDF (teks/scan) dan Word .docx.
 
-- PDF: teks per halaman (pypdf) untuk memverifikasi kutipan. Halaman tanpa teks dianggap hasil scan; Claude
-  tetap membacanya dari gambar halaman, tetapi kutipannya tidak dapat diverifikasi otomatis.
-- .docx: style dibaca langsung dari XML (margin, ukuran kertas, font, ukuran, spasi, indentasi) → aturan dengan
-  kepastian tinggi tanpa AI; teksnya juga dikirim ke Claude untuk aturan yang tertulis sebagai kalimat.
+- PDF: teks per halaman (pypdf) untuk memeriksa kutipan aturan. Halaman tanpa teks dianggap hasil scan; kutipan
+  di halaman itu diperiksa manusia dari gambar halaman.
+- .docx: style dibaca langsung dari XML (margin, ukuran kertas, font, ukuran, spasi, indentasi) dan ditawarkan
+  sebagai usulan nilai aturan beserta buktinya; admin tetap memeriksa & menyetujui.
 Hanya membaca data; tidak ada makro/skrip dokumen yang dijalankan.
 """
 
@@ -35,7 +35,7 @@ class StyleFact:
 
 @dataclass
 class SourceDoc:
-    index: int              # urutan berkas dalam satu impor (dirujuk model sebagai source_file_index)
+    index: int              # urutan berkas sumber dalam satu pedoman
     filename: str
     kind: str               # guideline_pdf | template_pdf | template_docx
     mime_type: str

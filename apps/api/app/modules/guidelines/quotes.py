@@ -1,4 +1,7 @@
-"""Verifikasi kutipan hasil ekstraksi terhadap teks asli dokumen (pengaman terhadap jawaban yang dikarang).
+"""Pemeriksaan kutipan aturan terhadap teks asli dokumen peraturan (tanpa AI).
+
+Setiap aturan pedoman mencatat halaman & kutipan sumbernya; pemeriksaan ini memastikan kutipan yang diketik/
+disalin admin benar-benar ada di halaman tersebut.
 
 Status:
 - verified        kutipan ditemukan di halaman yang disebut
@@ -10,7 +13,7 @@ Status:
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 
-from app.modules.extraction.sources import SourceDoc, normalize
+from app.modules.guidelines.sources import SourceDoc, normalize
 
 MIN_RATIO = 0.85          # bagian kutipan yang harus cocok berurutan (toleransi spasi/pemenggalan)
 MIN_QUOTE_CHARS = 8

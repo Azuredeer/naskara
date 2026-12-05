@@ -31,8 +31,6 @@ x-app-env: &app-env
   SMTP_USERNAME: ${SMTP_USERNAME:-}
   SMTP_PASSWORD: ${SMTP_PASSWORD:-}
   SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
-  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-  EXTRACTION_MODE: celery
 
 services:
   caddy:
@@ -95,22 +93,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
-    logging: *logging
-
-  # Ekstraksi aturan dari dokumen peraturan (Claude API): butuh internet (edge), terpisah dari worker render.
-  extractor:
-    build:
-      context: ..
-      dockerfile: apps/api/Dockerfile
-    restart: unless-stopped
-    command: ["celery", "-A", "app.worker", "worker", "-Q", "extraction", "--concurrency=1", "--loglevel=info"]
-    environment:
-      <<: *app-env
-    networks: [backend, edge]
-    depends_on:
-      db: { condition: service_healthy }
-      redis: { condition: service_healthy }
-      s3: { condition: service_healthy }
     logging: *logging
 
   # Render LaTeX + tugas berkala (cleanup per jam). Hanya jaringan internal: tidak ada akses internet.

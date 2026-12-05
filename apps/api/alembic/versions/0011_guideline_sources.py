@@ -1,4 +1,5 @@
-"""Ekstraksi otomatis pedoman: guideline_sources, extraction_runs, sumber per aturan, metode document_style
+"""Penyusunan template manual dari peraturan: guideline_sources (beberapa berkas per pedoman), berkas & hasil
+pemeriksaan kutipan per aturan, metode document_style (usulan nilai dari style template Word)
 
 Revision ID: 0011
 Revises: 0010
@@ -43,42 +44,9 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint('id', name=op.f('pk_guideline_sources')),
         sa.UniqueConstraint('guideline_id', 'position', name=op.f('uq_guideline_sources_guideline_position')),
     )
-    op.create_table(
-        'extraction_runs',
-        sa.Column('id', sa.Uuid(), nullable=False),
-        sa.Column('guideline_id', sa.Uuid(), nullable=False),
-        sa.Column('status', postgresql.ENUM(name='job_status', create_type=False), nullable=False),
-        sa.Column('document_type', sa.Text(), nullable=False),
-        sa.Column('variant', sa.Text(), nullable=True),
-        sa.Column('model', sa.Text(), nullable=True),
-        sa.Column('request_id', sa.Text(), nullable=True),
-        sa.Column('input_tokens', sa.Integer(), nullable=True),
-        sa.Column('output_tokens', sa.Integer(), nullable=True),
-        sa.Column('cost_usd', sa.Numeric(10, 4), nullable=True),
-        sa.Column('summary', postgresql.JSONB(astext_type=sa.Text()), nullable=False),
-        sa.Column('template_version_id', sa.Uuid(), nullable=True),
-        sa.Column('error_code', sa.Text(), nullable=True),
-        sa.Column('error_message', sa.Text(), nullable=True),
-        sa.Column('requested_by', sa.Uuid(), nullable=True),
-        sa.Column('requested_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
-        sa.Column('started_at', sa.DateTime(timezone=True), nullable=True),
-        sa.Column('finished_at', sa.DateTime(timezone=True), nullable=True),
-        sa.CheckConstraint('cost_usd IS NULL OR cost_usd >= 0', name=op.f('ck_extraction_runs_cost_non_negative')),
-        sa.ForeignKeyConstraint(['guideline_id'], ['guidelines.id'], name=op.f('fk_extraction_runs_guideline_id_guidelines'),
-                                ondelete='CASCADE'),
-        sa.ForeignKeyConstraint(['template_version_id'], ['template_versions.id'],
-                                name=op.f('fk_extraction_runs_template_version_id_template_versions'), ondelete='SET NULL'),
-        sa.ForeignKeyConstraint(['requested_by'], ['users.id'], name=op.f('fk_extraction_runs_requested_by_users'),
-                                ondelete='SET NULL'),
-        sa.PrimaryKeyConstraint('id', name=op.f('pk_extraction_runs')),
-    )
-    op.create_index('ix_extraction_runs_guideline', 'extraction_runs',
-                    ['guideline_id', sa.literal_column('requested_at DESC')])
 
 
 def downgrade() -> None:
-    op.drop_index('ix_extraction_runs_guideline', table_name='extraction_runs')
-    op.drop_table('extraction_runs')
     op.drop_table('guideline_sources')
     op.drop_constraint(op.f('fk_guideline_rules_source_file_id_stored_files'), 'guideline_rules', type_='foreignkey')
     op.drop_column('guideline_rules', 'quote_check')

@@ -69,26 +69,8 @@ services:
       # IP klien asli dari X-Forwarded-For (dipakai audit & pembatasan laju). Di compose ini API hanya
       # dijangkau lewat web (proxy Next) dan port dev; di produksi batasi ke IP reverse proxy.
       FORWARDED_ALLOW_IPS: "*"
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # opsional: ekstraksi otomatis pedoman
     ports:
       - "8000:8000"
-    networks: [backend, default]
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      s3:
-        condition: service_healthy
-  # Worker ekstraksi pedoman (Claude API). Butuh internet, jadi terpisah dari worker render yang terisolasi.
-  extractor:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
-    command: ["celery", "-A", "app.worker", "worker", "-Q", "extraction", "--concurrency=1", "--loglevel=info"]
-    environment:
-      <<: *app-env
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     networks: [backend, default]
     depends_on:
       db:

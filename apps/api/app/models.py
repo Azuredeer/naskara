@@ -11,10 +11,15 @@ from app.modules.documents.models import (
     DocumentRevision,
     DocumentTemplateMigration,
 )
-from app.modules.extraction.models import ExtractionRun, GuidelineSource
 from app.modules.feedback.models import Feedback
 from app.modules.files.models import StoredFile
-from app.modules.guidelines.models import Guideline, GuidelineIssue, GuidelineRule, InstitutionAsset
+from app.modules.guidelines.models import (
+    Guideline,
+    GuidelineIssue,
+    GuidelineRule,
+    GuidelineSource,
+    InstitutionAsset,
+)
 from app.modules.org.models import Department, DocumentType, Faculty, StudyProgram, University
 from app.modules.rendering.models import RenderJob, RenderOutput
 from app.modules.templates.models import (
@@ -35,7 +40,6 @@ __all__ = [
     "DocumentRevision",
     "DocumentTemplateMigration",
     "DocumentType",
-    "ExtractionRun",
     "Feedback",
     "Faculty",
     "Guideline",

@@ -10,7 +10,6 @@ from app.modules.access.router import people_router
 from app.modules.access.router import router as admin_router
 from app.modules.auth.router import router as auth_router
 from app.modules.documents.router import router as documents_router
-from app.modules.extraction.router import router as extraction_router
 from app.modules.feedback.router import router as feedback_router
 from app.modules.guidelines.files import router as institution_files_router
 from app.modules.guidelines.router import router as guidelines_router
@@ -55,7 +54,6 @@ def create_app() -> FastAPI:
     v1.include_router(rendering_router)
     v1.include_router(academic_router)
     v1.include_router(feedback_router)
-    v1.include_router(extraction_router)
     v1.include_router(stats_router)
     app.include_router(v1)
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2, 0004–0005 di M3a, 0006 di M4a, 0007 di M5a, 0008 di M7a, 0009 di M8a, 0010 (impor referensi), 0011 (ekstraksi pedoman) |
+| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2, 0004–0005 di M3a, 0006 di M4a, 0007 di M5a, 0008 di M7a, 0009 di M8a, 0010 (impor referensi), 0011 (berkas sumber pedoman) |
 | Versi | 0.5 (penyesuaian saat implementasi M2–M5a) |
 | Tanggal | 2026-12-04 |
 | DBMS | PostgreSQL 16 |
@@ -485,13 +485,11 @@ Indeks parsial `ix_audit_logs_rate` pada `audit_logs (action, created_at DESC)` 
 
 `password_reset_tokens`: id = sha256(token) (token mentah hanya di email), user_id → users (CASCADE), expires_at, used_at, requested_ip, created_at. Indeks `user_id`. `users.must_change_password` boolean (bawaan false; true setelah reset oleh admin). `ix_audit_logs_rate` mencakup `auth.password_reset_requested` (0009) dan `references.doi_lookup` (0010).
 
-### 3.7 Ekstraksi otomatis pedoman (R1a, migrasi 0011)
+### 3.7 Berkas sumber pedoman (migrasi 0011)
 
-`guideline_sources`: id, guideline_id → guidelines (CASCADE), position (unik per pedoman; = `source_file_index` hasil ekstraksi), kind (`source_kind`: guideline_pdf/template_pdf/template_docx), file_id → stored_files (RESTRICT), page_count, scanned_pages, created_at.
+`guideline_sources`: id, guideline_id → guidelines (CASCADE), position (unik per pedoman), kind (`source_kind`: guideline_pdf/template_pdf/template_docx), file_id → stored_files (RESTRICT), page_count, scanned_pages, created_at.
 
-`extraction_runs`: id, guideline_id → guidelines (CASCADE), status (`job_status`), document_type, variant, model, request_id, input_tokens, output_tokens, cost_usd (≥ 0), summary JSONB, template_version_id → template_versions (SET NULL), error_code, error_message, requested_by → users, requested_at, started_at, finished_at. Indeks `(guideline_id, requested_at DESC)`.
-
-`guideline_rules` + `source_file_id` → stored_files (SET NULL) dan `quote_check` (verified/page_corrected/unverifiable/not_found/document_style). `extraction_method` + nilai `document_style`.
+`guideline_rules` + `source_file_id` → stored_files (SET NULL) dan `quote_check` (verified/page_corrected/unverifiable/not_found/document_style). `extraction_method` + nilai `document_style` (usulan dari style template Word, tanpa AI).
 
 ## 4. Enum
 

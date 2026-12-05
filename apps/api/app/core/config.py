@@ -53,13 +53,6 @@ class Settings(BaseSettings):
     crossref_timeout_s: int = 8
     doi_lookup_max_per_user_per_hour: int = 60
 
-    # Ekstraksi otomatis aturan dari dokumen peraturan (Claude API). Mati bila ANTHROPIC_API_KEY kosong.
-    # Isi dokumen pedoman dikirim ke Anthropic (keputusan PO). EXTRACTION_MODE: celery = worker `extractor`
-    # (punya akses internet; worker render tidak), background = di proses API, inline = di dalam request (test).
-    anthropic_api_key: str | None = None
-    extraction_enabled: bool = True
-    extraction_mode: Literal["celery", "background", "inline"] = "celery"
-
     # Pembersihan berkala (Celery beat / `python -m app.cli cleanup`)
     session_retention_days: int = 30
 

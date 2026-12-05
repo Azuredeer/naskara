@@ -19,7 +19,15 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CreatedAt
-from app.core.enums import ExtractionMethod, GuidelineStatus, IssueStatus, RuleStatus, ScopeType, pg_enum
+from app.core.enums import (
+    ExtractionMethod,
+    GuidelineStatus,
+    IssueStatus,
+    RuleStatus,
+    ScopeType,
+    SourceKind,
+    pg_enum,
+)
 from app.core.ids import uuid7
 
 
@@ -68,7 +76,7 @@ class GuidelineRule(CreatedAt, Base):
     confidence: Mapped[Decimal | None] = mapped_column(Numeric(3, 2))
     status: Mapped[RuleStatus] = mapped_column(pg_enum(RuleStatus, "rule_status"))
     note: Mapped[str | None] = mapped_column(Text)
-    # Ekstraksi otomatis: berkas sumber kutipan & hasil verifikasi kutipan terhadap teks berkas (lihat extraction).
+    # Berkas sumber kutipan & hasil pemeriksaan kutipan terhadap teks berkas (guidelines/quotes.py).
     source_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("stored_files.id", ondelete="SET NULL"))
     quote_check: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
@@ -106,3 +114,17 @@ class InstitutionAsset(CreatedAt, Base):
     scope_id: Mapped[uuid.UUID | None]
     asset_key: Mapped[str] = mapped_column(Text)
     file_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("stored_files.id", ondelete="RESTRICT"))
+
+
+class GuidelineSource(CreatedAt, Base):
+    """Berkas resmi yang menjadi dasar sebuah pedoman (bisa lebih dari satu: panduan PDF + template Word, dsb.)."""
+
+    __tablename__ = "guideline_sources"
+    __table_args__ = (UniqueConstraint("guideline_id", "position", name="guideline_position"),)
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    guideline_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("guidelines.id", ondelete="CASCADE"))
+    position: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[SourceKind] = mapped_column(pg_enum(SourceKind, "source_kind"))
+    file_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("stored_files.id", ondelete="RESTRICT"))
+    page_count: Mapped[int | None] = mapped_column(Integer)
+    scanned_pages: Mapped[int] = mapped_column(Integer, default=0)
