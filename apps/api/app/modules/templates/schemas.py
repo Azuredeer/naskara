@@ -168,3 +168,32 @@ class PublishedTemplateOut(BaseModel):
 
 
 Action = Literal["submit", "publish", "archive"]
+
+
+class FromGuidelineIn(BaseModel):
+    """Template baru yang disusun manual dari sebuah pedoman (peraturan kampus/fakultas/prodi)."""
+    guideline_id: uuid.UUID
+    name: str = Field(min_length=1, max_length=200)
+    document_type: str
+    variant: str | None = Field(default=None, max_length=60)
+    code: str | None = Field(default=None, pattern=r"^[A-Z0-9-]{3,64}$")
+    # Cakupan template; bawaan = cakupan pedoman. Boleh lebih sempit (mis. prodi di bawah fakultas pedoman).
+    scope_type: ScopeType | None = None
+    scope_id: uuid.UUID | None = None
+    # Mulai dari kerangka struktur template lain (mis. FMIPA). Rujukan sumbernya dihapus.
+    copy_structure_from_version_id: uuid.UUID | None = None
+
+
+class LinkGuidelineIn(BaseModel):
+    guideline_id: uuid.UUID
+    overwrite: bool = False      # False: hanya kunci yang belum bersumber; True: tautkan ulang semua kunci
+
+
+class LinkResultOut(BaseModel):
+    linked: list[str]
+    skipped: list[str]
+
+
+class FromGuidelineOut(BaseModel):
+    detail: "VersionDetail"
+    link: LinkResultOut

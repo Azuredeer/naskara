@@ -10,7 +10,7 @@ from app.core.db import DbSession
 from app.core.deps import Principal, current_principal
 from app.core.enums import VersionStatus
 from app.core.errors import NotFound
-from app.modules.templates import schemas, service
+from app.modules.templates import catalog, schemas, service
 from app.modules.templates.models import Template, TemplateVersion
 from app.modules.templates.snapshot import build_snapshot
 
@@ -33,6 +33,27 @@ def list_templates(p: Principal = Depends(current_principal), db: Session = DbSe
 def create_template(body: schemas.TemplateIn, p: Principal = Depends(current_principal), db: Session = DbSession):
     t, v = service.create_template(db, body, p.user.id)
     return service.version_detail(db, v, t)
+
+
+@admin.post("/templates/from-guideline", response_model=schemas.FromGuidelineOut,
+            status_code=status.HTTP_201_CREATED)
+def create_from_guideline(body: schemas.FromGuidelineIn, p: Principal = Depends(current_principal),
+                          db: Session = DbSession):
+    """Template baru yang disusun manual dari pedoman: kerangka struktur (minimum, atau salinan template lain)
+    + aturan yang otomatis ditautkan ke aturan pedoman yang sudah dicatat."""
+    t, v, result = service.create_from_guideline(db, body, p.user.id)
+    return schemas.FromGuidelineOut(detail=service.version_detail(db, v, t), link=result)
+
+
+@admin.post("/template-versions/{version_id}/link-guideline", response_model=schemas.LinkResultOut)
+def link_guideline(version_id: uuid.UUID, body: schemas.LinkGuidelineIn, p: Principal = Depends(current_principal),
+                   db: Session = DbSession):
+    """Tautkan (ulang) aturan template ke aturan pedoman setelah aturan pedoman ditambah/diperbaiki."""
+    v, t = service.get_version(db, version_id)
+    g = db.get(service.Guideline, body.guideline_id)
+    if g is None:
+        raise NotFound("Pedoman tidak ditemukan.")
+    return service.link_guideline(db, v, t, g, p.user.id, overwrite=body.overwrite)
 
 
 @admin.post("/templates/import", response_model=schemas.VersionDetail, status_code=status.HTTP_201_CREATED)
@@ -159,6 +180,12 @@ def archive(version_id: uuid.UUID, p: Principal = Depends(current_principal), db
 def rule_registry(_: Principal = Depends(current_principal)) -> dict[str, Any]:
     """Daftar parameter yang dapat diatur (bukan nilai USK); dipakai editor nilai di UI admin."""
     return registry()
+
+
+@public.get("/section-catalog")
+def section_catalog(_: Principal = Depends(current_principal)) -> list[dict[str, Any]]:
+    """Bagian siap pakai untuk editor struktur visual (disesuaikan admin dengan peraturan kampusnya)."""
+    return catalog.catalog()
 
 
 # --- untuk semua pengguna login (mahasiswa memilih template di M4) ---

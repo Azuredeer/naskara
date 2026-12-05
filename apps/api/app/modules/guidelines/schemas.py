@@ -67,6 +67,7 @@ class RuleIn(BaseModel):
     extraction_method: ExtractionMethod = ExtractionMethod.manual
     confidence: Decimal | None = Field(default=None, ge=0, le=1)
     note: str | None = Field(default=None, max_length=1000)
+    source_file_id: uuid.UUID | None = None     # berkas sumber (harus milik pedoman ini)
 
 
 class RulePatch(BaseModel):
@@ -74,6 +75,13 @@ class RulePatch(BaseModel):
     source_page: int | None = Field(default=None, ge=1)
     source_quote: str | None = Field(default=None, max_length=2000)
     note: str | None = Field(default=None, max_length=1000)
+    source_file_id: uuid.UUID | None = None
+
+
+class QuoteCheckIn(BaseModel):
+    source_file_id: uuid.UUID | None = None
+    page: int | None = Field(default=None, ge=1)
+    quote: str | None = Field(default=None, max_length=2000)
 
 
 class RuleDecisionIn(BaseModel):
@@ -94,6 +102,8 @@ class RuleOut(BaseModel):
     confidence: Decimal | None
     status: RuleStatus
     note: str | None
+    source_file_id: uuid.UUID | None = None
+    quote_check: str | None = None
     created_by: uuid.UUID | None
     verified_by: uuid.UUID | None
     verified_at: datetime | None

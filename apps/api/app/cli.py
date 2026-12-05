@@ -81,7 +81,8 @@ def seed_org(db: Session, data: dict) -> list[str]:
 
 
 def seed_assets(db: Session) -> list[str]:
-    """Logo USK (diekstrak dari template resmi) sebagai aset `usk-logo` di scope universitas USK."""
+    """Logo USK (diekstrak dari template resmi) di scope universitas USK, dengan dua kunci: `usk-logo` (template
+    FMIPA lama) dan `logo` (kunci generik yang dipakai katalog bagian template untuk kampus mana pun)."""
     from app.core.enums import ScopeType
     from app.core.storage import get_storage
     from app.modules.guidelines.files import put_institution_asset
@@ -90,13 +91,16 @@ def seed_assets(db: Session) -> list[str]:
     uni = db.scalar(select(University).where(University.code == "USK"))
     if uni is None:
         raise AppError("Universitas USK belum ada. Jalankan seed-org dulu.")
-    if db.scalar(select(InstitutionAsset).where(InstitutionAsset.asset_key == "usk-logo",
-                                                InstitutionAsset.scope_id == uni.id)):
-        return []
     data = (SEED_FILE.parent / "assets" / "usk-logo.jpg").read_bytes()
-    put_institution_asset(db, get_storage(), get_settings(), scope=access.Scope(ScopeType.university, uni.id),
-                          asset_key="usk-logo", data=data, filename="usk-logo.jpg", actor_id=None)
-    return ["aset usk-logo (universitas USK)"]
+    created = []
+    for key in ("usk-logo", "logo"):
+        if db.scalar(select(InstitutionAsset).where(InstitutionAsset.asset_key == key,
+                                                    InstitutionAsset.scope_id == uni.id)):
+            continue
+        put_institution_asset(db, get_storage(), get_settings(), scope=access.Scope(ScopeType.university, uni.id),
+                              asset_key=key, data=data, filename="usk-logo.jpg", actor_id=None)
+        created.append(f"aset {key} (universitas USK)")
+    return created
 
 
 def main(argv: list[str] | None = None) -> int:

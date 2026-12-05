@@ -2,6 +2,7 @@
 
 Immutability dijaga dua lapis: pemeriksaan status di sini dan trigger DB (migrasi 0005)."""
 
+import re
 import uuid
 from datetime import UTC, datetime
 from typing import Any
@@ -12,6 +13,7 @@ from uskcore.canonical import content_hash
 from uskcore.publish import publish_blockers
 from uskcore.validate import (
     check_rule_value,
+    layout_pack_manifest,
     registry,
     registry_version,
     schema_errors,
@@ -25,7 +27,7 @@ from app.modules.access import service as access
 from app.modules.audit.service import record
 from app.modules.guidelines.models import Guideline, GuidelineRule
 from app.modules.org.models import DocumentType
-from app.modules.templates import schemas
+from app.modules.templates import catalog, schemas
 from app.modules.templates.models import (
     Template,
     TemplateApproval,
@@ -269,7 +271,8 @@ def set_rule(db: Session, v: TemplateVersion, t: Template, key: str, body: schem
     row = db.scalar(select(TemplateVersionRule).where(TemplateVersionRule.template_version_id == v.id,
                                                       TemplateVersionRule.rule_key == key))
     if row is None:
-        row = TemplateVersionRule(template_version_id=v.id, rule_key=key)
+        # Status awal wajib terisi: kueri berikutnya memicu autoflush sebelum status final ditetapkan.
+        row = TemplateVersionRule(template_version_id=v.id, rule_key=key, status=RuleStatus.unknown)
         db.add(row)
 
     if body.guideline_rule_id:
@@ -475,3 +478,82 @@ def published_templates(db: Session) -> list[schemas.PublishedTemplateOut]:
                                          scope_type=t.scope_type, scope_id=t.scope_id,
                                          published_at=v.published_at, content_hash=v.content_hash)
             for v, t, dt in db.execute(stmt)]
+
+
+# --- penyusunan manual dari pedoman --------------------------------------------------------------
+
+_STATUS_RANK = {RuleStatus.approved: 3, RuleStatus.verified: 2, RuleStatus.extracted: 1, RuleStatus.unknown: 0}
+
+# Kerangka minimum bila tidak menyalin template lain: admin melengkapinya sesuai peraturan.
+_MIN_SKELETON = ("title_page", "approval_page", "toc", "chapter", "bibliography")
+
+
+def _skeleton() -> list[dict[str, Any]]:
+    by_type = {c["type"]: c["item"] for c in catalog.catalog()}
+    out = []
+    for t in _MIN_SKELETON:
+        item = dict(by_type[t])
+        if t == "chapter":
+            item["key"] = "chapter_1"
+        out.append(item)
+    return out
+
+
+def best_rules(db: Session, guideline_id: uuid.UUID) -> dict[str, GuidelineRule]:
+    """Satu aturan per kunci: status tertinggi (approved > verified > extracted), lalu yang terbaru."""
+    best: dict[str, GuidelineRule] = {}
+    for r in db.scalars(select(GuidelineRule).where(GuidelineRule.guideline_id == guideline_id,
+                                                    GuidelineRule.status != RuleStatus.deprecated)
+                        .order_by(GuidelineRule.created_at)):
+        cur = best.get(r.rule_key)
+        if cur is None or (_STATUS_RANK.get(r.status, 0), r.created_at) >= (_STATUS_RANK.get(cur.status, 0),
+                                                                            cur.created_at):
+            best[r.rule_key] = r
+    return best
+
+
+def link_guideline(db: Session, v: TemplateVersion, t: Template, guideline: Guideline, actor_id: uuid.UUID,
+                   overwrite: bool = False) -> dict[str, list[str]]:
+    """Tautkan aturan template ke aturan pedoman (per kunci). Kunci tanpa aturan pedoman tidak disentuh."""
+    require(db, actor_id, EDITORS, t, "menautkan aturan template")
+    _require_draft(v)
+    existing = {r.rule_key: r for r in db.scalars(select(TemplateVersionRule)
+                                                  .where(TemplateVersionRule.template_version_id == v.id))}
+    linked, skipped = [], []
+    for key, gr in sorted(best_rules(db, guideline.id).items()):
+        if key not in registry()["rules"]:
+            skipped.append(key)
+            continue
+        row = existing.get(key)
+        if row is not None and row.guideline_rule_id is not None and not overwrite:
+            skipped.append(key)
+            continue
+        set_rule(db, v, t, key, schemas.RuleSetIn(guideline_rule_id=gr.id), actor_id)
+        linked.append(key)
+    record(db, action="template.linked_guideline", entity_type="template_version", entity_id=v.id,
+           actor_id=actor_id, guideline=guideline.code, linked=len(linked), skipped=len(skipped))
+    return {"linked": linked, "skipped": skipped}
+
+
+def create_from_guideline(db: Session, body: schemas.FromGuidelineIn,
+                          actor_id: uuid.UUID) -> tuple[Template, TemplateVersion, dict[str, list[str]]]:
+    g = db.get(Guideline, body.guideline_id)
+    if g is None:
+        raise NotFound("Pedoman tidak ditemukan.")
+    scope_type = body.scope_type or g.scope_type
+    scope_id = body.scope_id if body.scope_type else g.scope_id
+    if body.copy_structure_from_version_id:
+        src_v, src_t = get_version(db, body.copy_structure_from_version_id)
+        if src_v.status != VersionStatus.published:
+            require(db, actor_id, READERS, src_t, "menyalin struktur template")
+        structure = catalog.strip_sources(src_v.structure_json)
+    else:
+        structure = _skeleton()
+    code = body.code or re.sub(r"[^A-Z0-9-]+", "-", f"{g.code}-{body.document_type}".upper()).strip("-")[:64]
+    manifest = layout_pack_manifest("basic") or {"version": "0.0.0"}
+    t, v = create_template(db, schemas.TemplateIn(
+        code=code, name=body.name, scope_type=scope_type, scope_id=scope_id, document_type=body.document_type,
+        variant=body.variant, layout_pack=schemas.LayoutPackIn(name="basic", version=manifest["version"]),
+        structure=structure), actor_id)
+    result = link_guideline(db, v, t, g, actor_id)
+    return t, v, result

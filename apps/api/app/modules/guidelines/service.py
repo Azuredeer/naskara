@@ -119,6 +119,7 @@ def create_rule(db: Session, g: Guideline, body: schemas.RuleIn, actor_id: uuid.
     r = GuidelineRule(guideline_id=g.id, code=code, rule_key=body.rule_key, candidate_value=body.candidate_value,
                       source_page=body.source_page, source_quote=body.source_quote,
                       extraction_method=body.extraction_method, confidence=body.confidence, note=body.note,
+                      source_file_id=body.source_file_id,
                       status=RuleStatus.extracted if body.candidate_value is not None else RuleStatus.unknown,
                       created_by=actor_id)
     db.add(r)
@@ -142,7 +143,7 @@ def update_rule(db: Session, r: GuidelineRule, g: Guideline, body: schemas.RuleP
     if "candidate_value" in changes:
         _invalid_value(r.rule_key, changes["candidate_value"])
     interpretation_changed = any(k in changes and changes[k] != getattr(r, k)
-                                 for k in ("candidate_value", "source_page", "source_quote"))
+                                 for k in ("candidate_value", "source_page", "source_quote", "source_file_id"))
     for k, v in changes.items():
         setattr(r, k, v)
     if interpretation_changed:

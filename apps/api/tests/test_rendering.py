@@ -179,7 +179,14 @@ def test_institution_asset_and_guideline_file_upload(client, w, db):
                     files={"file": ("logo.jpg", logo, "image/jpeg")})
     assert r.status_code == 403
 
-    pdf = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"  # PDF minimal (folder template/ tidak ada di image)
+    # PDF sah satu halaman (folder template/ tidak ada di image); PDF tak terbaca kini ditolak saat unggah.
+    from pypdf import PdfWriter
+
+    buf = io.BytesIO()
+    writer = PdfWriter()
+    writer.add_blank_page(width=595, height=842)
+    writer.write(buf)
+    pdf = buf.getvalue()
     r = client.post(f"/api/v1/admin/guidelines/{w.guideline.id}/file", files={"file": ("p.pdf", pdf, "application/pdf")})
     assert r.status_code == 201 and r.json()["size_bytes"] == len(pdf)
     got = client.get(f"/api/v1/admin/guidelines/{w.guideline.id}/file")

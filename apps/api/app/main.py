@@ -13,6 +13,7 @@ from app.modules.documents.router import router as documents_router
 from app.modules.feedback.router import router as feedback_router
 from app.modules.guidelines.files import router as institution_files_router
 from app.modules.guidelines.router import router as guidelines_router
+from app.modules.guidelines.source_router import router as guideline_sources_router
 from app.modules.org.router import router as org_router
 from app.modules.references.router import router as academic_router
 from app.modules.rendering.router import router as rendering_router
@@ -48,6 +49,7 @@ def create_app() -> FastAPI:
     v1.include_router(people_router)
     v1.include_router(guidelines_router)
     v1.include_router(institution_files_router)
+    v1.include_router(guideline_sources_router)
     v1.include_router(templates_admin_router)
     v1.include_router(templates_router)
     v1.include_router(documents_router)

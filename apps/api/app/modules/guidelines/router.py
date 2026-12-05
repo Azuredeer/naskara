@@ -6,7 +6,8 @@ from sqlalchemy.orm import Session
 from app.core.db import DbSession
 from app.core.deps import Principal, current_principal
 from app.core.enums import RuleStatus
-from app.modules.guidelines import schemas, service
+from app.core.storage import Storage, get_storage
+from app.modules.guidelines import schemas, service, source_service
 
 router = APIRouter(prefix="/admin", tags=["guidelines"])
 
@@ -43,15 +44,20 @@ def list_rules(guideline_id: uuid.UUID, status: RuleStatus | None = None, rule_k
 
 @router.post("/guidelines/{guideline_id}/rules", response_model=schemas.RuleOut, status_code=status.HTTP_201_CREATED)
 def create_rule(guideline_id: uuid.UUID, body: schemas.RuleIn, p: Principal = Depends(current_principal),
-                db: Session = DbSession):
-    return service.create_rule(db, service.get_guideline(db, guideline_id), body, p.user.id)
+                db: Session = DbSession, storage: Storage = Depends(get_storage)):
+    g = service.get_guideline(db, guideline_id)
+    r = service.create_rule(db, g, body, p.user.id)
+    source_service.apply_quote_check(db, storage, g, r)
+    return r
 
 
 @router.patch("/guideline-rules/{rule_id}", response_model=schemas.RuleOut)
 def update_rule(rule_id: uuid.UUID, body: schemas.RulePatch, p: Principal = Depends(current_principal),
-                db: Session = DbSession):
+                db: Session = DbSession, storage: Storage = Depends(get_storage)):
     r, g = service.get_rule(db, rule_id)
-    return service.update_rule(db, r, g, body, p.user.id)
+    r = service.update_rule(db, r, g, body, p.user.id)
+    source_service.apply_quote_check(db, storage, g, r)
+    return r
 
 
 @router.post("/guideline-rules/{rule_id}/decision", response_model=schemas.RuleOut)

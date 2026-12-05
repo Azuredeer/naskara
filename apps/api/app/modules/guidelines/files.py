@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_settings
 from app.core.db import DbSession
 from app.core.deps import Principal, current_principal
-from app.core.enums import AppRole, ScopeType
+from app.core.enums import AppRole, ScopeType, SourceKind
 from app.core.errors import AppError, NotFound
 from app.core.ids import uuid7
 from app.core.storage import Storage, get_storage
@@ -21,6 +21,7 @@ from app.modules.audit.service import record
 from app.modules.documents.service import sanitize_image
 from app.modules.files.models import StoredFile
 from app.modules.guidelines import service as gservice
+from app.modules.guidelines import source_service
 from app.modules.guidelines.models import InstitutionAsset
 
 router = APIRouter(prefix="/admin", tags=["institution-files"])
@@ -106,20 +107,15 @@ def asset_file(asset_id: uuid.UUID, p: Principal = Depends(current_principal), d
 async def upload_guideline_file(guideline_id: uuid.UUID, file: UploadFile = File(...),
                                 p: Principal = Depends(current_principal), db: Session = DbSession,
                                 storage: Storage = Depends(get_storage)) -> dict:
+    """PDF utama pedoman. Juga tercatat sebagai berkas sumber (lihat source_router untuk banyak berkas)."""
     g = gservice.get_guideline(db, guideline_id)
-    access.require_scope_role(db, p.user.id, EDITORS, gservice.scope_of(g), "mengunggah PDF pedoman")
     data = await file.read(MAX_GUIDELINE_BYTES + 1)
     if len(data) > MAX_GUIDELINE_BYTES:
         raise AppError("PDF melebihi 50 MB.", code="file_too_large", status_code=413)
     if not data.startswith(b"%PDF-"):
         raise AppError("File harus berupa PDF.", code="unsupported_file", status_code=415)
-    key = f"guidelines/{g.code}/{uuid7()}.pdf"
-    storage.put(key, data, "application/pdf")
-    f = StoredFile(bucket=storage.bucket, storage_key=key, purpose="guideline", mime_type="application/pdf",
-                   size_bytes=len(data), sha256=hashlib.sha256(data).hexdigest(),
-                   original_filename=(file.filename or "")[:255] or None, uploaded_by=p.user.id)
-    db.add(f)
-    db.flush()
+    _, f = source_service.add_source(db, storage, g, kind=SourceKind.guideline_pdf,
+                                     filename=(file.filename or f"{g.code}.pdf")[:255], data=data, actor_id=p.user.id)
     g.file_id = f.id
     record(db, action="guideline.file_uploaded", entity_type="guideline", entity_id=g.id, actor_id=p.user.id,
            sha256=f.sha256, bytes=len(data))
