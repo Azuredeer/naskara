@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import TooManyRequests
 from app.modules.audit.models import AuditLog
 
-RATE_LIMITED_ACTIONS = ("auth.login_failed", "user.registered", "feedback.created")
+RATE_LIMITED_ACTIONS = ("auth.login_failed", "user.registered", "feedback.created", "auth.password_reset_requested")
 
 
 def _check(db: Session, *, action: str, window: timedelta, limit: int, message: str, ip: str | None = None,
@@ -55,3 +55,12 @@ def check_register(db: Session, *, ip: str | None, per_hour: int) -> None:
 def check_feedback(db: Session, *, actor_id: object, per_hour: int) -> None:
     _check(db, action="feedback.created", window=timedelta(hours=1), limit=per_hour, actor_id=actor_id,
            message="Terlalu banyak umpan balik terkirim. Coba lagi dalam {minutes} menit.")
+
+
+def check_password_reset(db: Session, *, email: str, ip: str | None, per_email: int, per_ip: int) -> None:
+    msg = "Terlalu banyak permintaan reset password. Coba lagi dalam {minutes} menit."
+    _check(db, action="auth.password_reset_requested", window=timedelta(hours=1), limit=per_email, message=msg,
+           email=email)
+    if ip:
+        _check(db, action="auth.password_reset_requested", window=timedelta(hours=1), limit=per_ip, message=msg,
+               ip=ip)

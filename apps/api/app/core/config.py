@@ -29,6 +29,26 @@ class Settings(BaseSettings):
     register_max_per_ip_per_hour: int = 10
     feedback_max_per_user_per_hour: int = 20
 
+    # URL publik aplikasi web (untuk tautan di email, mis. reset password)
+    public_base_url: str = "http://localhost:3000"
+
+    # Email. console: ditulis ke log (development); smtp: kirim lewat SMTP; disabled: reset password via
+    # email dimatikan (hanya reset oleh admin).
+    mail_backend: Literal["console", "smtp", "disabled"] = "console"
+    mail_from: str = "USK Academic Writer <no-reply@localhost>"
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_security: Literal["starttls", "ssl", "none"] = "starttls"
+    smtp_timeout_s: int = 15
+    password_reset_ttl_minutes: int = 30
+    password_reset_max_per_email_per_hour: int = 3
+    password_reset_max_per_ip_per_hour: int = 20
+
+    # Pembersihan berkala (Celery beat / `python -m app.cli cleanup`)
+    session_retention_days: int = 30
+
     # Object storage (ADR: abstraksi; "local" untuk development, "s3" menyusul di M5)
     storage_backend: Literal["local", "s3"] = "local"
     storage_local_dir: str = "var/storage"
@@ -59,6 +79,30 @@ class Settings(BaseSettings):
         if isinstance(v, str):
             return [x.strip().lower() for x in v.split(",") if x.strip()]
         return v
+
+
+    def production_problems(self) -> list[str]:
+        """Konfigurasi yang tidak aman/tidak lengkap untuk produksi. API menolak start bila ada."""
+        p: list[str] = []
+        if not self.cookie_secure:
+            p.append("COOKIE_SECURE harus true (cookie sesi hanya lewat HTTPS)")
+        if any("localhost" in o or "127.0.0.1" in o for o in self.allowed_origins):
+            p.append("ALLOWED_ORIGINS masih berisi localhost")
+        if not self.public_base_url.startswith("https://"):
+            p.append("PUBLIC_BASE_URL harus https://")
+        if "usk:usk@" in self.database_url:
+            p.append("DATABASE_URL masih memakai password bawaan development")
+        if self.storage_backend == "local":
+            p.append("STORAGE_BACKEND=local tidak didukung di produksi (pakai s3)")
+        if self.storage_backend == "s3" and (not self.s3_access_key or not self.s3_secret_key):
+            p.append("S3_ACCESS_KEY/S3_SECRET_KEY wajib diisi")
+        if self.mail_backend == "console":
+            p.append("MAIL_BACKEND=console membocorkan tautan reset ke log; pakai smtp atau disabled")
+        if self.mail_backend == "smtp" and not self.smtp_host:
+            p.append("SMTP_HOST wajib diisi bila MAIL_BACKEND=smtp")
+        if self.render_mode == "inline":
+            p.append("RENDER_MODE=inline hanya untuk test")
+        return p
 
 
 @lru_cache

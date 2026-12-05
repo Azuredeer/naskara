@@ -17,6 +17,8 @@ from app.modules.auth import service as auth
 from app.modules.auth.models import User, UserSession
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+# Setelah reset oleh admin, hanya ini yang boleh sampai password diganti.
+PASSWORD_CHANGE_ALLOWED = {"/api/v1/auth/me", "/api/v1/auth/change-password", "/api/v1/auth/logout"}
 
 
 @dataclass
@@ -47,6 +49,8 @@ def current_principal(request: Request, db: Session = DbSession,
     if resolved is None:
         raise Unauthenticated("Silakan login terlebih dahulu.")
     s, user = resolved
+    if user.must_change_password and request.url.path not in PASSWORD_CHANGE_ALLOWED:
+        raise Forbidden("Ganti password sementara Anda terlebih dahulu.", code="password_change_required")
     if request.method in UNSAFE_METHODS:
         sent = request.headers.get(settings.csrf_header_name, "")
         if not sent or not security.same_token(sent, s.csrf_token_hash):

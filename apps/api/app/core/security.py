@@ -29,6 +29,12 @@ def new_token() -> str:
     return secrets.token_urlsafe(32)
 
 
+def temporary_password() -> str:
+    """Password sementara yang mudah dibacakan: 4 kelompok huruf/angka tanpa karakter ambigu (0/O, 1/l/I)."""
+    alphabet = "abcdefghjkmnpqrstuvwxyz23456789"
+    return "-".join("".join(secrets.choice(alphabet) for _ in range(4)) for _ in range(4))
+
+
 def token_hash(token: str) -> str:
     """Token sesi/CSRF tidak pernah disimpan mentah di DB."""
     return hashlib.sha256(token.encode()).hexdigest()

@@ -27,4 +27,5 @@ RUN pip install --upgrade pip && pip install -c requirements.lock -e /repo/packa
 RUN useradd --create-home --uid 10001 app && mkdir -p /home/app/.texmf-var && chown -R app /home/app
 ENV TEXMFVAR=/home/app/.texmf-var HOME=/home/app TMPDIR=/tmp
 USER app
-CMD ["celery", "-A", "app.worker", "worker", "--loglevel=info", "--concurrency=2"]
+# -B: beat (tugas berkala, mis. cleanup per jam) di proses yang sama; jadwal di /tmp (root FS read-only)
+CMD ["celery", "-A", "app.worker", "worker", "--loglevel=info", "--concurrency=2", "-B", "-s", "/tmp/celerybeat-schedule"]

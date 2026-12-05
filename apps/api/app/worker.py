@@ -1,6 +1,9 @@
 """Worker Celery untuk render (ADR-008). Dijalankan di container renderer (Linux + TeX Live):
 
-    celery -A app.worker worker --loglevel=info --concurrency=2
+    celery -A app.worker worker --loglevel=info --concurrency=2 -B -s /tmp/celerybeat-schedule
+
+`-B` menjalankan scheduler (beat) di proses worker yang sama: cukup untuk satu VPS (satu worker). Bila worker
+lebih dari satu, jalankan beat sebagai proses terpisah agar tugas berkala tidak dobel.
 
 Status job disimpan di PostgreSQL (render_jobs), bukan hanya di broker.
 """
@@ -23,6 +26,9 @@ celery_app.conf.update(
     task_reject_on_worker_lost=True,
     task_time_limit=settings.render_total_timeout_s + 60,
     broker_connection_retry_on_startup=True,
+    beat_schedule={
+        "cleanup-hourly": {"task": "cleanup", "schedule": 3600.0},
+    },
 )
 
 
@@ -33,3 +39,11 @@ def render_document(job_id: str) -> str:
     with Session(get_engine()) as db, db.begin():
         job = run_render(db, uuid.UUID(job_id), get_storage(), settings)
         return job.status.value
+
+
+@celery_app.task(name="cleanup")
+def cleanup() -> dict[str, object]:
+    from app.modules.ops.cleanup import run_cleanup
+
+    with Session(get_engine()) as db:
+        return run_cleanup(db, get_storage(), settings).as_dict()

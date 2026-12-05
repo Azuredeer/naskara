@@ -13,6 +13,7 @@ from app.modules.access.models import RoleAssignment
 from app.modules.access.schemas import AdminUserOut, AuditLogOut, GrantRoleIn, PersonOut
 from app.modules.audit.models import AuditLog
 from app.modules.audit.service import record
+from app.modules.auth import service as auth
 from app.modules.auth.models import User
 from app.modules.auth.schemas import RoleOut, UserOut
 
@@ -44,6 +45,17 @@ def grant_role(user_id: uuid.UUID, body: GrantRoleIn, request: Request, p: Princ
            ip=client_ip(request), user_id=str(user_id), role=body.role.value,
            scope_type=body.scope_type.value, scope_id=str(body.scope_id) if body.scope_id else None)
     return RoleOut.model_validate(ra)
+
+
+@router.post("/users/{user_id}/reset-password")
+def reset_user_password(user_id: uuid.UUID, request: Request, p: Principal = Depends(admin),
+                        db: Session = DbSession) -> dict[str, str]:
+    """Password sementara (ditampilkan sekali ke admin). Semua sesi pengguna dicabut; ia wajib mengganti
+    password saat login berikutnya."""
+    user = db.get(User, user_id)
+    if user is None:
+        raise NotFound("Pengguna tidak ditemukan.")
+    return {"temporary_password": auth.admin_reset_password(db, p.user, user, ip=client_ip(request))}
 
 
 @router.delete("/role-assignments/{assignment_id}", status_code=status.HTTP_204_NO_CONTENT)

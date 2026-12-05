@@ -23,6 +23,8 @@ from app.modules.templates.router import public as templates_router
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    if settings.environment == "production" and (problems := settings.production_problems()):
+        raise RuntimeError("Konfigurasi produksi tidak aman/tidak lengkap:\n- " + "\n- ".join(problems))
     app = FastAPI(
         title="USK Academic Writer API",
         version="0.1.0",

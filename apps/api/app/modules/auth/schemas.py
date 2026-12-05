@@ -18,6 +18,20 @@ class LoginIn(BaseModel):
     password: str = Field(min_length=1, max_length=256)
 
 
+class PasswordResetRequestIn(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetConfirmIn(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    new_password: str = Field(min_length=1, max_length=256)
+
+
+class AuthOptionsOut(BaseModel):
+    password_reset_email: bool
+    password_min_length: int
+
+
 class ChangePasswordIn(BaseModel):
     current_password: str = Field(min_length=1, max_length=256)
     new_password: str = Field(min_length=1, max_length=256)
@@ -42,6 +56,7 @@ class UserOut(BaseModel):
     status: UserStatus
     created_at: datetime
     last_login_at: datetime | None
+    must_change_password: bool = False
 
 
 class MeOut(BaseModel):

@@ -109,7 +109,23 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--file", type=Path, default=SEED_FILE)
     sub.add_parser("seed-fmipa")
     sub.add_parser("seed-assets")
+    sub.add_parser("cleanup", help="hapus PDF pratinjau kedaluwarsa, log render lama, sesi & token lama")
+    sub.add_parser("check-config", help="periksa konfigurasi produksi (keluar 1 bila ada masalah)")
     args = parser.parse_args(argv)
+
+    if args.cmd == "check-config":
+        problems = get_settings().production_problems()
+        for msg in problems:
+            print(f"- {msg}", file=sys.stderr)
+        print("konfigurasi produksi OK" if not problems else f"{len(problems)} masalah", file=sys.stderr)
+        return 1 if problems else 0
+    if args.cmd == "cleanup":
+        from app.core.storage import get_storage
+        from app.modules.ops.cleanup import run_cleanup
+
+        with Session(get_engine()) as db:  # run_cleanup commit per batch
+            print(json.dumps(run_cleanup(db, get_storage(), get_settings()).as_dict()))
+        return 0
 
     with Session(get_engine()) as db, db.begin():
         try:

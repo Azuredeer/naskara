@@ -10,7 +10,7 @@ from app.core.enums import AppRole, UserStatus
 from app.core.errors import AppError, Conflict, Forbidden, Unauthenticated
 from app.modules.access import service as access
 from app.modules.audit.service import record
-from app.modules.auth.models import User, UserSession
+from app.modules.auth.models import PasswordResetToken, User, UserSession
 
 
 @dataclass
@@ -118,6 +118,78 @@ def change_password(db: Session, settings: Settings, user: User, current: UserSe
     if not security.verify_password(user.password_hash, current_password):
         raise AppError("Password saat ini salah.", code="invalid_credentials", status_code=400)
     check_password_policy(new_password, settings, email=user.email)
+    if security.verify_password(user.password_hash, new_password):
+        raise AppError("Password baru harus berbeda dari password saat ini.", code="password_reused", status_code=400)
     user.password_hash = security.hash_password(new_password)
+    user.must_change_password = False
     revoke_all_sessions(db, user, except_id=current.id)
     record(db, action="auth.password_changed", entity_type="user", entity_id=user.id, actor_id=user.id, ip=ip)
+
+
+# --- reset password ------------------------------------------------------------------------------
+
+def request_password_reset(db: Session, settings: Settings, *, email: str, ip: str | None) -> tuple[User, str] | None:
+    """Buat token reset bila akun ada dan aktif. Respons API selalu sama (tanpa enumerasi akun).
+
+    Mengembalikan (user, token mentah) untuk dikirim lewat email setelah commit, atau None.
+    """
+    email = normalize_email(email)
+    ratelimit.check_password_reset(db, email=email, ip=ip, per_email=settings.password_reset_max_per_email_per_hour,
+                                   per_ip=settings.password_reset_max_per_ip_per_hour)
+    user = find_user_by_email(db, email)
+    record(db, action="auth.password_reset_requested", entity_type="user", entity_id=user.id if user else None,
+           ip=ip, email=email)
+    if user is None or user.status != UserStatus.active:
+        return None
+    now = datetime.now(UTC)
+    # Hanya token terbaru yang berlaku.
+    db.execute(update(PasswordResetToken)
+               .where(PasswordResetToken.user_id == user.id, PasswordResetToken.used_at.is_(None))
+               .values(used_at=now))
+    token = security.new_token()
+    db.add(PasswordResetToken(id=security.token_hash(token), user_id=user.id, requested_ip=ip,
+                              expires_at=now + timedelta(minutes=settings.password_reset_ttl_minutes)))
+    return user, token
+
+
+def reset_password(db: Session, settings: Settings, *, token: str, new_password: str, ip: str | None) -> User:
+    now = datetime.now(UTC)
+    t = db.get(PasswordResetToken, security.token_hash(token), with_for_update=True)
+    user = db.get(User, t.user_id) if t else None
+    if t is None or t.used_at is not None or t.expires_at <= now or user is None or user.status != UserStatus.active:
+        raise AppError("Tautan reset tidak berlaku atau sudah kedaluwarsa. Minta tautan baru.",
+                       code="reset_token_invalid", status_code=400)
+    check_password_policy(new_password, settings, email=user.email)
+    t.used_at = now
+    user.password_hash = security.hash_password(new_password)
+    user.must_change_password = False
+    revoke_all_sessions(db, user)
+    record(db, action="auth.password_reset", entity_type="user", entity_id=user.id, actor_id=user.id, ip=ip)
+    return user
+
+
+def admin_reset_password(db: Session, admin: User, user: User, *, ip: str | None) -> str:
+    """Password sementara dari super admin; pengguna wajib menggantinya saat login berikutnya."""
+    if admin.id == user.id:
+        raise AppError("Gunakan Ganti password untuk akun Anda sendiri.", code="self_reset", status_code=400)
+    temporary = security.temporary_password()
+    user.password_hash = security.hash_password(temporary)
+    user.must_change_password = True
+    revoke_all_sessions(db, user)
+    db.execute(update(PasswordResetToken)
+               .where(PasswordResetToken.user_id == user.id, PasswordResetToken.used_at.is_(None))
+               .values(used_at=datetime.now(UTC)))
+    record(db, action="auth.password_reset_by_admin", entity_type="user", entity_id=user.id, actor_id=admin.id, ip=ip)
+    return temporary
+
+
+def reset_mail_text(settings: Settings, user: User, token: str) -> str:
+    # Token di fragmen URL (#): tidak terkirim ke server web maupun tercatat di log akses/Referer.
+    link = f"{settings.public_base_url.rstrip('/')}/reset-password#token={token}"
+    return (
+        f"Halo {user.display_name},\n\n"
+        "Kami menerima permintaan untuk mengatur ulang password akun USK Academic Writer Anda.\n"
+        f"Buka tautan berikut dalam {settings.password_reset_ttl_minutes} menit:\n\n{link}\n\n"
+        "Tautan hanya dapat dipakai sekali. Bila Anda tidak meminta reset, abaikan email ini; password Anda "
+        "tidak berubah.\n"
+    )

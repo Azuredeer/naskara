@@ -2,7 +2,7 @@
 
 from app.modules.access.models import RoleAssignment
 from app.modules.audit.models import AuditLog
-from app.modules.auth.models import User, UserSession
+from app.modules.auth.models import PasswordResetToken, User, UserSession
 from app.modules.documents.models import (
     BibReference,
     Document,
@@ -40,6 +40,7 @@ __all__ = [
     "GuidelineIssue",
     "GuidelineRule",
     "InstitutionAsset",
+    "PasswordResetToken",
     "RenderJob",
     "RenderOutput",
     "RoleAssignment",

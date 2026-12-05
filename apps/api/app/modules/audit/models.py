@@ -17,7 +17,8 @@ class AuditLog(Base):
         Index("ix_audit_logs_entity", "entity_type", "entity_id", text("created_at DESC")),
         # Pembatasan laju (app.core.ratelimit) menghitung kejadian ini per jendela waktu.
         Index("ix_audit_logs_rate", "action", text("created_at DESC"),
-              postgresql_where=text("action IN ('auth.login_failed', 'user.registered', 'feedback.created')")),
+              postgresql_where=text("action IN ('auth.login_failed', 'user.registered', 'feedback.created', "
+                                   "'auth.password_reset_requested')")),
     )
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))

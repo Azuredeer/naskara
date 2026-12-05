@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2, 0004–0005 di M3a, 0006 di M4a, 0007 di M5a, 0008 di M7a |
+| Status | **Disetujui** (2026-12-04); 0001–0003 terimplementasi di M2, 0004–0005 di M3a, 0006 di M4a, 0007 di M5a, 0008 di M7a, 0009 di M8a |
 | Versi | 0.5 (penyesuaian saat implementasi M2–M5a) |
 | Tanggal | 2026-12-04 |
 | DBMS | PostgreSQL 16 |
@@ -480,6 +480,10 @@ Catatan:
 `feedback`: id, user_id → users (SET NULL), document_id → documents (SET NULL), category (`feedback_category`: bug/suggestion/question), message (1–4000 karakter, CHECK), page_path, context JSONB (user agent, ringkasan job render), status (`feedback_status`: new/in_progress/resolved/dismissed), admin_note, handled_by → users (SET NULL), created_at, updated_at. Indeks `(status, created_at DESC)`.
 
 Indeks parsial `ix_audit_logs_rate` pada `audit_logs (action, created_at DESC)` untuk `auth.login_failed`, `user.registered`, `feedback.created`; dipakai pembatasan laju.
+
+### 3.6 Pemulihan akun (M8a, migrasi 0009)
+
+`password_reset_tokens`: id = sha256(token) (token mentah hanya di email), user_id → users (CASCADE), expires_at, used_at, requested_ip, created_at. Indeks `user_id`. `users.must_change_password` boolean (bawaan false; true setelah reset oleh admin). `ix_audit_logs_rate` mencakup `auth.password_reset_requested`.
 
 ## 4. Enum
 
