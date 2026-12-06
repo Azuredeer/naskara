@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
@@ -7,9 +8,13 @@ export const metadata: Metadata = {
   description: "Platform penulisan karya ilmiah sesuai pedoman Universitas Syiah Kuala.",
 };
 
+// Di-host sendiri saat build (tanpa permintaan ke Google dari peramban pengguna).
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-serif", display: "swap" });
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className="h-full antialiased">
+    <html lang="id" className={`h-full antialiased ${jakarta.variable} ${sourceSerif.variable}`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

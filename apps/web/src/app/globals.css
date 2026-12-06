@@ -1,30 +1,67 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f7f5;
-  --foreground: #1c1c1a;
-  --muted: #6b6b66;
-  --border: #deded8;
+  /* Academic navy: kertas hangat, tinta navy, satu aksen teal untuk status. */
+  --background: #faf8f3;      /* kertas */
+  --foreground: #1b2433;      /* tinta */
+  --muted: #5f6878;
+  --subtle: #f2efe7;          /* latar sekunder (hover, baris tabel) */
+  --border: #e3ded2;
+  --border-strong: #cfc8b8;
   --surface: #ffffff;
-  --accent: #1f4e79;
-  --danger: #a32020;
+  --accent: #1e3a5f;          /* navy */
+  --accent-hover: #172e4c;
+  --accent-soft: #e8eef6;
+  --teal: #1f7a6d;            /* status baik / tersimpan */
+  --warning: #9a6200;
+  --danger: #b42318;
+  --radius: 0.5rem;
+  --shadow-sm: 0 1px 2px rgb(27 36 51 / 0.06);
+  --shadow-md: 0 4px 16px -4px rgb(27 36 51 / 0.12), 0 1px 3px rgb(27 36 51 / 0.06);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-surface: var(--surface);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-teal: var(--teal);
+  --color-warning: var(--warning);
   --color-danger: var(--danger);
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  --shadow-card: var(--shadow-sm);
+  --shadow-pop: var(--shadow-md);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Judul halaman memakai serif (nuansa akademik); teks antarmuka tetap sans agar mudah dibaca. */
+.font-display { font-family: var(--font-serif); letter-spacing: -0.01em; }
+
+/* Fokus keyboard yang jelas untuk semua elemen interaktif (aksesibilitas). */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection { background: rgb(30 58 95 / 0.15); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-in { animation: fade-in 140ms ease-out; }
+  @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 }
 
 /* --- Editor dokumen ------------------------------------------------------------------------- */
