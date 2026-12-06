@@ -2,7 +2,7 @@
 
 import { BookMarked, Clock3, FilePlus2, FileText, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api";
 import type { DocumentOut, DocumentSummary } from "@/lib/doc-types";
@@ -14,7 +14,9 @@ type PublishedTemplate = { version_id: string; code: string; name: string; versi
 
 export function DocumentList() {
   const docs = useApi<DocumentSummary[]>("/documents");
-  const [creating, setCreating] = useState(false);
+  // Dari Katalog template: /dashboard?template=<version_id> langsung membuka dialog dengan template itu.
+  const preselect = useSearchParams().get("template") ?? undefined;
+  const [creating, setCreating] = useState(!!preselect);
   const [error, setError] = useState<string>();
 
   async function remove(d: DocumentSummary) {
@@ -72,12 +74,12 @@ export function DocumentList() {
           ))}
         </ul>
       )}
-      <NewDocumentDialog open={creating} onClose={() => setCreating(false)} />
+      <NewDocumentDialog open={creating} preselect={preselect} onClose={() => setCreating(false)} />
     </section>
   );
 }
 
-function NewDocumentDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+function NewDocumentDialog({ open, preselect, onClose }: { open: boolean; preselect?: string; onClose: () => void }) {
   const router = useRouter();
   const templates = useApi<PublishedTemplate[]>(open ? "/templates/published" : null);
   const [error, setError] = useState<string>();
@@ -111,7 +113,7 @@ function NewDocumentDialog({ open, onClose }: { open: boolean; onClose: () => vo
         ) : (
           <>
             <Field label="Template">
-              <select name="template" required className={inputClass}>
+              <select name="template" required className={inputClass} defaultValue={templates.data.some((t) => t.version_id === preselect) ? preselect : undefined}>
                 {templates.data.map((t) => (
                   <option key={t.version_id} value={t.version_id}>{t.name} (v{t.version})</option>
                 ))}
@@ -120,7 +122,10 @@ function NewDocumentDialog({ open, onClose }: { open: boolean; onClose: () => vo
             <Field label="Judul tugas akhir" hint="dapat diubah nanti">
               <input name="title" className={inputClass} placeholder="Judul tugas akhir" />
             </Field>
-            <p className="text-xs text-muted">Dokumen terkunci pada versi template ini; format tidak berubah walau template diperbarui.</p>
+            <p className="text-xs text-muted">
+              Dokumen terkunci pada versi template ini; format tidak berubah walau template diperbarui.{" "}
+              <Link href="/templates" className="font-medium text-accent hover:underline">Lihat katalog template</Link>
+            </p>
           </>
         )}
         <ErrorBox>{error}</ErrorBox>

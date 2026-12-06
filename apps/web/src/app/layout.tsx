@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
+import { MotionProvider } from "@/components/motion";
 
 export const metadata: Metadata = {
   title: { default: "USK Academic Writer", template: "%s · USK Academic Writer" },
@@ -15,7 +16,7 @@ const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-sourc
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="id" className={`h-full antialiased ${jakarta.variable} ${sourceSerif.variable}`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col"><MotionProvider>{children}</MotionProvider></body>
     </html>
   );
 }

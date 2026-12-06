@@ -59,3 +59,21 @@ test("daftar isi hidup: subjudul bernomor, bisa diubah langsung dan dibuka", asy
   await page.keyboard.type("Kalimat pratinjau langsung.");
   await expect(preview).toContainText("Kalimat pratinjau langsung.");
 });
+
+test("sidebar: kelompok bisa ditutup, bab menampilkan subjudul yang bisa diklik", async ({ page }) => {
+  await newDocument(page);
+  const nav = page.getByRole("navigation", { name: "Bagian dokumen" });
+  const front = nav.getByRole("button", { name: /^Halaman awal/ });
+  await expect(front).toHaveAttribute("aria-expanded", "true");
+  await front.click();
+  await expect(front).toHaveAttribute("aria-expanded", "false");
+  await expect(nav.getByRole("button", { name: /^Halaman pengesahan/ })).toHaveCount(0);
+  await front.click();                                                   // dibuka lagi
+  await expect(nav.getByRole("button", { name: /^Halaman pengesahan/ })).toBeVisible();
+
+  await nav.getByRole("button", { name: "Tampilkan subjudul BAB II Tinjauan Kepustakaan" }).click();
+  const subs = nav.getByRole("list", { name: "Subjudul Tinjauan Kepustakaan" });
+  await expect(subs.getByRole("button").first()).toBeVisible();
+  await subs.getByRole("button").first().click();
+  await expect(page.getByRole("heading", { name: "TINJAUAN KEPUSTAKAAN" })).toBeVisible();
+});

@@ -12,10 +12,18 @@ from app.core.enums import VersionStatus
 from app.core.errors import NotFound
 from app.modules.templates import catalog, schemas, service
 from app.modules.templates.models import Template, TemplateVersion
+from app.modules.templates.public_catalog import public_catalog
 from app.modules.templates.snapshot import build_snapshot
 
 admin = APIRouter(prefix="/admin", tags=["templates"])
 public = APIRouter(prefix="/templates", tags=["templates"])
+catalog_router = APIRouter(prefix="/catalog", tags=["catalog"])
+
+
+@catalog_router.get("/templates")
+def public_templates(db: Session = DbSession) -> list[dict[str, Any]]:
+    """Katalog publik (tanpa login): template terbit per universitas/fakultas/prodi."""
+    return public_catalog(db)
 
 
 def _readable(db: Session, version_id: uuid.UUID, p: Principal) -> tuple[TemplateVersion, Template]:

@@ -1,7 +1,7 @@
 "use client";
 
 // Navigasi utama & menu pengguna (client: penanda halaman aktif, menu buka-tutup).
-import { BookMarked, ChevronDown, FileText, LogOut, Settings2, UserRound } from "lucide-react";
+import { BookMarked, ChevronDown, FileText, LayoutGrid, LogOut, Settings2, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +10,7 @@ import { api } from "@/lib/api";
 const LINKS = [
   { href: "/dashboard", label: "Dokumen", icon: FileText, match: (p: string) => p.startsWith("/dashboard") || p.startsWith("/documents") },
   { href: "/references", label: "Pustaka", icon: BookMarked, match: (p: string) => p.startsWith("/references") },
+  { href: "/templates", label: "Katalog", icon: LayoutGrid, match: (p: string) => p.startsWith("/templates") },
 ];
 
 export function MainNav({ staff }: { staff: boolean }) {

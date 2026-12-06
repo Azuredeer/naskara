@@ -57,6 +57,15 @@ body {
   border-radius: 4px;
 }
 
+/* Kerangka memuat dengan kilau halus. */
+.skeleton {
+  background: linear-gradient(100deg, var(--subtle) 30%, #faf7f0 50%, var(--subtle) 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
 ::selection { background: rgb(30 58 95 / 0.15); }
 
 @media (prefers-reduced-motion: no-preference) {

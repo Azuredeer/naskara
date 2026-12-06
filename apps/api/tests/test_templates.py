@@ -387,3 +387,14 @@ def test_workflow_audited(client, w, db):
                          .order_by(AuditLog.id)).all()
     assert actions[-3:] == ["template_version.submitted", "template_version.review_approve",
                             "template_version.published"]
+
+
+def test_public_catalog_lists_published_without_login(client, w, db):
+    approve_all_rules(db, w.guideline, w.approver)
+    assert _submit_review_publish(client, w).status_code == 200
+    client.cookies.clear()
+    r = client.get("/api/v1/catalog/templates")
+    assert r.status_code == 200
+    item = next(i for i in r.json() if i["version_id"] == str(w.version.id))
+    assert item["faculty"] and item["university"] and item["document_type"]["name"]
+    assert "rules" not in item and "structure" not in item      # isi template tidak dibuka

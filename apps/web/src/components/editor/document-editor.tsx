@@ -24,8 +24,10 @@ import { SectionEditor, type AcademicBase } from "./section-editor";
 import { buildOutline, groupStructure, guideFor, metaFilled, type OutlineEntry } from "@/lib/editor/section-guide";
 import { GeneratedPageView, GuideBox, OutlineView } from "./section-guide-views";
 import { LivePreview } from "./live-preview";
+import { AnimatePresence, motion } from "motion/react";
+import { Collapsible, spring } from "../motion";
 import { CommandPalette, type Command } from "./command-palette";
-import { ArrowLeft, CheckCircle2, Circle, Eye, FileCog, FileDown, History, IdCard, ListChecks, Plus, Search, X } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Eye, FileCog, FileDown, History, IdCard, ListChecks, Plus, Search, X } from "lucide-react";
 import { previewStyle } from "@/lib/editor/preview-style";
 
 type Loaded = { doc: DocumentOut; template: TemplateSnapshot; draft: LocalDraft | undefined };
@@ -114,6 +116,13 @@ function Workspace({ doc, template, draft }: Loaded) {
   const [panel, setPanel] = useState<"none" | "preview" | "revisions" | "validation" | "render">("preview"); // pratinjau terbuka sejak awal
   const [metaOpen, setMetaOpen] = useState(false);
   const [palette, setPalette] = useState(false);
+  // Bab yang subjudulnya dibuka/ditutup manual (bab aktif terbuka otomatis kecuali ditutup).
+  const [openChapters, setOpenChapters] = useState<Set<string>>(new Set());
+  const [closedChapters, setClosedChapters] = useState<Set<string>>(new Set());
+  const toggleChapter = (id: string, expanded: boolean) => {
+    setOpenChapters((cur) => { const n = new Set(cur); if (expanded) n.delete(id); else n.add(id); return n; });
+    setClosedChapters((cur) => { const n = new Set(cur); if (expanded) n.add(id); else n.delete(id); return n; });
+  };
   const [focus, setFocus] = useState<{ nodeId: string; nonce: number }>();
   const mainRef = useRef<HTMLElement>(null);
   const [pendingDraft, setPendingDraft] = useState(draft && !sameJson(draft.content, doc.content) ? draft : undefined);
@@ -251,6 +260,24 @@ function Workspace({ doc, template, draft }: Loaded) {
     { id: "pdf", group: "Perintah" as const, label: "Buat PDF", run: () => setPanel("render") },
     { id: "save", group: "Perintah" as const, label: "Simpan sekarang", hint: "Ctrl+S", run: () => void flush() },
   ], [outline, structure, goTo, flush]);
+  // Progres kelompok: bagian yang sudah berisi tulisan + halaman otomatis yang datanya lengkap.
+  const groupProgress = (items: StructureItem[]): [number, number] => {
+    let done = 0;
+    let total = 0;
+    for (const item of items) {
+      if (item.kind === "generated") {
+        if (((item.requires_metadata as string[] | undefined) ?? []).length === 0) continue;
+        total += 1;
+        if (missingMeta(item) === 0) done += 1;
+      } else {
+        for (const sec of content.sections.filter((x) => x.section_key === item.key)) {
+          total += 1;
+          if (hasText(sec)) done += 1;
+        }
+      }
+    }
+    return [done, total];
+  };
   const missingMeta = (item: StructureItem) => ((item.requires_metadata as string[] | undefined) ?? []).filter((p) => !metaFilled(content.metadata as Record<string, unknown>, p)).length;
 
   const onSectionChange = useCallback(
@@ -353,9 +380,21 @@ function Workspace({ doc, template, draft }: Loaded) {
 
       <div className="flex min-h-0 flex-1">
         <nav aria-label="Bagian dokumen" className="w-64 shrink-0 overflow-y-auto border-r border-border bg-surface px-2 py-3 text-sm">
-          {groups.map((g) => (
-            <div key={g.id} className="mb-3">
-              <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">{g.label}</p>
+          {groups.map((g) => {
+            const [done, total] = groupProgress(g.items);
+            return (
+            <Collapsible
+              key={g.id}
+              className="mb-2"
+              storageKey={`usk.sidebar.${g.id}`}
+              title={g.label}
+              meta={total > 0 && (
+                <span className={`rounded-full px-1.5 py-px text-[10px] font-semibold tabular-nums ${done === total ? "bg-emerald-50 text-teal" : "bg-subtle text-muted"}`}
+                  title={`${done} dari ${total} selesai`}>
+                  {done}/{total}
+                </span>
+              )}
+            >
               {g.items.map((item) => {
                 const guide = guideFor(item, template.rules);
                 if (item.kind === "generated") {
@@ -389,8 +428,11 @@ function Workspace({ doc, template, draft }: Loaded) {
                     {secs.map((s, i) => {
                       const num = chapterLabel.get(s.id);
                       const name = item.title_locked || item.render_as === "chapter" ? guide.label : s.title || `${guide.label} ${secs.length > 1 ? i + 1 : ""}`.trim();
+                      const subs = item.render_as === "chapter" ? outline.filter((e) => e.sectionId === s.id && e.level >= 1 && e.level <= 2) : [];
+                      const expanded = subs.length > 0 && (openChapters.has(s.id) || (s.id === activeId && !closedChapters.has(s.id)));
                       return (
-                        <div key={s.id} className="group flex items-center">
+                        <div key={s.id}>
+                        <div className="group flex items-center">
                           <button
                             type="button"
                             onClick={() => { setActiveId(s.id); setFocus(undefined); }}
@@ -407,9 +449,42 @@ function Workspace({ doc, template, draft }: Loaded) {
                               {name || "(tanpa judul)"}
                             </span>
                           </button>
+                          {subs.length > 0 && (
+                            <button type="button" aria-expanded={expanded} aria-label={`${expanded ? "Sembunyikan" : "Tampilkan"} subjudul ${num ?? ""} ${name}`.replace(/\s+/g, " ")}
+                              title={expanded ? "Sembunyikan subjudul" : "Tampilkan subjudul"}
+                              onClick={() => toggleChapter(s.id, expanded)}
+                              className="grid size-7 shrink-0 place-items-center rounded-md text-muted hover:bg-subtle hover:text-foreground">
+                              <motion.span animate={{ rotate: expanded ? 90 : 0 }} transition={spring} className="grid place-items-center"><ChevronRight aria-hidden className="size-3.5" /></motion.span>
+                            </button>
+                          )}
                           {secs.length > min && (
                             <button type="button" aria-label={`Hapus ${s.title || guide.label}`} title="Hapus bagian" className="invisible grid size-7 place-items-center rounded-md text-muted hover:bg-red-50 hover:text-danger group-hover:visible focus-visible:visible" onClick={() => removeSection(s)}><X aria-hidden className="size-3.5" /></button>
                           )}
+                        </div>
+                        <AnimatePresence initial={false}>
+                          {expanded && (
+                            <motion.ul
+                              key="subs"
+                              aria-label={`Subjudul ${name}`}
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={spring}
+                              className="ml-[1.1rem] overflow-hidden border-l border-border pl-1.5"
+                            >
+                              {subs.map((e, k) => (
+                                <li key={e.nodeId ?? k}>
+                                  <button type="button" onClick={() => goOutline(e)}
+                                    className="flex w-full items-baseline gap-1.5 truncate rounded-md px-2 py-1 text-left text-[13px] text-muted hover:bg-subtle hover:text-foreground"
+                                    style={{ paddingLeft: `${0.5 + (e.level - 1) * 0.75}rem` }}>
+                                    <span className="shrink-0 text-[11px] tabular-nums">{(e.nodeId && numbering[e.nodeId]?.number) || e.number}</span>
+                                    <span className="truncate">{e.text || "(subjudul kosong)"}</span>
+                                  </button>
+                                </li>
+                              ))}
+                            </motion.ul>
+                          )}
+                        </AnimatePresence>
                         </div>
                       );
                     })}
@@ -421,8 +496,9 @@ function Workspace({ doc, template, draft }: Loaded) {
                   </div>
                 );
               })}
-            </div>
-          ))}
+            </Collapsible>
+            );
+          })}
         </nav>
 
         <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto bg-background px-6 py-6">

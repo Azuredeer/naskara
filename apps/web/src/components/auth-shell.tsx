@@ -18,6 +18,9 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
           </div>
           <h1 className="font-display text-3xl font-semibold">{title}</h1>
           <div className="mt-6">{children}</div>
+          <p className="mt-8 text-center text-sm text-muted">
+            Ingin tahu prodi Anda sudah didukung? <a href="/templates" className="font-medium text-accent hover:underline">Lihat katalog template</a>
+          </p>
         </div>
       </div>
 
