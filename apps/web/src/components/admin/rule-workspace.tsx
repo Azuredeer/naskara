@@ -38,10 +38,33 @@ export function currentRules(rules: GuidelineRule[] | undefined): Map<string, Gu
 
 // --- berkas sumber --------------------------------------------------------------------------------
 
-export function SourcesPanel({ guidelineId, sources, reload, canEdit }: { guidelineId: string; sources: GuidelineSource[] | undefined; reload: () => void; canEdit: boolean }) {
+type LinkResult = {
+  checked: number;
+  counts: Record<"verified" | "page_corrected" | "not_found" | "unverifiable", number>;
+  corrected: { code: string; rule_key: string; from: number | null; to: number }[];
+  not_found: { code: string; rule_key: string; page: number | null }[];
+};
+
+export function SourcesPanel({ guidelineId, sources, reload, onRulesChanged, canEdit }: { guidelineId: string; sources: GuidelineSource[] | undefined; reload: () => void; onRulesChanged?: () => void; canEdit: boolean }) {
   const [kind, setKind] = useState<SourceKind>("guideline_pdf");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [linking, setLinking] = useState<string>();
+  const [linked, setLinked] = useState<{ file: string; result: LinkResult }>();
+
+  async function linkRules(s: GuidelineSource) {
+    setLinking(s.id);
+    setError(undefined);
+    try {
+      const result = await api<LinkResult>(`/admin/guideline-sources/${s.id}/link-rules`, { method: "POST" });
+      setLinked({ file: s.filename ?? "berkas", result });
+      onRulesChanged?.();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setLinking(undefined);
+    }
+  }
 
   async function upload(file: File) {
     setBusy(true);
@@ -88,6 +111,12 @@ export function SourcesPanel({ guidelineId, sources, reload, canEdit }: { guidel
               <span className="min-w-0 flex-1 truncate">{s.filename}</span>
               {s.page_count !== null && <span className="text-xs text-muted">{s.page_count} hlm.{s.scanned_pages ? ` (${s.scanned_pages} scan)` : ""}</span>}
               <a className="text-xs text-accent underline" href={`/api/v1/admin/guideline-sources/${s.id}/file`} target="_blank" rel="noreferrer">Buka</a>
+              {canEdit && s.mime_type === "application/pdf" && (
+                <Button size="sm" disabled={!!linking} onClick={() => linkRules(s)}
+                  title="Tautkan aturan yang belum punya berkas sumber ke PDF ini dan periksa semua kutipannya">
+                  {linking === s.id ? "Memeriksa…" : "Periksa semua kutipan"}
+                </Button>
+              )}
               {canEdit && <button type="button" className="text-xs text-muted hover:text-danger" onClick={() => remove(s)}>Hapus</button>}
             </li>
           ))}
@@ -106,6 +135,26 @@ export function SourcesPanel({ guidelineId, sources, reload, canEdit }: { guidel
               accept={kind === "template_docx" ? ".docx" : "application/pdf"}
               onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void upload(f); }} />
           </label>
+        </div>
+      )}
+      {linked && (
+        <div role="status" className="space-y-2 rounded-md border border-border bg-background p-3 text-sm">
+          {linked.result.checked === 0 ? (
+            <p>Semua aturan yang berkutipan sudah tertaut ke berkas sumber.</p>
+          ) : (
+            <>
+              <p className="font-medium">{linked.result.checked} aturan ditautkan ke {linked.file}:</p>
+              <ul className="space-y-0.5">
+                <li><Badge tone="green">{linked.result.counts.verified}</Badge> kutipan ditemukan di halaman yang tercatat</li>
+                <li><Badge tone="blue">{linked.result.counts.page_corrected}</Badge> kutipan ditemukan; nomor halaman disesuaikan ke halaman PDF (mis. halaman tercetak → halaman berkas)</li>
+                <li><Badge tone="red">{linked.result.counts.not_found}</Badge> kutipan tidak ditemukan — periksa dan perbaiki</li>
+                {linked.result.counts.unverifiable > 0 && <li><Badge tone="amber">{linked.result.counts.unverifiable}</Badge> di halaman hasil scan — cocokkan manual</li>}
+              </ul>
+              {linked.result.not_found.length > 0 && (
+                <p className="text-xs text-muted">Tidak ditemukan: {linked.result.not_found.map((n) => n.rule_key).join(", ")}. Buka di lembar kerja di bawah (filter dengan pencarian) untuk memperbaiki kutipannya.</p>
+              )}
+            </>
+          )}
         </div>
       )}
       <ErrorBox>{error}</ErrorBox>
@@ -195,7 +244,7 @@ export function RuleWorkspace({
                         </button>
                         {open && (
                           <RuleEditor
-                            key={`${k}-${r?.id ?? "new"}-${r?.status}`}
+                            key={k}
                             guidelineId={guidelineId}
                             ruleKey={k}
                             rule={r}
@@ -330,6 +379,7 @@ function RuleEditor({
         ? await api<GuidelineRule>(`/admin/guideline-rules/${rule.id}`, { method: "PATCH", body: JSON.stringify(body) })
         : await api<GuidelineRule>(`/admin/guidelines/${guidelineId}/rules`, { method: "POST", body: JSON.stringify({ rule_key: ruleKey, ...body }) });
       setSaved(r.quote_check === "page_corrected" ? `Tersimpan. Kutipan ditemukan di hlm. ${r.source_page}; halaman diperbaiki.` : "Tersimpan.");
+      if (r.source_page) setD((cur) => ({ ...cur, page: String(r.source_page) }));  // halaman hasil koreksi server
       onSaved();
     } catch (err) {
       setError(errorMessage(err));

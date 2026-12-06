@@ -179,3 +179,39 @@ def apply_quote_check(db: Session, storage: Storage, g: Guideline, r: GuidelineR
     if result["status"] == QuoteCheck.page_corrected.value:
         r.source_page = result["page"]
     db.flush()
+
+
+def link_rules_to_source(db: Session, storage: Storage, s: GuidelineSource, f: StoredFile, g: Guideline,
+                         actor_id: uuid.UUID) -> dict[str, Any]:
+    """Tautkan semua aturan pedoman yang belum punya berkas sumber (tetapi sudah punya kutipan) ke PDF ini dan
+    periksa kutipannya. Nilai & status verifikasi tidak berubah: yang ditambahkan hanya rujukan berkas dan hasil
+    pemeriksaan; nomor halaman dikoreksi bila kutipan ditemukan di halaman lain berkas yang sama."""
+    access.require_scope_role(db, actor_id, gservice.EDITORS, gservice.scope_of(g), "menautkan berkas ke aturan")
+    if f.mime_type != PDF:
+        raise AppError("Hanya berkas PDF yang dapat dipakai memeriksa kutipan.", code="not_pdf", status_code=422)
+    doc = read_source(storage, f, s.kind.value, s.position)
+    rules = list(db.scalars(select(GuidelineRule).where(
+        GuidelineRule.guideline_id == g.id, GuidelineRule.source_file_id.is_(None),
+        GuidelineRule.status != "deprecated", GuidelineRule.source_quote.is_not(None)).order_by(GuidelineRule.code)))
+    counts = {k.value: 0 for k in QuoteCheck if k != QuoteCheck.document_style}
+    corrected: list[dict[str, Any]] = []
+    not_found: list[dict[str, Any]] = []
+    # Aturan lama mencatat nomor halaman TERCETAK pedoman; berkas PDF utama memakai selisih printed_page_offset.
+    offset = (g.printed_page_offset or 0) if g.file_id == f.id else 0
+    for r in rules:
+        if not (r.source_quote or "").strip():
+            continue
+        result = check_quote(doc, r.source_page, r.source_quote or "", page_offset=offset)
+        r.source_file_id, r.quote_check = f.id, result.status
+        counts[result.status] = counts.get(result.status, 0) + 1
+        if result.status == QuoteCheck.page_corrected.value:
+            corrected.append({"code": r.code, "rule_key": r.rule_key, "from": r.source_page, "to": result.page})
+        if result.page and result.status in (QuoteCheck.verified.value, QuoteCheck.page_corrected.value):
+            r.source_page = result.page        # selalu halaman fisik berkas (yang dibuka penampil PDF)
+        elif result.status == QuoteCheck.not_found.value:
+            not_found.append({"code": r.code, "rule_key": r.rule_key, "page": r.source_page})
+    db.flush()
+    record(db, action="guideline.rules_linked_to_source", entity_type="guideline", entity_id=g.id,
+           actor_id=actor_id, sha256=f.sha256, rules=len(rules), **counts)
+    return {"checked": len(rules), "counts": counts, "corrected": corrected, "not_found": not_found,
+            "printed_page_offset": offset}

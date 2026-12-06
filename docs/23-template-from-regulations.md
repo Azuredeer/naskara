@@ -61,3 +61,26 @@ Lainnya:
 | Versi template → **Aturan** | Tombol **Tautkan dari pedoman** (opsional: ganti yang sudah bersumber) |
 
 **Pengujian:** TypeScript & ESLint bersih; Vitest 23 lulus; e2e 01 (admin, termasuk approver menyetujui 85 aturan) dan 03 (unggah PDF pedoman) tetap lulus. E2E baru `09-manual-template.spec.ts`: (1) buat pedoman → unggah PDF peraturan (12 hlm., tampil berdampingan) → isi "jumlah kata maksimal abstrak" dengan halaman salah → tanda "Ditemukan di halaman lain" → simpan → "halaman diperbaiki"; kutipan karangan → "Kutipan tidak ditemukan". (2) Template baru dari pedoman dengan salinan kerangka FMIPA → "1 aturan otomatis ditautkan" → ubah judul Bab I, catat dasarnya, tambah bab baru → simpan → tetap ada setelah dimuat ulang.
+
+## Tambahan: periksa semua kutipan sekaligus
+
+Tombol **Periksa semua kutipan** pada setiap berkas PDF (`POST /admin/guideline-sources/{id}/link-rules`) menautkan semua aturan yang **belum punya berkas sumber** tetapi sudah berkutipan, misalnya 85 aturan data awal FMIPA, ke PDF tersebut dan memeriksa kutipannya sekaligus. Nilai dan status verifikasi tidak berubah; yang ditambahkan hanya rujukan berkas dan hasil pemeriksaan. Nomor halaman disimpan sebagai **halaman fisik PDF**.
+
+Perbaikan pengecek kutipan:
+- **Elipsis** (`...` / `…`) dipahami sebagai bagian yang dilewati: setiap potongan harus ada di halaman yang sama, persis, dan berurutan. Toleransi spasi/pemenggalan hanya untuk kutipan utuh.
+- `page_offset` (halaman tercetak → fisik) tersedia bila pedoman mencatat `printed_page_offset`.
+
+**Hasil pada data FMIPA asli** (85 aturan vs `_PANDUAN TA-TESIS 2024_Final.pdf`, 152 hlm.):
+
+| | Sebelum perbaikan elipsis | Sesudah |
+|---|---|---|
+| Ditemukan, halaman disesuaikan ke halaman PDF | 73 | 81 |
+| Tidak ditemukan | 11 | **3** |
+| Halaman scan | 1 | 1 |
+
+- Data awal memakai nomor halaman **tercetak**. Selisih ke halaman PDF **tidak seragam** (isi +14, lampiran +12), sehingga pencarian halaman terdekat lebih tepat daripada satu angka selisih.
+- Tiga yang tidak ditemukan memang bukan kutipan persis dan perlu dibetulkan admin: `lists.page_column_header` ("DAFTAR ISI / Halaman"), `lists.toc_chapter_page_numbers` (berisi catatan dalam kurung), `lists.toc_title` (karakter rusak "�" di data awal).
+
+**Bug tampilan diperbaiki:** form aturan di-mount ulang setelah aturan baru tersimpan (key berisi id), sehingga pesan "halaman diperbaiki" kadang hilang. Kini key = kunci aturan, dan kolom halaman diperbarui ke halaman hasil koreksi server.
+
+**Pengujian:** API +2 test (tautkan & periksa sekaligus: verifikasi tidak dibatalkan, aturan tanpa kutipan dilewati, idempoten, template Word ditolak, approver 403; elipsis berurutan & selisih halaman). E2E `09` +1 skenario dengan PDF panduan FMIPA asli (152 hlm.): tombol → ringkasan memuat `lists.toc_title`; dijalankan ulang → "sudah tertaut".

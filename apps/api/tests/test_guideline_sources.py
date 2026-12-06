@@ -76,3 +76,12 @@ def test_quote_verification(pdf_doc):
     scanned = sources.SourceDoc(index=0, filename="scan.pdf", kind="guideline_pdf", mime_type="application/pdf",
                                 pages=["", ""], scanned_pages=[1, 2])
     assert check_quote(scanned, 1, "apa saja yang panjang").status == "unverifiable"
+
+
+def test_quote_with_ellipsis_and_printed_page_offset(pdf_doc):
+    # elipsis = bagian yang dilewati: potongan harus ada di halaman yang sama dan berurutan
+    assert check_quote(pdf_doc, 2, "PENGESAHAN ... Times New Roman 16 pt").status == "verified"
+    assert check_quote(pdf_doc, 2, "TITLE … Lampiran 8. Format Halaman Pengesahan").status == "not_found"  # terbalik
+    # nomor halaman tercetak + selisih → halaman fisik berkas
+    r = check_quote(pdf_doc, 1, "maksimum 250 kata", page_offset=4)
+    assert (r.status, r.page) == ("verified", 5)

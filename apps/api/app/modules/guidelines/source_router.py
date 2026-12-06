@@ -66,6 +66,14 @@ def word_suggestions(source_id: uuid.UUID, p: Principal = Depends(current_princi
     return source_service.word_suggestions(db, storage, s, f, g)
 
 
+@router.post("/guideline-sources/{source_id}/link-rules")
+def link_rules(source_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = DbSession,
+               storage: Storage = Depends(get_storage)) -> dict[str, Any]:
+    """Tautkan aturan yang belum punya berkas sumber ke PDF ini & periksa semua kutipannya sekaligus."""
+    s, f, g = source_service.get_source(db, source_id, p.user.id)
+    return source_service.link_rules_to_source(db, storage, s, f, g, p.user.id)
+
+
 @router.post("/guidelines/{guideline_id}/check-quote")
 def check_quote(guideline_id: uuid.UUID, body: schemas.QuoteCheckIn, p: Principal = Depends(current_principal),
                 db: Session = DbSession, storage: Storage = Depends(get_storage)) -> dict[str, Any]:

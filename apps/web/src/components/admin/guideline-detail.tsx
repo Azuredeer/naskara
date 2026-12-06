@@ -66,7 +66,7 @@ export function GuidelineDetail() {
       />
       {tab === "compose" && (
         <div className="space-y-4">
-          <SourcesPanel guidelineId={id} sources={sources.data} reload={sources.reload} canEdit={canEdit} />
+          <SourcesPanel guidelineId={id} sources={sources.data} reload={sources.reload} onRulesChanged={rules.reload} canEdit={canEdit} />
           <RuleWorkspace guidelineId={id} rules={rules.data} reloadRules={rules.reload} sources={sources.data} canEdit={canEdit} />
         </div>
       )}

@@ -92,3 +92,19 @@ test("template baru dari pedoman: salin kerangka FMIPA, aturan tertaut, struktur
   await expect(page.getByRole("list", { name: "Urutan bagian" }).getByText("PENDAHULUAN PRODI")).toBeVisible();
   await expect(page.getByRole("list", { name: "Urutan bagian" }).getByText("IMPLEMENTASI")).toBeVisible();
 });
+
+test("aturan FMIPA lama ditautkan ke PDF panduan dan semua kutipannya diperiksa sekaligus", async ({ page }) => {
+  await loginAdmin(page);
+  await page.goto("/admin/guidelines");
+  await page.getByText("Panduan Tugas Akhir dan Tesis FMIPA USK 2024").click();
+  await page.getByLabel("Unggah berkas peraturan").setInputFiles(path.resolve(__dirname, "../../../template/_PANDUAN TA-TESIS 2024_Final.pdf"));
+  const sources = page.getByRole("region", { name: "Berkas peraturan" });
+  await expect(sources.getByText("152 hlm.", { exact: false })).toBeVisible({ timeout: 60_000 });
+  await sources.getByRole("button", { name: "Periksa semua kutipan" }).click();
+  const summary = sources.getByRole("status");
+  await expect(summary).toContainText(/\d+ aturan ditautkan/, { timeout: 60_000 });
+  await expect(summary).toContainText("lists.toc_title");              // kutipan data awal yang perlu diperbaiki
+  // dijalankan ulang: semuanya sudah tertaut
+  await sources.getByRole("button", { name: "Periksa semua kutipan" }).click();
+  await expect(summary).toContainText("sudah tertaut");
+});

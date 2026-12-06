@@ -181,3 +181,44 @@ def test_template_from_guideline_copies_skeleton_and_links_rules(client, db, wa)
     r = client.post(f"{A}/templates/from-guideline", json={"guideline_id": gid, "name": "X",
                                                            "document_type": "undergraduate_thesis"})
     assert r.status_code == 403
+
+
+def test_link_existing_rules_to_uploaded_pdf(client, db, wa):
+    gid = wa.g["id"]
+    # aturan lama tanpa berkas sumber (seperti data awal FMIPA)
+    for key, value, page, quote in [
+        ("approval.heading_font_size", {"amount": 16, "unit": "pt"}, 2, "Times New Roman 16 pt, center, bold, capital"),
+        ("abstract.max_words", 250, 3, "maksimum 250 kata"),
+        ("abstract.keywords_min", 4, 5, "kata kunci minimal sembilan buah"),
+    ]:
+        assert client.post(f"{A}/guidelines/{gid}/rules", json={"rule_key": key, "candidate_value": value,
+                                                                 "source_page": page, "source_quote": quote}).status_code == 201
+    no_quote = client.post(f"{A}/guidelines/{gid}/rules", json={"rule_key": "page.margin_top",
+                                                                 "candidate_value": {"amount": 3, "unit": "cm"}}).json()
+    login(client, wa.w.approver)
+    rules = {r["rule_key"]: r for r in client.get(f"{A}/guidelines/{gid}/rules").json()}
+    client.post(f"{A}/guideline-rules/{rules['approval.heading_font_size']['id']}/decision", json={"action": "verify"})
+    login(client, wa.w.admin)
+
+    src = _src(client, gid, "guideline_pdf", "peraturan.pdf", PDF).json()
+    r = client.post(f"{A}/guideline-sources/{src['id']}/link-rules")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["checked"] == 3                                           # aturan tanpa kutipan dilewati
+    assert body["counts"]["verified"] == 1 and body["counts"]["page_corrected"] == 1
+    assert body["counts"]["not_found"] == 1
+    assert body["corrected"][0]["rule_key"] == "abstract.max_words" and body["corrected"][0]["to"] == 5
+    assert body["not_found"][0]["rule_key"] == "abstract.keywords_min"
+
+    after = {x["rule_key"]: x for x in client.get(f"{A}/guidelines/{gid}/rules").json()}
+    assert after["approval.heading_font_size"]["status"] == "verified"    # verifikasi tidak dibatalkan
+    assert after["approval.heading_font_size"]["source_file_id"] == src["file_id"]
+    assert after["abstract.max_words"]["source_page"] == 5
+    assert after["page.margin_top"]["source_file_id"] is None and no_quote["quote_check"] is None
+    # dijalankan ulang: tidak ada lagi aturan tanpa berkas
+    assert client.post(f"{A}/guideline-sources/{src['id']}/link-rules").json()["checked"] == 0
+    # template Word tidak dapat dipakai memeriksa kutipan; approver tidak boleh menautkan
+    docx = _src(client, gid, "template_docx", "t.docx", make_docx()).json()
+    assert client.post(f"{A}/guideline-sources/{docx['id']}/link-rules").status_code == 422
+    login(client, wa.w.approver)
+    assert client.post(f"{A}/guideline-sources/{src['id']}/link-rules").status_code == 403
