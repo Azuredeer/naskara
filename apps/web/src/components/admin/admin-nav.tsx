@@ -40,7 +40,7 @@ export function AdminNav() {
     <nav aria-label="Menu admin" className="sticky top-20 w-52 shrink-0 self-start">
       {groups.map((g) => (
         <div key={g.title} className="mb-4">
-          <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{g.title}</p>
+          <p className="mb-1.5 px-3 font-display text-[12px] uppercase tracking-wider text-ink/70">{g.title}</p>
           <ul className="space-y-0.5">
             {g.items.map(({ href, label, icon: Icon, also }) => {
               const active = path.startsWith(href) || (!!also && path.startsWith(also));
@@ -49,9 +49,9 @@ export function AdminNav() {
                   <Link
                     href={href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${active ? "bg-accent-soft font-medium text-accent" : "text-foreground/85 hover:bg-subtle hover:text-foreground"}`}
+                    className={`flex items-center gap-2.5 rounded-xl border-2 px-3 py-2 text-sm transition-[transform,box-shadow] ${active ? "border-ink bg-pop-yellow font-bold text-ink shadow-[3px_3px_0_#121212]" : "border-transparent text-foreground/85 hover:-translate-y-px hover:border-ink hover:bg-surface hover:shadow-[2px_2px_0_#121212]"}`}
                   >
-                    <Icon aria-hidden className={`size-4 ${active ? "" : "text-muted"}`} />
+                    <Icon aria-hidden className={`size-4 ${active ? "" : "text-ink/70"}`} />
                     {label}
                   </Link>
                 </li>

@@ -37,12 +37,12 @@ function VersionSteps({ status }: { status: VersionStatus }) {
         const now = i === current;
         return (
           <li key={st.id} aria-current={now ? "step" : undefined} className="flex items-start gap-2">
-            {i > 0 && <span aria-hidden className={`mt-3 h-px w-8 ${i <= current ? "bg-accent" : "bg-border-strong"}`} />}
-            <span className={`grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${done && !now ? "bg-accent text-white" : now ? "bg-accent text-white ring-4 ring-accent/15" : "border border-border-strong bg-surface text-muted"}`}>
+            {i > 0 && <span aria-hidden className={`mt-3.5 h-0.5 w-8 ${i <= current ? "bg-ink" : "border-t-2 border-dashed border-ink/40"}`} />}
+            <span className={`grid size-7 shrink-0 place-items-center rounded-full border-2 border-ink text-[11px] font-bold ${done && !now ? "bg-pop-lime text-ink" : now ? "bg-pop-yellow text-ink shadow-[2px_2px_0_#121212]" : "bg-surface text-ink/50"}`}>
               {done && !now ? <Check aria-hidden className="size-3.5" /> : i + 1}
             </span>
             <span className="leading-tight">
-              <span className={`block text-sm ${now ? "font-semibold text-accent" : done ? "font-medium" : "text-muted"}`}>{st.label}</span>
+              <span className={`block text-sm ${now ? "font-bold text-ink" : done ? "font-medium" : "text-muted"}`}>{st.label}</span>
               <span className="block max-w-44 text-xs text-muted">{st.hint}</span>
             </span>
           </li>
