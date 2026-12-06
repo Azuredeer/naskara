@@ -168,3 +168,25 @@ def test_memory_hog_is_stopped(tmp_path):
 
     code, out = _run([sys.executable, "-c", "x = bytearray(600 * 1024 * 1024)"], tmp_path, timeout=10, memory_mb=256)
     assert code != 0 and "MemoryError" in out
+
+
+def test_draft_renders_incomplete_document_with_markers_and_watermark():
+    doc = json.loads(json.dumps(DOC))
+    doc["metadata"]["dean"] = None
+    doc["metadata"]["supervisors"] = []
+    src = generate(doc, TPL, REFS, FIX / "assets", draft=True)
+    body = src.main_tex.split(r"\begin{document}")[1]
+    assert "Nama dekan belum diisi" in body and "Pembimbing 1 belum diisi" in body
+    assert "draftwatermark" in src.main_tex
+    # dokumen final tetap ditolak; dokumen lengkap tanpa draf tidak diberi watermark
+    with pytest.raises(ValidationFailed):
+        generate(doc, TPL, REFS, FIX / "assets")
+    assert "draftwatermark" not in generate(DOC, TPL, REFS, FIX / "assets").main_tex
+
+
+@pytest.mark.skipif(shutil.which("lualatex") is None, reason="butuh TeX Live")
+def test_compile_draft(tmp_path):
+    doc = json.loads(json.dumps(DOC))
+    doc["metadata"]["dean"] = None
+    result = compile_pdf(generate(doc, TPL, REFS, FIX / "assets", draft=True), tmp_path / "draft.pdf")
+    assert result.page_count > 5

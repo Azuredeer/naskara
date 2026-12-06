@@ -116,6 +116,7 @@ class ReferenceType(enum.StrEnum):
 class RenderKind(enum.StrEnum):
     preview = "preview"
     export = "export"
+    draft = "draft"     # dokumen belum lengkap: watermark DRAF, data kosong diberi penanda
 
 
 class JobStatus(enum.StrEnum):

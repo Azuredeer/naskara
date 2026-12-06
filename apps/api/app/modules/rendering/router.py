@@ -18,7 +18,7 @@ router = APIRouter(tags=["rendering"])
 
 
 class RenderIn(BaseModel):
-    kind: Literal["preview", "export"] = "preview"
+    kind: Literal["preview", "export", "draft"] = "preview"
 
 
 class RenderJobOut(BaseModel):

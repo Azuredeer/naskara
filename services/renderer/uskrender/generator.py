@@ -17,7 +17,7 @@ from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
-from uskcore.document import validate_complete
+from uskcore.document import validate_complete, validate_draft
 from uskcore.mathguard import check_math
 from uskcore.paths import layout_pack_dir
 from uskcore.validate import layout_pack_manifest, registry, to_unit, validate_template
@@ -43,12 +43,15 @@ def find_asset(asset_dir: Path, asset_id: str) -> Path | None:
     return None
 
 
-def require_valid(document: dict, template: dict, references: list[dict], asset_dir: Path | None) -> None:
+def require_valid(document: dict, template: dict, references: list[dict], asset_dir: Path | None,
+                  draft: bool = False) -> None:
+    """Final: dokumen harus lengkap. Draf: cukup aman dicetak (struktur, aset, sitasi, persamaan valid)."""
     t = validate_template(template)
     if not t.ok:
         raise ValidationFailed(t.errors)
     asset_ids = {p.stem for p in asset_dir.iterdir()} if asset_dir is not None and asset_dir.is_dir() else set()
-    d = validate_complete(document, template, asset_ids=asset_ids, reference_ids={r["id"] for r in references})
+    check = validate_draft if draft else validate_complete
+    d = check(document, template, asset_ids=asset_ids, reference_ids={r["id"] for r in references})
     if not d.ok:
         raise ValidationFailed(d.errors)
 
@@ -93,9 +96,13 @@ def label(kind: str, node_id: str) -> str:
 class _Body:
     """Mengubah konten dokumen menjadi badan LaTeX."""
 
-    def __init__(self, document: dict, asset_dir: Path | None):
+    def __init__(self, document: dict, asset_dir: Path | None, draft: bool = False,
+                 required_meta: frozenset[str] = frozenset()):
         self.document = document
         self.asset_dir = asset_dir
+        # Draf: data wajib yang belum diisi dicetak sebagai penanda "[… belum diisi]" agar tidak terlewat.
+        self.draft = draft
+        self.required_meta = required_meta
         self.assets: dict[str, Path] = {}
         self.target_types: dict[str, str] = {}
         for sec in document["sections"]:
@@ -238,6 +245,12 @@ class _Body:
         return "\n".join(out) + "\n\n"
 
     # -- halaman dari metadata (judul, pengesahan, pernyataan) ----------------
+    def value(self, path: str) -> str:
+        v = _lookup(self.document["metadata"], path)
+        if not v and self.draft and path in self.required_meta:
+            return f"[{META_LABEL.get(path, path.replace('_', ' '))} belum diisi]"
+        return v
+
     def fill(self, text: str) -> str:
         """Isi placeholder {field.sub.0} dari metadata; semua bagian di-escape."""
         lines = []
@@ -245,7 +258,7 @@ class _Body:
             parts = PLACEHOLDER.split(line)
             out = []
             for i, part in enumerate(parts):
-                out.append(escape_tex(part) if i % 2 == 0 else escape_tex(_lookup(self.document["metadata"], part)))
+                out.append(escape_tex(part) if i % 2 == 0 else escape_tex(self.value(part)))
             lines.append("".join(out))
         return r"\newline{}".join(lines)
 
@@ -264,9 +277,9 @@ class _Body:
                 logo = f"\\includegraphics[width=3.5cm]{{{name}}}"
         footer = p.get("institution_lines") or [x for x in (m.get("study_program"), m.get("faculty"),
                                                               str(m["year"]) if m.get("year") else None) if x]
-        out = [f"\\uskTitlePage{{{escape_tex(m['title'])}}}{{{self.fill(p.get('doc_type', ''))}}}"
+        out = [f"\\uskTitlePage{{{escape_tex(self.value('title'))}}}{{{self.fill(p.get('doc_type', ''))}}}"
                f"{{{self.fill(p.get('purpose', ''))}}}{{{self.fill(p.get('by_label', ''))}}}"
-               f"{{{escape_tex(m['author'])}}}{{{escape_tex(m.get('student_id') or '')}}}{{{logo}}}"]
+               f"{{{escape_tex(self.value('author'))}}}{{{escape_tex(self.value('student_id'))}}}{{{logo}}}"]
         out.append(self._toc_entry(item, front=True))
         out.append("\\uskTitlePageFooter{" + r"\\".join(self.fill(x) for x in footer) + "}")
         return "\n".join(x for x in out if x) + "\n\n"
@@ -281,9 +294,8 @@ class _Body:
 
     def _approval_page(self, item: dict) -> str:
         p = item.get("params", {})
-        m = self.document["metadata"]
-        out = [f"\\uskApprovalHead{{{self.fill(p.get('heading', ''))}}}{{{escape_tex(m['title'])}}}"
-               f"{{{escape_tex(m.get('title_en') or '')}}}{{{self.fill(p.get('by_label', ''))}}}",
+        out = [f"\\uskApprovalHead{{{self.fill(p.get('heading', ''))}}}{{{escape_tex(self.value('title'))}}}"
+               f"{{{escape_tex(self.value('title_en'))}}}{{{self.fill(p.get('by_label', ''))}}}",
                self._toc_entry(item, front=True),
                self._identity(p.get("identity", []))]
         for label_key, sig_key in (("approve_label", "signatures_1"), ("acknowledge_label", "signatures_2")):
@@ -391,6 +403,17 @@ class _Body:
         return "".join(out)
 
 
+META_LABEL = {
+    "title": "Judul", "title_en": "Judul bahasa Inggris", "author": "Nama penulis", "student_id": "NPM",
+    "degree": "Gelar", "study_program": "Program studi", "department": "Jurusan", "faculty": "Fakultas",
+    "month": "Bulan", "year": "Tahun", "birth_place_date": "Tempat, tanggal lahir",
+    "supervisors.0.name": "Pembimbing 1", "supervisors.0.nip": "NIP pembimbing 1",
+    "supervisors.1.name": "Pembimbing 2", "supervisors.1.nip": "NIP pembimbing 2",
+    "dean.name": "Nama dekan", "dean.nip": "NIP dekan",
+    "program_coordinator.name": "Nama koordinator prodi", "program_coordinator.nip": "NIP koordinator prodi",
+    "graduation_date": "Tanggal lulus", "statement_date": "Tanggal pernyataan",
+}
+
 PLACEHOLDER = re.compile(r"\{([a-z_]+(?:\.[a-z0-9_]+)*)\}")
 
 
@@ -445,10 +468,12 @@ def generate(
     template: dict,
     references: list[dict],
     asset_dir: Path | None,
+    draft: bool = False,
 ) -> GeneratedSource:
-    require_valid(document, template, references, asset_dir)
+    require_valid(document, template, references, asset_dir, draft=draft)
     pack = template["template"]["layout_pack"]["name"]
-    body = _Body(document, asset_dir)
+    required = frozenset(p for s in template["structure"] for p in s.get("requires_metadata", []))
+    body = _Body(document, asset_dir, draft=draft, required_meta=required)
     reg = registry()
     rules = _flatten_rules(template)
     body_tex = body.document_body(template, rules)
@@ -460,6 +485,7 @@ def generate(
         "font": reg["catalog"]["fonts"][rules["typography.font_family"]],
         "meta": document["metadata"],
         "is_dummy": template["template"]["is_dummy"],
+        "is_draft": draft,
         "is_unverified": any(r["status"] != "approved" for r in template["rules"].values()),
         "cal": manifest["calibration"],
         "template_code": template["template"]["code"],

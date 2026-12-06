@@ -78,7 +78,7 @@ export type Asset = {
 export type RenderJob = {
   id: string;
   document_id: string;
-  kind: "preview" | "export";
+  kind: "preview" | "export" | "draft";
   status: "queued" | "running" | "succeeded" | "failed" | "cancelled";
   revision_no: number | null;
   error_code: string | null;

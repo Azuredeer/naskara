@@ -18,6 +18,10 @@ ESCAPES: dict[str, str] = {
     "_": r"\_",
     "~": r"\textasciitilde{}",
     "^": r"\textasciicircum{}",
+    # Kurung siku dibungkus agar tidak terbaca sebagai argumen opsional (mis. "\\[" setelah baris baru
+    # atau "\item[...]"); tampilannya tetap sama.
+    "[": r"{[}",
+    "]": r"{]}",
 }
 
 # Karakter kontrol (kecuali tab/newline yang dinormalisasi jadi spasi) dibuang.

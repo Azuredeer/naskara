@@ -1,5 +1,6 @@
 "use client";
 
+import { FileDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "@/lib/api";
 import type { RenderJob } from "@/lib/doc-types";
@@ -17,6 +18,8 @@ const STATUS: Record<RenderJob["status"], { label: string; tone: "gray" | "amber
   failed: { label: "Gagal", tone: "red" },
   cancelled: { label: "Dibatalkan", tone: "gray" },
 };
+
+const KIND_LABEL: Record<RenderJob["kind"], string> = { draft: "Draf", preview: "Pratinjau", export: "Ekspor" };
 
 export const pdfUrl = (job: RenderJob, download = false) => `/api/v1/renders/${job.id}/pdf${download ? "?download=1" : ""}`;
 
@@ -81,17 +84,29 @@ export function RenderPanel({
 
   return (
     <div className="space-y-4 text-sm">
-      <div className="flex gap-2">
-        <Button variant="primary" size="sm" disabled={busy || working} onClick={() => render("preview")}>Buat pratinjau PDF</Button>
-        <Button size="sm" disabled={busy || working} onClick={() => render("export")}>Ekspor PDF</Button>
-      </div>
-      <p className="text-xs text-muted">
-        PDF dibuat dari versi tersimpan saat ini dan mengikuti format template. Pratinjau disimpan 24 jam; ekspor disimpan permanen.
-      </p>
+      <section aria-label="Draf PDF" className="space-y-2 rounded-lg border border-accent/20 bg-accent-soft/60 p-3">
+        <p className="font-medium text-accent">Draf PDF — kapan saja</p>
+        <p className="text-xs text-muted">
+          Bisa dibuat walau dokumen belum lengkap. Ada tulisan samar <b>DRAF</b>, dan data yang belum diisi dicetak sebagai penanda,
+          mis. <span className="whitespace-nowrap">[Pembimbing 1 belum diisi]</span>. Cocok untuk dikirim ke pembimbing.
+        </p>
+        <Button variant="primary" size="sm" icon={FileDown} disabled={busy || working} onClick={() => render("draft")}>Unduh draf PDF</Button>
+      </section>
+      <section aria-label="PDF final" className="space-y-2">
+        <p className="font-medium">PDF final — untuk dikumpulkan</p>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" disabled={busy || working} onClick={() => render("preview")}>Buat pratinjau PDF</Button>
+          <Button size="sm" disabled={busy || working} onClick={() => render("export")}>Ekspor PDF</Button>
+        </div>
+        <p className="text-xs text-muted">
+          Hanya bisa jika dokumen sudah lengkap. Pratinjau dan draf disimpan 24 jam; ekspor disimpan permanen.
+        </p>
+      </section>
       <ErrorBox>{error}</ErrorBox>
       {incomplete && (
         <div className="space-y-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-amber-900">
-          <p className="font-medium">Dokumen belum lengkap untuk dibuat PDF.</p>
+          <p className="font-medium">Dokumen belum lengkap untuk PDF final.</p>
+          <p className="text-xs">Butuh PDF sekarang? Gunakan <b>Unduh draf PDF</b> di atas.</p>
           <ul className="list-disc space-y-0.5 pl-5">
             {incomplete.slice(0, 5).map((m) => <li key={m}>{friendly(m)}</li>)}
           </ul>
@@ -102,7 +117,7 @@ export function RenderPanel({
       {current && (
         <div role="status" className="space-y-2 rounded-md border border-border p-3">
           <div className="flex items-center justify-between">
-            <span>{current.kind === "export" ? "Ekspor" : "Pratinjau"} · revisi #{current.revision_no}</span>
+            <span>{KIND_LABEL[current.kind]} · revisi #{current.revision_no}</span>
             <Badge tone={STATUS[current.status].tone}>{STATUS[current.status].label}</Badge>
           </div>
           {working && <p className="text-muted">Membuat PDF… biasanya kurang dari satu menit.</p>}
@@ -137,7 +152,7 @@ export function RenderPanel({
             {history.data.map((j) => (
               <li key={j.id} className="flex items-center justify-between gap-2 py-1.5">
                 <span>
-                  <span>{j.kind === "export" || j.expires_at === null ? "Ekspor" : "Pratinjau"} #{j.revision_no}</span>{" "}
+                  <span>{j.kind === "draft" ? "Draf" : j.kind === "export" || j.expires_at === null ? "Ekspor" : "Pratinjau"} #{j.revision_no}</span>{" "}
                   <Badge tone={STATUS[j.status].tone}>{STATUS[j.status].label}</Badge>
                   <span className="block text-xs text-muted">{formatDate(j.requested_at, true)}{j.page_count ? ` · ${j.page_count} hlm.` : ""}</span>
                 </span>

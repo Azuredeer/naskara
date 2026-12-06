@@ -16,7 +16,7 @@ from typing import Any
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 from uskcore.canonical import canonical_json
-from uskcore.document import iter_nodes, validate_complete
+from uskcore.document import iter_nodes, validate_complete, validate_draft
 
 from app.core.config import Settings
 from app.core.enums import JobStatus, RenderKind, RevisionReason
@@ -88,8 +88,8 @@ def _inputs(db: Session, doc: Document, content: dict, version: TemplateVersion,
 
 
 def cache_key(revision: DocumentRevision, version: TemplateVersion, refs: list[dict], cited: set[str],
-              assets: dict[str, StoredFile], logos: dict[str, StoredFile]) -> str:
-    parts = {
+              assets: dict[str, StoredFile], logos: dict[str, StoredFile], draft: bool = False) -> str:
+    parts: dict = {
         "revision": revision.content_sha256,
         "template": version.content_hash,
         "layout_pack": [version.layout_pack_name, version.layout_pack_version],
@@ -98,6 +98,8 @@ def cache_key(revision: DocumentRevision, version: TemplateVersion, refs: list[d
         "assets": {k: f.sha256 for k, f in sorted(assets.items())},
         "logos": {k: f.sha256 for k, f in sorted(logos.items())},
     }
+    if draft:
+        parts["draft"] = True   # hanya ditambahkan untuk draf agar kunci cache render final lama tetap sama
     return hashlib.sha256(canonical_json(parts).encode("utf-8")).hexdigest()
 
 
@@ -109,15 +111,20 @@ def request_render(db: Session, doc: Document, user: User, kind: RenderKind) -> 
     version = db.get(TemplateVersion, doc.template_version_id)
     template = db.get(Template, version.template_id) if version else None
     assert version is not None and template is not None and version.resolved_config_json is not None
-    report = validate_complete(doc.content_json, version.resolved_config_json, asset_ids=assets_ids,
-                               reference_ids=ref_ids)
+    draft = kind == RenderKind.draft
+    # Draf hanya butuh isi yang aman dicetak (aset/sitasi ada, persamaan valid); final harus lengkap.
+    check = validate_draft if draft else validate_complete
+    report = check(doc.content_json, version.resolved_config_json, asset_ids=assets_ids, reference_ids=ref_ids)
     if not report.ok:
+        if draft:
+            raise AppError("Ada isi yang belum bisa dicetak. Perbaiki dulu item berikut.", code="document_invalid",
+                           details=report.errors, status_code=422)
         raise AppError("Dokumen belum lengkap untuk dirender. Lihat panel Kelengkapan.", code="document_incomplete",
                        details=report.errors, status_code=422)
 
     revision, _ = docs._create_revision(db, doc, RevisionReason.render, user.id)  # noqa: SLF001
     _, refs, cited, assets, logos = _inputs(db, doc, revision.content_json, version, template)
-    key = cache_key(revision, version, refs, cited, assets, logos)
+    key = cache_key(revision, version, refs, cited, assets, logos, draft=draft)
 
     now = datetime.now(UTC)
     cached = db.execute(
@@ -191,7 +198,7 @@ def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Setti
         for name, f in [*assets.items(), *logos.items()]:
             (asset_dir / f"{name}.{_EXT.get(f.mime_type, 'png')}").write_bytes(storage.get(f.storage_key))
         try:
-            src = generate(revision.content_json, snapshot, used_refs, asset_dir)
+            src = generate(revision.content_json, snapshot, used_refs, asset_dir, draft=job.kind == RenderKind.draft)
             result = compile_pdf(src, Path(tmp) / "out.pdf", step_timeout=settings.render_step_timeout_s,
                                  total_timeout=settings.render_total_timeout_s, max_pages=settings.render_max_pages,
                                  memory_mb=settings.render_memory_mb)
@@ -217,7 +224,7 @@ def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Setti
         log_file = (_store(db, storage, f"renders/{job.id}/compile.log", log_path.read_bytes(), "text/plain",
                            "render_log", None) if log_path.is_file() else None)
         expires = (datetime.now(UTC) + timedelta(hours=settings.preview_retention_hours)
-                   if job.kind == RenderKind.preview else None)
+                   if job.kind in (RenderKind.preview, RenderKind.draft) else None)
         db.add(RenderOutput(render_job_id=job.id, pdf_file_id=pdf_file.id,
                             log_file_id=log_file.id if log_file else None,
                             cache_key=job.cache_key, page_count=result.page_count, renderer_version=renderer_version(),

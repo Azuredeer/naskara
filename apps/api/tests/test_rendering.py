@@ -77,6 +77,27 @@ def test_incomplete_document_cannot_render(client, w):
     assert any("dean.name" in e for e in r.json()["error"]["details"])
 
 
+@needs_tex
+def test_draft_renders_new_document_with_watermark(client, w, db):
+    """Dokumen baru (data & isi belum lengkap) tetap bisa diunduh sebagai draf; final tetap ditolak."""
+    from pypdf import PdfReader
+
+    login(client, w.student)
+    d = client.post("/api/v1/documents", json={"template_version_id": str(w.version.id)}).json()
+    r = client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "draft"})
+    assert r.status_code == 202, r.text
+    job = r.json()
+    assert job["status"] == "succeeded", (job.get("error_code"), job.get("error_message"))
+    assert job["kind"] == "draft" and job["expires_at"] is not None
+    pdf = client.get(f"/api/v1/renders/{job['id']}/pdf")
+    text = "".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(pdf.content)).pages[:3])
+    assert "belum diisi" in text
+    # render draf ulang tanpa perubahan memakai cache; final tetap butuh dokumen lengkap
+    again = client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "draft"}).json()
+    assert again["id"] == job["id"]
+    assert client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "export"}).json()["error"]["code"] == "document_incomplete"
+
+
 def test_invalid_reference_fails_before_compile(client, w, db):
     d = complete_document(client, w, db)
     ref = db.scalars(select(BibReference)).first()

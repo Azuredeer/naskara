@@ -89,6 +89,11 @@
 \usepackage{titlesec}
 \usepackage{titletoc}
 \usepackage{fancyhdr}
+<% if is_draft %>
+% Draf (dokumen belum lengkap): tulisan "DRAF" samar di tengah setiap halaman; tidak menggeser tata letak.
+\usepackage{xcolor}
+\usepackage[text={DRAF}, fontsize=5cm, angle=45, color={black!6}]{draftwatermark}
+<% endif %>
 
 % --- Penomoran --------------------------------------------------------------
 \setcounter{secnumdepth}{<< rule["heading.numbering_depth"] >>}
