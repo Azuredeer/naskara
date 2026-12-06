@@ -58,3 +58,19 @@ Arah desain dipilih pengguna: nuansa akademik dan editorial, tanpa ciri "buatan 
 4. **Admin**: menu berikon berkelompok (Penyusunan / Pengelolaan / Pemantauan), judul serif, gaya tabel `data-table` (header lengket, hover), langkah status versi template (Draf → Dalam review → Terbit), dan penampil PDF peraturan yang lebih tinggi dan lengket.
 
 Nama aksesibel semua tombol dipertahankan; e2e yang menyesuaikan diri hanya pada nama tampilan baru.
+
+## Tambahan: draf PDF, katalog publik, sidebar dropdown, animasi
+
+- **Draf PDF** (`kind: "draft"`, migrasi 0012):
+  - memakai `validate_draft` (isi aman dicetak) alih-alih `validate_complete`;
+  - watermark `draftwatermark` "DRAF";
+  - data wajib yang kosong dicetak sebagai "[… belum diisi]";
+  - disimpan 24 jam; PDF final tetap mewajibkan dokumen lengkap;
+  - `escape_tex` kini membungkus `[` `]` (mencegah `\[` terbaca sebagai argumen opsional).
+- **Katalog template publik**: `GET /api/v1/catalog/templates` (tanpa login; hanya nama, jenis, versi, dan cakupan) dan halaman `/templates` per universitas → fakultas. "Pakai template ini" mengarah ke `/dashboard?template=…`, yang membuka dialog Dokumen baru dengan template terpilih. Redirect login kini menyertakan query.
+- **Sidebar editor**: kelompok bisa dibuka-tutup (status di localStorage) dengan progres "selesai/total". Setiap bab bisa dibuka untuk menampilkan subjudulnya (bab aktif terbuka otomatis).
+- **Animasi** (pustaka `motion`, `MotionConfig reducedMotion="user"`):
+  - transisi halaman (`app/template.tsx`) dan penanda menu aktif yang meluncur;
+  - kartu muncul berurutan dan terangkat saat hover, tombol pil yang mengecil sedikit saat ditekan, dialog muncul membal;
+  - skeleton berkilau, dan angka statistik yang menghitung naik;
+  - dashboard bento dan beranda publik baru.

@@ -1,7 +1,9 @@
 "use client";
 
 import { BookMarked, Clock3, FilePlus2, FileText, Plus, Trash2 } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
+import { softSpring } from "../motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api";
@@ -53,10 +55,17 @@ export function DocumentList() {
         </Empty>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {docs.data.map((d) => (
-            <li key={d.id} className="group relative flex flex-col rounded-lg border border-border bg-surface shadow-card transition-shadow hover:border-border-strong hover:shadow-pop">
+          {docs.data.map((d, i) => (
+            <motion.li
+              key={d.id}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...softSpring, delay: Math.min(i, 8) * 0.05 }}
+              whileHover={{ y: -4 }}
+              className="group relative flex flex-col rounded-2xl border border-border bg-surface shadow-card transition-shadow hover:border-border-strong hover:shadow-pop"
+            >
               <Link href={`/documents/${d.id}`} className="flex flex-1 flex-col gap-3 p-5">
-                <span aria-hidden className="grid size-9 place-items-center rounded-md bg-accent-soft text-accent"><FileText className="size-4.5" /></span>
+                <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent transition-transform group-hover:-rotate-6 group-hover:scale-105"><FileText className="size-5" /></span>
                 <span className="line-clamp-2 font-display text-[1.05rem] font-semibold leading-snug group-hover:text-accent">{d.title || "(tanpa judul)"}</span>
                 <span className="mt-auto space-y-0.5 text-xs text-muted">
                   <span className="block truncate">{d.template_name} · v{d.template_version}</span>
@@ -70,7 +79,7 @@ export function DocumentList() {
                   <Trash2 aria-hidden className="size-4" />
                 </button>
               </div>
-            </li>
+            </motion.li>
           ))}
         </ul>
       )}

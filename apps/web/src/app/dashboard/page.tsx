@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppHeader, HeaderShell } from "@/components/app-header";
+import { DashboardStats } from "@/components/documents/dashboard-stats";
 import { DocumentList } from "@/components/documents/document-list";
 import { ROLE_LABELS } from "@/lib/api";
 import { requireMe } from "@/lib/session";
@@ -30,19 +31,26 @@ async function Overview() {
   const firstName = user.display_name.split(/\s+/)[0];
   return (
     <div className="space-y-8">
-      <div>
-        <p className="text-sm text-muted">{greeting()}</p>
-        <h1 className="font-display text-[1.9rem] font-semibold leading-tight">Halo, {firstName}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
-          <span>{user.email}</span>
-          {user.student_id && <><span aria-hidden>·</span><span>NPM {user.student_id}</span></>}
-          {roles.map((r) => (
-            <span key={r.id} className="rounded-full bg-subtle px-2.5 py-0.5 text-xs font-medium text-muted ring-1 ring-inset ring-border">
-              {ROLE_LABELS[r.role]}
-              {r.scope_type !== "global" && ` · ${r.scope_type}`}
-            </span>
-          ))}
-        </div>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+        {/* Kartu sapaan besar (bento) */}
+        <section className="relative overflow-hidden rounded-2xl bg-accent p-6 text-white shadow-pop md:col-span-2 lg:row-span-1">
+          <p className="text-sm text-white/70">{greeting()}</p>
+          <h1 className="mt-1 font-display text-[2rem] font-semibold leading-tight">Halo, {firstName}</h1>
+          <p className="mt-2 max-w-sm text-sm text-white/75">Lanjutkan tulisan Anda. Format halaman, penomoran, dan daftar pustaka kami urus.</p>
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-white/80">
+            <span>{user.email}</span>
+            {user.student_id && <><span aria-hidden>·</span><span>NPM {user.student_id}</span></>}
+            {roles.map((r) => (
+              <span key={r.id} className="rounded-full bg-white/12 px-2.5 py-0.5 font-medium ring-1 ring-inset ring-white/20">
+                {ROLE_LABELS[r.role]}
+                {r.scope_type !== "global" && ` · ${r.scope_type}`}
+              </span>
+            ))}
+          </div>
+          <div aria-hidden className="pointer-events-none absolute -bottom-16 -right-10 size-48 rounded-full bg-white/[0.06]" />
+          <div aria-hidden className="pointer-events-none absolute -right-4 -top-12 size-28 rounded-full bg-white/[0.05]" />
+        </section>
+        <DashboardStats />
       </div>
 
       {!user.study_program_id && roles.some((r) => r.role === "student") && (

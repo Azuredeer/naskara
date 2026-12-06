@@ -4,7 +4,9 @@
 import { BookMarked, ChevronDown, FileText, LayoutGrid, LogOut, Settings2, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { spring } from "./motion";
 import { api } from "@/lib/api";
 
 const LINKS = [
@@ -25,10 +27,12 @@ export function MainNav({ staff }: { staff: boolean }) {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors ${active ? "bg-accent-soft text-accent" : "text-muted hover:bg-subtle hover:text-foreground"}`}
+            className={`relative inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors ${active ? "text-accent" : "text-muted hover:bg-subtle hover:text-foreground"}`}
           >
-            <Icon aria-hidden className="size-4" />
-            {label}
+            {/* Penanda aktif meluncur ke menu yang dipilih (layoutId). */}
+            {active && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-full bg-accent-soft" transition={spring} />}
+            <Icon aria-hidden className="relative size-4" />
+            <span className="relative">{label}</span>
           </Link>
         );
       })}
@@ -74,14 +78,14 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
         aria-expanded={open}
         aria-label={`Menu akun ${name}`}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-9 items-center gap-2 rounded-md pl-1 pr-2 text-sm hover:bg-subtle"
+        className="inline-flex h-9 items-center gap-2 rounded-full pl-1 pr-2.5 text-sm transition-colors hover:bg-subtle"
       >
         <span aria-hidden className="grid size-7 place-items-center rounded-full bg-accent text-[11px] font-semibold text-white">{initials(name)}</span>
         <span className="hidden max-w-36 truncate font-medium sm:inline">{name}</span>
         <ChevronDown aria-hidden className="size-4 text-muted" />
       </button>
       {open && (
-        <div role="menu" className="animate-in absolute right-0 z-30 mt-1 w-60 rounded-lg border border-border bg-surface p-1 shadow-pop">
+        <div role="menu" className="animate-pop absolute right-0 z-30 mt-2 w-60 origin-top-right rounded-2xl border border-border bg-surface p-1.5 shadow-pop">
           <div className="border-b border-border px-3 py-2">
             <p className="truncate text-sm font-medium">{name}</p>
             <p className="truncate text-xs text-muted">{email}</p>

@@ -71,9 +71,9 @@ test("sidebar: kelompok bisa ditutup, bab menampilkan subjudul yang bisa diklik"
   await front.click();                                                   // dibuka lagi
   await expect(nav.getByRole("button", { name: /^Halaman pengesahan/ })).toBeVisible();
 
-  await nav.getByRole("button", { name: "Tampilkan subjudul BAB II Tinjauan Kepustakaan" }).click();
-  const subs = nav.getByRole("list", { name: "Subjudul Tinjauan Kepustakaan" });
+  await nav.getByRole("button", { name: "Tampilkan subjudul BAB I Pendahuluan" }).click();
+  const subs = nav.getByRole("list", { name: "Subjudul Pendahuluan" });
   await expect(subs.getByRole("button").first()).toBeVisible();
   await subs.getByRole("button").first().click();
-  await expect(page.getByRole("heading", { name: "TINJAUAN KEPUSTAKAAN" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "PENDAHULUAN" })).toBeVisible();
 });

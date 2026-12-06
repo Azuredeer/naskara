@@ -69,7 +69,8 @@ test("dokumen belum lengkap: diarahkan ke panel kelengkapan", async ({ page }) =
   await page.goto(`/documents/${doc.id}`);
   await page.getByRole("button", { name: "PDF", exact: true }).click();
   await page.getByRole("button", { name: "Buat pratinjau PDF" }).click();
-  await expect(page.getByText("Dokumen belum lengkap untuk dibuat PDF.")).toBeVisible();
+  await expect(page.getByText("Dokumen belum lengkap untuk PDF final.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Unduh draf PDF" })).toBeEnabled();   // draf tetap tersedia
   await page.getByRole("button", { name: "Buka panel Kelengkapan" }).click();
   await expect(page.getByRole("heading", { name: "Kelengkapan dokumen" })).toBeVisible();
 });

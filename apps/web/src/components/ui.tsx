@@ -30,7 +30,7 @@ const VARIANTS: Record<Variant, string> = {
   danger: "bg-surface border-danger/30 text-danger hover:bg-red-50",
   ghost: "border-transparent text-foreground hover:bg-subtle",
 };
-const SIZES = { sm: "h-8 px-2.5 text-xs", md: "h-9 px-3.5 text-sm", lg: "h-11 px-5 text-sm" };
+const SIZES = { sm: "h-8 rounded-lg px-2.5 text-xs", md: "h-9 rounded-full px-4 text-sm", lg: "h-11 rounded-full px-6 text-sm" };
 
 export function Button({
   variant = "secondary",
@@ -44,7 +44,7 @@ export function Button({
     <button
       type="button"
       {...props}
-      className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${SIZES[size]} ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center gap-1.5 border font-medium transition-[background-color,border-color,transform,box-shadow] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${SIZES[size]} ${VARIANTS[variant]} ${className}`}
     >
       {Icon && <Icon aria-hidden className={size === "sm" ? "size-3.5" : "size-4"} strokeWidth={2} />}
       {children}
@@ -54,7 +54,7 @@ export function Button({
 
 export function Card({ title, actions, children, className = "" }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-lg border border-border bg-surface shadow-card ${className}`}>
+    <section className={`rounded-2xl border border-border bg-surface shadow-card ${className}`}>
       {(title || actions) && (
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5">
           <h2 className="font-semibold">{title}</h2>
@@ -122,7 +122,7 @@ export function Loading({ label = "Memuat…" }: { label?: string }) {
 
 export function Empty({ children, icon: Icon, action }: { children: ReactNode; icon?: LucideIcon; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border-strong bg-surface/60 px-6 py-10 text-center text-sm text-muted">
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border-strong bg-surface/60 px-6 py-10 text-center text-sm text-muted">
       {Icon && <span className="grid size-10 place-items-center rounded-full bg-subtle text-muted"><Icon aria-hidden className="size-5" /></span>}
       <div className="max-w-md">{children}</div>
       {action}
@@ -159,7 +159,7 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 
 // Tanpa lebar: dipakai filter yang lebarnya mengikuti isi.
 export const inputBase =
-  "min-h-9 rounded-md border border-border bg-surface px-3 py-1.5 text-sm shadow-card outline-none transition-colors placeholder:text-muted/70 hover:border-border-strong focus:border-accent focus:ring-3 focus:ring-accent/15 disabled:bg-subtle disabled:text-muted";
+  "min-h-9 rounded-xl border border-border bg-surface px-3 py-1.5 text-sm shadow-card outline-none transition-colors placeholder:text-muted/70 hover:border-border-strong focus:border-accent focus:ring-3 focus:ring-accent/15 disabled:bg-subtle disabled:text-muted";
 export const inputClass = `w-full ${inputBase}`;
 
 export function Dialog({
@@ -198,10 +198,10 @@ export function Dialog({
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
-      className={`m-auto w-[calc(100%-2rem)] ${full ? "max-w-6xl" : wide ? "max-w-3xl" : "max-w-lg"} rounded-xl border border-border bg-surface p-0 text-foreground shadow-pop backdrop:bg-[#1b2433]/40 backdrop:backdrop-blur-[1px]`}
+      className={`m-auto w-[calc(100%-2rem)] ${full ? "max-w-6xl" : wide ? "max-w-3xl" : "max-w-lg"} rounded-2xl border border-border bg-surface p-0 text-foreground shadow-pop backdrop:bg-[#1b2433]/40 backdrop:backdrop-blur-[2px]`}
     >
       {open && (
-        <div className="animate-in">
+        <div className="animate-pop">
           <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
             <h2 id={titleId} className="text-base font-semibold">{title}</h2>
             <button type="button" onClick={onClose} className="grid size-8 place-items-center rounded-md text-muted hover:bg-subtle hover:text-foreground" aria-label="Tutup">
