@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { DocContent, DocumentOut, Metadata, Section, TemplateSnapshot } from "@/lib/doc-types";
-import { citationStyle, type Reference } from "@/lib/editor/citation-format";
+import { citationStyle, formatReferenceLine, type Reference } from "@/lib/editor/citation-format";
 import { newId, plainText, walk, type SchemaDoc } from "@/lib/editor/convert";
 import { locate } from "@/lib/editor/issues";
 import { localDraft, type LocalDraft } from "@/lib/editor/local-draft";
@@ -13,7 +13,7 @@ import { useAutosave, type SaveStatus } from "@/lib/editor/use-autosave";
 import { formatDate } from "@/lib/format";
 import type { StructureItem } from "@/lib/types";
 import { errorMessage, useApi } from "@/lib/use-api";
-import { Button, ErrorBox, inputClass, Kbd, Loading, Notice } from "../ui";
+import { Button, ErrorBox, Kbd, Loading } from "../ui";
 import { DocumentIdContext } from "./document-context";
 import { MetadataDialog } from "./metadata-dialog";
 import { RenderPanel } from "./render-panel";
@@ -22,12 +22,12 @@ import type { NumberEntry } from "./academic-context";
 import type { Target } from "./academic-dialogs";
 import { SectionEditor, type AcademicBase } from "./section-editor";
 import { buildOutline, groupStructure, guideFor, metaFilled, type OutlineEntry } from "@/lib/editor/section-guide";
-import { GeneratedPageView, GuideBox, OutlineView } from "./section-guide-views";
+import { CitedReferencesView, GeneratedPageView, GuideLine, OutlineView, type CitedRef } from "./section-guide-views";
 import { LivePreview } from "./live-preview";
 import { AnimatePresence, motion } from "motion/react";
 import { Collapsible, spring } from "../motion";
 import { CommandPalette, type Command } from "./command-palette";
-import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Eye, FileCog, FileDown, History, IdCard, ListChecks, Plus, Search, X } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Maximize2, Minimize2, Eye, FileCog, FileDown, History, IdCard, ListChecks, Plus, Search, X } from "lucide-react";
 import { previewStyle } from "@/lib/editor/preview-style";
 
 type Loaded = { doc: DocumentOut; template: TemplateSnapshot; draft: LocalDraft | undefined };
@@ -113,9 +113,11 @@ function Workspace({ doc, template, draft }: Loaded) {
   const contentRef = useRef(content);
   const [activeId, setActiveId] = useState<string | undefined>(doc.content.sections[0]?.id);
   const [epoch, setEpoch] = useState(0); // naikkan untuk me-mount ulang editor setelah konten diganti dari luar
-  const [panel, setPanel] = useState<"none" | "preview" | "revisions" | "validation" | "render">("preview"); // pratinjau terbuka sejak awal
+  const [panel, setPanel] = useState<"none" | "preview" | "revisions" | "validation" | "render">("none"); // kertas mendapat ruang penuh; pratinjau dibuka bila perlu
   const [metaOpen, setMetaOpen] = useState(false);
   const [palette, setPalette] = useState(false);
+  // Mode fokus: sembunyikan daftar bagian & panel samping; hanya kertas yang tampil.
+  const [focusMode, setFocusMode] = useState(false);
   // Bab yang subjudulnya dibuka/ditutup manual (bab aktif terbuka otomatis kecuali ditutup).
   const [openChapters, setOpenChapters] = useState<Set<string>>(new Set());
   const [closedChapters, setClosedChapters] = useState<Set<string>>(new Set());
@@ -241,6 +243,7 @@ function Workspace({ doc, template, draft }: Loaded) {
       const k = e.key.toLowerCase();
       if (k === "s") { e.preventDefault(); void flush(); }
       if (k === "k") { e.preventDefault(); setPalette((o) => !o); }
+      if (k === "." ) { e.preventDefault(); setFocusMode((f) => !f); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -278,6 +281,24 @@ function Workspace({ doc, template, draft }: Loaded) {
     }
     return [done, total];
   };
+  // Referensi yang dikutip di seluruh dokumen + bagian tempat mengutipnya (untuk halaman Daftar pustaka).
+  const citedRefs = useMemo<CitedRef[]>(() => {
+    const byId = new Map<string, CitedRef>();
+    for (const sec of content.sections) {
+      const item = structure.find((x) => x.key === sec.section_key);
+      const label = [chapterLabel.get(sec.id), item ? guideFor(item).label : sec.section_key].filter(Boolean).join(" ");
+      walk(sec.content.content, (n) => {
+        if (n.type !== "citation") return;
+        for (const id of (n.attrs?.reference_ids as string[] | undefined) ?? []) {
+          const ref = (refs.data ?? []).find((r) => r.id === id);
+          const entry = byId.get(id) ?? { id, line: ref ? formatReferenceLine(ref) : null, places: [] };
+          if (!entry.places.some((p) => p.sectionId === sec.id)) entry.places.push({ sectionId: sec.id, label });
+          byId.set(id, entry);
+        }
+      });
+    }
+    return [...byId.values()].sort((a, b) => (a.line ?? "").localeCompare(b.line ?? "", "id"));
+  }, [content.sections, structure, chapterLabel, refs.data]);
   const missingMeta = (item: StructureItem) => ((item.requires_metadata as string[] | undefined) ?? []).filter((p) => !metaFilled(content.metadata as Record<string, unknown>, p)).length;
 
   const onSectionChange = useCallback(
@@ -337,6 +358,10 @@ function Workspace({ doc, template, draft }: Loaded) {
           className="hidden h-8 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-xs text-muted shadow-card hover:bg-subtle lg:inline-flex">
           <Search aria-hidden className="size-3.5" /> Cari… <Kbd>Ctrl K</Kbd>
         </button>
+        <Button size="sm" variant={focusMode ? "primary" : "ghost"} icon={focusMode ? Minimize2 : Maximize2} aria-pressed={focusMode}
+          title="Mode fokus: hanya kertas yang tampil (Ctrl+.)" onClick={() => setFocusMode((f) => !f)}>
+          {focusMode ? "Keluar fokus" : "Fokus"}
+        </Button>
         <Button size="sm" icon={IdCard} onClick={() => setMetaOpen(true)}>Data dokumen</Button>
         <div role="group" aria-label="Panel samping" className="inline-flex rounded-md border border-border bg-subtle/70 p-0.5">
           {PANELS.map(({ id, label, icon: Icon }) => (
@@ -379,7 +404,7 @@ function Workspace({ doc, template, draft }: Loaded) {
       )}
 
       <div className="flex min-h-0 flex-1">
-        <nav aria-label="Bagian dokumen" className="w-64 shrink-0 overflow-y-auto border-r border-border bg-surface px-2 py-3 text-sm">
+        <nav aria-label="Bagian dokumen" hidden={focusMode} className="w-64 shrink-0 overflow-y-auto border-r border-border bg-surface px-2 py-3 text-sm">
           {groups.map((g) => {
             const [done, total] = groupProgress(g.items);
             return (
@@ -501,30 +526,15 @@ function Workspace({ doc, template, draft }: Loaded) {
           })}
         </nav>
 
-        <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto bg-background px-6 py-6">
+        <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto bg-[#f3f1eb] px-4 pb-10 pt-1 sm:px-8">
           {generatedItem ? (
-            <div className="mx-auto max-w-4xl space-y-4">
+            <div className="mx-auto max-w-3xl space-y-4 pt-6">
               <GeneratedPageView item={generatedItem} guide={guideFor(generatedItem, template.rules)} metadata={content.metadata} onOpenMetadata={() => setMetaOpen(true)} />
+              {generatedItem.source === "bibliography" && <CitedReferencesView items={citedRefs} onGo={(id) => goTo({ section_id: id, node_id: null })} />}
               {generatedItem.source === "toc" && <OutlineView entries={outline} numbering={numbering} onGo={goOutline} onRename={renameHeading} />}
             </div>
           ) : active && activeItem ? (
-            <div className="mx-auto max-w-4xl space-y-3">
-              {numbering[active.id] && <p className="text-sm font-semibold tracking-wide text-muted">{numbering[active.id].label}</p>}
-              {activeItem.title_locked ? (
-                <h1 className="font-display text-[1.4rem] font-semibold">{activeItem.title}</h1>
-              ) : (
-                <input
-                  aria-label="Judul bagian"
-                  className={`${inputClass} text-lg font-semibold`}
-                  placeholder={activeItem.render_as === "appendix" ? "Judul lampiran" : "Judul bagian"}
-                  value={active.title ?? ""}
-                  onChange={(e) => update((c) => ({ ...c, sections: c.sections.map((s) => (s.id === active.id ? { ...s, title: e.target.value } : s)) }))}
-                />
-              )}
-              <GuideBox guide={guideFor(activeItem, template.rules)} />
-              {activeItem.render_as === "abstract" && (
-                <Notice>Kata kunci abstrak diisi di <button type="button" className="underline" aria-label="Isi kata kunci di data dokumen" onClick={() => setMetaOpen(true)}>Data dokumen</button>.</Notice>
-              )}
+            <div className="mx-auto max-w-[50rem] pb-24">
               <SectionEditor
                 key={`${active.id}-${epoch}`}
                 label={activeItem.title ?? active.title ?? "Isi bagian"}
@@ -533,6 +543,27 @@ function Workspace({ doc, template, draft }: Loaded) {
                 academic={academic}
                 focus={focus}
                 onChange={(d) => onSectionChange(active.id, d)}
+                header={
+                  <header className="mb-2 text-center">
+                    {(numbering[active.id]?.label || chapterLabel.get(active.id)) && (
+                      <p className="font-display text-sm font-semibold tracking-[0.2em] text-muted">{numbering[active.id]?.label ?? chapterLabel.get(active.id)}</p>
+                    )}
+                    {activeItem.title_locked ? (
+                      <h1 className="mt-1 font-display text-[1.6rem] font-semibold uppercase leading-snug tracking-wide">{activeItem.title}</h1>
+                    ) : (
+                      <input
+                        aria-label="Judul bagian"
+                        className="mt-1 w-full rounded-lg border border-transparent bg-transparent px-2 py-1 text-center font-display text-[1.5rem] font-semibold outline-none placeholder:text-muted/60 hover:border-border focus:border-accent"
+                        placeholder={activeItem.render_as === "appendix" ? "Judul lampiran" : "Judul bagian"}
+                        value={active.title ?? ""}
+                        onChange={(e) => update((c) => ({ ...c, sections: c.sections.map((s) => (s.id === active.id ? { ...s, title: e.target.value } : s)) }))}
+                      />
+                    )}
+                    <div className="mt-3">
+                      <GuideLine guide={guideFor(activeItem, template.rules)} keywords={activeItem.render_as === "abstract"} onOpenMetadata={() => setMetaOpen(true)} />
+                    </div>
+                  </header>
+                }
               />
             </div>
           ) : (
@@ -540,7 +571,7 @@ function Workspace({ doc, template, draft }: Loaded) {
           )}
         </main>
 
-        {panel !== "none" && (
+        {panel !== "none" && !focusMode && (
           <aside className={`${panel === "preview" ? "w-[30rem]" : "w-80"} shrink-0 overflow-y-auto border-l border-border bg-surface p-4`}>
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 className="font-semibold">{panel === "preview" ? "Pratinjau langsung" : panel === "revisions" ? "Riwayat revisi" : panel === "render" ? "PDF" : "Kelengkapan dokumen"}</h2>

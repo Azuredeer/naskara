@@ -64,6 +64,8 @@ test("menyisipkan tabel berjudul dan gambar; judul gambar wajib", async ({ page 
   await page.getByRole("textbox", { name: "METODE PENELITIAN" }).click();
   await page.keyboard.press("Control+End");
 
+  await page.getByRole("button", { name: "Menu sisipkan" }).click();
+
   await page.getByRole("button", { name: "Sisipkan tabel" }).click();
   const tdialog = page.getByRole("dialog");
   await tdialog.getByLabel("Judul tabel").fill("Alat dan bahan uji");
@@ -71,6 +73,8 @@ test("menyisipkan tabel berjudul dan gambar; judul gambar wajib", async ({ page 
   await expect(page.locator(".table-caption")).toHaveText(/^Tabel (…|[0-9.]+). Alat dan bahan uji$/);
   await page.keyboard.type("Termometer");
   await saved(page);
+
+  await page.getByRole("button", { name: "Menu sisipkan" }).click();
 
   await page.getByRole("button", { name: "Sisipkan gambar" }).click();
   const idialog = page.getByRole("dialog");

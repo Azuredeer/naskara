@@ -2,6 +2,7 @@
 
 // Tampilan panduan bagian untuk mahasiswa: kotak "Apa yang ditulis di sini", halaman otomatis dengan daftar data
 // yang dibutuhkan (✓/✗), dan daftar isi yang hidup (bisa diklik & judulnya bisa disesuaikan langsung).
+import { ChevronDown, Info } from "lucide-react";
 import { Button } from "@/components/ui";
 import type { Metadata } from "@/lib/doc-types";
 import { META_LABEL } from "@/lib/editor/issues";
@@ -102,6 +103,63 @@ export function OutlineView({ entries, numbering, onGo, onRename }: {
             </li>
           );
         })}
+      </ol>
+    </section>
+  );
+}
+
+/** Panduan bagian dilipat menjadi satu baris kecil di dalam kertas; dibuka bila perlu. */
+export function GuideLine({ guide, onOpenMetadata, keywords }: { guide: Guide; onOpenMetadata?: () => void; keywords?: boolean }) {
+  return (
+    <details className="group mx-auto mb-8 max-w-xl text-center font-sans text-sm">
+      <summary className="mx-auto inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-muted transition-colors hover:bg-subtle hover:text-foreground [&::-webkit-details-marker]:hidden">
+        <Info aria-hidden className="size-3.5" /> Panduan bagian ini
+        <ChevronDown aria-hidden className="size-3.5 transition-transform group-open:rotate-180" />
+      </summary>
+      <div role="note" aria-label="Panduan bagian" className="mt-3 rounded-xl bg-accent-soft/60 px-4 py-3 text-left text-[13px] leading-relaxed">
+        <p>{guide.what}</p>
+        {guide.tips.length > 0 && (
+          <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-muted">
+            {guide.tips.map((t) => <li key={t}>{t}</li>)}
+          </ul>
+        )}
+        {keywords && onOpenMetadata && (
+          <button type="button" onClick={onOpenMetadata} aria-label="Isi kata kunci di data dokumen" className="mt-2 font-medium text-accent hover:underline">
+            Isi kata kunci →
+          </button>
+        )}
+      </div>
+    </details>
+  );
+}
+
+export type CitedRef = { id: string; line: string | null; places: { sectionId: string; label: string }[] };
+
+/** Halaman Daftar pustaka di editor: referensi yang sudah dikutip (urut abjad) dan bagian tempat mengutipnya. */
+export function CitedReferencesView({ items, onGo }: { items: CitedRef[]; onGo: (sectionId: string) => void }) {
+  if (!items.length) {
+    return (
+      <section aria-label="Referensi dikutip" className="rounded-2xl border border-dashed border-border-strong bg-surface/60 p-6 text-center text-sm text-muted">
+        Belum ada sitasi. Klik <b>Sitasi</b> di toolbar saat menulis; referensi yang dikutip otomatis muncul di sini dan di PDF.
+      </section>
+    );
+  }
+  return (
+    <section aria-label="Referensi dikutip" className="paper rounded-xl border border-border/80 bg-surface px-6 py-8 sm:px-10">
+      <p className="mb-4 font-sans text-xs text-muted">{items.length} referensi dikutip · format akhir mengikuti gaya sitasi template di PDF</p>
+      <ol className="space-y-3">
+        {items.map((r) => (
+          <li key={r.id} className="text-[15px] leading-relaxed" style={{ paddingLeft: "1.25cm", textIndent: "-1.25cm", fontFamily: '"Times New Roman", serif' }}>
+            {r.line ?? <span className="font-sans text-danger">Referensi sudah dihapus dari pustaka — perbaiki sitasinya</span>}
+            <span className="ml-2 inline-flex flex-wrap gap-1 align-middle font-sans" style={{ textIndent: 0 }}>
+              {r.places.map((p) => (
+                <button key={p.sectionId} type="button" onClick={() => onGo(p.sectionId)} className="rounded-full bg-subtle px-2 py-0.5 text-[11px] text-muted hover:bg-accent-soft hover:text-accent">
+                  dikutip di {p.label}
+                </button>
+              ))}
+            </span>
+          </li>
+        ))}
       </ol>
     </section>
   );

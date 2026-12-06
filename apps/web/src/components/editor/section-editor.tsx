@@ -25,6 +25,7 @@ export function SectionEditor({
   label,
   academic,
   focus,
+  header,
 }: {
   content: SchemaDoc;
   maxHeadingLevel: number;
@@ -33,6 +34,8 @@ export function SectionEditor({
   academic: AcademicBase;
   /** Node yang dituju (mis. dari panel Kelengkapan); `nonce` berubah setiap klik agar dapat dituju ulang. */
   focus?: { nodeId: string; nonce: number };
+  /** Judul & panduan bagian, ditampilkan di dalam "kertas" di atas isi. */
+  header?: React.ReactNode;
 }) {
   const extensions = useMemo(() => editorExtensions({ maxHeadingLevel, views: VIEWS }), [maxHeadingLevel]);
   const editor = useEditor({
@@ -87,9 +90,13 @@ export function SectionEditor({
   if (!editor) return <div className="doc-editor text-muted">Memuat editor…</div>;
   return (
     <AcademicContext value={ctx}>
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
+      <div className="space-y-4">
         <Toolbar editor={editor} maxHeadingLevel={maxHeadingLevel} />
-        <EditorContent editor={editor} />
+        {/* Lembar kertas: lebar nyaman dibaca, ruang tepi lega, tanpa kotak-kotak tambahan. */}
+        <div className="paper rounded-xl border border-border/80 bg-surface px-6 py-10 sm:px-14 sm:py-14">
+          {header}
+          <EditorContent editor={editor} />
+        </div>
       </div>
       {citation && (
         <CitationDialog

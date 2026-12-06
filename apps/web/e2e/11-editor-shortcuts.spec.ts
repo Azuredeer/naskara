@@ -32,3 +32,23 @@ test("Ctrl+K melompat ke bagian; Ctrl+S menyimpan; bagian bertulisan diberi tand
   await expect(page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "BAB III Metode Penelitian", exact: true })).toBeVisible();
   if (OUT) await page.screenshot({ path: `${OUT}/s-editor.png` });
 });
+
+test("area menulis: kertas di tengah, panduan dilipat, mode fokus menyembunyikan sidebar", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("mhs@e2e.example.ac.id");
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Masuk" }).click();
+  await page.getByRole("button", { name: "Dokumen baru" }).click();
+  await page.getByPlaceholder("Judul tugas akhir").fill("Uji Kertas");
+  await page.getByRole("button", { name: "Buat", exact: true }).click();
+  const nav = page.getByRole("navigation", { name: "Bagian dokumen" });
+  await nav.getByRole("button", { name: "BAB I Pendahuluan", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "PENDAHULUAN" })).toBeVisible();
+  await expect(page.getByRole("note", { name: "Panduan bagian" })).toBeHidden();       // terlipat
+  await page.getByText("Panduan bagian ini").click();
+  await expect(page.getByRole("note", { name: "Panduan bagian" })).toBeVisible();
+  await page.getByRole("button", { name: "Fokus" }).click();
+  await expect(nav).toBeHidden();
+  await page.getByRole("button", { name: "Keluar fokus" }).click();
+  await expect(nav).toBeVisible();
+});

@@ -44,6 +44,7 @@ test("persamaan, sitasi, tabel bernomor, referensi silang, catatan kaki", async 
   await page.keyboard.type("Rata-rata dihitung dengan persamaan berikut.");
 
   // Persamaan: perintah berbahaya ditolak, yang sah diterima, dirender KaTeX dan diberi nomor
+  await page.getByRole("button", { name: "Menu sisipkan" }).click();
   await page.getByRole("button", { name: "Sisipkan persamaan" }).click();
   const latex = page.getByLabel("Persamaan (LaTeX)");
   await latex.fill("\\input{/etc/passwd}");
@@ -74,9 +75,15 @@ test("persamaan, sitasi, tabel bernomor, referensi silang, catatan kaki", async 
   await dlg.getByRole("button", { name: "Sisipkan" }).click();
   await expect(page.locator(".citation-chip")).toHaveText("Kim and Lee (2002)");
 
+  // Halaman Daftar pustaka di editor langsung menampilkan referensi yang dikutip
+  await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: /^Daftar pustaka/ }).click();
+  await expect(page.getByRole("region", { name: "Referensi dikutip" })).toContainText("Contoh artikel dua penulis");
+  await page.getByRole("region", { name: "Referensi dikutip" }).getByRole("button", { name: /dikutip di/ }).first().click();
+
   // Tabel bernomor
   await endOfEditor(page);
   await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Menu sisipkan" }).click();
   await page.getByRole("button", { name: "Sisipkan tabel" }).click();
   await page.getByRole("dialog").getByLabel("Judul tabel").fill("Data uji");
   await page.getByRole("dialog").getByRole("button", { name: "Sisipkan" }).click();
@@ -88,10 +95,12 @@ test("persamaan, sitasi, tabel bernomor, referensi silang, catatan kaki", async 
   await endOfEditor(page);
   await page.keyboard.press("ArrowDown");
   await page.keyboard.type("Lihat ");
+  await page.getByRole("button", { name: "Menu sisipkan" }).click();
   await page.getByRole("button", { name: "Sisipkan referensi silang" }).click();
   const xdlg = page.getByRole("dialog", { name: "Sisipkan referensi silang" });
   await xdlg.getByRole("button", { name: /Tabel 2\.1/ }).click();
   await expect(page.locator(".crossref-chip")).toHaveText("Tabel 2.1");
+  await page.getByRole("button", { name: "Menu sisipkan" }).click();
   await page.getByRole("button", { name: "Sisipkan catatan kaki" }).click();
   await page.getByRole("dialog").getByLabel("Isi catatan kaki").fill("Data diambil tahun 2025.");
   await page.getByRole("dialog").getByRole("button", { name: "Simpan" }).click();
@@ -112,6 +121,7 @@ test("tabel tanpa nomor untuk biodata", async ({ page }) => {
   await page.goto(docUrl);
   await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "Biodata", exact: true }).click();
   await page.getByRole("textbox", { name: "BIODATA" }).click();
+  await page.getByRole("button", { name: "Menu sisipkan" }).click();
   await page.getByRole("button", { name: "Sisipkan tabel" }).click();
   await page.getByRole("dialog").getByLabel("Judul tabel").fill("sementara");
   await page.getByRole("dialog").getByRole("button", { name: "Sisipkan" }).click();

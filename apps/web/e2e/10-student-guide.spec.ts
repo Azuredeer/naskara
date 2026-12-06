@@ -32,6 +32,7 @@ test("bagian dikelompokkan dengan nama sederhana; halaman otomatis menampilkan d
   await page.keyboard.press("Escape");
 
   await nav.getByRole("button", { name: "Abstrak", exact: true }).click();
+  await page.getByText("Panduan bagian ini").click();                          // panduan terlipat
   await expect(page.getByRole("note", { name: "Panduan bagian" })).toContainText("kata");
 });
 
@@ -50,6 +51,7 @@ test("daftar isi hidup: subjudul bernomor, bisa diubah langsung dan dibuka", asy
   await expect(page.getByRole("textbox", { name: "PENDAHULUAN" }).getByText("Latar Belakang Penelitian")).toBeVisible();
 
   // pratinjau langsung di samping editor mengikuti ketikan
+  await page.getByRole("button", { name: "Pratinjau", exact: true }).click();   // pratinjau dibuka bila perlu
   const preview = page.getByRole("region", { name: "Pratinjau halaman" });
   await expect(preview).toContainText("BAB I");
   await expect(preview).toContainText("1.1");

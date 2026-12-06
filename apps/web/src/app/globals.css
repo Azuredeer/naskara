@@ -92,13 +92,16 @@ body {
 
 /* --- Editor dokumen ------------------------------------------------------------------------- */
 .doc-editor {
-  min-height: 60vh;
-  padding: 2rem 2.5rem;
+  min-height: 55vh;
+  padding: 0;
   outline: none;
   font-family: "Times New Roman", "TeX Gyre Termes", serif;
-  font-size: 1.05rem;
-  line-height: 1.7;
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  color: #1b2433;
 }
+/* Kertas: bayangan lembut berlapis seperti selembar halaman di atas meja. */
+.paper { box-shadow: 0 1px 2px rgb(27 36 51 / 0.04), 0 12px 32px -12px rgb(27 36 51 / 0.12); }
 .doc-editor p { margin: 0 0 0.6em; text-indent: 1.25cm; text-align: justify; }
 .doc-editor li p, .doc-editor td p, .doc-editor th p, .doc-editor blockquote p { text-indent: 0; }
 .doc-editor h1 { font-size: 1.1rem; font-weight: 700; text-transform: uppercase; margin: 1.2em 0 0.5em; }

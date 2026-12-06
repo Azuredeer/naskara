@@ -6,7 +6,8 @@ import {
   Asterisk, Bold, Image as ImageIcon, Italic, Link2, List, ListOrdered, Quote, Redo2, SeparatorHorizontal, Sigma,
   Subscript, Superscript, Table, TextQuote, Underline, Undo2, type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Dialog, Field, inputBase, inputClass } from "../ui";
 import { useAcademic } from "./academic-context";
 import { AssetPicker } from "./asset-picker";
@@ -34,7 +35,7 @@ function Tool({ active, disabled, onClick, label, icon: Icon, text, shortcut }: 
   );
 }
 
-const Sep = () => <span className="mx-1.5 h-5 w-px bg-border" aria-hidden />;
+const Sep = () => <span className="mx-1 h-5 w-px bg-border" aria-hidden />;
 
 export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadingLevel: number }) {
   const s = useEditorState({
@@ -61,11 +62,11 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
   const c = () => editor.chain().focus();
 
   return (
-    <div className="sticky top-0 z-10 border-b border-border bg-surface">
+    <div className="sticky top-3 z-10 rounded-2xl border border-border bg-surface/95 shadow-pop backdrop-blur-md">
       <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5">
         <select
           aria-label="Jenis paragraf"
-          className={`${inputBase} h-8 min-h-8 py-0 font-medium`}
+          className={`${inputBase} h-8 min-h-8 py-0 text-[13px] font-medium`}
           value={s.level}
           onChange={(e) => {
             const level = Number(e.target.value);
@@ -89,20 +90,23 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
         <Tool label="Daftar bernomor" icon={ListOrdered} active={s.ordered} onClick={() => c().toggleOrderedList().run()} />
         <Tool label="Kutipan panjang" icon={TextQuote} active={s.quote} onClick={() => c().toggleBlockquote().run()} />
         <Sep />
-        <Tool label="Sisipkan tabel" icon={Table} text="Tabel" onClick={() => setTableDialog(true)} />
-        <Tool label="Sisipkan gambar" icon={ImageIcon} text="Gambar" onClick={() => setImageDialog(true)} />
-        <Tool label="Sisipkan persamaan" icon={Sigma} text="Persamaan" onClick={() => c().insertContent({ type: "equationBlock", attrs: { latex_math: "" } }).run()} />
-        <Tool label="Halaman baru" icon={SeparatorHorizontal} onClick={() => c().insertContent({ type: "pageBreak" }).run()} />
-        <Sep />
         <Tool label="Sisipkan sitasi" icon={Quote} text="Sitasi" onClick={() => academic.openCitation()} />
-        <Tool label="Sisipkan referensi silang" icon={Link2} text="Ref. silang" onClick={() => academic.openCrossRef()} />
-        <Tool label="Sisipkan catatan kaki" icon={Asterisk} text="Catatan kaki" onClick={() => academic.openFootnote()} />
+        <InsertMenu
+          items={[
+            { label: "Sisipkan tabel", text: "Tabel", icon: Table, run: () => setTableDialog(true) },
+            { label: "Sisipkan gambar", text: "Gambar", icon: ImageIcon, run: () => setImageDialog(true) },
+            { label: "Sisipkan persamaan", text: "Persamaan", icon: Sigma, run: () => c().insertContent({ type: "equationBlock", attrs: { latex_math: "" } }).run() },
+            { label: "Sisipkan referensi silang", text: "Referensi silang (Tabel 1, Gambar 2…)", icon: Link2, run: () => academic.openCrossRef() },
+            { label: "Sisipkan catatan kaki", text: "Catatan kaki", icon: Asterisk, run: () => academic.openFootnote() },
+            { label: "Halaman baru", text: "Halaman baru", icon: SeparatorHorizontal, run: () => c().insertContent({ type: "pageBreak" }).run() },
+          ]}
+        />
         <span className="flex-1" />
         <Tool label="Batalkan" icon={Undo2} shortcut="Ctrl+Z" disabled={!s.canUndo} onClick={() => c().undo().run()} />
         <Tool label="Ulangi" icon={Redo2} shortcut="Ctrl+Y" disabled={!s.canRedo} onClick={() => c().redo().run()} />
       </div>
       {s.inTable && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-border bg-subtle/60 px-3 py-1.5 text-sm">
+        <div className="flex flex-wrap items-center gap-2 rounded-b-2xl border-t border-border bg-subtle/60 px-3 py-1.5 text-sm">
           <span className="font-medium">Tabel:</span>
           <label className="flex items-center gap-1 text-xs">
             <input
@@ -183,5 +187,52 @@ function InsertTableDialog({ open, onClose, onInsert }: { open: boolean; onClose
         </div>
       </form>
     </Dialog>
+  );
+}
+
+/** Menu "Sisipkan ▾": perintah yang jarang dipakai dikumpulkan agar toolbar tetap satu baris. */
+function InsertMenu({ items }: { items: { label: string; text: string; icon: LucideIcon; run: () => void }[] }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => box.current && !box.current.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        aria-label="Menu sisipkan"
+        aria-expanded={open}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => setOpen((o) => !o)}
+        className={`inline-flex h-8 items-center gap-1 rounded-md px-2 text-[13px] font-medium transition-colors ${open ? "bg-accent-soft text-accent" : "text-foreground/80 hover:bg-subtle hover:text-foreground"}`}
+      >
+        <Plus aria-hidden className="size-4" /> Sisipkan <ChevronDown aria-hidden className="size-3.5" />
+      </button>
+      {open && (
+        <div className="animate-pop absolute left-0 z-30 mt-1.5 w-64 origin-top-left rounded-xl border border-border bg-surface p-1 shadow-pop">
+          {items.map(({ label, text, icon: Icon, run }) => (
+            <button
+              key={label}
+              type="button"
+              aria-label={label}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => { setOpen(false); run(); }}
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm hover:bg-subtle"
+            >
+              <Icon aria-hidden className="size-4 text-muted" /> {text}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
