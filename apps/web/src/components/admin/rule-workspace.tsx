@@ -270,7 +270,7 @@ export function RuleWorkspace({
         </div>
       </div>
 
-      <div className="space-y-2 lg:sticky lg:top-4 lg:self-start">
+      <div className="space-y-2 lg:sticky lg:top-[4.5rem] lg:self-start">
         {sources?.length ? (
           <>
             <div className="flex flex-wrap items-center gap-2">
@@ -291,7 +291,7 @@ export function RuleWorkspace({
                 key={`${viewSource.id}-${viewPage}`}
                 title="Berkas peraturan"
                 src={`/api/v1/admin/guideline-sources/${viewSource.id}/file#page=${viewPage}`}
-                className="h-[75vh] w-full rounded-md border border-border bg-white"
+                className="h-[calc(100vh-8.5rem)] min-h-[28rem] w-full rounded-lg border border-border bg-white shadow-card"
               />
             ) : viewSource ? (
               <WordSuggestions guidelineId={guidelineId} source={viewSource} current={current} canEdit={canEdit} onApplied={reloadRules} />

@@ -65,7 +65,7 @@ export function InstitutionAssets() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Aset institusi</h1>
+        <h1 className="font-display text-[1.75rem] font-semibold leading-tight">Aset institusi</h1>
         <p className="mt-1 text-sm text-muted">
           Logo yang dicetak di halaman judul. Render memakai aset dari scope paling spesifik (prodi → fakultas → universitas).
           Gunakan file resmi beresolusi tinggi (disarankan ≥ 600 px).

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -41,9 +42,9 @@ export function GuidelineDetail() {
   return (
     <div className="space-y-5">
       <div>
-        <Link href="/admin/guidelines" className="text-sm text-muted hover:text-foreground">← Pedoman</Link>
+        <Link href="/admin/guidelines" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"><ArrowLeft aria-hidden className="size-3.5" /> Pedoman</Link>
         <p className="mt-2 font-mono text-xs text-muted">{g.data.code}</p>
-        <h1 className="text-2xl font-semibold">{g.data.title}</h1>
+        <h1 className="font-display text-[1.75rem] font-semibold leading-tight">{g.data.title}</h1>
         <p className="mt-1 text-sm text-muted">
           {SCOPE_LABEL[g.data.scope_type]}: {scopeName(g.data.scope_type, g.data.scope_id, org)} · terbit {formatDate(g.data.issued_on)}
           {g.data.page_count && <> · {g.data.page_count} hlm.</>}
@@ -185,8 +186,8 @@ function RulesTab({
       {!shown.length ? (
         <Empty>Tidak ada aturan yang cocok dengan filter.</Empty>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-lg border border-border bg-surface shadow-card">
+          <table className="data-table w-full text-sm">
             <thead className="border-b border-border bg-background text-left text-xs uppercase tracking-wide text-muted">
               <tr>
                 {canReview && (

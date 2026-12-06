@@ -20,7 +20,7 @@ export function GuidelineList() {
     <div className="space-y-6">
       <div className="flex items-end justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Pedoman</h1>
+          <h1 className="font-display text-[1.75rem] font-semibold leading-tight">Pedoman</h1>
           <p className="mt-1 text-sm text-muted">Sumber resmi aturan format. Setiap nilai template harus menunjuk aturan di sini.</p>
         </div>
         {canCreate && <Button variant="primary" onClick={() => setCreating(true)}>Pedoman baru</Button>}

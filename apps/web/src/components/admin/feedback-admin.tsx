@@ -39,7 +39,7 @@ export function FeedbackAdmin() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Umpan balik</h1>
+        <h1 className="font-display text-[1.75rem] font-semibold leading-tight">Umpan balik</h1>
         <p className="mt-1 text-sm text-muted">Laporan dari pengguna lewat tombol Umpan balik. Isi dokumen tidak ikut terkirim; hanya judul dan status PDF terakhir.</p>
       </div>
       <ScopeSelect options={scopes.options} value={scope?.key ?? ""} onChange={setScopeKey} />

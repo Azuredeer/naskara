@@ -25,7 +25,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </HeaderShell>
       <Suspense fallback={<p className="p-10 text-center text-sm text-muted">Memuat…</p>}>
         <StaffGate>
-          <div className="mx-auto flex w-full max-w-7xl flex-1 gap-8 px-6 py-8">
+          <div className="mx-auto flex w-full max-w-[90rem] flex-1 gap-8 px-6 py-8">
             <AdminNav />
             <main className="min-w-0 flex-1">{children}</main>
           </div>

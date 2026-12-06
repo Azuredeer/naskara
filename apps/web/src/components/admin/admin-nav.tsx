@@ -1,51 +1,65 @@
 "use client";
 
+import { BarChart3, BookOpenCheck, Building2, ImageIcon, LayoutTemplate, MessageSquareText, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isSuperAdmin } from "@/lib/access";
 import { useAdmin } from "./admin-context";
 import { useInsightScopes } from "./scope-select";
 
+type Item = { href: string; label: string; icon: LucideIcon; also?: string };
+
 export function AdminNav() {
   const path = usePathname();
   const { me } = useAdmin();
   const insight = useInsightScopes();
-  const items = [
-    { href: "/admin/guidelines", label: "Pedoman" },
-    { href: "/admin/templates", label: "Template", also: "/admin/template-versions" },
-    { href: "/admin/assets", label: "Aset institusi" },
+  const groups: { title: string; items: Item[] }[] = [
+    {
+      title: "Penyusunan",
+      items: [
+        { href: "/admin/guidelines", label: "Pedoman", icon: BookOpenCheck },
+        { href: "/admin/templates", label: "Template", icon: LayoutTemplate, also: "/admin/template-versions" },
+        { href: "/admin/assets", label: "Aset institusi", icon: ImageIcon },
+      ],
+    },
     ...(isSuperAdmin(me)
-      ? [
-          { href: "/admin/org", label: "Organisasi" },
-          { href: "/admin/users", label: "Pengguna & peran" },
-        ]
+      ? [{ title: "Pengelolaan", items: [
+          { href: "/admin/org", label: "Organisasi", icon: Building2 },
+          { href: "/admin/users", label: "Pengguna & peran", icon: Users },
+        ] }]
       : []),
     // Admin/approver berscope melihat data kampus/fakultasnya sendiri.
     ...(insight.options.length
-      ? [
-          { href: "/admin/pilot", label: "Dasbor pilot" },
-          { href: "/admin/feedback", label: "Umpan balik" },
-        ]
+      ? [{ title: "Pemantauan", items: [
+          { href: "/admin/pilot", label: "Dasbor pilot", icon: BarChart3 },
+          { href: "/admin/feedback", label: "Umpan balik", icon: MessageSquareText },
+        ] }]
       : []),
   ];
   return (
-    <nav className="w-48 shrink-0">
-      <p className="mb-2 px-3 text-xs font-medium uppercase tracking-wide text-muted">Administrasi</p>
-      <ul className="space-y-0.5">
-        {items.map((i) => {
-          const active = path.startsWith(i.href) || (i.also && path.startsWith(i.also));
-          return (
-            <li key={i.href}>
-              <Link
-                href={i.href}
-                className={`block rounded-md px-3 py-1.5 text-sm ${active ? "bg-accent/10 font-medium text-accent" : "text-foreground hover:bg-surface"}`}
-              >
-                {i.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+    <nav aria-label="Menu admin" className="sticky top-20 w-52 shrink-0 self-start">
+      {groups.map((g) => (
+        <div key={g.title} className="mb-4">
+          <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{g.title}</p>
+          <ul className="space-y-0.5">
+            {g.items.map(({ href, label, icon: Icon, also }) => {
+              const active = path.startsWith(href) || (!!also && path.startsWith(also));
+              return (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${active ? "bg-accent-soft font-medium text-accent" : "text-foreground/85 hover:bg-subtle hover:text-foreground"}`}
+                  >
+                    <Icon aria-hidden className={`size-4 ${active ? "" : "text-muted"}`} />
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
     </nav>
   );
 }

@@ -48,7 +48,7 @@ export function UsersAdmin() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Pengguna & peran</h1>
+        <h1 className="font-display text-[1.75rem] font-semibold leading-tight">Pengguna & peran</h1>
         <p className="mt-1 text-sm text-muted">Peran berscope: peran di fakultas berlaku juga untuk prodi di bawahnya.</p>
       </div>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setQuery(q.trim()); }}>
@@ -61,8 +61,8 @@ export function UsersAdmin() {
       ) : !users.data?.length ? (
         <Empty>Tidak ada pengguna.</Empty>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-lg border border-border bg-surface shadow-card">
+          <table className="data-table w-full text-sm">
             <thead className="border-b border-border bg-background text-left text-xs uppercase tracking-wide text-muted">
               <tr>
                 <th className="px-3 py-2">Pengguna</th>

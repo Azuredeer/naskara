@@ -47,3 +47,14 @@ Form **Tambah referensi** (di Pustaka referensi dan di dialog **Sitasi** editor,
 Jika yang ditempel bukan DOI atau BibTeX, ada tautan **Cari DOI-nya di Crossref ↗**. Panduan "Cara salin dari Google Scholar" tersedia di bawah kotak.
 
 **Pengujian:** Vitest +8 test (lima contoh persis dari tombol "Kutip" Google Scholar, DOI, tiga penulis, teks tak dikenal). E2E `07` +2 skenario (APA → form terisi → simpan; beberapa BibTeX → semua masuk pustaka). Test DOI lama dipindah ke kotak baru.
+
+## Penyegaran desain "Academic navy" (4 tahap)
+
+Arah desain dipilih pengguna: nuansa akademik dan editorial, tanpa ciri "buatan AI" (gradien ungu, efek kaca, emoji, ikon ✨), nyaman bagi pengguna IT maupun non-IT.
+
+1. **Fondasi**: token warna (kertas `#FAF8F3`, navy `#1E3A5F`, teal untuk status), font Plus Jakarta Sans untuk antarmuka dan Source Serif 4 untuk judul (di-host sendiri lewat `next/font`), ikon lucide, komponen dasar (`components/ui.tsx`), dan garis fokus keyboard.
+2. **Halaman umum**: halaman masuk/daftar dua kolom, header dengan navigasi aktif dan menu akun, dashboard berupa kartu dokumen, pustaka referensi.
+3. **Editor**: toolbar berikon berkelompok dengan tooltip pintasan, titik status simpan, grup tombol panel, Ctrl+K (cari bagian/perintah), Ctrl+S, dan tanda ✓ untuk bagian yang sudah ditulis.
+4. **Admin**: menu berikon berkelompok (Penyusunan / Pengelolaan / Pemantauan), judul serif, gaya tabel `data-table` (header lengket, hover), langkah status versi template (Draf → Dalam review → Terbit), dan penampil PDF peraturan yang lebih tinggi dan lengket.
+
+Nama aksesibel semua tombol dipertahankan; e2e yang menyesuaikan diri hanya pada nama tampilan baru.

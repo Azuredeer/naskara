@@ -90,7 +90,7 @@ export function PilotDashboard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Dasbor pilot</h1>
+          <h1 className="font-display text-[1.75rem] font-semibold leading-tight">Dasbor pilot</h1>
           <p className="mt-1 text-sm text-muted">Angka agregat penggunaan dan kesehatan render. Tidak memuat isi dokumen.</p>
         </div>
         <ScopeSelect options={scopes.options} value={scope?.key ?? ""} onChange={setScopeKey} />
@@ -123,7 +123,7 @@ export function PilotDashboard() {
               {!st.renders.by_error_code.length ? (
                 <p className="text-sm text-muted">Tidak ada render gagal dalam periode ini.</p>
               ) : (
-                <table className="w-full text-sm">
+                <table className="data-table w-full text-sm">
                   <tbody className="divide-y divide-border">
                     {st.renders.by_error_code.map((e) => (
                       <tr key={e.code}>
@@ -136,7 +136,7 @@ export function PilotDashboard() {
               )}
             </Card>
             <Card title="Umpan balik" actions={<Link href="/admin/feedback" className="text-sm text-accent underline">Buka daftar</Link>}>
-              <table className="w-full text-sm">
+              <table className="data-table w-full text-sm">
                 <tbody className="divide-y divide-border">
                   {[["bug", "Tidak berfungsi"], ["suggestion", "Saran"], ["question", "Pertanyaan"]].map(([k, label]) => (
                     <tr key={k}><td className="py-1.5">{label}</td><td className="py-1.5 text-right tabular-nums">{nf.format(st.feedback.by_category[k] ?? 0)}</td></tr>
@@ -148,7 +148,7 @@ export function PilotDashboard() {
 
           <Card title="Rincian harian">
             <div className="max-h-80 overflow-y-auto">
-              <table className="w-full text-sm">
+              <table className="data-table w-full text-sm">
                 <thead className="sticky top-0 bg-surface text-left text-xs uppercase tracking-wide text-muted">
                   <tr><th className="py-1.5">Tanggal</th><th className="py-1.5 text-right">Render</th><th className="py-1.5 text-right">Gagal</th><th className="py-1.5 text-right">Pengguna baru</th><th className="py-1.5 text-right">Dokumen aktif</th></tr>
                 </thead>

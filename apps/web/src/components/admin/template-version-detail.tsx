@@ -1,12 +1,13 @@
 "use client";
 
+import { Archive, ArrowLeft, Check } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { hasRole, scopeName } from "@/lib/access";
 import { api } from "@/lib/api";
 import { formatDate, formatValue, RULE_STATUS, ruleGroup, SCOPE_LABEL, VERSION_STATUS } from "@/lib/format";
-import type { CheckResult, GuidelineRule, GuidelineSummary, RuleValue, Template, TemplateRuleRow, VersionDetail } from "@/lib/types";
+import type { CheckResult, GuidelineRule, GuidelineSummary, RuleValue, Template, TemplateRuleRow, VersionDetail, VersionStatus } from "@/lib/types";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Badge, Button, Card, Dialog, Empty, ErrorBox, Field, inputClass, Loading, Notice, Tabs, inputBase } from "../ui";
 import { PersonName, useAdmin, usePeople } from "./admin-context";
@@ -16,6 +17,40 @@ import { StructureEditor } from "./structure-editor";
 type Tab = "rules" | "structure" | "extends" | "history";
 
 const DECISION_LABEL = { approve: "Disetujui", request_changes: "Minta perubahan", reject: "Ditolak" } as const;
+
+const STEPS: { id: VersionStatus; label: string; hint: string }[] = [
+  { id: "draft", label: "Draf", hint: "Admin menyusun aturan & struktur" },
+  { id: "in_review", label: "Dalam review", hint: "Approver memeriksa terhadap pedoman" },
+  { id: "published", label: "Terbit", hint: "Dipakai mahasiswa; isi dibekukan" },
+];
+
+/** Alur versi template sebagai langkah berurutan (lebih mudah dipahami daripada satu label status). */
+function VersionSteps({ status }: { status: VersionStatus }) {
+  if (status === "archived") {
+    return <p className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-subtle px-2.5 py-1 text-xs text-muted"><Archive aria-hidden className="size-3.5" /> Versi ini diarsipkan dan tidak dipakai untuk dokumen baru.</p>;
+  }
+  const current = STEPS.findIndex((st) => st.id === status);
+  return (
+    <ol aria-label="Tahap versi template" className="mt-4 flex flex-wrap items-start gap-x-2 gap-y-3">
+      {STEPS.map((st, i) => {
+        const done = i < current || status === "published";
+        const now = i === current;
+        return (
+          <li key={st.id} aria-current={now ? "step" : undefined} className="flex items-start gap-2">
+            {i > 0 && <span aria-hidden className={`mt-3 h-px w-8 ${i <= current ? "bg-accent" : "bg-border-strong"}`} />}
+            <span className={`grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${done && !now ? "bg-accent text-white" : now ? "bg-accent text-white ring-4 ring-accent/15" : "border border-border-strong bg-surface text-muted"}`}>
+              {done && !now ? <Check aria-hidden className="size-3.5" /> : i + 1}
+            </span>
+            <span className="leading-tight">
+              <span className={`block text-sm ${now ? "font-semibold text-accent" : done ? "font-medium" : "text-muted"}`}>{st.label}</span>
+              <span className="block max-w-44 text-xs text-muted">{st.hint}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 export function TemplateVersionDetail() {
   const { id } = useParams<{ id: string }>();
@@ -95,10 +130,10 @@ export function TemplateVersionDetail() {
         </Notice>
       )}
       <div>
-        <Link href="/admin/templates" className="text-sm text-muted hover:text-foreground">← Template</Link>
+        <Link href="/admin/templates" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"><ArrowLeft aria-hidden className="size-3.5" /> Template</Link>
         <p className="mt-2 font-mono text-xs text-muted">{t.code}</p>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold">{t.name}</h1>
+          <h1 className="font-display text-[1.75rem] font-semibold leading-tight">{t.name}</h1>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <span className="font-mono">v{v.version}</span>
@@ -109,6 +144,7 @@ export function TemplateVersionDetail() {
             {SCOPE_LABEL[t.scope_type]}: {scopeName(t.scope_type, t.scope_id, org)} · layout pack {v.layout_pack_name} {v.layout_pack_version} · registry {v.registry_version}
           </span>
         </div>
+        <VersionSteps status={v.status} />
         <p className="mt-1 text-xs text-muted">
           Dibuat {v.created_by ? <>oleh <PersonName id={v.created_by} people={people} /></> : "oleh sistem (seed)"}, {formatDate(v.created_at, true)}
           {v.submitted_at && <> · diajukan {formatDate(v.submitted_at, true)}</>}
@@ -280,8 +316,8 @@ function RulesTab({ detail, editable, reload }: { detail: VersionDetail; editabl
       {detail.extends.length > 0 && (
         <p className="text-xs text-muted">Hanya aturan milik versi ini yang ditampilkan; aturan lain diwarisi dari induk (lihat tab Induk dan snapshot).</p>
       )}
-      <div className="overflow-x-auto rounded-lg border border-border bg-surface">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto rounded-lg border border-border bg-surface shadow-card">
+        <table className="data-table w-full text-sm">
           <thead className="border-b border-border bg-background text-left text-xs uppercase tracking-wide text-muted">
             <tr>
               <th className="px-3 py-2">Aturan</th>
@@ -503,7 +539,7 @@ function ExtendsTab({ id, detail, editable, reload }: { id: string; detail: Vers
       {!detail.extends.length ? (
         <Empty>Tidak mewarisi template lain.</Empty>
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+        <ul className="divide-y divide-border rounded-lg border border-border bg-surface shadow-card">
           {detail.extends.map((e) => (
             <li key={e.parent_version_id} className="flex items-center justify-between px-4 py-2 text-sm">
               <span><span className="font-mono">{e.parent_ref}</span> <span className="text-muted">· prioritas {e.priority}</span></span>

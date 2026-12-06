@@ -39,7 +39,7 @@ export function OrgAdmin() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Organisasi</h1>
+        <h1 className="font-display text-[1.75rem] font-semibold leading-tight">Organisasi</h1>
         <p className="mt-1 text-sm text-muted">Universitas → fakultas → departemen → prodi. Scope pedoman, template, dan peran mengikuti struktur ini.</p>
       </div>
       {msg && <p className="text-sm text-emerald-700">{msg}</p>}
