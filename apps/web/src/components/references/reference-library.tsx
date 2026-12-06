@@ -57,7 +57,7 @@ export function ReferenceLibrary() {
           )}
         </Empty>
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border bg-surface shadow-card">
+        <ul className="divide-y divide-border rounded-lg border-2 border-ink bg-surface shadow-card">
           {shown.map((r) => (
             <li key={r.id} className="flex items-start justify-between gap-3 px-5 py-3.5 text-sm hover:bg-subtle/60">
               <span>

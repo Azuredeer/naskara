@@ -85,7 +85,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 font-medium text-white shadow-card transition-colors hover:bg-accent-hover disabled:opacity-60"
+        className="brutal-hover inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-ink bg-pop-yellow px-4 font-bold text-ink shadow-card disabled:opacity-60"
       >
         {pending && <Spinner />}
         {pending ? "Memproses…" : mode === "login" ? "Masuk" : "Daftar"}

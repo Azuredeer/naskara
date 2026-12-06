@@ -94,7 +94,7 @@ export function SourcesPanel({ guidelineId, sources, reload, onRulesChanged, can
   }
 
   return (
-    <section aria-label="Berkas peraturan" className="space-y-3 rounded-lg border border-border bg-surface p-4">
+    <section aria-label="Berkas peraturan" className="space-y-3 rounded-lg border-2 border-ink bg-surface p-4">
       <div>
         <h2 className="font-semibold">Berkas peraturan resmi</h2>
         <p className="text-sm text-muted">Dasar setiap aturan. Unggah panduan penulisan (PDF, termasuk hasil scan), contoh template, atau template Word dari prodi/fakultas/universitas.</p>
@@ -291,7 +291,7 @@ export function RuleWorkspace({
                 key={`${viewSource.id}-${viewPage}`}
                 title="Berkas peraturan"
                 src={`/api/v1/admin/guideline-sources/${viewSource.id}/file#page=${viewPage}`}
-                className="h-[calc(100vh-8.5rem)] min-h-[28rem] w-full rounded-lg border border-border bg-white shadow-card"
+                className="h-[calc(100vh-8.5rem)] min-h-[28rem] w-full rounded-lg border-2 border-ink bg-white shadow-card"
               />
             ) : viewSource ? (
               <WordSuggestions guidelineId={guidelineId} source={viewSource} current={current} canEdit={canEdit} onApplied={reloadRules} />

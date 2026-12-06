@@ -120,7 +120,7 @@ export function RenderPanel({
       </section>
       <ErrorBox>{error}</ErrorBox>
       {incomplete && (
-        <div className="space-y-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-amber-900">
+        <div className="space-y-2 rounded-xl border-2 border-ink bg-pop-yellow/40 p-3 text-amber-900">
           <p className="font-medium">Dokumen belum lengkap untuk PDF final.</p>
           <p className="text-xs">Butuh PDF sekarang? Gunakan <b>Unduh draf PDF</b> di atas.</p>
           <ul className="list-disc space-y-0.5 pl-5">
@@ -161,7 +161,7 @@ export function RenderPanel({
           )}
           {current.status === "succeeded" && (
             current.warnings?.length ? (
-              <div className="space-y-1.5 rounded-md border border-amber-200 bg-amber-50 p-2.5 text-amber-900">
+              <div className="space-y-1.5 rounded-xl border-2 border-ink bg-pop-yellow/40 p-2.5 text-amber-900">
                 <p className="font-medium">{current.warnings.length} bagian teks melewati margin</p>
                 <p className="text-xs">Biasanya karena kata/alamat web yang sangat panjang atau isian yang terlalu panjang. Perbaiki agar sesuai aturan template.</p>
                 <ul className="space-y-1 text-xs">

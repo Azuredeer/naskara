@@ -36,7 +36,7 @@ export function CommandPalette({ open, onClose, commands }: { open: boolean; onC
       ref={ref}
       aria-label="Cari bagian atau perintah"
       onClose={() => { setQ(""); setIdx(0); onClose(); }}
-      className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl rounded-xl border border-border bg-surface p-0 text-foreground shadow-pop backdrop:bg-[#1b2433]/40"
+      className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl rounded-xl border-2 border-ink bg-surface p-0 text-foreground shadow-pop backdrop:bg-[#1b2433]/40"
     >
       {open && (
         <div className="animate-in">

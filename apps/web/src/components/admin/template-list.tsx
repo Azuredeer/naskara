@@ -42,7 +42,7 @@ export function TemplateList() {
       ) : (
         <ul className="space-y-3">
           {list.data.map((t) => (
-            <li key={t.id} className="rounded-lg border border-border bg-surface p-4">
+            <li key={t.id} className="rounded-lg border-2 border-ink bg-surface p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-mono text-xs text-muted">{t.code}</p>

@@ -12,7 +12,7 @@ function Page({ children, className, delay, rotate }: { children: React.ReactNod
       initial={{ opacity: 0, y: 30, rotate: 0 }}
       animate={{ opacity: 1, y: [0, -8, 0], rotate }}
       transition={{ opacity: { duration: 0.5, delay }, rotate: { type: "spring", stiffness: 120, damping: 14, delay }, y: { duration: 6, repeat: Infinity, ease: "easeInOut", delay: delay + 0.6 } }}
-      className={`absolute aspect-[210/297] w-52 rounded-lg border border-border bg-surface p-5 shadow-pop ${className}`}
+      className={`absolute aspect-[210/297] w-52 rounded-lg border-2 border-ink bg-surface p-5 shadow-[6px_6px_0_#121212] ${className}`}
     >
       {children}
     </motion.div>
@@ -44,7 +44,7 @@ export function HeroVisual() {
         <p className="text-center text-[8px] font-bold text-foreground/70">BAB I<br />PENDAHULUAN</p>
         <div className="mt-4 space-y-1.5">{["100%", "100%", "92%", "100%", "70%"].map(line)}</div>
         <div className="mt-3 space-y-1.5">{["100%", "100%", "85%"].map(line)}</div>
-        <span className="mt-4 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[8px] font-semibold text-teal ring-1 ring-emerald-200">✓ Sesuai pedoman</span>
+        <span className="mt-4 inline-block rounded-full border-2 border-ink bg-pop-lime px-2 py-0.5 text-[8px] font-bold text-ink">✓ Sesuai pedoman</span>
       </Page>
     </div>
   );

@@ -186,7 +186,7 @@ function RulesTab({
       {!shown.length ? (
         <Empty>Tidak ada aturan yang cocok dengan filter.</Empty>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border bg-surface shadow-card">
+        <div className="overflow-x-auto rounded-lg border-2 border-ink bg-surface shadow-card">
           <table className="data-table w-full text-sm">
             <thead className="border-b border-border bg-background text-left text-xs uppercase tracking-wide text-muted">
               <tr>
@@ -437,7 +437,7 @@ function IssuesTab({
       </div>
       {!issues.length && <Empty>Belum ada isu tercatat.</Empty>}
       {issues.map((i) => (
-        <article key={i.id} className="rounded-lg border border-border bg-surface p-4">
+        <article key={i.id} className="rounded-lg border-2 border-ink bg-surface p-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="font-mono text-sm font-semibold">{i.code}</span>

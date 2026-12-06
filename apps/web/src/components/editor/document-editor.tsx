@@ -398,7 +398,7 @@ function Workspace({ doc, template, draft }: Loaded) {
       </div>
 
       {pendingDraft && (
-        <div className="border-b border-amber-200 bg-amber-50 px-5 py-2 text-sm text-amber-900">
+        <div className="border-b-2 border-ink bg-pop-yellow/40 px-5 py-2 text-sm text-amber-900">
           Ada perubahan yang belum tersimpan di perangkat ini ({formatDate(pendingDraft.savedAt, true)}).{" "}
           <button
             type="button"

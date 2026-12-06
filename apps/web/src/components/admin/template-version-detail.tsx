@@ -200,7 +200,7 @@ export function TemplateVersionDetail() {
         (d.data.approvals.length ? (
           <ul className="space-y-2">
             {d.data.approvals.map((a) => (
-              <li key={a.id} className="rounded-lg border border-border bg-surface px-4 py-3 text-sm">
+              <li key={a.id} className="rounded-lg border-2 border-ink bg-surface px-4 py-3 text-sm">
                 <div className="flex items-center gap-2">
                   <Badge tone={a.decision === "approve" ? "green" : a.decision === "reject" ? "red" : "amber"}>{DECISION_LABEL[a.decision]}</Badge>
                   <span><PersonName id={a.reviewer_id} people={people} /></span>
@@ -316,7 +316,7 @@ function RulesTab({ detail, editable, reload }: { detail: VersionDetail; editabl
       {detail.extends.length > 0 && (
         <p className="text-xs text-muted">Hanya aturan milik versi ini yang ditampilkan; aturan lain diwarisi dari induk (lihat tab Induk dan snapshot).</p>
       )}
-      <div className="overflow-x-auto rounded-lg border border-border bg-surface shadow-card">
+      <div className="overflow-x-auto rounded-lg border-2 border-ink bg-surface shadow-card">
         <table className="data-table w-full text-sm">
           <thead className="border-b border-border bg-background text-left text-xs uppercase tracking-wide text-muted">
             <tr>
@@ -539,7 +539,7 @@ function ExtendsTab({ id, detail, editable, reload }: { id: string; detail: Vers
       {!detail.extends.length ? (
         <Empty>Tidak mewarisi template lain.</Empty>
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border bg-surface shadow-card">
+        <ul className="divide-y divide-border rounded-lg border-2 border-ink bg-surface shadow-card">
           {detail.extends.map((e) => (
             <li key={e.parent_version_id} className="flex items-center justify-between px-4 py-2 text-sm">
               <span><span className="font-mono">{e.parent_ref}</span> <span className="text-muted">· prioritas {e.priority}</span></span>

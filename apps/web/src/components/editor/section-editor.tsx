@@ -93,7 +93,7 @@ export function SectionEditor({
       <div className="space-y-4">
         <Toolbar editor={editor} maxHeadingLevel={maxHeadingLevel} />
         {/* Lembar kertas: lebar nyaman dibaca, ruang tepi lega, tanpa kotak-kotak tambahan. */}
-        <div className="paper rounded-xl border border-border/80 bg-surface px-6 py-10 sm:px-14 sm:py-14">
+        <div className="paper rounded-xl border-2 border-ink bg-surface px-6 py-10 sm:px-14 sm:py-14">
           {header}
           <EditorContent editor={editor} />
         </div>

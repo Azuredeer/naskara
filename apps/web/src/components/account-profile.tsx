@@ -44,7 +44,7 @@ export function AccountProfile() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={submit} className="space-y-4 rounded-lg border border-border bg-surface p-5">
+      <form onSubmit={submit} className="space-y-4 rounded-lg border-2 border-ink bg-surface p-5">
         <h2 className="font-semibold">Data diri</h2>
         <Field label="Nama lengkap"><input name="display_name" required maxLength={200} defaultValue={u.display_name} className={inputClass} /></Field>
         <Field label="NPM / NIM" hint="opsional"><input name="student_id" maxLength={50} defaultValue={u.student_id ?? ""} className={inputClass} /></Field>
@@ -58,7 +58,7 @@ export function AccountProfile() {
         {saved && <p role="status" className="text-sm text-emerald-700">Data diri tersimpan.</p>}
         <div className="flex justify-end"><Button type="submit" variant="primary" disabled={busy}>{busy ? "Menyimpan…" : "Simpan"}</Button></div>
       </form>
-      <div className="flex items-center justify-between rounded-lg border border-border bg-surface p-5">
+      <div className="flex items-center justify-between rounded-lg border-2 border-ink bg-surface p-5">
         <div>
           <h2 className="font-semibold">Password</h2>
           <p className="text-sm text-muted">Mengganti password mengeluarkan sesi di perangkat lain.</p>

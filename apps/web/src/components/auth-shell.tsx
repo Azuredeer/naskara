@@ -13,8 +13,8 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
       <div className="flex items-center justify-center px-5 py-12 sm:px-10">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-2">
-            <span aria-hidden className="grid size-8 place-items-center rounded-md bg-accent text-white"><BookOpenText className="size-4.5" /></span>
-            <span className="font-display text-[1.05rem] font-semibold text-accent">USK <span className="text-foreground">Academic Writer</span></span>
+            <span aria-hidden className="sticker grid size-9 -rotate-6 place-items-center rounded-lg bg-pop-yellow text-ink"><BookOpenText className="size-4.5" /></span>
+            <span className="font-display text-[1.1rem] text-ink">USK <span className="text-accent">Academic Writer</span></span>
           </div>
           <h1 className="font-display text-3xl font-semibold">{title}</h1>
           <div className="mt-6">{children}</div>
@@ -24,17 +24,17 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
         </div>
       </div>
 
-      <aside aria-hidden className="relative hidden overflow-hidden bg-accent px-12 py-14 text-white lg:flex lg:flex-col lg:justify-between">
-        <p className="text-sm font-medium tracking-wide text-white/70">Platform penulisan karya ilmiah</p>
+      <aside aria-hidden className="halftone relative hidden overflow-hidden border-l-2 border-ink bg-pop-cyan px-12 py-14 text-ink lg:flex lg:flex-col lg:justify-between">
+        <p className="text-sm font-medium tracking-wide text-ink/75">Platform penulisan karya ilmiah</p>
         <div className="max-w-md space-y-8">
-          <h2 className="font-display text-[2rem] font-semibold leading-tight">Fokus pada isi penelitian. Format mengikuti pedoman kampus.</h2>
+          <h2 className="font-display text-[2.2rem] leading-tight">Fokus pada isi penelitian. Format mengikuti pedoman kampus.</h2>
           <ul className="space-y-5">
             {POINTS.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-md bg-white/10"><Icon className="size-4.5" /></span>
+                <span className="grid size-9 shrink-0 place-items-center rounded-md bg-surface border-2 border-ink shadow-[2px_2px_0_#121212]"><Icon className="size-4.5" /></span>
                 <span>
                   <span className="block font-medium">{title}</span>
-                  <span className="block text-sm text-white/70">{text}</span>
+                  <span className="block text-sm text-ink/75">{text}</span>
                 </span>
               </li>
             ))}
@@ -46,7 +46,7 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
           <div className="mx-auto mb-6 h-2 w-40 bg-[#1b2433]" />
           {Array.from({ length: 14 }, (_, i) => <div key={i} className="mb-2 h-1.5 bg-[#1b2433]" style={{ width: i % 5 === 4 ? "60%" : "100%" }} />)}
         </div>
-        <p className="text-xs text-white/50">Untuk kampus di Aceh dan seluruh Indonesia</p>
+        <p className="text-xs text-ink/60">Untuk kampus di Aceh dan seluruh Indonesia</p>
       </aside>
     </main>
   );

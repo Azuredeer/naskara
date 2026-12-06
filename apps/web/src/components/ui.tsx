@@ -17,7 +17,7 @@ const TONES: Record<Tone, string> = {
 
 export function Badge({ tone = "gray", children }: { tone?: Tone; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${TONES[tone]}`}>
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-[1.5px] ring-inset ring-ink/80 ${TONES[tone]}`}>
       {children}
     </span>
   );
@@ -25,9 +25,10 @@ export function Badge({ tone = "gray", children }: { tone?: Tone; children: Reac
 
 type Variant = "primary" | "secondary" | "danger" | "ghost";
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent text-white shadow-card hover:bg-accent-hover border-transparent",
-  secondary: "bg-surface border-border text-foreground shadow-card hover:bg-subtle hover:border-border-strong",
-  danger: "bg-surface border-danger/30 text-danger hover:bg-red-50",
+  // Brutal: garis tinta 2px + bayangan keras; terangkat saat hover, "tertekan" saat diklik.
+  primary: "bg-pop-yellow text-ink border-ink shadow-card brutal-hover font-semibold",
+  secondary: "bg-surface text-ink border-ink shadow-card brutal-hover",
+  danger: "bg-surface text-danger border-ink shadow-card brutal-hover",
   ghost: "border-transparent text-foreground hover:bg-subtle",
 };
 const SIZES = { sm: "h-8 rounded-lg px-2.5 text-xs", md: "h-9 rounded-full px-4 text-sm", lg: "h-11 rounded-full px-6 text-sm" };
@@ -44,7 +45,7 @@ export function Button({
     <button
       type="button"
       {...props}
-      className={`inline-flex shrink-0 items-center justify-center gap-1.5 border font-medium transition-[background-color,border-color,transform,box-shadow] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${SIZES[size]} ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center gap-1.5 border-2 font-medium disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:transform-none ${SIZES[size]} ${VARIANTS[variant]} ${className}`}
     >
       {Icon && <Icon aria-hidden className={size === "sm" ? "size-3.5" : "size-4"} strokeWidth={2} />}
       {children}
@@ -54,7 +55,7 @@ export function Button({
 
 export function Card({ title, actions, children, className = "" }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border border-border bg-surface shadow-card ${className}`}>
+    <section className={`rounded-2xl border-2 border-ink bg-surface shadow-pop ${className}`}>
       {(title || actions) && (
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5">
           <h2 className="font-semibold">{title}</h2>
@@ -84,7 +85,7 @@ export function PageHeader({ title, description, actions, back }: { title: React
 
 function Callout({ icon: Icon, className, role, children }: { icon: LucideIcon; className: string; role?: string; children: ReactNode }) {
   return (
-    <div role={role} className={`flex gap-2.5 rounded-md border px-3.5 py-2.5 text-sm ${className}`}>
+    <div role={role} className={`flex gap-2.5 rounded-xl border-2 border-ink px-3.5 py-2.5 text-sm shadow-card ${className}`}>
       <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
       <div className="min-w-0">{children}</div>
     </div>
@@ -93,19 +94,19 @@ function Callout({ icon: Icon, className, role, children }: { icon: LucideIcon; 
 
 export function ErrorBox({ children }: { children: ReactNode }) {
   if (!children) return null;
-  return <Callout role="alert" icon={AlertCircle} className="border-red-200 bg-red-50 text-danger">{children}</Callout>;
+  return <Callout role="alert" icon={AlertCircle} className="bg-red-50 text-danger">{children}</Callout>;
 }
 
 export function Notice({ children }: { children: ReactNode }) {
-  return <Callout icon={AlertTriangle} className="border-amber-200 bg-amber-50 text-amber-900">{children}</Callout>;
+  return <Callout icon={AlertTriangle} className="bg-pop-yellow/40 text-ink">{children}</Callout>;
 }
 
 export function InfoBox({ children }: { children: ReactNode }) {
-  return <Callout icon={Info} className="border-accent/15 bg-accent-soft text-accent">{children}</Callout>;
+  return <Callout icon={Info} className="bg-pop-cyan/30 text-ink">{children}</Callout>;
 }
 
 export function SuccessBox({ children }: { children: ReactNode }) {
-  return <Callout role="status" icon={CheckCircle2} className="border-emerald-200 bg-emerald-50 text-teal">{children}</Callout>;
+  return <Callout role="status" icon={CheckCircle2} className="bg-pop-lime/40 text-ink">{children}</Callout>;
 }
 
 export function Spinner({ className = "size-4" }: { className?: string }) {
@@ -122,8 +123,8 @@ export function Loading({ label = "Memuat…" }: { label?: string }) {
 
 export function Empty({ children, icon: Icon, action }: { children: ReactNode; icon?: LucideIcon; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border-strong bg-surface/60 px-6 py-10 text-center text-sm text-muted">
-      {Icon && <span className="grid size-10 place-items-center rounded-full bg-subtle text-muted"><Icon aria-hidden className="size-5" /></span>}
+    <div className="halftone flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-ink bg-surface px-6 py-10 text-center text-sm text-muted">
+      {Icon && <span className="sticker grid size-11 place-items-center rounded-full bg-pop-yellow text-ink"><Icon aria-hidden className="size-5" /></span>}
       <div className="max-w-md">{children}</div>
       {action}
     </div>
@@ -159,7 +160,7 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 
 // Tanpa lebar: dipakai filter yang lebarnya mengikuti isi.
 export const inputBase =
-  "min-h-9 rounded-xl border border-border bg-surface px-3 py-1.5 text-sm shadow-card outline-none transition-colors placeholder:text-muted/70 hover:border-border-strong focus:border-accent focus:ring-3 focus:ring-accent/15 disabled:bg-subtle disabled:text-muted";
+  "min-h-9 rounded-xl border-2 border-ink bg-surface px-3 py-1.5 text-sm outline-none transition-shadow placeholder:text-muted/70 focus:shadow-card focus:ring-0 disabled:bg-subtle disabled:text-muted";
 export const inputClass = `w-full ${inputBase}`;
 
 export function Dialog({
@@ -198,7 +199,7 @@ export function Dialog({
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
-      className={`m-auto w-[calc(100%-2rem)] ${full ? "max-w-6xl" : wide ? "max-w-3xl" : "max-w-lg"} rounded-2xl border border-border bg-surface p-0 text-foreground shadow-pop backdrop:bg-[#1b2433]/40 backdrop:backdrop-blur-[2px]`}
+      className={`m-auto w-[calc(100%-2rem)] ${full ? "max-w-6xl" : wide ? "max-w-3xl" : "max-w-lg"} rounded-2xl border-2 border-ink bg-surface p-0 text-foreground shadow-[8px_8px_0_#121212] backdrop:bg-[#121212]/45`}
     >
       {open && (
         <div className="animate-pop">
@@ -217,7 +218,7 @@ export function Dialog({
 
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: ReactNode }[]; value: T; onChange: (t: T) => void }) {
   return (
-    <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-border">
+    <div role="tablist" className="flex gap-1 overflow-x-auto border-b-2 border-ink">
       {tabs.map((t) => (
         <button
           key={t.id}
@@ -225,7 +226,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
           type="button"
           aria-selected={value === t.id}
           onClick={() => onChange(t.id)}
-          className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm transition-colors ${value === t.id ? "border-accent font-semibold text-accent" : "border-transparent text-muted hover:text-foreground"}`}
+          className={`-mb-px whitespace-nowrap border-b-[3px] px-3 py-2.5 text-sm transition-colors ${value === t.id ? "border-ink font-bold text-ink" : "border-transparent text-muted hover:text-foreground"}`}
         >
           {t.label}
         </button>

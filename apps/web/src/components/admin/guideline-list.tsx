@@ -36,7 +36,7 @@ export function GuidelineList() {
             const total = Object.values(g.rule_counts ?? {}).reduce((a, b) => a + (b ?? 0), 0);
             return (
               <li key={g.id}>
-                <Link href={`/admin/guidelines/${g.id}`} className="block rounded-lg border border-border bg-surface p-4 hover:border-accent/50">
+                <Link href={`/admin/guidelines/${g.id}`} className="block rounded-lg border-2 border-ink bg-surface p-4 hover:border-accent/50">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div>
                       <p className="font-mono text-xs text-muted">{g.code}</p>

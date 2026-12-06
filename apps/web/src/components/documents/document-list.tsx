@@ -62,10 +62,10 @@ export function DocumentList() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...softSpring, delay: Math.min(i, 8) * 0.05 }}
               whileHover={{ y: -4 }}
-              className="group relative flex flex-col rounded-2xl border border-border bg-surface shadow-card transition-shadow hover:border-border-strong hover:shadow-pop"
+              className="group relative flex flex-col rounded-2xl border-2 border-ink bg-surface shadow-pop"
             >
               <Link href={`/documents/${d.id}`} className="flex flex-1 flex-col gap-3 p-5">
-                <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent transition-transform group-hover:-rotate-6 group-hover:scale-105"><FileText className="size-5" /></span>
+                <span aria-hidden className="sticker grid size-11 place-items-center rounded-xl bg-pop-cyan text-ink transition-transform group-hover:-rotate-6 group-hover:scale-105"><FileText className="size-5" /></span>
                 <span className="line-clamp-2 font-display text-[1.05rem] font-semibold leading-snug group-hover:text-accent">{d.title || "(tanpa judul)"}</span>
                 <span className="mt-auto space-y-0.5 text-xs text-muted">
                   <span className="block truncate">{d.template_name} · v{d.template_version}</span>

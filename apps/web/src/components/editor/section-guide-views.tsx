@@ -145,7 +145,7 @@ export function CitedReferencesView({ items, onGo }: { items: CitedRef[]; onGo: 
     );
   }
   return (
-    <section aria-label="Referensi dikutip" className="paper rounded-xl border border-border/80 bg-surface px-6 py-8 sm:px-10">
+    <section aria-label="Referensi dikutip" className="paper rounded-xl border-2 border-ink bg-surface px-6 py-8 sm:px-10">
       <p className="mb-4 font-sans text-xs text-muted">{items.length} referensi dikutip · format akhir mengikuti gaya sitasi template di PDF</p>
       <ol className="space-y-3">
         {items.map((r) => (

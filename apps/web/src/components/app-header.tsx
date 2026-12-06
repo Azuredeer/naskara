@@ -22,11 +22,11 @@ export async function AppHeader() {
 export function Brand() {
   return (
     <Link href="/dashboard" className="flex shrink-0 items-center gap-2" aria-label="USK Academic Writer — beranda">
-      <span aria-hidden className="grid size-8 place-items-center rounded-md bg-accent text-white">
+      <span aria-hidden className="sticker grid size-9 -rotate-6 place-items-center rounded-lg bg-pop-yellow text-ink transition-transform hover:rotate-0">
         <BookOpenText className="size-4.5" strokeWidth={2} />
       </span>
-      <span className="font-display text-[1.05rem] font-semibold leading-none text-accent">
-        USK <span className="text-foreground">Academic Writer</span>
+      <span className="font-display text-[1.1rem] leading-none text-ink">
+        USK <span className="text-accent">Academic Writer</span>
       </span>
     </Link>
   );
@@ -34,7 +34,7 @@ export function Brand() {
 
 export function HeaderShell({ children }: { children: React.ReactNode }) {
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-surface">
+    <header className="sticky top-0 z-20 border-b-2 border-ink bg-surface">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-6">
         <Brand />
         {children}

@@ -64,7 +64,7 @@ export function TemplateCatalog() {
   return (
     <div className="space-y-8">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={softSpring} className="max-w-2xl">
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
+        <p className="sticker inline-flex -rotate-2 items-center gap-1.5 rounded-full bg-pop-pink px-3 py-1 text-xs font-bold text-ink">
           <Layers aria-hidden className="size-3.5" /> {total} template tersedia
         </p>
         <h1 className="mt-3 font-display text-4xl font-semibold leading-tight sm:text-5xl">Katalog template</h1>
@@ -97,7 +97,7 @@ export function TemplateCatalog() {
             {shown.map((g) => (
               <motion.section key={g.key} layout aria-label={`${g.faculty}, ${g.university}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 <div className="mb-4 flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-xl bg-accent text-white"><Building2 aria-hidden className="size-5" /></span>
+                  <span className="sticker grid size-11 -rotate-3 place-items-center rounded-xl bg-pop-yellow text-ink"><Building2 aria-hidden className="size-5" /></span>
                   <div>
                     <h2 className="text-lg font-semibold leading-tight">{g.faculty}</h2>
                     <p className="text-sm text-muted">{g.university} · {g.items.length} template</p>
@@ -112,7 +112,7 @@ export function TemplateCatalog() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ ...softSpring, delay: Math.min(i, 8) * 0.04 }}
                       whileHover={{ y: -4 }}
-                      className="group flex flex-col rounded-2xl border border-border bg-surface p-5 shadow-card transition-shadow hover:shadow-pop"
+                      className="group flex flex-col rounded-2xl border-2 border-ink bg-surface p-5 shadow-pop"
                     >
                       <span className="inline-flex w-fit items-center gap-1 rounded-full bg-subtle px-2.5 py-0.5 text-[11px] font-semibold text-muted">
                         <GraduationCap aria-hidden className="size-3.5" /> {it.document_type.name}
@@ -135,7 +135,7 @@ export function TemplateCatalog() {
                       <Link
                         href={`/dashboard?template=${it.version_id}`}
                         aria-label={`Pakai template ${it.name}`}
-                        className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-accent px-4 text-sm font-medium text-white transition-transform hover:bg-accent-hover active:scale-[0.97]"
+                        className="brutal-hover mt-5 inline-flex h-11 items-center justify-center gap-1.5 rounded-full border-2 border-ink bg-pop-yellow px-4 text-sm font-bold text-ink shadow-card"
                       >
                         Pakai template ini <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
                       </Link>

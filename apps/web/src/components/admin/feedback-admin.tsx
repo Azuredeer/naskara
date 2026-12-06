@@ -79,7 +79,7 @@ function FeedbackCard({ item, onChanged }: { item: FeedbackItem; onChanged: () =
   }
 
   return (
-    <li className="space-y-3 rounded-lg border border-border bg-surface p-4" aria-label={`Umpan balik dari ${item.user_name ?? "pengguna"}`}>
+    <li className="space-y-3 rounded-lg border-2 border-ink bg-surface p-4" aria-label={`Umpan balik dari ${item.user_name ?? "pengguna"}`}>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <Badge tone={CATEGORY[item.category].tone}>{CATEGORY[item.category].label}</Badge>
         <Badge tone={STATUS[item.status].tone}>{STATUS[item.status].label}</Badge>

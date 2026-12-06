@@ -27,10 +27,10 @@ export function MainNav({ staff }: { staff: boolean }) {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`relative inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors ${active ? "text-accent" : "text-muted hover:bg-subtle hover:text-foreground"}`}
+            className={`relative inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors ${active ? "font-bold text-ink" : "text-muted hover:bg-subtle hover:text-foreground"}`}
           >
             {/* Penanda aktif meluncur ke menu yang dipilih (layoutId). */}
-            {active && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-full bg-accent-soft" transition={spring} />}
+            {active && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-full border-2 border-ink bg-pop-yellow shadow-[2px_2px_0_#121212]" transition={spring} />}
             <Icon aria-hidden className="relative size-4" />
             <span className="relative">{label}</span>
           </Link>
@@ -80,12 +80,12 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
         onClick={() => setOpen((o) => !o)}
         className="inline-flex h-9 items-center gap-2 rounded-full pl-1 pr-2.5 text-sm transition-colors hover:bg-subtle"
       >
-        <span aria-hidden className="grid size-7 place-items-center rounded-full bg-accent text-[11px] font-semibold text-white">{initials(name)}</span>
+        <span aria-hidden className="grid size-8 place-items-center rounded-full border-2 border-ink bg-pop-pink text-[11px] font-bold text-ink">{initials(name)}</span>
         <span className="hidden max-w-36 truncate font-medium sm:inline">{name}</span>
         <ChevronDown aria-hidden className="size-4 text-muted" />
       </button>
       {open && (
-        <div role="menu" className="animate-pop absolute right-0 z-30 mt-2 w-60 origin-top-right rounded-2xl border border-border bg-surface p-1.5 shadow-pop">
+        <div role="menu" className="animate-pop absolute right-0 z-30 mt-2 w-60 origin-top-right rounded-2xl border-2 border-ink bg-surface p-1.5 shadow-pop">
           <div className="border-b border-border px-3 py-2">
             <p className="truncate text-sm font-medium">{name}</p>
             <p className="truncate text-xs text-muted">{email}</p>

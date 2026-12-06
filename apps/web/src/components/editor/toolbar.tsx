@@ -62,7 +62,7 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
   const c = () => editor.chain().focus();
 
   return (
-    <div className="sticky top-3 z-10 rounded-2xl border border-border bg-surface/95 shadow-pop backdrop-blur-md">
+    <div className="sticky top-3 z-10 rounded-2xl border-2 border-ink bg-surface/95 shadow-pop backdrop-blur-md">
       <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5">
         <select
           aria-label="Jenis paragraf"
@@ -218,7 +218,7 @@ function InsertMenu({ items }: { items: { label: string; text: string; icon: Luc
         <Plus aria-hidden className="size-4" /> Sisipkan <ChevronDown aria-hidden className="size-3.5" />
       </button>
       {open && (
-        <div className="animate-pop absolute left-0 z-30 mt-1.5 w-64 origin-top-left rounded-xl border border-border bg-surface p-1 shadow-pop">
+        <div className="animate-pop absolute left-0 z-30 mt-1.5 w-64 origin-top-left rounded-xl border-2 border-ink bg-surface p-1 shadow-pop">
           {items.map(({ label, text, icon: Icon, run }) => (
             <button
               key={label}

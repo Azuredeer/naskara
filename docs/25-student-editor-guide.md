@@ -74,3 +74,24 @@ Nama aksesibel semua tombol dipertahankan; e2e yang menyesuaikan diri hanya pada
   - kartu muncul berurutan dan terangkat saat hover, tombol pil yang mengecil sedikit saat ditekan, dialog muncul membal;
   - skeleton berkilau, dan angka statistik yang menghitung naik;
   - dashboard bento dan beranda publik baru.
+
+## Tambahan: neobrutalism + GSAP, PDF di latar, pemeriksaan margin, prodi FMIPA
+
+- **Gaya neobrutalism/komik** (pilihan pengguna: tampilan aplikasi brutal, kertas tulis tetap tenang):
+  - kertas krem, garis tinta 2px, bayangan keras bergeser (`shadow-card` 3px, `shadow-pop` 6px);
+  - warna pop kuning/pink/cyan/lime, judul Bricolage Grotesque;
+  - halftone dan stiker sebagai aksen; tombol `brutal-hover` (terangkat saat hover, "tertekan" saat diklik).
+- **GSAP** (`components/gsap-fx.tsx`, lisensi Standard no-charge, boleh komersial):
+  - judul memantul kata demi kata; marquee prodi; ScrollTrigger reveal; dashboard pop-in elastis; bintang berputar;
+  - semuanya melalui `gsap.matchMedia("(prefers-reduced-motion: no-preference)")`;
+  - `motion` tetap dipakai untuk komponen (dropdown, transisi halaman, penanda menu).
+- **PDF disiapkan di latar**:
+  - draf diminta otomatis saat panel PDF dibuka atau setelah 1 menit tanpa mengetik (maks. sekali per 3 menit);
+  - permintaan dengan isi sama ikut job yang sedang berjalan (tanpa duplikat).
+- **Pemeriksaan teks keluar batas**:
+  - log LaTeX "Overfull \hbox" lebih dari 1 pt dipetakan ke penanda `% node:` / `% section:` / `% page:` di sumber;
+  - disimpan di `render_outputs.warnings` (migrasi 0013) dan ditampilkan di panel PDF dengan tombol "Tunjukkan".
+- **Tabel identitas** (pengesahan, pernyataan bebas plagiasi) memakai `tabularx`: judul panjang dibungkus di dalam margin (sebelumnya kolom `l` keluar batas kertas).
+- **Prodi FMIPA**: 7 S1 (Informatika, Farmasi, Biologi, Kimia, Fisika, Matematika, Statistika) + D3 Manajemen Informatika di `seed/org.json`.
+  - Semua memakai template FMIPA dan tampil di kartu katalog.
+  - Gelar lulusan tidak tercantum di pedoman FMIPA 2024, jadi dikosongkan (diisi admin).
