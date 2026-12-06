@@ -17,6 +17,14 @@ class DocumentSave(BaseModel):
     content: dict[str, Any]
 
 
+class Progress(BaseModel):
+    sections_written: int
+    sections_total: int
+    data_filled: int
+    data_total: int
+    percent: int
+
+
 class DocumentSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: uuid.UUID
@@ -30,6 +38,7 @@ class DocumentSummary(BaseModel):
     created_at: datetime
     updated_at: datetime
     last_saved_at: datetime | None
+    progress: Progress | None = None
 
 
 class DocumentOut(DocumentSummary):

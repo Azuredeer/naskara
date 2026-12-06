@@ -24,6 +24,7 @@ import { SectionEditor, type AcademicBase } from "./section-editor";
 import { buildOutline, groupStructure, guideFor, metaFilled, type OutlineEntry } from "@/lib/editor/section-guide";
 import { CitedReferencesView, GeneratedPageView, GuideLine, OutlineView, type CitedRef } from "./section-guide-views";
 import { LivePreview } from "./live-preview";
+import { documentProgress } from "@/lib/editor/progress";
 import { AnimatePresence, motion } from "motion/react";
 import { Collapsible, spring } from "../motion";
 import { CommandPalette, type Command } from "./command-palette";
@@ -317,6 +318,7 @@ function Workspace({ doc, template, draft }: Loaded) {
     }
     return [...byId.values()].sort((a, b) => (a.line ?? "").localeCompare(b.line ?? "", "id"));
   }, [content.sections, structure, chapterLabel, refs.data]);
+  const progress = useMemo(() => documentProgress(structure, content.sections, content.metadata as Record<string, unknown>), [structure, content.sections, content.metadata]);
   const missingMeta = (item: StructureItem) => ((item.requires_metadata as string[] | undefined) ?? []).filter((p) => !metaFilled(content.metadata as Record<string, unknown>, p)).length;
 
   const onSectionChange = useCallback(
@@ -368,6 +370,13 @@ function Workspace({ doc, template, draft }: Loaded) {
             {template.template.is_dummy && " · DUMMY"}
           </p>
         </div>
+        <button type="button" onClick={() => setPanel("validation")} title={`Bagian ${progress.sections_written}/${progress.sections_total} ditulis · Data ${progress.data_filled}/${progress.data_total} terisi — klik untuk melihat yang kurang`}
+          className="hidden items-center gap-2 rounded-full border-2 border-ink bg-surface px-2.5 py-1 text-xs font-semibold shadow-[2px_2px_0_#121212] md:inline-flex">
+          <span className="relative block h-2 w-16 overflow-hidden rounded-full border border-ink bg-subtle">
+            <span className={`absolute inset-y-0 left-0 ${progress.percent === 100 ? "bg-pop-lime" : "bg-pop-yellow"}`} style={{ width: `${progress.percent}%` }} />
+          </span>
+          Lengkap {progress.percent}%
+        </button>
         <span role="status" aria-live="polite" className="inline-flex items-center gap-1.5 text-xs text-muted" title={st.text}>
           <span aria-hidden className={`size-2 rounded-full ${DOT[st.tone]} ${status.kind === "saving" ? "animate-pulse" : ""}`} />
           <span className="max-w-56 truncate">{st.text}</span>

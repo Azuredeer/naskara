@@ -67,6 +67,21 @@ export function DocumentList() {
               <Link href={`/documents/${d.id}`} className="flex flex-1 flex-col gap-3 p-5">
                 <span aria-hidden className="sticker grid size-11 place-items-center rounded-xl bg-pop-cyan text-ink transition-transform group-hover:-rotate-6 group-hover:scale-105"><FileText className="size-5" /></span>
                 <span className="line-clamp-2 font-display text-[1.05rem] font-semibold leading-snug group-hover:text-accent">{d.title || "(tanpa judul)"}</span>
+                {d.progress && (
+                  <span className="space-y-1.5">
+                    <span className="flex items-baseline justify-between text-xs font-semibold">
+                      <span>Kelengkapan</span>
+                      <span className="font-display text-base tabular-nums">{d.progress.percent}%</span>
+                    </span>
+                    <span role="progressbar" aria-valuenow={d.progress.percent} aria-valuemin={0} aria-valuemax={100} aria-label={`Kelengkapan ${d.title}`}
+                      className="block h-3 overflow-hidden rounded-full border-2 border-ink bg-surface">
+                      <span className={`block h-full ${d.progress.percent === 100 ? "bg-pop-lime" : "bg-pop-yellow"} border-r-2 border-ink transition-[width] duration-700`} style={{ width: `${Math.max(d.progress.percent, 3)}%` }} />
+                    </span>
+                    <span className="block text-[11px] text-muted">
+                      Bagian {d.progress.sections_written}/{d.progress.sections_total} ditulis · Data {d.progress.data_filled}/{d.progress.data_total} terisi
+                    </span>
+                  </span>
+                )}
                 <span className="mt-auto space-y-0.5 text-xs text-muted">
                   <span className="block truncate">{d.template_name} · v{d.template_version}</span>
                   <span className="flex items-center gap-1"><Clock3 aria-hidden className="size-3" /> Diubah {formatDate(d.updated_at, true)}</span>

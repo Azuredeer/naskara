@@ -278,3 +278,12 @@ def test_citation_index_rebuilt(client, w, db):
     assert save(client, d, c).status_code == 200
     rows = db.scalars(select(DocumentCitation)).all()
     assert [(r.node_id, r.locator) for r in rows] == [("pcite", "hlm. 3")]
+
+
+def test_document_list_includes_progress(client, w):
+    login(client, w.student)
+    d = client.post("/api/v1/documents", json={"template_version_id": str(w.version.id), "title": "Uji Progres"}).json()
+    [item] = [x for x in client.get("/api/v1/documents").json() if x["id"] == d["id"]]
+    p = item["progress"]
+    assert p["sections_written"] == 0 and p["sections_total"] > 0 and p["data_total"] > 0
+    assert 0 <= p["percent"] < 100

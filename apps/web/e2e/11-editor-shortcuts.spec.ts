@@ -31,6 +31,14 @@ test("Ctrl+K melompat ke bagian; Ctrl+S menyimpan; bagian bertulisan diberi tand
   await expect(page.getByRole("status").first()).toContainText("Tersimpan", { timeout: 15_000 });
   await expect(page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "BAB III Metode Penelitian", exact: true })).toBeVisible();
   if (OUT) await page.screenshot({ path: `${OUT}/s-editor.png` });
+
+  // Progres kelengkapan: editor & kartu dashboard memakai hitungan yang sama
+  await expect(page.getByRole("button", { name: /Lengkap \d+%/ })).toBeVisible();
+  await page.goto("/dashboard");
+  const bar = page.getByRole("progressbar", { name: "Kelengkapan Uji Pintasan" }).first();
+  await expect(bar).toBeVisible();
+  expect(Number(await bar.getAttribute("aria-valuenow"))).toBeGreaterThan(0);
+  if (OUT) await page.screenshot({ path: `${OUT}/s-dashboard-progress.png` });
 });
 
 test("area menulis: kertas di tengah, panduan dilipat, mode fokus menyembunyikan sidebar", async ({ page }) => {

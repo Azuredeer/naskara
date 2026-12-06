@@ -13,7 +13,7 @@ from PIL import Image, UnidentifiedImageError
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 from uskcore.canonical import canonical_json
-from uskcore.document import document_schema_version, iter_nodes, validate_complete, validate_draft
+from uskcore.document import document_progress, document_schema_version, iter_nodes, validate_complete, validate_draft
 
 from app.core.config import Settings
 from app.core.enums import RevisionReason, VersionStatus
@@ -55,8 +55,10 @@ def pinned_snapshot(db: Session, doc: Document) -> dict[str, Any]:
 def _summary_fields(db: Session, doc: Document) -> dict[str, Any]:
     v = db.get(TemplateVersion, doc.template_version_id)
     t = db.get(Template, v.template_id) if v else None
+    progress = (document_progress(doc.content_json, v.resolved_config_json)
+                if v is not None and v.resolved_config_json is not None else None)
     return {"template_code": t.code if t else "", "template_name": t.name if t else "",
-            "template_version": v.version if v else ""}
+            "template_version": v.version if v else "", "progress": progress}
 
 
 def summary(db: Session, doc: Document) -> schemas.DocumentSummary:

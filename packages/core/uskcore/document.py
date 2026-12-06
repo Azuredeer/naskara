@@ -230,3 +230,32 @@ def _content_rules(document: dict, template: dict, report: ValidationReport) -> 
                 n_kw = len(document["metadata"].get(field_name) or [])
                 if (kw_min and n_kw < kw_min) or (kw_max and n_kw > kw_max):
                     report.warn(f"jumlah kata kunci '{field_name}' {n_kw}, seharusnya {kw_min}–{kw_max}")
+
+
+def _has_writing(blocks: list) -> bool:
+    """Ada tulisan selain subjudul (subjudul bawaan template tidak dihitung), atau ada tabel/gambar/persamaan."""
+    if any(n.get("type") in ("table", "figure", "equation") for n in iter_nodes(blocks)):
+        return True
+    return any(n.get("type") == "paragraph" and plain_text(n.get("content", [])).strip()
+               for n in iter_nodes(blocks))
+
+
+def document_progress(document: dict, template: dict) -> dict:
+    """Progres kelengkapan untuk ditampilkan ke mahasiswa.
+
+    - Bagian: setiap bagian yang dapat diedit di dokumen + bagian wajib yang belum ditambahkan; selesai bila berisi tulisan.
+    - Data: isian metadata yang dibutuhkan halaman otomatis dan bagian yang ada; selesai bila terisi.
+    """
+    structure = {s["key"]: s for s in template["structure"]}
+    sections = [s for s in document["sections"] if structure.get(s["section_key"], {}).get("kind") == "editable"]
+    present = {s["section_key"] for s in sections}
+    missing_required = [k for k, s in structure.items()
+                        if s["kind"] == "editable" and (s.get("required") or s.get("min", 0) > 0) and k not in present]
+    written = sum(1 for s in sections if _has_writing(s["content"]["content"]))
+    total = len(sections) + len(missing_required)
+    paths = sorted({p for s in template["structure"] if s["kind"] == "generated" or s["key"] in present
+                    for p in s.get("requires_metadata", [])})
+    filled = sum(1 for p in paths if has_meta(document["metadata"], p))
+    denom = total + len(paths)
+    return {"sections_written": written, "sections_total": total, "data_filled": filled, "data_total": len(paths),
+            "percent": round(100 * (written + filled) / denom) if denom else 0}

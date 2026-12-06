@@ -32,6 +32,7 @@ export type Section = { id: string; section_key: string; title?: string | null; 
 export type DocContent = { schema_version: string; template_version_id: string; metadata: Metadata; sections: Section[] };
 
 export type DocumentSummary = {
+  progress?: { sections_written: number; sections_total: number; data_filled: number; data_total: number; percent: number } | null;
   id: string;
   title: string;
   status: "active" | "archived";
