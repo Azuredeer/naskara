@@ -30,7 +30,7 @@ export default defineConfig({
       command: `"${python}" -m uvicorn app.main:app --port 8000 --timeout-keep-alive 65`,
       cwd: apiDir,
       url: "http://localhost:8000/api/health",
-      env: { DATABASE_URL: DB, COOKIE_SECURE: "false", ALLOWED_ORIGINS: "http://localhost:3000", ENVIRONMENT: "development", RENDER_MODE: "background", STORAGE_BACKEND: "local", REGISTER_MAX_PER_IP_PER_HOUR: "0", MAIL_BACKEND: "file", MAIL_FILE_DIR: MAIL_DIR, CROSSREF_ENABLED: "false" },
+      env: { DATABASE_URL: DB, COOKIE_SECURE: "false", ALLOWED_ORIGINS: "http://localhost:3000", ENVIRONMENT: "development", RENDER_MODE: "background", STORAGE_BACKEND: "local", STORAGE_LOCAL_DIR: "var/storage-e2e", REGISTER_MAX_PER_IP_PER_HOUR: "0", MAIL_BACKEND: "file", MAIL_FILE_DIR: MAIL_DIR, CROSSREF_ENABLED: "false" },
       reuseExistingServer: false,
       timeout: 180_000,
     },

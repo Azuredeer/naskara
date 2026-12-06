@@ -231,3 +231,23 @@ def test_documents_table_untouched_by_render_request(client, w, db):
     assert job.status in (JobStatus.succeeded, JobStatus.failed)
     if shutil.which("lualatex") is None:
         assert job.error_code == "INTERNAL"
+
+
+def test_missing_logo_file_fails_job_with_clear_message(client, w, db):
+    """Berkas aset yang hilang dari penyimpanan → job gagal dengan pesan jelas (bukan tertinggal mengantre)."""
+    import app.core.storage as st
+    from app.cli import seed_assets
+    from app.modules.files.models import StoredFile
+    from app.modules.guidelines.models import InstitutionAsset
+    st.get_storage = lambda: w.storage
+    try:
+        seed_assets(db)
+    finally:
+        st.get_storage = get_storage
+    db.commit()
+    for a in db.scalars(select(InstitutionAsset)):
+        w.storage.delete(db.get(StoredFile, a.file_id).storage_key)
+    login(client, w.student)
+    d = client.post("/api/v1/documents", json={"template_version_id": str(w.version.id)}).json()
+    job = client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "draft"}).json()
+    assert job["status"] == "failed" and job["error_code"] == "ASSET_MISSING", job

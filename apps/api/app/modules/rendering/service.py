@@ -196,7 +196,13 @@ def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Setti
         asset_dir = Path(tmp) / "assets"
         asset_dir.mkdir()
         for name, f in [*assets.items(), *logos.items()]:
-            (asset_dir / f"{name}.{_EXT.get(f.mime_type, 'png')}").write_bytes(storage.get(f.storage_key))
+            try:
+                data = storage.get(f.storage_key)
+            except FileNotFoundError:
+                _fail(job, "ASSET_MISSING", "Berkas gambar/logo untuk dokumen ini tidak ditemukan di penyimpanan. "
+                      "Hubungi admin kampus untuk mengunggah ulang logo, atau sisipkan ulang gambarnya.")
+                return job
+            (asset_dir / f"{name}.{_EXT.get(f.mime_type, 'png')}").write_bytes(data)
         try:
             src = generate(revision.content_json, snapshot, used_refs, asset_dir, draft=job.kind == RenderKind.draft)
             result = compile_pdf(src, Path(tmp) / "out.pdf", step_timeout=settings.render_step_timeout_s,

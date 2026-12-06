@@ -13,6 +13,7 @@ from app.core.enums import JobStatus, RenderKind
 from app.core.storage import Storage, get_storage
 from app.modules.documents import service as docs
 from app.modules.rendering import service
+from app.modules.rendering.models import RenderJob
 
 router = APIRouter(tags=["rendering"])
 
@@ -61,8 +62,17 @@ def request_render(document_id: uuid.UUID, body: RenderIn, background: Backgroun
 def _run_in_new_session(job_id: uuid.UUID, storage: Storage, settings: Settings) -> None:
     from app.core.db import get_engine
 
-    with Session(get_engine()) as db, db.begin():
-        service.run_render(db, job_id, storage, settings)
+    try:
+        with Session(get_engine()) as db, db.begin():
+            service.run_render(db, job_id, storage, settings)
+    except Exception:  # noqa: BLE001 - tugas latar: jangan biarkan job tertinggal "mengantre" selamanya
+        import logging
+
+        logging.getLogger("usk.render").exception("render job %s gagal di tugas latar", job_id)
+        with Session(get_engine()) as db, db.begin():
+            job = db.get(RenderJob, job_id)
+            if job is not None and job.status in (JobStatus.queued, JobStatus.running):
+                service._fail(job, "INTERNAL", "Terjadi kesalahan pada server render. Coba lagi nanti.")  # noqa: SLF001
 
 
 @router.get("/documents/{document_id}/renders", response_model=list[RenderJobOut])
