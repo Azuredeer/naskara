@@ -85,3 +85,20 @@ describe("konversi schema <-> Tiptap", () => {
     expect(missingCaptions(doc)).toEqual([{ id: "f1", type: "figure" }]);
   });
 });
+
+describe("lebar tabel & kolom", () => {
+  it("bolak-balik: width_ratio & col_widths dipertahankan", () => {
+    const cell = (t: string) => ({ type: "table_cell", attrs: { header: false, colspan: 1, rowspan: 1 }, content: [{ type: "paragraph", attrs: { id: `p${t}` }, content: [{ type: "text", text: t }] }] });
+    const doc = { type: "doc" as const, content: [{ type: "table", attrs: { id: "t1", caption: "Uji", note: null, width_ratio: 0.75, col_widths: [0.2, 0.6, 0.2] }, content: [{ type: "table_row", content: [cell("a"), cell("b"), cell("c")] }] }] };
+    const tt = toTiptap(doc);
+    expect(tt.content?.[0].content?.[0].content?.[1].attrs?.colwidth).toEqual([279]);   // 620 x 0.75 x 0.6
+    const back = fromTiptap(tt);
+    expect(back.content[0].attrs).toMatchObject({ width_ratio: 0.75, col_widths: [0.2, 0.6, 0.2] });
+  });
+  it("kolom belum diatur → tanpa col_widths; lebar penuh tidak disimpan", () => {
+    const tt = { type: "doc", content: [{ type: "table", attrs: { id: "t2", caption: "X", width_ratio: 1 }, content: [{ type: "tableRow", content: [{ type: "tableCell", attrs: { colspan: 1 }, content: [{ type: "paragraph", attrs: { id: "q" } }] }] }] }] };
+    const back = fromTiptap(tt as never);
+    expect(back.content[0].attrs).not.toHaveProperty("col_widths");
+    expect(back.content[0].attrs).not.toHaveProperty("width_ratio");
+  });
+});

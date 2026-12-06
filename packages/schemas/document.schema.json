@@ -486,6 +486,22 @@
               "type": "boolean",
               "default": true,
               "description": "false = tabel tanpa nomor & judul (mis. biodata, rincian biaya); tidak masuk Daftar Tabel dan tidak dapat dirujuk"
+            },
+            "width_ratio": {
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 1,
+              "default": 1,
+              "description": "Lebar tabel terhadap lebar area teks (1 = penuh); tidak pernah melebihi margin"
+            },
+            "col_widths": {
+              "type": "array",
+              "maxItems": 30,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "description": "Proporsi lebar tiap kolom (dinormalkan); kosong = kolom sama lebar"
             }
           },
           "allOf": [

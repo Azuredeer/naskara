@@ -56,6 +56,22 @@ def require_valid(document: dict, template: dict, references: list[dict], asset_
         raise ValidationFailed(d.errors)
 
 
+def column_spec(ncols: int, width_ratio: float | None = None, col_widths: list[float] | None = None) -> str:
+    """Spesifikasi kolom longtable: lebar total = width_ratio x lebar teks (dibatasi 0,3-1), dibagi menurut
+    proporsi col_widths (atau rata). Lebar kolom = (total - padding semua kolom) x proporsi, jadi tabel tidak
+    pernah melebihi margin. Angka ditulis sebagai bilangan bulat permil agar aman di \\dimexpr."""
+    ratio = min(max(float(width_ratio or 1), 0.3), 1.0)
+    weights = [float(w) for w in (col_widths or []) if isinstance(w, (int, float)) and w > 0]
+    if len(weights) != ncols:
+        weights = [1.0] * ncols
+    total = sum(weights)
+    permille = [round(1000 * w / total) for w in weights]
+    r = round(1000 * ratio)
+    cols = [f">{{\\raggedright\\arraybackslash}}p{{\\dimexpr(\\linewidth*{r}/1000-{2 * ncols}\\tabcolsep)*{p}/1000\\relax}}"
+            for p in permille]
+    return "".join(cols)
+
+
 class Tex(str):
     """String yang SUDAH berupa LaTeX aman (tidak di-escape lagi oleh Jinja)."""
 
@@ -229,16 +245,17 @@ class _Body:
         head = "\n".join(self._row(r, ncols) for r in rows[:n_head])
         body = "\n".join(self._row(r, ncols) for r in rows[n_head:])
         note = escape_tex(n["attrs"].get("note") or "")
+        spec = column_spec(ncols, n["attrs"].get("width_ratio"), n["attrs"].get("col_widths"))
         if not n["attrs"].get("numbered", True):
             # Tabel tanpa nomor & judul (biodata, rincian biaya): tidak masuk Daftar Tabel.
-            out = [f"\\uskTableBeginPlain{{{ncols}}}"]
+            out = [f"\\uskTableBeginPlain{{{spec}}}"]
             if head:
                 out += [head, r"\uskTableFirstHead", head, r"\uskTableRepeatHead"]
             out += [body, f"\\uskTableEndPlain{{{note}}}"]
             return "\n".join(out) + "\n\n"
         cap = escape_tex(n["attrs"]["caption"])
         lab = label("table", n["attrs"]["id"])
-        out = [f"\\uskTableBegin{{{ncols}}}{{{cap}}}{{{lab}}}"]
+        out = [f"\\uskTableBegin{{{spec}}}{{{cap}}}{{{lab}}}"]
         if head:
             out += [head, r"\uskTableFirstHead", head, r"\uskTableRepeatHead"]
         out += [body, f"\\uskTableEnd{{{cap}}}{{{lab}}}{{{note}}}"]
@@ -284,9 +301,10 @@ class _Body:
         out.append("\\uskTitlePageFooter{" + r"\\".join(self.fill(x) for x in footer) + "}")
         return "\n".join(x for x in out if x) + "\n\n"
 
-    def _identity(self, rows: list[str]) -> str:
+    def _identity(self, rows: list[str], indent: str | None = None) -> str:
         cells = "".join(f"\\uskIdentityRow{{{a}}}{{{b}}}" for a, b in (self._fields(r)[:2] for r in rows))
-        return f"\\begin{{uskIdentity}}{cells}\\end{{uskIdentity}}"
+        opt = f"[{indent}]" if indent else ""
+        return f"\\begin{{uskIdentity}}{opt}{cells}\\end{{uskIdentity}}"
 
     def _signatures(self, rows: list[str]) -> str:
         left, right = (self._fields(r) + ["", "", ""] for r in (rows + ["||"])[:2])
@@ -308,11 +326,15 @@ class _Body:
     def _statement(self, item: dict) -> str:
         p = item.get("params", {})
         out = [f"\\uskStatementHead{{{self.fill(item.get('title') or '')}}}", self._toc_entry(item, front=True)]
+        # Sesuai template resmi FMIPA (Lampiran 9): identitas menjorok selebar indentasi paragraf (bukan indentasi
+        # halaman pengesahan); paragraf rata kiri tanpa indentasi dengan satu baris kosong di antaranya.
+        indent = p.get("identity_indent") or getattr(self, "rules", {}).get("paragraph.first_line_indent")
+        indent_tex = f"{format(indent['amount'], 'g')}{indent['unit']}" if isinstance(indent, dict) else None
         if p.get("intro"):
             out.append(f"\\noindent {self.fill(p['intro'])}\\par")
         if p.get("identity"):
-            out.append(self._identity(p["identity"]))
-        out += [f"{self.fill(par)}\\par\n" for par in p.get("paragraphs", [])]
+            out.append(self._identity(p["identity"], indent_tex))
+        out += [f"\\par\\vspace{{1\\uskSpasi}}\\noindent {self.fill(par)}\\par\n" for par in p.get("paragraphs", [])]
         out.append(f"\\uskSignatureBlock{{{self.fill(p.get('place_date', ''))}}}{{{self.fill(p.get('closing_label', ''))}}}"
                    f"{{{self.fill(p.get('signer_name', ''))}}}{{{self.fill(p.get('signer_id', ''))}}}")
         return "\n".join(x for x in out if x) + "\n\n"
@@ -330,6 +352,7 @@ class _Body:
                    for nd in iter_nodes(sec["content"]["content"]) if nd["type"] == node_type)
 
     def document_body(self, template: dict, rules: dict) -> str:
+        self.rules = rules
         out: list[str] = []
         sections_by_key: dict[str, list[dict]] = {}
         for sec in self.document["sections"]:

@@ -142,7 +142,10 @@ function block(n: JSONNode, c: Ctx, afterHeading: boolean, abstract: boolean): R
       return (
         <figure key={key} style={{ margin: `${pt(line)} 0`, lineHeight: 1.2 }}>
           {(label || caption) && <figcaption style={{ textAlign: "center", marginBottom: pt(4) }}>{label ? `${label}. ` : ""}{caption}</figcaption>}
-          <table style={{ borderCollapse: "collapse", width: "100%", fontSize: "0.92em" }}>
+          <table style={{ borderCollapse: "collapse", width: `${(typeof n.attrs?.width_ratio === "number" ? n.attrs.width_ratio : 1) * 100}%`, margin: "0 auto", tableLayout: "fixed", fontSize: "0.92em" }}>
+            {Array.isArray(n.attrs?.col_widths) && (
+              <colgroup>{(n.attrs.col_widths as number[]).map((w, i) => <col key={i} style={{ width: `${w * 100}%` }} />)}</colgroup>
+            )}
             <tbody>
               {(n.content ?? []).map((row, r) => (
                 <tr key={r}>{(row.content ?? []).map((cell, i) => <td key={i} style={{ border: "0.5pt solid #333", padding: "1pt 3pt", textAlign: "left" }}>{(cell.content ?? []).map((b) => inline(b.content, c))}</td>)}</tr>

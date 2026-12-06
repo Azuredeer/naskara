@@ -223,3 +223,25 @@ def test_long_title_stays_within_margins(tmp_path):
     overfull = [float(m) for m in re.findall(r"Overfull \\hbox \(([\d.]+)pt too wide\)", log)]
     assert not [x for x in overfull if x > 2], f"teks keluar batas: {overfull}"
     assert result.page_count > 5
+
+
+def test_column_spec_respects_width_and_proportions():
+    from uskrender.generator import column_spec
+    spec = column_spec(3, 0.5, [1, 3, 1])
+    assert spec.count("p{") == 3 and "*500/1000" in spec
+    assert "*200/1000" in spec and "*600/1000" in spec          # proporsi 1:3:1
+    assert "*1000/1000" in column_spec(2, 5)                     # dibatasi maks. penuh
+    assert column_spec(2, None, [1]).count("*500/1000") == 2     # proporsi tidak cocok → rata
+
+
+@pytest.mark.skipif(shutil.which("lualatex") is None, reason="butuh TeX Live")
+def test_table_width_and_column_widths_compile_within_margins(tmp_path):
+    import re
+    doc = json.loads(json.dumps(DOC))
+    tables = [n for s in doc["sections"] for n in s["content"]["content"] if n["type"] == "table"]
+    tables[0]["attrs"]["width_ratio"] = 0.6
+    tables[0]["attrs"]["col_widths"] = [1] + [3] * (len(tables[0]["content"][0]["content"]) - 1)
+    result = compile_pdf(generate(doc, TPL, REFS, FIX / "assets"), tmp_path / "out.pdf", keep_dir=tmp_path / "work")
+    log = (tmp_path / "work" / "main.log").read_text(encoding="utf-8", errors="replace")
+    assert not [float(x) for x in re.findall(r"Overfull \\hbox \(([\d.]+)pt too wide\)", log) if float(x) > 2]
+    assert result.page_count > 5

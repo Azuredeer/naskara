@@ -22,7 +22,7 @@ import type { NumberEntry } from "./academic-context";
 import type { Target } from "./academic-dialogs";
 import { SectionEditor, type AcademicBase } from "./section-editor";
 import { buildOutline, groupStructure, guideFor, metaFilled, type OutlineEntry } from "@/lib/editor/section-guide";
-import { CitedReferencesView, GeneratedPageView, GuideLine, OutlineView, type CitedRef } from "./section-guide-views";
+import { CitedReferencesView, FloatsListView, GeneratedPageView, GuideLine, OutlineView, type CitedRef } from "./section-guide-views";
 import { LivePreview } from "./live-preview";
 import { documentProgress } from "@/lib/editor/progress";
 import { AnimatePresence, motion } from "motion/react";
@@ -555,6 +555,13 @@ function Workspace({ doc, template, draft }: Loaded) {
           {generatedItem ? (
             <div className="mx-auto max-w-3xl space-y-4 pt-6">
               <GeneratedPageView item={generatedItem} guide={guideFor(generatedItem, template.rules)} metadata={content.metadata} onOpenMetadata={() => setMetaOpen(true)} />
+              {(generatedItem.source === "list_of_tables" || generatedItem.source === "list_of_figures") && (
+                <FloatsListView
+                  kind={generatedItem.source === "list_of_tables" ? "table" : "figure"}
+                  items={targets.filter((t) => t.kind === (generatedItem.source === "list_of_tables" ? "table" : "figure")).map((t) => ({ id: t.id, label: t.label, text: t.text }))}
+                  onGo={(id) => goTo({ node_id: id, section_id: null })}
+                />
+              )}
               {generatedItem.source === "bibliography" && <CitedReferencesView items={citedRefs} onGo={(id) => goTo({ section_id: id, node_id: null })} />}
               {generatedItem.source === "toc" && <OutlineView entries={outline} numbering={numbering} onGo={goOutline} onRename={renameHeading} />}
             </div>

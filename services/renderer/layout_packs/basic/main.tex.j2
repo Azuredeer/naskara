@@ -255,7 +255,8 @@
   \vspace{1\uskSpasi}}
 % Kolom isian (mis. judul panjang) dibungkus di dalam batas kertas: lebar = lebar teks dikurangi indentasi.
 \newlength{\uskIdentityIndent}\setlength{\uskIdentityIndent}{<< (rule.get("approval.identity_indent") or {"amount": 0, "unit": "cm"})|len >>}
-\newenvironment{uskIdentity}{\par\uskSetSpasi{1}\noindent\hspace*{\uskIdentityIndent}\tabularx{\dimexpr\linewidth-\uskIdentityIndent\relax}{@{}l@{\ :\ }>{\raggedright\arraybackslash}X@{}}}{\endtabularx\par}
+% Argumen opsional: indentasi khusus (mis. pernyataan bebas plagiasi memakai indentasi paragraf).
+\newenvironment{uskIdentity}[1][\uskIdentityIndent]{\par\uskSetSpasi{1}\noindent\hspace*{#1}\tabularx{\dimexpr\linewidth-#1\relax}{@{}l@{\ :\ }>{\raggedright\arraybackslash}X@{}}}{\endtabularx\par}
 \newcommand{\uskIdentityRow}[2]{#1 & #2\\}
 \newcommand{\uskCenterLabel}[1]{\par\vspace{1\uskSpasi}{\centering #1\par}\vspace{0.5\uskSpasi}}
 \newcommand{\uskSignaturePair}[6]{% peran kiri, nama kiri, NIP kiri, peran kanan, nama kanan, NIP kanan
@@ -304,10 +305,10 @@
 \newcommand{\uskTableHeader}[1]{\textbf{#1}}
 \newlength{\uskColW}
 \newcolumntype{U}{>{\raggedright\arraybackslash}p{\uskColW}}
+% #1 = spesifikasi kolom (lebar tiap kolom dihitung generator dari lebar tabel & proporsi kolom; total <= \linewidth)
 \newcommand{\uskTableBegin}[3]{%
   \par\begingroup\uskSetSpasi{<< rule["spacing.table_content"] >>}%
-  \setlength{\uskColW}{\dimexpr(\linewidth-#1\tabcolsep*2)/#1\relax}%
-  \begin{longtable}{*{#1}{U}}
+  \begin{longtable}{#1}
 <% if rule["caption.table.position"] == "above" %>
   \caption{#2}\label{#3}\\
 <% endif %>
@@ -326,8 +327,7 @@
 % Tabel tanpa nomor & judul (mis. biodata): tidak masuk Daftar Tabel, tidak dapat dirujuk.
 \newcommand{\uskTableBeginPlain}[1]{%
   \par\begingroup\uskSetSpasi{<< rule["spacing.table_content"] >>}%
-  \setlength{\uskColW}{\dimexpr(\linewidth-#1\tabcolsep*2)/#1\relax}%
-  \begin{longtable}{*{#1}{U}}
+  \begin{longtable}{#1}
   \toprule}
 \newcommand{\uskTableEndPlain}[1]{%
   \bottomrule

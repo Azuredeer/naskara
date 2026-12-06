@@ -67,6 +67,8 @@ const CaptionedTable = Table.extend({
       caption: { default: "", parseHTML: (el) => el.getAttribute("data-caption") ?? "", renderHTML: (a) => ({ "data-caption": a.caption }) },
       note: { default: null, parseHTML: (el) => el.getAttribute("data-note"), renderHTML: (a) => (a.note ? { "data-note": a.note } : {}) },
       numbered: { default: true, parseHTML: (el) => el.getAttribute("data-numbered") !== "false", renderHTML: (a) => (a.numbered === false ? { "data-numbered": "false" } : {}) },
+      // Lebar tabel terhadap lebar halaman (1 = penuh); di PDF tidak pernah melebihi margin.
+      width_ratio: { default: 1, parseHTML: (el) => Number(el.getAttribute("data-width") ?? 1), renderHTML: (a) => (a.width_ratio && a.width_ratio < 1 ? { "data-width": String(a.width_ratio) } : {}) },
     };
   },
 });
@@ -149,7 +151,7 @@ export function editorExtensions({ maxHeadingLevel, views }: { maxHeadingLevel: 
     }),
     Subscript,
     Superscript,
-    CaptionedTable.configure({ resizable: false }),
+    CaptionedTable.configure({ resizable: true, cellMinWidth: 40 }),
     TableRow,
     ParagraphHeader,
     ParagraphCell,

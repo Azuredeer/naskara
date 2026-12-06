@@ -53,7 +53,7 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
       level: ([1, 2, 3] as const).find((l) => e.isActive("heading", { level: l })) ?? 0,
       canUndo: e.can().undo(),
       canRedo: e.can().redo(),
-      table: e.getAttributes("table") as { caption?: string; note?: string | null; numbered?: boolean },
+      table: e.getAttributes("table") as { caption?: string; note?: string | null; numbered?: boolean; width_ratio?: number },
     }),
   });
   const [tableDialog, setTableDialog] = useState(false);
@@ -132,6 +132,16 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
             value={s.table.note ?? ""}
             onChange={(e) => editor.commands.updateAttributes("table", { note: e.target.value || null })}
           />
+          <label className="flex items-center gap-1 text-xs">
+            Lebar
+            <select aria-label="Lebar tabel" className={`${inputBase} h-8 min-h-8 py-0 text-xs`} value={String(s.table.width_ratio ?? 1)}
+              onChange={(e) => editor.commands.updateAttributes("table", { width_ratio: Number(e.target.value) })}>
+              <option value="1">Penuh</option>
+              <option value="0.75">3/4 halaman</option>
+              <option value="0.5">1/2 halaman</option>
+            </select>
+          </label>
+          <span className="text-[11px] text-muted" title="Tarik garis antarkolom di tabel untuk mengatur lebar kolom">↔ tarik garis kolom</span>
           <Button size="sm" onClick={() => c().addRowAfter().run()}>+ Baris</Button>
           <Button size="sm" onClick={() => c().addColumnAfter().run()}>+ Kolom</Button>
           <Button size="sm" onClick={() => c().deleteRow().run()}>− Baris</Button>

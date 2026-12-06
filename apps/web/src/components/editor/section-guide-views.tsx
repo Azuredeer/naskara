@@ -164,3 +164,34 @@ export function CitedReferencesView({ items, onGo }: { items: CitedRef[]; onGo: 
     </section>
   );
 }
+
+export type FloatItem = { id: string; label: string; text: string };
+
+/** Halaman Daftar tabel / Daftar gambar di editor: diperbarui otomatis dari judul tabel/gambar yang disisipkan. */
+export function FloatsListView({ kind, items, onGo }: { kind: "table" | "figure"; items: FloatItem[]; onGo: (id: string) => void }) {
+  const noun = kind === "table" ? "tabel" : "gambar";
+  if (!items.length) {
+    return (
+      <section aria-label={`Daftar ${noun}`} className="rounded-2xl border-2 border-dashed border-ink bg-surface p-6 text-center text-sm text-muted">
+        Belum ada {noun} bernomor. Sisipkan lewat <b>Sisipkan → {kind === "table" ? "Tabel" : "Gambar"}</b> dan beri judul; {noun} langsung muncul di sini dan di PDF.
+      </section>
+    );
+  }
+  return (
+    <section aria-label={`Daftar ${noun}`} className="paper rounded-xl border bg-surface px-6 py-8 sm:px-10">
+      <p className="mb-4 font-sans text-xs text-muted">{items.length} {noun} · nomor halaman diisi saat PDF dibuat</p>
+      <ol className="space-y-2" style={{ fontFamily: '"Times New Roman", serif' }}>
+        {items.map((it) => (
+          <li key={it.id} className="group flex items-baseline gap-2 text-[15px]">
+            <span className="shrink-0 font-semibold">{it.label}.</span>
+            <span className={`min-w-0 flex-1 ${it.text ? "" : "font-sans text-sm text-danger"}`}>{it.text || `Judul ${noun} belum diisi`}</span>
+            <span aria-hidden className="hidden flex-1 border-b border-dotted border-ink/30 sm:block" />
+            <button type="button" onClick={() => onGo(it.id)} className="shrink-0 font-sans text-xs text-accent hover:underline" aria-label={`Buka ${it.label}`}>
+              Buka
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

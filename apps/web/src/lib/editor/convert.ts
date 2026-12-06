@@ -88,12 +88,52 @@ function nodeToTiptap(n: JSONNode): JSONNode {
       return withContent({ type: TO_TIPTAP[n.type] }, n.content?.map(nodeToTiptap));
     case "hard_break":
       return { type: "hardBreak" };
+    case "table": {
+      // Proporsi kolom (col_widths) → lebar piksel di editor agar garis kolom yang ditarik pengguna tetap terlihat.
+      const { col_widths: weights, ...rest } = a as { col_widths?: number[] } & Record<string, unknown>;
+      const rows = (n.content ?? []).map(nodeToTiptap);
+      if (Array.isArray(weights) && weights.length) {
+        const total = weights.reduce((x, y) => x + y, 0) || 1;
+        const ratio = typeof a.width_ratio === "number" ? a.width_ratio : 1;
+        const px = weights.map((w) => Math.max(40, Math.round((EDITOR_TABLE_PX * ratio * w) / total)));
+        for (const row of rows) {
+          let col = 0;
+          for (const cell of row.content ?? []) {
+            const span = Number(cell.attrs?.colspan) || 1;
+            cell.attrs = { ...cell.attrs, colwidth: px.slice(col, col + span) };
+            col += span;
+          }
+        }
+      }
+      return withContent({ type: "table", attrs: { ...rest } }, rows);
+    }
     default: {
       const type = TO_TIPTAP[n.type];
       if (!type) throw new Error(`Node tidak dikenal: ${n.type}`);
       return withContent({ type, attrs: { ...a } }, n.content?.map(nodeToTiptap));
     }
   }
+}
+
+/** Lebar acuan tabel di editor (px) untuk mengubah proporsi kolom ↔ piksel. */
+export const EDITOR_TABLE_PX = 620;
+
+/** Proporsi kolom dari baris pertama (colwidth hasil tarik garis kolom); null bila belum semua kolom diatur. */
+export function columnWidths(table: JSONNode): number[] | null {
+  const first = table.content?.[0];
+  const out: number[] = [];
+  for (const cell of first?.content ?? []) {
+    const span = Number(cell.attrs?.colspan) || 1;
+    const cw = cell.attrs?.colwidth as (number | null)[] | null | undefined;
+    for (let i = 0; i < span; i++) {
+      const w = cw?.[i];
+      if (typeof w !== "number" || w <= 0) return null;
+      out.push(w);
+    }
+  }
+  if (!out.length) return null;
+  const total = out.reduce((x, y) => x + y, 0);
+  return out.map((w) => Math.round((1000 * w) / total) / 1000);
 }
 
 // --- Tiptap -> schema ----------------------------------------------------------------------------
@@ -152,6 +192,9 @@ function nodeFromTiptap(n: JSONNode, seen: Set<string>): JSONNode[] {
       if (!rows.length) return [];
       const tattrs: Record<string, unknown> = { id: blockId(a, seen, "t"), caption: String(a.caption ?? ""), note: (a.note as string) || null };
       if (a.numbered === false) tattrs.numbered = false;
+      if (typeof a.width_ratio === "number" && a.width_ratio < 1) tattrs.width_ratio = Math.max(0.3, Math.round(a.width_ratio * 100) / 100);
+      const widths = columnWidths(n);
+      if (widths) tattrs.col_widths = widths;
       return [{ type: "table", attrs: tattrs, content: rows }];
     }
     case "tableRow": {
