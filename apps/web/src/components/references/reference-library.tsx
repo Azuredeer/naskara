@@ -75,6 +75,10 @@ export function ReferenceLibrary() {
               setEditing(null);
               refs.reload();
             }}
+            onManySaved={() => {
+              setEditing(null);
+              refs.reload();
+            }}
           />
         )}
       </Dialog>

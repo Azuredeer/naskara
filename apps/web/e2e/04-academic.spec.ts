@@ -61,7 +61,7 @@ test("persamaan, sitasi, tabel bernomor, referensi silang, catatan kaki", async 
   await page.keyboard.type("Menurut ");
   await page.getByRole("button", { name: "Sisipkan sitasi" }).click();
   const dlg = page.getByRole("dialog", { name: "Sisipkan sitasi" });
-  await dlg.getByRole("tab", { name: "Tambah referensi" }).click();
+  await dlg.getByRole("tab", { name: "Tambah / tempel dari Google Scholar" }).click();
   await dlg.getByLabel("Tahun").fill("2002");
   await dlg.getByLabel("Judul").fill("Contoh artikel dua penulis");
   await dlg.getByLabel(/Penulis/).fill("Kim, J.\nLee, S.");

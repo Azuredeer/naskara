@@ -32,3 +32,18 @@ Spasi dan paragraf dinyatakan **sudah sesuai template**.
 - Vitest: +5 test (pengelompokan, panduan, kelengkapan data, daftar isi bernomor, gaya pratinjau).
 - E2E: `10-student-guide` (2 skenario, termasuk pratinjau yang mengikuti ketikan).
 - Pemilih e2e lama disesuaikan dengan nama sidebar baru dan dibatasi ke area editor, karena teks kini juga tampil di pratinjau.
+
+## Tambahan: tempel kutipan dari Google Scholar
+
+Form **Tambah referensi** (di Pustaka referensi dan di dialog **Sitasi** editor, tab "Tambah / tempel dari Google Scholar") kini dibuka dengan satu kotak **Tempel kutipan**. Formatnya dikenali sendiri:
+
+| Yang ditempel | Cara diproses | Akurasi |
+|---|---|---|
+| **BibTeX**, 1 entri | Diurai server (`/references/import/preview`), lalu form terisi | Akurat |
+| **BibTeX**, beberapa entri | Langsung diimpor semua; di editor langsung terpilih untuk dikutip | Akurat |
+| DOI, atau kutipan yang mengandung DOI | Data lengkap dari Crossref (hanya DOI yang dikirim, lewat server) | Akurat |
+| APA / MLA / Chicago / Harvard / Vancouver tanpa DOI | **Ditebak** dengan pola, tanpa AI (`lib/references/paste-citation.ts`); form terisi dan ditandai "periksa", disertai daftar yang belum terisi | Perlu diperiksa |
+
+Jika yang ditempel bukan DOI atau BibTeX, ada tautan **Cari DOI-nya di Crossref ↗**. Panduan "Cara salin dari Google Scholar" tersedia di bawah kotak.
+
+**Pengujian:** Vitest +8 test (lima contoh persis dari tombol "Kutip" Google Scholar, DOI, tiga penulis, teks tak dikenal). E2E `07` +2 skenario (APA → form terisi → simpan; beberapa BibTeX → semua masuk pustaka). Test DOI lama dipindah ke kotak baru.

@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { formatCitation, formatReferenceLine, type Reference } from "@/lib/editor/citation-format";
 import { errorMessage } from "@/lib/use-api";
 import { Button, Dialog, Empty, ErrorBox, Field, inputClass, Tabs } from "../ui";
+import { PasteCitation } from "../references/paste-citation";
 import { AcademicContext, useAcademic } from "./academic-context";
 
 export type CitationAttrs = { reference_ids: string[]; mode?: "parenthetical" | "narrative"; locator?: string | null };
@@ -44,7 +45,7 @@ export function CitationDialog({
   return (
     <Dialog open={open} onClose={onClose} title={initial ? "Ubah sitasi" : "Sisipkan sitasi"} wide>
       <div className="space-y-4">
-        <Tabs<"pick" | "new"> value={tab} onChange={setTab} tabs={[{ id: "pick", label: `Pustaka saya (${references.length})` }, { id: "new", label: "Tambah referensi" }]} />
+        <Tabs<"pick" | "new"> value={tab} onChange={setTab} tabs={[{ id: "pick", label: `Pustaka saya (${references.length})` }, { id: "new", label: "Tambah / tempel dari Google Scholar" }]} />
         {tab === "pick" ? (
           <>
             <input className={inputClass} placeholder="Cari penulis, judul, tahun…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -91,6 +92,10 @@ export function CitationDialog({
               setSelected((s) => [...s, r.id]);
               setTab("pick");
             }}
+            onManySaved={(refs) => {
+              setSelected((s) => [...s, ...refs.map((r) => r.id)]);
+              setTab("pick");
+            }}
           />
         )}
       </div>
@@ -99,7 +104,7 @@ export function CitationDialog({
 }
 
 /** Form referensi baru/ubah. Penulis ditulis satu per baris: "Keluarga, Nama" atau nama organisasi. */
-export function ReferenceForm({ initial, onSaved }: { initial?: Reference; onSaved: (r: Reference) => void }) {
+export function ReferenceForm({ initial, onSaved, onManySaved }: { initial?: Reference; onSaved: (r: Reference) => void; onManySaved?: (refs: Reference[]) => void }) {
   const reloadReferences = use(AcademicContext)?.reloadReferences ?? (() => undefined);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -142,11 +147,15 @@ export function ReferenceForm({ initial, onSaved }: { initial?: Reference; onSav
   return (
     <div className="space-y-3">
       {!initial && (
-        <DoiLookup
+        <PasteCitation
           onFound={(ref) => {
             setPrefill(ref);
             setType(ref.type ?? "article");
             setFormKey((k) => k + 1);
+          }}
+          onManyImported={(refs) => {
+            reloadReferences();
+            onManySaved?.(refs);
           }}
         />
       )}
@@ -184,81 +193,6 @@ export function ReferenceForm({ initial, onSaved }: { initial?: Reference; onSav
         <Button type="submit" variant="primary" disabled={busy}>{initial ? "Simpan perubahan" : "Simpan & pilih"}</Button>
       </div>
       </form>
-    </div>
-  );
-}
-
-type Lookup = { reference: Partial<Reference>; errors: string[]; duplicate_of: string | null };
-
-/** Isi form dari DOI (Crossref). Hanya DOI yang dikirim ke layanan luar. */
-function DoiLookup({ onFound }: { onFound: (ref: Partial<Reference>) => void }) {
-  const [doi, setDoi] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<{ tone: "ok" | "warn" | "error"; text: string }>();
-
-  async function search() {
-    setBusy(true);
-    setNote(undefined);
-    try {
-      const r = await api<Lookup>(`/references/lookup?doi=${encodeURIComponent(doi.trim())}`);
-      onFound(r.reference);
-      if (r.duplicate_of) setNote({ tone: "warn", text: "Referensi dengan DOI ini sudah ada di pustaka Anda." });
-      else if (r.errors.length) setNote({ tone: "warn", text: `Data dari Crossref belum lengkap; lengkapi sebelum menyimpan (${r.errors[0]}).` });
-      else setNote({ tone: "ok", text: "Data terisi dari Crossref. Periksa kembali sebelum menyimpan." });
-    } catch (e) {
-      setNote({ tone: "error", text: errorMessage(e) });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const tone = { ok: "text-emerald-700", warn: "text-amber-800", error: "text-danger" };
-  // Yang diketik bukan DOI (mis. judul artikel)? Tawarkan pencarian judul di Crossref (dibuka di tab baru).
-  const looksLikeDoi = /^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)?10\.\d{4,9}\//i.test(doi.trim());
-  const crossrefSearch = `https://search.crossref.org/search/works?q=${encodeURIComponent(doi.trim())}&from_ui=yes`;
-  return (
-    <div className="rounded-md border border-border bg-background p-3">
-      <div className="flex items-end gap-2">
-        <div className="flex-1">
-          <Field label="Isi otomatis dari DOI" hint="opsional">
-            <input
-              aria-label="DOI untuk dicari"
-              className={inputClass}
-              placeholder="10.xxxx/... atau https://doi.org/..."
-              value={doi}
-              onChange={(e) => setDoi(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  if (doi.trim()) void search();
-                }
-              }}
-            />
-          </Field>
-        </div>
-        {doi.trim() && !looksLikeDoi ? (
-          <a href={crossrefSearch} target="_blank" rel="noopener noreferrer"
-            className="rounded-md border border-border bg-surface px-3.5 py-1.5 text-sm hover:bg-background">
-            Cari judul di Crossref ↗
-          </a>
-        ) : (
-          <Button disabled={busy || !doi.trim()} onClick={search}>{busy ? "Mencari…" : "Cari"}</Button>
-        )}
-      </div>
-      {doi.trim() && !looksLikeDoi && (
-        <p className="mt-2 text-xs text-muted">Ini tampaknya judul, bukan DOI. Cari judulnya di Crossref, salin DOI dari hasil pencarian, lalu tempel di sini.</p>
-      )}
-      {note && <p role="status" className={`mt-2 text-xs ${tone[note.tone]}`}>{note.text}</p>}
-      <details className="mt-2 text-xs text-muted">
-        <summary className="cursor-pointer text-accent">Di mana menemukan DOI?</summary>
-        <p className="mt-1">DOI adalah kode unik artikel/buku yang selalu diawali <code>10.</code>, mis. <code>10.1016/j.jhydrol.2020.124567</code>.</p>
-        <ul className="mt-1 list-disc pl-5">
-          <li>Halaman pertama PDF artikel: tertulis <code>DOI: 10.…</code> atau <code>https://doi.org/10.…</code>.</li>
-          <li>Halaman artikel di situs jurnal: dekat judul atau tombol “Cite”.</li>
-          <li>Tidak tahu DOI-nya? Ketik judul artikel di kotak di atas, lalu pilih “Cari judul di Crossref”.</li>
-          <li>Skripsi, buku lokal, dan situs web sering tidak punya DOI. Isi form di bawah secara manual.</li>
-        </ul>
-      </details>
     </div>
   );
 }

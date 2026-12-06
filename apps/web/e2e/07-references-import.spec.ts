@@ -57,7 +57,36 @@ test("pencarian DOI menampilkan pesan jelas bila tidak diaktifkan server", async
   await page.goto("/references");
   await page.getByRole("button", { name: "Tambah referensi" }).click();
   const dlg = page.getByRole("dialog", { name: "Tambah referensi" });
-  await dlg.getByLabel("DOI untuk dicari").fill("10.1234/apa-saja");
-  await dlg.getByRole("button", { name: "Cari" }).click();
+  await dlg.getByLabel("Kutipan yang ditempel").fill("10.1234/apa-saja");
+  await expect(dlg.getByText("Terdeteksi: DOI")).toBeVisible();
+  await dlg.getByRole("button", { name: "Isi otomatis" }).click();
   await expect(dlg.getByRole("status")).toContainText("Pencarian DOI tidak diaktifkan");
+});
+
+test("tempel kutipan APA dari Google Scholar: form terisi untuk diperiksa lalu disimpan", async ({ page }) => {
+  await register(page);
+  await page.goto("/references");
+  await page.getByRole("button", { name: "Tambah referensi" }).click();
+  const dlg = page.getByRole("dialog", { name: "Tambah referensi" });
+  await dlg.getByLabel("Kutipan yang ditempel").fill("Kim, J., & Lee, S. (2002). Growth of tilapia under thermal stress. Journal of Aquaculture Science, 12(3), 45-67.");
+  await dlg.getByRole("button", { name: "Isi otomatis" }).click();
+  await expect(dlg.getByRole("status")).toContainText("Ditebak dari format APA");
+  await expect(dlg.getByLabel("Judul")).toHaveValue("Growth of tilapia under thermal stress");
+  await expect(dlg.getByLabel("Tahun")).toHaveValue("2002");
+  await expect(dlg.getByLabel("Penulis")).toHaveValue(["Kim, J.", "Lee, S."].join(String.fromCharCode(10)));
+  await expect(dlg.getByLabel("Nama jurnal")).toHaveValue("Journal of Aquaculture Science");
+  await dlg.getByRole("button", { name: "Simpan & pilih" }).click();
+  await expect(page.getByText("Growth of tilapia under thermal stress")).toBeVisible();
+});
+
+test("tempel beberapa BibTeX sekaligus: semuanya masuk ke pustaka", async ({ page }) => {
+  await register(page);
+  await page.goto("/references");
+  await page.getByRole("button", { name: "Tambah referensi" }).click();
+  const dlg = page.getByRole("dialog", { name: "Tambah referensi" });
+  await dlg.getByLabel("Kutipan yang ditempel").fill(BIB);
+  await expect(dlg.getByText("Terdeteksi: BibTeX")).toBeVisible();
+  await dlg.getByRole("button", { name: "Isi otomatis" }).click();
+  await expect(page.getByText("Statistika Dasar")).toBeVisible();
+  await expect(page.getByText("Analisis DNA pada Tanaman", { exact: false })).toBeVisible();
 });
