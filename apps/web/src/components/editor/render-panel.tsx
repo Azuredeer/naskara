@@ -41,28 +41,38 @@ export function RenderPanel({
   const [incomplete, setIncomplete] = useState<string[]>();
   const [viewing, setViewing] = useState<RenderJob>();
   const [nodeGone, setNodeGone] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const autoOpen = useRef<string | undefined>(undefined);   // job yang baru diminta → buka otomatis saat selesai
   const [elapsed, setElapsed] = useState(0);
 
-  // Pantau job yang belum selesai.
+  // Pantau job yang belum selesai. Bergantung hanya pada id & status job (bukan objek/render lain): penghitung
+  // detik me-render panel setiap detik, dan dulu itu me-reset jadwal pengecekan sehingga status tak pernah diperbarui.
+  const reloadHistory = history.reload;   // stabil (useCallback tanpa dependensi)
+  const pollId = current && ["queued", "running"].includes(current.status) ? current.id : undefined;
   useEffect(() => {
-    if (!current || !["queued", "running"].includes(current.status)) return;
-    timer.current = setTimeout(async () => {
+    if (!pollId) return;
+    let alive = true;
+    const t = setInterval(async () => {
       try {
-        const j = await api<RenderJob>(`/renders/${current.id}`);
+        const j = await api<RenderJob>(`/renders/${pollId}`);
+        if (!alive) return;
         setCurrent(j);
-        if (j.status === "succeeded" && j.pdf_available && autoOpen.current === j.id) {
-          autoOpen.current = undefined;
-          setViewing(j);
+        if (!["queued", "running"].includes(j.status)) {
+          clearInterval(t);
+          reloadHistory();
+          if (j.status === "succeeded" && j.pdf_available && autoOpen.current === j.id) {
+            autoOpen.current = undefined;
+            setViewing(j);
+          }
         }
-        if (!["queued", "running"].includes(j.status)) history.reload();
       } catch (e) {
-        setError(errorMessage(e));
+        if (alive) setError(errorMessage(e));
       }
     }, 2000);
-    return () => clearTimeout(timer.current);
-  }, [current, history]);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, [pollId, reloadHistory]);
 
   async function render(kind: RenderJob["kind"]) {
     setBusy(true);

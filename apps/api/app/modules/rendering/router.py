@@ -20,6 +20,7 @@ router = APIRouter(tags=["rendering"])
 
 class RenderIn(BaseModel):
     kind: Literal["preview", "export", "draft"] = "preview"
+    prefetch: bool = False   # persiapan otomatis di latar (dilewati bila dokumen sedang dirender)
 
 
 class RenderJobOut(BaseModel):
@@ -45,7 +46,7 @@ def request_render(document_id: uuid.UUID, body: RenderIn, background: Backgroun
                    p: Principal = Depends(current_principal), db: Session = DbSession,
                    storage: Storage = Depends(get_storage), settings: Settings = Depends(get_settings)):
     doc = docs.get_owned(db, document_id, p.user)
-    job, pending = service.request_render(db, doc, p.user, RenderKind(body.kind))
+    job, pending = service.request_render(db, doc, p.user, RenderKind(body.kind), prefetch=body.prefetch)
     if pending:
         if settings.render_mode == "inline":
             service.run_render(db, job.id, storage, settings)
@@ -61,13 +62,12 @@ def request_render(document_id: uuid.UUID, body: RenderIn, background: Backgroun
 
 
 def _run_in_new_session(job_id: uuid.UUID, storage: Storage, settings: Settings) -> None:
-    from app.core.db import get_engine
-
     try:
-        with Session(get_engine()) as db, db.begin():
-            service.run_render(db, job_id, storage, settings)
+        service.execute_job(job_id, storage, settings)
     except Exception:  # noqa: BLE001 - tugas latar: jangan biarkan job tertinggal "mengantre" selamanya
         import logging
+
+        from app.core.db import get_engine
 
         logging.getLogger("usk.render").exception("render job %s gagal di tugas latar", job_id)
         with Session(get_engine()) as db, db.begin():

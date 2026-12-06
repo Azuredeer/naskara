@@ -36,5 +36,7 @@ cat <<EOF
 
 Selesai. Bila ini instalasi pertama:
   docker compose -f docker-compose.prod.yml --env-file .env run --rm api python -m app.cli seed-org
+  docker compose -f docker-compose.prod.yml --env-file .env run --rm api python -m app.cli seed-fmipa
+  docker compose -f docker-compose.prod.yml --env-file .env run --rm api python -m app.cli seed-assets
   docker compose -f docker-compose.prod.yml --env-file .env run --rm -it api python -m app.cli create-superadmin --email <email> --name "<nama>"
 EOF

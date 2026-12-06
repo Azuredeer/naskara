@@ -34,11 +34,10 @@ celery_app.conf.update(
 
 @celery_app.task(name="render_document", autoretry_for=(ConnectionError, OSError), retry_backoff=True, max_retries=3)
 def render_document(job_id: str) -> str:
-    from app.modules.rendering.service import run_render
+    from app.modules.rendering.service import execute_job
 
-    with Session(get_engine()) as db, db.begin():
-        job = run_render(db, uuid.UUID(job_id), get_storage(), settings)
-        return job.status.value
+    status = execute_job(uuid.UUID(job_id), get_storage(), settings)
+    return status.value if status else "missing"
 
 
 @celery_app.task(name="cleanup")

@@ -44,8 +44,13 @@ def save_document(document_id: uuid.UUID, body: schemas.DocumentSave, p: Princip
 
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_document(document_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = DbSession):
-    service.delete_document(db, service.get_owned(db, document_id, p.user), p.user)
+def delete_document(document_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = DbSession,
+                    storage: Storage = Depends(get_storage)):
+    from app.modules.rendering.service import drop_warm
+
+    doc = service.get_owned(db, document_id, p.user)
+    service.delete_document(db, doc, p.user)
+    drop_warm(storage, doc.id, doc.template_version_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

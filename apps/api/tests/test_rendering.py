@@ -292,3 +292,28 @@ def test_same_content_render_joins_running_job(client, w, db, monkeypatch):
     a = client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "draft"}).json()
     b = client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "draft"}).json()
     assert a["status"] == "queued" and b["id"] == a["id"] and len(calls) == 1
+
+
+def test_deleting_document_drops_render_cache(client, w):
+    login(client, w.student)
+    d = client.post("/api/v1/documents", json={"template_version_id": str(w.version.id)}).json()
+    key = f"render-warm/{d['id']}/{w.version.id}.zip"
+    w.storage.put(key, b"zip", "application/zip")
+    assert client.delete(f"/api/v1/documents/{d['id']}").status_code == 204
+    with pytest.raises(FileNotFoundError):
+        w.storage.get(key)
+
+
+def test_prefetch_skipped_while_document_is_rendering(client, w, monkeypatch):
+    """Persiapan otomatis tidak menambah render bila dokumen sedang dirender (permintaan pengguna diutamakan)."""
+    w.settings.render_mode = "celery"
+    import app.worker as worker
+    calls = []
+    monkeypatch.setattr(worker.render_document, "delay", lambda job_id: calls.append(job_id))
+    login(client, w.student)
+    d = client.post("/api/v1/documents", json={"template_version_id": str(w.version.id)}).json()
+    preview = client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "preview"})
+    assert preview.status_code == 422          # dokumen baru belum lengkap: final ditolak
+    draft = client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "draft"}).json()
+    pre = client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "draft", "prefetch": True}).json()
+    assert pre["id"] == draft["id"] and len(calls) == 1

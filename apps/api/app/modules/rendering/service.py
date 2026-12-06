@@ -16,7 +16,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import or_, select
+from sqlalchemy import or_, select, text
 from sqlalchemy.orm import Session
 from uskcore.canonical import canonical_json
 from uskcore.document import iter_nodes, validate_complete, validate_draft
@@ -108,8 +108,17 @@ def cache_key(revision: DocumentRevision, version: TemplateVersion, refs: list[d
 
 # --- permintaan -----------------------------------------------------------------------------------
 
-def request_render(db: Session, doc: Document, user: User, kind: RenderKind) -> tuple[RenderJob, bool]:
-    """Buat job render (atau kembalikan hasil cache). Mengembalikan (job, perlu_dikerjakan)."""
+def request_render(db: Session, doc: Document, user: User, kind: RenderKind,
+                   prefetch: bool = False) -> tuple[RenderJob, bool]:
+    """Buat job render (atau kembalikan hasil cache). Mengembalikan (job, perlu_dikerjakan).
+
+    `prefetch`: persiapan otomatis di latar — dilewati bila dokumen ini sedang dirender (tidak menambah beban)."""
+    if prefetch:
+        busy = db.scalar(select(RenderJob).where(RenderJob.document_id == doc.id,
+                                                 RenderJob.status.in_((JobStatus.queued, JobStatus.running)))
+                         .order_by(RenderJob.requested_at.desc()).limit(1))
+        if busy is not None:
+            return busy, False
     assets_ids, ref_ids = docs._known_ids(db, doc)  # noqa: SLF001
     version = db.get(TemplateVersion, doc.template_version_id)
     template = db.get(Template, version.template_id) if version else None
@@ -192,6 +201,14 @@ def _load_warm(storage: Storage, document_id: uuid.UUID, version_id: uuid.UUID) 
         return None
 
 
+def drop_warm(storage: Storage, document_id: uuid.UUID, version_id: uuid.UUID) -> None:
+    """Buang cache berkas bantu (berisi potongan teks dokumen) — dipanggil saat dokumen dihapus."""
+    try:
+        storage.delete(_warm_key(document_id, version_id))
+    except Exception:  # noqa: BLE001 - tidak ada cache bukan kesalahan
+        return
+
+
 def _save_warm(storage: Storage, document_id: uuid.UUID, version_id: uuid.UUID, files: dict[str, bytes]) -> None:
     if not files:
         return
@@ -241,17 +258,56 @@ def locate_overflows(main_tex: str, overflows: list[tuple[float, int]], limit: i
     return out
 
 
-def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Settings) -> RenderJob:
+def execute_job(job_id: uuid.UUID, storage: Storage, settings: Settings) -> JobStatus | None:
+    """Kerjakan job di luar request (tugas latar / worker Celery).
+
+    - Satu dokumen dirender satu per satu (advisory lock PostgreSQL per dokumen): render kedua menunggu, lalu
+      memakai berkas bantu render pertama sehingga cepat — tidak dua LaTeX berebut CPU/memori.
+    - Status "running" di-commit segera agar pengguna melihat "Sedang dibuat", bukan "Mengantre".
+    """
+    from app.core.db import get_engine
+
+    engine = get_engine()
+    with Session(engine) as db:
+        job = db.get(RenderJob, job_id)
+        if job is None or job.status not in (JobStatus.queued, JobStatus.failed):
+            return job.status if job else None
+        lock_key = job.document_id.int % (2**63)
+    with engine.connect() as lock_conn:
+        lock_conn.execute(text("SELECT pg_advisory_lock(:k)"), {"k": lock_key})
+        try:
+            with Session(engine) as db, db.begin():
+                job = db.get(RenderJob, job_id, with_for_update=True)
+                if job is None or job.status not in (JobStatus.queued, JobStatus.failed):
+                    return job.status if job else None
+                _claim(job)
+            with Session(engine) as db, db.begin():
+                return run_render(db, job_id, storage, settings, claimed=True).status
+        finally:
+            lock_conn.execute(text("SELECT pg_advisory_unlock(:k)"), {"k": lock_key})
+            lock_conn.commit()
+
+
+def _claim(job: RenderJob) -> None:
+    job.status, job.started_at, job.attempt = JobStatus.running, datetime.now(UTC), job.attempt + 1
+    job.worker_id = socket.gethostname()[:100]
+
+
+def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Settings,
+               claimed: bool = False) -> RenderJob:
     from uskrender.compiler import RenderError, compile_pdf
     from uskrender.generator import ValidationFailed, generate
 
     job = db.get(RenderJob, job_id)
     if job is None:
         raise NotFound("Job render tidak ditemukan.")
-    if job.status not in (JobStatus.queued, JobStatus.failed):
-        return job
-    job.status, job.started_at, job.attempt = JobStatus.running, datetime.now(UTC), job.attempt + 1
-    job.worker_id = socket.gethostname()[:100]
+    if claimed:
+        if job.status != JobStatus.running:
+            return job
+    else:
+        if job.status not in (JobStatus.queued, JobStatus.failed):
+            return job
+        _claim(job)
     db.flush()
 
     doc = db.get(Document, job.document_id)

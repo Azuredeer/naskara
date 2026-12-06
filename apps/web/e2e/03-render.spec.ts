@@ -86,7 +86,7 @@ test("mahasiswa membuat pratinjau, membuka, dan mengunduh PDF", async ({ page })
   await expect(panel.getByRole("status")).toContainText("Selesai", { timeout: 150_000 });
   await expect(panel.getByText(/\d+ halaman/)).toBeVisible();
 
-  await panel.getByRole("button", { name: "Buka PDF" }).click();
+  // PDF terbuka otomatis begitu selesai
   const frame = page.getByTitle("Pratinjau PDF");
   await expect(frame).toBeVisible();
   const src = await frame.getAttribute("src");

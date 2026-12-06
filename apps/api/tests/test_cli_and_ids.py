@@ -28,7 +28,11 @@ def test_seed_org_idempotent(db):
     import json
 
     data = json.loads(SEED_FILE.read_text(encoding="utf-8"))
-    assert seed_org(db, data) == ["university USK", "faculty FMIPA"]
+    created = seed_org(db, data)
+    assert created[:2] == ["university USK", "faculty FMIPA"]
+    # 8 prodi FMIPA: 7 S1 + D3 Manajemen Informatika
+    assert sorted(x for x in created if x.startswith("study_program")) == sorted(
+        f"study_program {c}" for c in ("S1-INF", "S1-FAR", "S1-BIO", "S1-KIM", "S1-FIS", "S1-MAT", "S1-STA", "D3-MI"))
     assert seed_org(db, data) == []
     uni = db.scalar(select(University))
     assert uni.name == "Universitas Syiah Kuala"
