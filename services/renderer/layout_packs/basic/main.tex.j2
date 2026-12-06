@@ -82,6 +82,7 @@
 % --- Paket umum -------------------------------------------------------------
 \usepackage{graphicx}
 \usepackage{array}
+\usepackage{tabularx}
 \usepackage{longtable}
 \usepackage{booktabs}
 \usepackage[normalem]{ulem}
@@ -252,7 +253,9 @@
     \vspace{2\uskSpasi}
     {\uskCoverFont{<< (rule.get("approval.by_font_size") or {"amount": 14}).amount >>}#4\par}}
   \vspace{1\uskSpasi}}
-\newenvironment{uskIdentity}{\par\uskSetSpasi{1}\noindent\hspace*{<< (rule.get("approval.identity_indent") or {"amount": 0, "unit": "cm"})|len >>}\begin{tabular}{@{}l@{\ :\ }l@{}}}{\end{tabular}\par}
+% Kolom isian (mis. judul panjang) dibungkus di dalam batas kertas: lebar = lebar teks dikurangi indentasi.
+\newlength{\uskIdentityIndent}\setlength{\uskIdentityIndent}{<< (rule.get("approval.identity_indent") or {"amount": 0, "unit": "cm"})|len >>}
+\newenvironment{uskIdentity}{\par\uskSetSpasi{1}\noindent\hspace*{\uskIdentityIndent}\tabularx{\dimexpr\linewidth-\uskIdentityIndent\relax}{@{}l@{\ :\ }>{\raggedright\arraybackslash}X@{}}}{\endtabularx\par}
 \newcommand{\uskIdentityRow}[2]{#1 & #2\\}
 \newcommand{\uskCenterLabel}[1]{\par\vspace{1\uskSpasi}{\centering #1\par}\vspace{0.5\uskSpasi}}
 \newcommand{\uskSignaturePair}[6]{% peran kiri, nama kiri, NIP kiri, peran kanan, nama kanan, NIP kanan

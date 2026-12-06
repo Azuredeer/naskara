@@ -209,3 +209,17 @@ def test_warm_start_from_unrelated_aux_falls_back_to_cold(tmp_path):
     bad = {"main.aux": b"\\undefinedcommandxyz\n", "main.bcf": b"x"}
     result = compile_pdf(src, tmp_path / "out.pdf", warm=bad)
     assert result.page_count > 5
+
+
+@pytest.mark.skipif(shutil.which("lualatex") is None, reason="butuh TeX Live")
+def test_long_title_stays_within_margins(tmp_path):
+    """Judul panjang di tabel identitas (pengesahan, pernyataan bebas plagiasi) dibungkus, tidak keluar batas."""
+    doc = json.loads(json.dumps(DOC))
+    doc["metadata"]["title"] = ("Analisis Pengaruh Variasi Suhu dan Kelembapan terhadap Pertumbuhan Mikroorganisme "
+                                "Pengurai pada Tanah Gambut di Kawasan Pesisir Kabupaten Aceh Besar Tahun 2024")
+    result = compile_pdf(generate(doc, TPL, REFS, FIX / "assets"), tmp_path / "out.pdf", keep_dir=tmp_path / "work")
+    log = (tmp_path / "work" / "main.log").read_text(encoding="utf-8", errors="replace")
+    import re
+    overfull = [float(m) for m in re.findall(r"Overfull \\hbox \(([\d.]+)pt too wide\)", log)]
+    assert not [x for x in overfull if x > 2], f"teks keluar batas: {overfull}"
+    assert result.page_count > 5
