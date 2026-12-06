@@ -251,3 +251,19 @@ def test_missing_logo_file_fails_job_with_clear_message(client, w, db):
     d = client.post("/api/v1/documents", json={"template_version_id": str(w.version.id)}).json()
     job = client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "draft"}).json()
     assert job["status"] == "failed" and job["error_code"] == "ASSET_MISSING", job
+
+
+@needs_tex
+def test_second_render_reuses_previous_aux_files(client, w, db):
+    """Render kedua setelah mengubah isi memakai berkas bantu render pertama (cukup sedikit putaran)."""
+    login(client, w.student)
+    d = client.post("/api/v1/documents", json={"template_version_id": str(w.version.id)}).json()
+    first = client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "draft"}).json()
+    assert first["status"] == "succeeded", first
+    assert w.storage.get(f"render-warm/{d['id']}/{w.version.id}.zip")
+    cur = client.get(f"/api/v1/documents/{d['id']}").json()
+    content = cur["content"]
+    content["sections"][0]["content"]["content"].append({"type": "paragraph", "attrs": {"id": "p-x"}, "content": [{"type": "text", "text": "Tambahan."}]})
+    assert client.patch(f"/api/v1/documents/{d['id']}", json={"base_version": cur["head_version"], "content": content}).status_code == 200
+    second = client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "draft"}).json()
+    assert second["status"] == "succeeded" and second["id"] != first["id"], second

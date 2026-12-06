@@ -5,10 +5,12 @@ isi revisi, snapshot template, referensi, aset, layout pack, dan versi renderer 
 """
 
 import hashlib
+import io
 import os
 import socket
 import tempfile
 import uuid
+import zipfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -167,6 +169,36 @@ def _fail(job: RenderJob, code: str, message: str, node_id: str | None = None) -
     job.finished_at = datetime.now(UTC)
 
 
+# --- warm start: berkas bantu LaTeX dari render terakhir dokumen (daftar isi, nomor halaman, daftar pustaka) ----
+# Disimpan langsung di storage (cache, tanpa baris stored_files); hilang/rusak → render dari nol, tetap benar.
+
+def _warm_key(document_id: uuid.UUID, version_id: uuid.UUID) -> str:
+    return f"render-warm/{document_id}/{version_id}.zip"
+
+
+def _load_warm(storage: Storage, document_id: uuid.UUID, version_id: uuid.UUID) -> dict[str, bytes] | None:
+    try:
+        with zipfile.ZipFile(io.BytesIO(storage.get(_warm_key(document_id, version_id)))) as z:
+            return {n: z.read(n) for n in z.namelist() if "/" not in n}
+    except Exception:  # noqa: BLE001 - cache opsional
+        return None
+
+
+def _save_warm(storage: Storage, document_id: uuid.UUID, version_id: uuid.UUID, files: dict[str, bytes]) -> None:
+    if not files:
+        return
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, data in sorted(files.items()):
+            z.writestr(name, data)
+    try:
+        storage.put(_warm_key(document_id, version_id), buf.getvalue(), "application/zip")
+    except Exception:  # noqa: BLE001 - cache opsional; kegagalan tidak menggagalkan render
+        import logging
+
+        logging.getLogger("usk.render").warning("gagal menyimpan cache render %s", document_id, exc_info=True)
+
+
 def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Settings) -> RenderJob:
     from uskrender.compiler import RenderError, compile_pdf
     from uskrender.generator import ValidationFailed, generate
@@ -207,7 +239,7 @@ def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Setti
             src = generate(revision.content_json, snapshot, used_refs, asset_dir, draft=job.kind == RenderKind.draft)
             result = compile_pdf(src, Path(tmp) / "out.pdf", step_timeout=settings.render_step_timeout_s,
                                  total_timeout=settings.render_total_timeout_s, max_pages=settings.render_max_pages,
-                                 memory_mb=settings.render_memory_mb)
+                                 memory_mb=settings.render_memory_mb, warm=_load_warm(storage, doc.id, version.id))
         except ValidationFailed as e:
             _fail(job, "CONTENT_INVALID", "; ".join(e.errors[:5]))
             return job
@@ -223,6 +255,7 @@ def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Setti
             logging.getLogger("usk.render").exception("render job %s gagal", job.id)
             _fail(job, "INTERNAL", "Terjadi kesalahan pada server render. Coba lagi nanti atau hubungi admin.")
             return job
+        _save_warm(storage, doc.id, version.id, result.aux_files)
         pdf = result.pdf_path.read_bytes()
         log_path = result.pdf_path.with_suffix(".log")
         pdf_file = _store(db, storage, f"renders/{job.id}/document.pdf", pdf, "application/pdf", "render_pdf",

@@ -6,7 +6,7 @@ import { ApiError, api } from "@/lib/api";
 import type { RenderJob } from "@/lib/doc-types";
 import { formatDate } from "@/lib/format";
 import { errorMessage, useApi } from "@/lib/use-api";
-import { Badge, Button, Dialog, Empty, ErrorBox } from "../ui";
+import { Badge, Button, Dialog, Empty, ErrorBox, Spinner } from "../ui";
 import { friendly } from "@/lib/editor/issues";
 import { rememberRenderJob } from "@/lib/feedback";
 import type { GoTo } from "./panels";
@@ -42,6 +42,8 @@ export function RenderPanel({
   const [viewing, setViewing] = useState<RenderJob>();
   const [nodeGone, setNodeGone] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const autoOpen = useRef<string | undefined>(undefined);   // job yang baru diminta → buka otomatis saat selesai
+  const [elapsed, setElapsed] = useState(0);
 
   // Pantau job yang belum selesai.
   useEffect(() => {
@@ -50,6 +52,10 @@ export function RenderPanel({
       try {
         const j = await api<RenderJob>(`/renders/${current.id}`);
         setCurrent(j);
+        if (j.status === "succeeded" && j.pdf_available && autoOpen.current === j.id) {
+          autoOpen.current = undefined;
+          setViewing(j);
+        }
         if (!["queued", "running"].includes(j.status)) history.reload();
       } catch (e) {
         setError(errorMessage(e));
@@ -67,6 +73,9 @@ export function RenderPanel({
       const job = await api<RenderJob>(`/documents/${documentId}/renders`, { method: "POST", body: JSON.stringify({ kind }) });
       setCurrent(job);
       setNodeGone(false);
+      setElapsed(0);
+      if (job.status === "succeeded" && job.pdf_available) setViewing(job);   // dari cache: langsung buka
+      else autoOpen.current = job.id;
       rememberRenderJob(documentId, job.id);
       history.reload();
     } catch (e) {
@@ -81,6 +90,13 @@ export function RenderPanel({
   }
 
   const working = current && ["queued", "running"].includes(current.status);
+
+  // Penghitung detik selama PDF dibuat (agar pengguna tahu proses berjalan).
+  useEffect(() => {
+    if (!working) return;
+    const t = setInterval(() => setElapsed((e) => e + 1), 1000);
+    return () => clearInterval(t);
+  }, [working]);
 
   return (
     <div className="space-y-4 text-sm">
@@ -120,7 +136,17 @@ export function RenderPanel({
             <span>{KIND_LABEL[current.kind]} · revisi #{current.revision_no}</span>
             <Badge tone={STATUS[current.status].tone}>{STATUS[current.status].label}</Badge>
           </div>
-          {working && <p className="text-muted">Membuat PDF… biasanya kurang dari satu menit.</p>}
+          {working && (
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-muted">
+                <Spinner />
+                <span>{elapsed < 4 ? "Menyiapkan dokumen…" : elapsed < 12 ? "Menyusun halaman…" : elapsed < 22 ? "Menyusun daftar isi & daftar pustaka…" : "Hampir selesai…"}</span>
+                <span className="ml-auto tabular-nums text-xs">{elapsed} dtk</span>
+              </div>
+              <div className="h-1 overflow-hidden rounded-full bg-subtle"><div className="h-full rounded-full bg-accent transition-[width] duration-1000" style={{ width: `${Math.min(95, elapsed * 3.5)}%` }} /></div>
+              <p className="text-xs text-muted">Pertama kali ±30 detik; berikutnya biasanya ±10 detik. PDF terbuka otomatis saat selesai.</p>
+            </div>
+          )}
           {current.status === "failed" && (
             <div className="space-y-1">
               <p className="text-danger">{current.error_message ?? "Gagal membuat PDF."}</p>

@@ -190,3 +190,22 @@ def test_compile_draft(tmp_path):
     doc["metadata"]["dean"] = None
     result = compile_pdf(generate(doc, TPL, REFS, FIX / "assets", draft=True), tmp_path / "draft.pdf")
     assert result.page_count > 5
+
+
+@pytest.mark.skipif(shutil.which("lualatex") is None, reason="butuh TeX Live")
+def test_warm_start_single_pass_and_identical_pdf(tmp_path):
+    """Berkas bantu render sebelumnya → cukup 1 putaran, PDF identik dengan render dari nol."""
+    src = generate(DOC, TPL, REFS, FIX / "assets")
+    cold = compile_pdf(src, tmp_path / "cold.pdf")
+    warm = compile_pdf(src, tmp_path / "warm.pdf", warm=cold.aux_files)
+    assert [s for s, _ in warm.steps] == ["tex-1"]
+    assert (tmp_path / "cold.pdf").read_bytes() == (tmp_path / "warm.pdf").read_bytes()
+    assert "main.loa" in cold.aux_files          # daftar khusus (lampiran) ikut terbawa
+
+
+@pytest.mark.skipif(shutil.which("lualatex") is None, reason="butuh TeX Live")
+def test_warm_start_from_unrelated_aux_falls_back_to_cold(tmp_path):
+    src = generate(DOC, TPL, REFS, FIX / "assets")
+    bad = {"main.aux": b"\\undefinedcommandxyz\n", "main.bcf": b"x"}
+    result = compile_pdf(src, tmp_path / "out.pdf", warm=bad)
+    assert result.page_count > 5

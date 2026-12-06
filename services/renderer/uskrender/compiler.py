@@ -15,6 +15,7 @@ Isolasi tambahan diterapkan di container worker (docker-compose): user non-root,
 direktori kerja di tmpfs, jaringan internal tanpa akses internet, batas CPU/memori/PID.
 """
 
+import hashlib
 import os
 import re
 import shutil
@@ -52,6 +53,7 @@ class RenderResult:
     engine: str
     seconds: float
     steps: list[tuple[str, float]] = field(default_factory=list)
+    aux_files: dict[str, bytes] = field(default_factory=dict)
 
 
 # Variabel lingkungan yang diteruskan ke LaTeX/biber. SELAIN INI TIDAK DITERUSKAN: rahasia worker (DATABASE_URL,
@@ -104,6 +106,39 @@ def _limits(cpu_seconds: float, memory_mb: int) -> Callable[[], None] | None:
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
     return apply
+
+
+# Berkas bantu yang dibawa ke render berikutnya (warm start) dan yang menentukan perlu-tidaknya putaran ulang.
+# Berkas bantu = semua main.* hasil LaTeX selain berikut (termasuk daftar khusus, mis. main.loa untuk lampiran).
+NOT_STATE = {".tex", ".log", ".pdf", ".blg", ".bbl", ".bcf", ".xml", ".out", ".synctex", ".fls", ".fdb_latexmk"}
+MAX_TEX_RUNS = 4
+MAX_WARM_BYTES = 5 * 1024 * 1024
+
+
+def _sha(path: Path) -> str | None:
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+
+
+def _state_files(workdir: Path) -> list[Path]:
+    return sorted(p for p in workdir.glob("main.*") if p.is_file() and p.suffix not in NOT_STATE)
+
+
+def _digest(workdir: Path) -> dict[str, str | None]:
+    return {p.name: _sha(p) for p in _state_files(workdir)}
+
+
+def _warm_names(workdir: Path) -> list[str]:
+    return [p.name for p in _state_files(workdir)] + [n for n in ("main.bbl", "main.bcf") if (workdir / n).exists()]
+
+
+def _load_warm(workdir: Path, warm: dict[str, bytes] | None) -> bool:
+    if not warm or sum(len(v) for v in warm.values()) > MAX_WARM_BYTES:
+        return False
+    for name, data in warm.items():
+        # hanya nama berkas bantu sederhana "main.<ext>" (tanpa path) yang boleh ditulis
+        if name.startswith("main.") and "/" not in name and "\\" not in name and not name.endswith(".sha")                 and Path(name).suffix not in {".tex", ".pdf", ".log"}:
+            (workdir / name).write_bytes(data)
+    return "main.aux" in warm
 
 
 RERUN_PATTERN = re.compile(r"Please rerun LaTeX|Rerun to get|Label\(s\) may have changed")
@@ -168,7 +203,10 @@ def compile_pdf(
     max_pages: int = 500,
     keep_dir: Path | None = None,
     memory_mb: int = MEMORY_LIMIT_MB,
+    warm: dict[str, bytes] | None = None,
 ) -> RenderResult:
+    """`warm`: berkas bantu dari render sebelumnya dokumen yang sama (RenderResult.aux_files). Dengan itu
+    daftar isi/nomor halaman/daftar pustaka sudah benar sejak putaran pertama, sehingga cukup 1–2 putaran."""
     if engine not in ALLOWED_ENGINES:
         raise ValueError(f"engine tidak diizinkan: {engine}")
     started = time.perf_counter()
@@ -186,39 +224,68 @@ def compile_pdf(
         tex_cmd = [engine, "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error",
                    "-file-line-error", "main.tex"]
         has_bib = r"\addbibresource" in source.main_tex
-        plan = [("tex-1", tex_cmd)]
-        if has_bib:
-            plan.append(("biber", ["biber", "--quiet", "main"]))
-        plan += [("tex-2", tex_cmd), ("tex-3", tex_cmd)]
+        bib_hash = hashlib.sha256(source.bib.encode("utf-8")).hexdigest()
+        warm_ok = _load_warm(workdir, warm)
+
+        def check_time() -> float:
+            remaining = total_timeout - (time.perf_counter() - started)
+            if remaining <= 0:
+                raise RenderError("RENDER_TIMEOUT", "Waktu render habis. Coba sederhanakan dokumen atau hubungi admin.")
+            return remaining
+
+        def tex(name: str) -> None:
+            t0 = time.perf_counter()
+            code, output = _run(tex_cmd, workdir, min(step_timeout, check_time()), memory_mb)
+            steps.append((name, round(time.perf_counter() - t0, 2)))
+            if code != 0:
+                log_path = workdir / "main.log"
+                raise _map_error(workdir, log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else output)
 
         try:
-            for name, cmd in plan:
-                remaining = total_timeout - (time.perf_counter() - started)
-                if remaining <= 0:
-                    raise RenderError("RENDER_TIMEOUT", "Waktu render habis. Coba sederhanakan dokumen atau hubungi admin.")
-                t0 = time.perf_counter()
-                code, output = _run(cmd, workdir, min(step_timeout, remaining), memory_mb)
-                steps.append((name, round(time.perf_counter() - t0, 2)))
-                if code != 0:
-                    log_path = workdir / ("main.blg" if name == "biber" else "main.log")
-                    log = log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else output
-                    if name == "biber":
-                        raise RenderError("BIBLIOGRAPHY_FAILED", "Daftar pustaka gagal diproses.", internal_log=log)
-                    raise _map_error(workdir, log)
+            # Putaran 1. Bila memakai berkas bantu dari render sebelumnya (warm start) lalu gagal, ulangi dari nol:
+            # berkas bantu lama bisa berasal dari isi yang sangat berbeda.
+            input_state = _digest(workdir)
+            try:
+                tex("tex-1")
+            except RenderError:
+                if not warm_ok:
+                    raise
+                for n in _warm_names(workdir):
+                    (workdir / n).unlink(missing_ok=True)
+                warm_ok, input_state = False, {}
+                tex("tex-1-cold")
 
-            # Jalankan ulang (maks. 2x) jika LaTeX/biblatex meminta, seperti latexmk
-            for extra in range(2):
+            # Biber hanya bila daftar referensi/sitasi berubah (bcf & isi .bib) atau .bbl belum ada.
+            force = False
+            if has_bib:
+                bcf = _sha(workdir / "main.bcf")
+                need_biber = (not warm_ok or not (workdir / "main.bbl").exists()
+                              or (warm or {}).get("main.bcf.sha", b"").decode() != bcf
+                              or (warm or {}).get("refs.sha", b"").decode() != bib_hash)
+                if need_biber:
+                    t0 = time.perf_counter()
+                    code, output = _run(["biber", "--quiet", "main"], workdir, min(step_timeout, check_time()), memory_mb)
+                    steps.append(("biber", round(time.perf_counter() - t0, 2)))
+                    if code != 0:
+                        blg = workdir / "main.blg"
+                        log = blg.read_text(encoding="utf-8", errors="replace") if blg.exists() else output
+                        raise RenderError("BIBLIOGRAPHY_FAILED", "Daftar pustaka gagal diproses.", internal_log=log)
+                    force = True
+
+            # Ulangi selama berkas bantu (aux/toc/lof/lot) masih berubah, seperti latexmk (maks. MAX_TEX_RUNS).
+            runs = 1
+            while runs < MAX_TEX_RUNS:
+                state = _digest(workdir)
                 log_text = (workdir / "main.log").read_text(encoding="utf-8", errors="replace")
-                if not RERUN_PATTERN.search(log_text):
+                if not force and state == input_state and not RERUN_PATTERN.search(log_text):
                     break
-                remaining = total_timeout - (time.perf_counter() - started)
-                if remaining <= 0:
-                    raise RenderError("RENDER_TIMEOUT", "Waktu render habis. Coba sederhanakan dokumen atau hubungi admin.")
-                t0 = time.perf_counter()
-                code, output = _run(tex_cmd, workdir, min(step_timeout, remaining), memory_mb)
-                steps.append((f"tex-rerun-{extra + 1}", round(time.perf_counter() - t0, 2)))
-                if code != 0:
-                    raise _map_error(workdir, (workdir / "main.log").read_text(encoding="utf-8", errors="replace"))
+                input_state, force = state, False
+                runs += 1
+                tex(f"tex-{runs}")
+
+            aux_files = {n: (workdir / n).read_bytes() for n in _warm_names(workdir)}
+            aux_files["main.bcf.sha"] = (_sha(workdir / "main.bcf") or "").encode()
+            aux_files["refs.sha"] = bib_hash.encode()
 
             pdf = workdir / "main.pdf"
             pages = len(PdfReader(str(pdf)).pages)
@@ -234,4 +301,4 @@ def compile_pdf(
                     shutil.rmtree(keep_dir)
                 shutil.copytree(workdir, keep_dir)
 
-    return RenderResult(out_pdf, pages, engine, round(time.perf_counter() - started, 2), steps)
+    return RenderResult(out_pdf, pages, engine, round(time.perf_counter() - started, 2), steps, aux_files)
