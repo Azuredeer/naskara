@@ -22,7 +22,7 @@ export async function AppHeader() {
 export function Brand() {
   return (
     <Link href="/dashboard" className="flex shrink-0 items-center gap-2" aria-label="USK Academic Writer — beranda">
-      <span aria-hidden className="sticker grid size-9 -rotate-6 place-items-center rounded-lg bg-pop-yellow text-ink transition-transform hover:rotate-0">
+      <span aria-hidden className="grid size-9 place-items-center rounded-lg border-2 border-ink bg-pop-yellow text-ink">
         <BookOpenText className="size-4.5" strokeWidth={2} />
       </span>
       <span className="font-display text-[1.1rem] leading-none text-ink">

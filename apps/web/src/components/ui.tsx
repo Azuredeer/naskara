@@ -123,8 +123,8 @@ export function Loading({ label = "Memuat…" }: { label?: string }) {
 
 export function Empty({ children, icon: Icon, action }: { children: ReactNode; icon?: LucideIcon; action?: ReactNode }) {
   return (
-    <div className="halftone flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-ink bg-surface px-6 py-10 text-center text-sm text-muted">
-      {Icon && <span className="sticker grid size-11 place-items-center rounded-full bg-pop-yellow text-ink"><Icon aria-hidden className="size-5" /></span>}
+    <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-ink/40 bg-surface px-6 py-10 text-center text-sm text-muted">
+      {Icon && <span className="grid size-10 place-items-center rounded-full bg-subtle text-ink"><Icon aria-hidden className="size-5" /></span>}
       <div className="max-w-md">{children}</div>
       {action}
     </div>

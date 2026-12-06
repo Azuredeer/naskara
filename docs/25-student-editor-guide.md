@@ -95,3 +95,24 @@ Nama aksesibel semua tombol dipertahankan; e2e yang menyesuaikan diri hanya pada
 - **Prodi FMIPA**: 7 S1 (Informatika, Farmasi, Biologi, Kimia, Fisika, Matematika, Statistika) + D3 Manajemen Informatika di `seed/org.json`.
   - Semua memakai template FMIPA dan tampil di kartu katalog.
   - Gelar lulusan tidak tercantum di pedoman FMIPA 2024, jadi dikosongkan (diisi admin).
+
+## Tambahan: tabel, palet persamaan, pratinjau berhalaman, tanpa gimmick
+
+- **Lebar tabel & kolom**: atribut tabel opsional `width_ratio` (0,3–1) dan `col_widths` (proporsi) di schema.
+  - Editor: tabel `resizable` (tarik garis kolom) dan pilihan Lebar (Penuh, 3/4, 1/2).
+  - Renderer: `column_spec` membentuk kolom `p{}` = (rasio × lebar teks − padding) × proporsi, jadi tidak pernah melewati margin.
+- **Palet persamaan** (`lib/editor/math-palette.ts`): Struktur, Huruf Yunani, Operator & relasi, dan Rumus siap pakai.
+  - Disisipkan di posisi kursor.
+  - Test memastikan semua potongan hanya memakai perintah yang diizinkan `mathguard.py`.
+- **Daftar tabel/gambar di editor**: halaman otomatis menampilkan tabel/gambar bernomor beserta judulnya, dengan tombol Buka. Di PDF memang sudah masuk Daftar Tabel/Gambar.
+- **Pernyataan bebas plagiasi** mengikuti Lampiran 9 template resmi:
+  - identitas menjorok selebar indentasi paragraf (1,25 cm), bukan indentasi halaman pengesahan (3,5 cm);
+  - paragraf rata kiri dengan satu baris kosong.
+- **Pratinjau berhalaman** (`lib/editor/paginate.ts`):
+  - lembar A4 terpisah; potongan di batas baris (tanpa baris yatim/janda); subjudul ikut ke halaman berikutnya; tabel/gambar tidak terbelah;
+  - zoom "Pas lebar" atau "100%"; panel pratinjau dilebarkan.
+- **Tanpa gimmick** (umpan balik: "jangan AI slop"):
+  - bintang berputar, judul memantul, marquee, halftone, stiker miring, kotak statistik warna-warni, dan sapaan "Halo!" dihapus;
+  - GSAP dihapus karena tidak lagi dipakai;
+  - animasi tersisa: transisi halaman, umpan balik tombol, dropdown;
+  - salinan beranda ditulis apa adanya.

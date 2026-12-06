@@ -1,24 +1,22 @@
-import { ArrowRight, BookOpenCheck, FileDown, LayoutGrid, ListTree, PenLine, Quote } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BounceHeadline, Marquee, ScrollReveal, SpinStar } from "@/components/gsap-fx";
 import { HeroVisual } from "@/components/landing/hero-visual";
 import { PublicHeader } from "@/components/public-header";
 
+// Isi beranda ditulis apa adanya: apa yang dilakukan aplikasi, untuk siapa, dan batasannya.
+const POINTS = [
+  "Margin, huruf, spasi, penomoran bab, dan daftar isi mengikuti pedoman resmi prodi.",
+  "Tempel kutipan dari Google Scholar; daftar pustaka tersusun sendiri.",
+  "Unduh draf PDF kapan saja untuk dikirim ke pembimbing.",
+  "Teks yang melewati margin ditandai sebelum dikumpulkan.",
+];
+
 const STEPS = [
-  { icon: LayoutGrid, title: "Pilih template prodi", text: "Disusun dari pedoman resmi prodi, fakultas, atau universitas.", color: "bg-pop-yellow" },
-  { icon: PenLine, title: "Tulis isinya saja", text: "Subjudul wajib, nomor, dan daftar isi sudah disiapkan.", color: "bg-pop-pink" },
-  { icon: FileDown, title: "Unduh PDF rapi", text: "Draf kapan saja untuk pembimbing; PDF final saat lengkap.", color: "bg-pop-cyan" },
+  { n: "1", title: "Pilih template prodimu", text: "Template disusun admin dari pedoman resmi prodi, fakultas, atau universitas." },
+  { n: "2", title: "Tulis isinya", text: "Bab dan subjudul wajib sudah disiapkan. Kamu cukup mengisi." },
+  { n: "3", title: "Unduh PDF", text: "Draf kapan saja; PDF final setelah semua bagian dan data lengkap." },
 ];
-
-const FEATURES = [
-  { icon: BookOpenCheck, title: "Sesuai pedoman resmi", text: "Margin, huruf, spasi, dan penomoran diambil dari peraturan kampus — bukan tebakan.", wide: true, color: "bg-pop-lime" },
-  { icon: Quote, title: "Sitasi otomatis", text: "Tempel BibTeX/APA dari Google Scholar, daftar pustaka jadi sendiri.", color: "bg-surface" },
-  { icon: ListTree, title: "Daftar isi hidup", text: "Ubah subjudul, daftar isi ikut berubah.", color: "bg-surface" },
-  { icon: FileDown, title: "Cek batas kertas otomatis", text: "Teks yang melewati margin langsung ditandai sebelum dikumpulkan.", wide: true, color: "bg-pop-yellow" },
-];
-
-const PRODI = ["Informatika", "Farmasi", "Biologi", "Kimia", "Fisika", "Matematika", "Statistika", "D3 Manajemen Informatika"];
 
 export default function Home() {
   return (
@@ -27,82 +25,61 @@ export default function Home() {
         <PublicHeader />
       </Suspense>
       <main className="flex-1">
-        <section className="halftone relative overflow-hidden">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 pb-16 pt-14 lg:grid-cols-[1.1fr_1fr] lg:pt-20">
-            <div>
-              <p className="sticker inline-flex -rotate-2 items-center gap-2 rounded-full bg-pop-pink px-3 py-1 text-xs font-bold text-ink">
-                ★ Untuk mahasiswa di Aceh & seluruh Indonesia
-              </p>
-              <BounceHeadline
-                text="Skripsi rapi, tanpa ribet format."
-                highlight="rapi"
-                className="mt-6 font-display text-[2.8rem] leading-[1.05] sm:text-6xl lg:text-7xl"
-              />
-              <p className="mt-6 max-w-xl text-lg text-muted">
-                Fokus menulis penelitianmu. Margin, spasi, penomoran bab, daftar isi, dan daftar pustaka mengikuti template resmi prodi secara otomatis.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-4">
-                <Link href="/register" className="brutal-hover group inline-flex h-13 items-center gap-2 rounded-full border-2 border-ink bg-pop-yellow px-7 text-base font-bold text-ink shadow-pop">
-                  Mulai gratis <ArrowRight aria-hidden className="size-5 transition-transform group-hover:translate-x-1" />
-                </Link>
-                <Link href="/templates" className="brutal-hover inline-flex h-13 items-center gap-2 rounded-full border-2 border-ink bg-surface px-7 text-base font-bold text-ink shadow-pop">
-                  Lihat katalog template
-                </Link>
-              </div>
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-14 lg:grid-cols-[1.1fr_1fr] lg:pt-20">
+          <div>
+            <p className="text-sm font-semibold text-muted">Untuk mahasiswa FMIPA USK, dan kampus lain menyusul</p>
+            <h1 className="mt-4 font-display text-[2.6rem] leading-[1.08] sm:text-[3.4rem]">
+              Tulis tugas akhirmu. Formatnya kami ikutkan pedoman kampus.
+            </h1>
+            <ul className="mt-7 space-y-2.5">
+              {POINTS.map((p) => (
+                <li key={p} className="flex gap-2.5 text-[1.02rem] text-ink/80">
+                  <Check aria-hidden className="mt-1 size-4 shrink-0 text-teal" strokeWidth={3} /> {p}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/register" className="brutal-hover inline-flex h-12 items-center gap-2 rounded-full border-2 border-ink bg-pop-yellow px-6 font-bold text-ink shadow-card">
+                Daftar gratis <ArrowRight aria-hidden className="size-4" />
+              </Link>
+              <Link href="/templates" className="brutal-hover inline-flex h-12 items-center rounded-full border-2 border-ink bg-surface px-6 font-bold text-ink shadow-card">
+                Cek template prodimu
+              </Link>
             </div>
-            <div className="relative">
-              <SpinStar className="absolute -left-2 -top-6 z-10 size-20" />
-              <HeroVisual />
-            </div>
+          </div>
+          <HeroVisual />
+        </section>
+
+        <section aria-labelledby="how" className="border-y-2 border-ink bg-surface">
+          <div className="mx-auto max-w-6xl px-6 py-14">
+            <h2 id="how" className="font-display text-3xl">Cara pakainya</h2>
+            <ol className="mt-8 grid gap-8 md:grid-cols-3">
+              {STEPS.map((s) => (
+                <li key={s.n} className="flex gap-4">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-ink font-display text-lg">{s.n}</span>
+                  <span>
+                    <span className="block font-semibold">{s.title}</span>
+                    <span className="mt-1 block text-sm text-muted">{s.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        <Marquee items={PRODI.map((p) => `FMIPA ${p}`)} />
-
-        <ScrollReveal>
-          <section aria-labelledby="how" className="mx-auto max-w-6xl px-6 py-16">
-            <h2 id="how" className="reveal font-display text-4xl">Cara kerjanya</h2>
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-              {STEPS.map(({ icon: Icon, title, text, color }, i) => (
-                <div key={title} className={`reveal brutal-hover rounded-2xl border-2 border-ink ${color} p-6 shadow-pop`}>
-                  <span className="flex items-center justify-between">
-                    <span className="sticker grid size-11 place-items-center rounded-xl bg-surface"><Icon aria-hidden className="size-5" /></span>
-                    <span className="font-display text-4xl text-ink/30">0{i + 1}</span>
-                  </span>
-                  <p className="mt-5 font-display text-xl">{title}</p>
-                  <p className="mt-1 text-sm text-ink/75">{text}</p>
-                </div>
-              ))}
+        <section className="mx-auto max-w-6xl px-6 py-16">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border-2 border-ink bg-surface px-8 py-8 shadow-pop md:flex-row md:items-center">
+            <div>
+              <p className="font-display text-2xl">Prodimu sudah ada?</p>
+              <p className="mt-1 text-muted">Lihat daftar template per fakultas dan program studi.</p>
             </div>
-          </section>
-
-          <section aria-labelledby="features" className="mx-auto max-w-6xl px-6 py-10">
-            <h2 id="features" className="reveal font-display text-4xl">Yang kamu dapat</h2>
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-              {FEATURES.map(({ icon: Icon, title, text, wide, color }) => (
-                <div key={title} className={`reveal brutal-hover rounded-2xl border-2 border-ink ${color} p-6 shadow-pop ${wide ? "md:col-span-2" : ""}`}>
-                  <Icon aria-hidden className="size-7" />
-                  <p className="mt-4 font-display text-xl">{title}</p>
-                  <p className="mt-1 max-w-md text-sm text-ink/75">{text}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="mx-auto max-w-6xl px-6 pb-20 pt-10">
-            <div className="reveal flex flex-col items-start justify-between gap-6 rounded-3xl border-2 border-ink bg-accent px-8 py-10 text-white shadow-[8px_8px_0_#121212] md:flex-row md:items-center">
-              <div>
-                <p className="font-display text-3xl">Prodimu sudah didukung?</p>
-                <p className="mt-1 text-white/80">Cek katalog template per fakultas dan program studi.</p>
-              </div>
-              <Link href="/templates" className="brutal-hover inline-flex h-12 items-center gap-2 rounded-full border-2 border-ink bg-pop-yellow px-6 font-bold text-ink shadow-card">
-                Buka katalog <ArrowRight aria-hidden className="size-4" />
-              </Link>
-            </div>
-          </section>
-        </ScrollReveal>
+            <Link href="/templates" className="brutal-hover inline-flex h-11 items-center gap-2 rounded-full border-2 border-ink bg-pop-yellow px-5 font-bold text-ink shadow-card">
+              Buka katalog <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </div>
+        </section>
       </main>
-      <footer className="border-t-2 border-ink py-6 text-center text-xs text-muted">USK Academic Writer · Platform penulisan karya ilmiah</footer>
+      <footer className="border-t-2 border-ink py-6 text-center text-xs text-muted">USK Academic Writer</footer>
     </div>
   );
 }

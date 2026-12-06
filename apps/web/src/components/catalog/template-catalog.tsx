@@ -64,7 +64,7 @@ export function TemplateCatalog() {
   return (
     <div className="space-y-8">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={softSpring} className="max-w-2xl">
-        <p className="sticker inline-flex -rotate-2 items-center gap-1.5 rounded-full bg-pop-pink px-3 py-1 text-xs font-bold text-ink">
+        <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted">
           <Layers aria-hidden className="size-3.5" /> {total} template tersedia
         </p>
         <h1 className="mt-3 font-display text-4xl font-semibold leading-tight sm:text-5xl">Katalog template</h1>
@@ -97,7 +97,7 @@ export function TemplateCatalog() {
             {shown.map((g) => (
               <motion.section key={g.key} layout aria-label={`${g.faculty}, ${g.university}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 <div className="mb-4 flex items-center gap-3">
-                  <span className="sticker grid size-11 -rotate-3 place-items-center rounded-xl bg-pop-yellow text-ink"><Building2 aria-hidden className="size-5" /></span>
+                  <span className="grid size-10 place-items-center rounded-xl border-2 border-ink bg-surface text-ink"><Building2 aria-hidden className="size-5" /></span>
                   <div>
                     <h2 className="text-lg font-semibold leading-tight">{g.faculty}</h2>
                     <p className="text-sm text-muted">{g.university} · {g.items.length} template</p>

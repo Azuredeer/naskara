@@ -35,8 +35,8 @@ export function DocumentList() {
     <section aria-labelledby="docs-title" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="docs-title" className="text-lg font-semibold">Dokumen saya</h2>
-          <p className="text-sm text-muted">Setiap dokumen mengikuti satu versi template prodi Anda.</p>
+          <h2 id="docs-title" className="sr-only">Dokumen saya</h2>
+          <p className="text-sm text-muted">Setiap dokumen mengikuti satu versi template prodi.</p>
         </div>
         <div className="flex items-center gap-2">
           <Link href="/references" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-sm font-medium shadow-card hover:bg-subtle">
@@ -65,7 +65,7 @@ export function DocumentList() {
               className="group relative flex flex-col rounded-2xl border-2 border-ink bg-surface shadow-pop"
             >
               <Link href={`/documents/${d.id}`} className="flex flex-1 flex-col gap-3 p-5">
-                <span aria-hidden className="sticker grid size-11 place-items-center rounded-xl bg-pop-cyan text-ink transition-transform group-hover:-rotate-6 group-hover:scale-105"><FileText className="size-5" /></span>
+                <span aria-hidden className="grid size-9 place-items-center rounded-lg border-2 border-ink bg-surface text-ink"><FileText className="size-4" /></span>
                 <span className="line-clamp-2 font-display text-[1.05rem] font-semibold leading-snug group-hover:text-accent">{d.title || "(tanpa judul)"}</span>
                 {d.progress && (
                   <span className="space-y-1.5">

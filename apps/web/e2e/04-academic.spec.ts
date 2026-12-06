@@ -50,6 +50,13 @@ test("persamaan, sitasi, tabel bernomor, referensi silang, catatan kaki", async 
   await latex.fill("\\input{/etc/passwd}");
   await expect(page.getByRole("alert").filter({ hasText: "input" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Selesai" })).toBeDisabled();
+  // Palet simbol: klik menyisipkan LaTeX di posisi kursor (tanpa harus hafal)
+  await latex.fill("");
+  await page.getByRole("button", { name: "Sisipkan Pecahan" }).click();
+  await expect(latex).toHaveValue("\\frac{}{}");
+  await page.getByRole("tab", { name: "Huruf Yunani" }).click();
+  await page.getByRole("button", { name: "Sisipkan alpha" }).click();
+  await expect(latex).toHaveValue(/\\alpha/);
   await latex.fill("\\bar{x} = \\frac{1}{n} \\sum_{i=1}^{n} x_i");
   await expect(page.getByRole("button", { name: "Selesai" })).toBeEnabled();
   await page.getByRole("button", { name: "Selesai" }).click();

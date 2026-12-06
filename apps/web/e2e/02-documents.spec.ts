@@ -72,7 +72,16 @@ test("menyisipkan tabel berjudul dan gambar; judul gambar wajib", async ({ page 
   await tdialog.getByRole("button", { name: "Sisipkan" }).click();
   await expect(page.locator(".table-caption")).toHaveText(/^Tabel (…|[0-9.]+). Alat dan bahan uji$/);
   await page.keyboard.type("Termometer");
+  // Lebar tabel bisa diatur (PDF mengikuti, tidak melewati margin)
+  await page.getByLabel("Lebar tabel").selectOption("0.75");
+  await expect(page.locator(".doc-editor table[data-width='0.75']")).toBeVisible();
   await saved(page);
+  // Tabel langsung masuk halaman Daftar tabel di editor
+  await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: /^Daftar tabel/ }).click();
+  await expect(page.getByRole("region", { name: "Daftar tabel" })).toContainText("Alat dan bahan uji");
+  await openSection(page, "BAB III Metode Penelitian");
+  await page.getByRole("textbox", { name: "METODE PENELITIAN" }).click();
+  await page.keyboard.press("Control+End");
 
   await page.getByRole("button", { name: "Menu sisipkan" }).click();
 

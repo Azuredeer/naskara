@@ -13,7 +13,7 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
       <div className="flex items-center justify-center px-5 py-12 sm:px-10">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-2">
-            <span aria-hidden className="sticker grid size-9 -rotate-6 place-items-center rounded-lg bg-pop-yellow text-ink"><BookOpenText className="size-4.5" /></span>
+            <span aria-hidden className="grid size-9 place-items-center rounded-lg border-2 border-ink bg-pop-yellow text-ink"><BookOpenText className="size-4.5" /></span>
             <span className="font-display text-[1.1rem] text-ink">USK <span className="text-accent">Academic Writer</span></span>
           </div>
           <h1 className="font-display text-3xl font-semibold">{title}</h1>
@@ -24,7 +24,7 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
         </div>
       </div>
 
-      <aside aria-hidden className="halftone relative hidden overflow-hidden border-l-2 border-ink bg-pop-cyan px-12 py-14 text-ink lg:flex lg:flex-col lg:justify-between">
+      <aside aria-hidden className="relative hidden overflow-hidden border-l-2 border-ink bg-surface px-12 py-14 text-ink lg:flex lg:flex-col lg:justify-between">
         <p className="text-sm font-medium tracking-wide text-ink/75">Platform penulisan karya ilmiah</p>
         <div className="max-w-md space-y-8">
           <h2 className="font-display text-[2.2rem] leading-tight">Fokus pada isi penelitian. Format mengikuti pedoman kampus.</h2>

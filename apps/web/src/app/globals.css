@@ -61,9 +61,6 @@ body {
 /* Judul: grotesk tebal berkarakter (gaya neobrutalism/komik). */
 .font-display { font-family: var(--font-brutal); letter-spacing: -0.02em; font-weight: 800; }
 
-/* Aksen komik: titik halftone dan stiker miring. */
-.halftone { background-image: radial-gradient(rgb(18 18 18 / 0.16) 1.1px, transparent 1.3px); background-size: 12px 12px; }
-.sticker { border: 2px solid #121212; box-shadow: 3px 3px 0 #121212; }
 /* Elemen interaktif bergaya brutal: terangkat saat hover, "ditekan" saat diklik. */
 .brutal-hover { transition: transform 120ms ease, box-shadow 120ms ease; }
 .brutal-hover:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 #121212; }

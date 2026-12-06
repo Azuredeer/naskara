@@ -604,7 +604,7 @@ function Workspace({ doc, template, draft }: Loaded) {
         </main>
 
         {panel !== "none" && !focusMode && (
-          <aside className={`${panel === "preview" ? "w-[30rem]" : "w-80"} shrink-0 overflow-y-auto border-l border-border bg-surface p-4`}>
+          <aside className={`${panel === "preview" ? "w-[min(54rem,50vw)]" : "w-80"} shrink-0 overflow-y-auto border-l border-border bg-surface p-4`}>
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 className="font-semibold">{panel === "preview" ? "Pratinjau langsung" : panel === "revisions" ? "Riwayat revisi" : panel === "render" ? "PDF" : "Kelengkapan dokumen"}</h2>
               <button type="button" onClick={() => setPanel("none")} aria-label="Tutup panel" title="Tutup panel"

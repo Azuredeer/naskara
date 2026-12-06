@@ -11,14 +11,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
     "@tiptap/extension-subscript": "^3.35.1",
     "@tiptap/extension-superscript": "^3.35.1",
     "@tiptap/extension-table": "^3.35.1",
     "@tiptap/pm": "^3.35.1",
     "@tiptap/react": "^3.35.1",
     "@tiptap/starter-kit": "^3.35.1",
-    "gsap": "^3.15.1",
     "katex": "^0.19.1",
     "lucide-react": "^1.88.0",
     "motion": "^15.0.1",
