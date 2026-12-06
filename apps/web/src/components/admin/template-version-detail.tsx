@@ -157,7 +157,7 @@ export function TemplateVersionDetail() {
       />
       {tab === "rules" && <RulesTab detail={d.data} editable={draft && canEdit} reload={reload} />}
       {tab === "structure" && (
-        <StructureEditor key={JSON.stringify(d.data.structure)} id={id} structure={d.data.structure} editable={draft && canEdit} reload={reload} />
+        <StructureEditor key={id} id={id} structure={d.data.structure} editable={draft && canEdit} reload={reload} />
       )}
       {tab === "extends" && <ExtendsTab id={id} detail={d.data} editable={draft && canEdit} reload={reload} />}
       {tab === "history" &&

@@ -130,7 +130,7 @@ export function ResetPasswordForm() {
     return (
       <div className="space-y-4 text-sm">
         <Alert tone="ok">Password berhasil diganti. Silakan masuk dengan password baru.</Alert>
-        <Link href="/login" className="block w-full rounded-md bg-accent px-4 py-2 text-center font-medium text-white">Masuk</Link>
+        <Link href="/login" className="flex h-11 w-full items-center justify-center rounded-md bg-accent px-4 font-medium text-white shadow-card hover:bg-accent-hover">Masuk</Link>
       </div>
     );
   }
@@ -183,7 +183,7 @@ export function ChangePasswordForm({ forced }: { forced: boolean }) {
     return (
       <div className="space-y-4 text-sm">
         <Alert tone="ok">Password berhasil diganti. Sesi di perangkat lain telah dikeluarkan.</Alert>
-        <a href="/dashboard" className="block w-full rounded-md bg-accent px-4 py-2 text-center font-medium text-white">Lanjut ke Dashboard</a>
+        <a href="/dashboard" className="flex h-11 w-full items-center justify-center rounded-md bg-accent px-4 font-medium text-white shadow-card hover:bg-accent-hover">Lanjut ke Dashboard</a>
       </div>
     );
   }

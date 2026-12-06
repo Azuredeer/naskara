@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import { BookMarked, Plus, Search, Upload } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/lib/api";
 import { formatReferenceLine, type Reference } from "@/lib/editor/citation-format";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { ReferenceForm } from "../editor/academic-dialogs";
-import { Button, Dialog, Empty, ErrorBox, inputClass, Loading } from "../ui";
+import { Button, Dialog, Empty, ErrorBox, inputClass, Loading, PageHeader } from "../ui";
 import { BibtexImport } from "./bibtex-import";
 
 export function ReferenceLibrary() {
@@ -30,27 +30,36 @@ export function ReferenceLibrary() {
 
   return (
     <div className="space-y-5">
-      <Link href="/dashboard" className="text-sm text-muted hover:text-foreground">← Dashboard</Link>
-      <div className="flex items-end justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Pustaka referensi</h1>
-          <p className="mt-1 text-sm text-muted">Dipakai untuk sitasi di semua dokumen Anda. Daftar pustaka di PDF dibuat otomatis dari referensi yang dikutip.</p>
-        </div>
-        <div className="flex gap-2">
-          <Button onClick={() => setImporting(true)}>Impor BibTeX</Button>
-          <Button variant="primary" onClick={() => setEditing("new")}>Tambah referensi</Button>
-        </div>
+      <PageHeader
+        title="Pustaka referensi"
+        description="Dipakai untuk sitasi di semua dokumen Anda. Daftar pustaka di PDF dibuat otomatis dari referensi yang dikutip."
+        actions={
+          <>
+            <Button icon={Upload} onClick={() => setImporting(true)}>Impor BibTeX</Button>
+            <Button variant="primary" icon={Plus} onClick={() => setEditing("new")}>Tambah referensi</Button>
+          </>
+        }
+      />
+      <div className="relative">
+        <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+        <input aria-label="Cari referensi" className={`${inputClass} h-10 pl-9`} placeholder="Cari penulis, judul, tahun…" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      <input className={inputClass} placeholder="Cari penulis, judul, tahun…" value={q} onChange={(e) => setQ(e.target.value)} />
       <ErrorBox>{error}</ErrorBox>
       {refs.loading && !refs.data ? (
         <Loading />
       ) : !shown.length ? (
-        <Empty>{refs.data?.length ? "Tidak ada yang cocok." : "Belum ada referensi."}</Empty>
+        <Empty icon={BookMarked}>
+          {refs.data?.length ? "Tidak ada yang cocok dengan pencarian." : (
+            <>
+              <p className="font-medium text-foreground">Belum ada referensi</p>
+              <p className="mt-1">Klik <b>Tambah referensi</b>, lalu tempel kutipan dari Google Scholar (BibTeX, APA, MLA) atau DOI.</p>
+            </>
+          )}
+        </Empty>
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+        <ul className="divide-y divide-border rounded-lg border border-border bg-surface shadow-card">
           {shown.map((r) => (
-            <li key={r.id} className="flex items-start justify-between gap-3 px-4 py-3 text-sm">
+            <li key={r.id} className="flex items-start justify-between gap-3 px-5 py-3.5 text-sm hover:bg-subtle/60">
               <span>
                 {formatReferenceLine(r)}
                 {r.doi && <span className="block text-xs text-muted">doi:{r.doi}</span>}

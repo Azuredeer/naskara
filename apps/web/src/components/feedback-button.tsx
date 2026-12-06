@@ -1,5 +1,6 @@
 "use client";
 
+import { MessageSquareText } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api";
@@ -17,7 +18,11 @@ export function FeedbackButton() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="text-muted hover:text-foreground" onClick={() => setOpen(true)}>Umpan balik</button>
+      <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm text-muted hover:bg-subtle hover:text-foreground" onClick={() => setOpen(true)}>
+        <MessageSquareText aria-hidden className="size-4" />
+        <span className="hidden md:inline">Umpan balik</span>
+        <span className="sr-only md:hidden">Umpan balik</span>
+      </button>
       {open && <FeedbackDialog onClose={() => setOpen(false)} />}
     </>
   );

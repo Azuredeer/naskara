@@ -1,5 +1,6 @@
 "use client";
 
+import { BookMarked, Clock3, FilePlus2, FileText, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -27,28 +28,46 @@ export function DocumentList() {
   }
 
   return (
-    <section className="mt-10 space-y-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Dokumen saya</h2>
-        <div className="flex items-center gap-3">
-          <Link href="/references" className="text-sm text-accent underline">Pustaka referensi</Link>
-          <Button variant="primary" onClick={() => setCreating(true)}>Dokumen baru</Button>
+    <section aria-labelledby="docs-title" className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="docs-title" className="text-lg font-semibold">Dokumen saya</h2>
+          <p className="text-sm text-muted">Setiap dokumen mengikuti satu versi template prodi Anda.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link href="/references" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-sm font-medium shadow-card hover:bg-subtle">
+            <BookMarked aria-hidden className="size-4" /> Pustaka referensi
+          </Link>
+          <Button variant="primary" icon={Plus} onClick={() => setCreating(true)}>Dokumen baru</Button>
         </div>
       </div>
       <ErrorBox>{error || (docs.error && errorMessage(docs.error))}</ErrorBox>
       {docs.loading && !docs.data ? (
         <Loading />
       ) : !docs.data?.length ? (
-        <Empty>Belum ada dokumen. Klik &ldquo;Dokumen baru&rdquo; dan pilih template prodi Anda.</Empty>
+        <Empty icon={FilePlus2} action={<Button variant="primary" icon={Plus} onClick={() => setCreating(true)}>Mulai dokumen pertama</Button>}>
+          <p className="font-medium text-foreground">Belum ada dokumen</p>
+          <p className="mt-1">Pilih template prodi Anda, beri judul, lalu mulai menulis. Format halaman, penomoran, dan daftar isi diatur otomatis.</p>
+        </Empty>
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {docs.data.map((d) => (
-            <li key={d.id} className="flex items-center justify-between gap-3 px-4 py-3">
-              <Link href={`/documents/${d.id}`} className="min-w-0 flex-1 hover:text-accent">
-                <p className="truncate font-medium">{d.title}</p>
-                <p className="truncate text-xs text-muted">{d.template_name} · v{d.template_version} · diubah {formatDate(d.updated_at, true)}</p>
+            <li key={d.id} className="group relative flex flex-col rounded-lg border border-border bg-surface shadow-card transition-shadow hover:border-border-strong hover:shadow-pop">
+              <Link href={`/documents/${d.id}`} className="flex flex-1 flex-col gap-3 p-5">
+                <span aria-hidden className="grid size-9 place-items-center rounded-md bg-accent-soft text-accent"><FileText className="size-4.5" /></span>
+                <span className="line-clamp-2 font-display text-[1.05rem] font-semibold leading-snug group-hover:text-accent">{d.title || "(tanpa judul)"}</span>
+                <span className="mt-auto space-y-0.5 text-xs text-muted">
+                  <span className="block truncate">{d.template_name} · v{d.template_version}</span>
+                  <span className="flex items-center gap-1"><Clock3 aria-hidden className="size-3" /> Diubah {formatDate(d.updated_at, true)}</span>
+                </span>
               </Link>
-              <Button size="sm" variant="ghost" onClick={() => remove(d)}>Hapus</Button>
+              <div className="flex items-center justify-between border-t border-border px-5 py-2">
+                <Link href={`/documents/${d.id}`} className="text-sm font-medium text-accent hover:underline" tabIndex={-1} aria-hidden>Lanjut menulis →</Link>
+                <button type="button" onClick={() => remove(d)} aria-label={`Hapus ${d.title}`} title="Hapus dokumen"
+                  className="grid size-8 place-items-center rounded-md text-muted hover:bg-red-50 hover:text-danger">
+                  <Trash2 aria-hidden className="size-4" />
+                </button>
+              </div>
             </li>
           ))}
         </ul>
@@ -107,7 +126,7 @@ function NewDocumentDialog({ open, onClose }: { open: boolean; onClose: () => vo
         <ErrorBox>{error}</ErrorBox>
         <div className="flex justify-end gap-2">
           <Button onClick={onClose}>Batal</Button>
-          <Button type="submit" variant="primary" disabled={busy || !templates.data?.length}>Buat</Button>
+          <Button type="submit" variant="primary" disabled={busy || !templates.data?.length}>{busy ? "Membuat…" : "Buat"}</Button>
         </div>
       </form>
     </Dialog>

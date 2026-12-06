@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ApiError, api, type Me } from "@/lib/api";
 import { ProgramPicker } from "./program-picker";
+import { ErrorBox, Spinner, inputClass } from "./ui";
 
 type Field = { name: string; label: string; type?: string; autoComplete?: string; required?: boolean; hint?: string };
 
@@ -67,7 +68,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             autoComplete={f.autoComplete}
             required={f.required}
             minLength={f.name === "password" && mode === "register" ? 10 : undefined}
-            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className={`mt-1.5 ${inputClass} h-11 text-[0.95rem]`}
           />
         </label>
       ))}
@@ -80,29 +81,27 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           <div className="mt-1"><ProgramPicker /></div>
         </div>
       )}
-      {error && (
-        <p role="alert" className="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
-          {error}
-        </p>
-      )}
+      <ErrorBox>{error}</ErrorBox>
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-accent px-4 py-2 font-medium text-white hover:opacity-90 disabled:opacity-60"
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 font-medium text-white shadow-card transition-colors hover:bg-accent-hover disabled:opacity-60"
       >
+        {pending && <Spinner />}
         {pending ? "Memproses…" : mode === "login" ? "Masuk" : "Daftar"}
       </button>
-      <p className="text-center text-sm text-muted">
-        {mode === "login" ? (
-          <>
-            <Link href="/forgot-password" className="text-accent underline">Lupa password?</Link>
-            <span className="mx-2" aria-hidden>·</span>
-            Belum punya akun? <Link href="/register" className="text-accent underline">Daftar</Link>
-          </>
-        ) : (
-          <>Sudah punya akun? <Link href="/login" className="text-accent underline">Masuk</Link></>
-        )}
-      </p>
+      {mode === "login" ? (
+        <div className="space-y-4 text-sm">
+          <p className="text-right"><Link href="/forgot-password" className="font-medium text-accent hover:underline">Lupa password?</Link></p>
+          <p className="border-t border-border pt-4 text-center text-muted">
+            Belum punya akun? <Link href="/register" className="font-medium text-accent hover:underline">Daftar</Link>
+          </p>
+        </div>
+      ) : (
+        <p className="border-t border-border pt-4 text-center text-sm text-muted">
+          Sudah punya akun? <Link href="/login" className="font-medium text-accent hover:underline">Masuk</Link>
+        </p>
+      )}
     </form>
   );
 }

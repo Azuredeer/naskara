@@ -15,7 +15,7 @@ export default function AccountPage() {
         </Suspense>
       </HeaderShell>
       <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
-        <h1 className="mb-6 text-2xl font-semibold">Akun</h1>
+        <h1 className="mb-6 font-display text-[1.75rem] font-semibold">Akun</h1>
         <Suspense fallback={<Loading />}>
           <AccountProfile />
         </Suspense>

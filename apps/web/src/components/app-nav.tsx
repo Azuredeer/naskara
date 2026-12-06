@@ -1,0 +1,98 @@
+"use client";
+
+// Navigasi utama & menu pengguna (client: penanda halaman aktif, menu buka-tutup).
+import { BookMarked, ChevronDown, FileText, LogOut, Settings2, UserRound } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { api } from "@/lib/api";
+
+const LINKS = [
+  { href: "/dashboard", label: "Dokumen", icon: FileText, match: (p: string) => p.startsWith("/dashboard") || p.startsWith("/documents") },
+  { href: "/references", label: "Pustaka", icon: BookMarked, match: (p: string) => p.startsWith("/references") },
+];
+
+export function MainNav({ staff }: { staff: boolean }) {
+  const path = usePathname();
+  const links = staff ? [...LINKS, { href: "/admin", label: "Admin", icon: Settings2, match: (p: string) => p.startsWith("/admin") }] : LINKS;
+  return (
+    <nav aria-label="Navigasi utama" className="flex items-center gap-1">
+      {links.map(({ href, label, icon: Icon, match }) => {
+        const active = match(path);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors ${active ? "bg-accent-soft text-accent" : "text-muted hover:bg-subtle hover:text-foreground"}`}
+          >
+            <Icon aria-hidden className="size-4" />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+const initials = (name: string) =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
+
+export function UserMenu({ name, email }: { name: string; email: string }) {
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => box.current && !box.current.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  async function logout() {
+    setPending(true);
+    try {
+      await api("/auth/logout", { method: "POST" });
+    } finally {
+      // Navigasi penuh: membuang cache router berisi halaman milik sesi lama (lihat auth-form).
+      window.location.replace("/login");
+    }
+  }
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Menu akun ${name}`}
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex h-9 items-center gap-2 rounded-md pl-1 pr-2 text-sm hover:bg-subtle"
+      >
+        <span aria-hidden className="grid size-7 place-items-center rounded-full bg-accent text-[11px] font-semibold text-white">{initials(name)}</span>
+        <span className="hidden max-w-36 truncate font-medium sm:inline">{name}</span>
+        <ChevronDown aria-hidden className="size-4 text-muted" />
+      </button>
+      {open && (
+        <div role="menu" className="animate-in absolute right-0 z-30 mt-1 w-60 rounded-lg border border-border bg-surface p-1 shadow-pop">
+          <div className="border-b border-border px-3 py-2">
+            <p className="truncate text-sm font-medium">{name}</p>
+            <p className="truncate text-xs text-muted">{email}</p>
+          </div>
+          <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className="mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-subtle">
+            <UserRound aria-hidden className="size-4 text-muted" /> Akun &amp; password
+          </Link>
+          <button role="menuitem" type="button" disabled={pending} onClick={logout} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-danger hover:bg-red-50 disabled:opacity-60">
+            <LogOut aria-hidden className="size-4" /> Keluar
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

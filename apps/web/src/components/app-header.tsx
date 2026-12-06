@@ -1,6 +1,7 @@
+import { BookOpenText } from "lucide-react";
 import Link from "next/link";
+import { MainNav, UserMenu } from "@/components/app-nav";
 import { FeedbackButton } from "@/components/feedback-button";
-import { LogoutButton } from "@/components/logout-button";
 import { isStaff } from "@/lib/access";
 import { requireMe } from "@/lib/session";
 
@@ -8,23 +9,34 @@ import { requireMe } from "@/lib/session";
 export async function AppHeader() {
   const me = await requireMe();
   return (
-    <div className="flex items-center gap-5 text-sm">
-      <nav className="flex gap-4">
-        <Link href="/dashboard" className="text-muted hover:text-foreground">Dashboard</Link>
-        {isStaff(me) && <Link href="/admin" className="text-muted hover:text-foreground">Admin</Link>}
-      </nav>
-      <FeedbackButton />
-      <Link href="/account" className="text-muted hover:text-foreground" title="Akun">{me.user.display_name}</Link>
-      <LogoutButton />
+    <div className="flex flex-1 items-center justify-between gap-4">
+      <MainNav staff={isStaff(me)} />
+      <div className="flex items-center gap-1">
+        <FeedbackButton />
+        <UserMenu name={me.user.display_name} email={me.user.email} />
+      </div>
     </div>
+  );
+}
+
+export function Brand() {
+  return (
+    <Link href="/dashboard" className="flex shrink-0 items-center gap-2" aria-label="USK Academic Writer — beranda">
+      <span aria-hidden className="grid size-8 place-items-center rounded-md bg-accent text-white">
+        <BookOpenText className="size-4.5" strokeWidth={2} />
+      </span>
+      <span className="font-display text-[1.05rem] font-semibold leading-none text-accent">
+        USK <span className="text-foreground">Academic Writer</span>
+      </span>
+    </Link>
   );
 }
 
 export function HeaderShell({ children }: { children: React.ReactNode }) {
   return (
-    <header className="border-b border-border bg-surface">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
-        <Link href="/dashboard" className="font-semibold text-accent">USK Academic Writer</Link>
+    <header className="sticky top-0 z-20 border-b border-border bg-surface">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-6">
+        <Brand />
         {children}
       </div>
     </header>

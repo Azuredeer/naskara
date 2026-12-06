@@ -18,7 +18,7 @@ export function LogoutButton() {
           window.location.replace("/login");
         }
       }}
-      className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-background disabled:opacity-60"
+      className="inline-flex h-9 items-center rounded-md border border-border bg-surface px-3.5 text-sm font-medium shadow-card hover:bg-subtle disabled:opacity-60"
     >
       Keluar
     </button>
