@@ -2,6 +2,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, Text, func, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CreatedAt
@@ -43,6 +44,8 @@ class RenderOutput(CreatedAt, Base):
     render_job_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("render_jobs.id", ondelete="RESTRICT"), unique=True)
     pdf_file_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("stored_files.id", ondelete="RESTRICT"))
     log_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("stored_files.id", ondelete="RESTRICT"))
+    # Teks yang melewati margin: [{"width_pt", "section_id", "node_id", "page_key"}] (kosong = semua dalam batas)
+    warnings: Mapped[list | None] = mapped_column(JSONB)
     cache_key: Mapped[str] = mapped_column(Text)
     page_count: Mapped[int] = mapped_column(Integer)
     renderer_version: Mapped[str] = mapped_column(Text)

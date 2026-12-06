@@ -13,6 +13,9 @@ test("katalog template terbuka tanpa login; 'Pakai template ini' → masuk → d
   await page.getByLabel("Cari template").fill("zzz-tidak-ada");
   await expect(page.getByText("Tidak ada template yang cocok")).toBeVisible();
   await page.getByLabel("Cari template").fill("");
+  await page.getByLabel("Cari template").fill("informatika");                  // pencarian nama prodi
+  await expect(page.getByRole("link", { name: /^Pakai template / }).first()).toBeVisible();
+  await page.getByLabel("Cari template").fill("");
 
   await use.click();
   await expect(page).toHaveURL(/\/login\?next=/);

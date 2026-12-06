@@ -23,6 +23,7 @@ export type CatalogItem = {
   university: Org;
   faculty: Org;
   study_program: Org;
+  programs?: { name: string; level: string }[];
 };
 
 type FacultyGroup = { key: string; university: string; faculty: string; items: CatalogItem[] };
@@ -40,7 +41,7 @@ export function groupCatalog(items: CatalogItem[]): FacultyGroup[] {
 }
 
 const scopeLabel = (it: CatalogItem) =>
-  it.study_program ? `Prodi ${it.study_program.name}` : it.faculty ? "Semua prodi di fakultas ini" : it.university ? "Semua fakultas" : "Umum";
+  it.study_program ? `Prodi ${it.study_program.name}` : it.faculty ? `Dipakai ${it.programs?.length ? `${it.programs.length} prodi` : "semua prodi"} di fakultas ini` : it.university ? "Semua fakultas" : "Umum";
 
 export function TemplateCatalog() {
   const data = useApi<CatalogItem[]>("/catalog/templates");
@@ -54,7 +55,7 @@ export function TemplateCatalog() {
       .filter((g) => faculty === "all" || g.key === faculty)
       .map((g) => ({
         ...g,
-        items: g.items.filter((it) => !n || [it.name, it.document_type.name, it.study_program?.name, g.faculty, g.university].some((x) => x?.toLowerCase().includes(n))),
+        items: g.items.filter((it) => !n || [it.name, it.document_type.name, it.study_program?.name, g.faculty, g.university, ...(it.programs ?? []).map((p) => `${p.level} ${p.name}`)].some((x) => x?.toLowerCase().includes(n))),
       }))
       .filter((g) => g.items.length);
   }, [groups, q, faculty]);
@@ -118,6 +119,15 @@ export function TemplateCatalog() {
                       </span>
                       <h3 className="mt-3 font-display text-[1.1rem] font-semibold leading-snug">{it.name}</h3>
                       <p className="mt-1 text-sm text-muted">{scopeLabel(it)}</p>
+                      {!!it.programs?.length && (
+                        <ul aria-label={`Prodi yang memakai ${it.name}`} className="mt-3 flex flex-wrap gap-1.5">
+                          {it.programs.map((p) => (
+                            <li key={`${p.level}-${p.name}`} className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-medium text-foreground/80">
+                              <span className="text-muted">{p.level}</span> {p.name}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                       <p className="mt-4 flex items-center gap-3 text-xs text-muted">
                         <span className="rounded-md bg-subtle px-1.5 py-0.5 font-mono">v{it.version}</span>
                         {it.published_at && <span className="inline-flex items-center gap-1"><CalendarDays aria-hidden className="size-3.5" /> Terbit {formatDate(it.published_at)}</span>}

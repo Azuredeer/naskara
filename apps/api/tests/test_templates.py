@@ -398,3 +398,4 @@ def test_public_catalog_lists_published_without_login(client, w, db):
     item = next(i for i in r.json() if i["version_id"] == str(w.version.id))
     assert item["faculty"] and item["university"] and item["document_type"]["name"]
     assert "rules" not in item and "structure" not in item      # isi template tidak dibuka
+    assert isinstance(item["programs"], list)

@@ -37,6 +37,7 @@ class RenderJobOut(BaseModel):
     page_count: int | None
     expires_at: datetime | None
     pdf_available: bool
+    warnings: list[dict] = []
 
 
 @router.post("/documents/{document_id}/renders", response_model=RenderJobOut, status_code=status.HTTP_202_ACCEPTED)

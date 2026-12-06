@@ -54,6 +54,8 @@ class RenderResult:
     seconds: float
     steps: list[tuple[str, float]] = field(default_factory=list)
     aux_files: dict[str, bytes] = field(default_factory=dict)
+    # Baris sumber LaTeX yang teksnya melewati margin: (lebar berlebih dalam pt, nomor baris main.tex)
+    overflows: list[tuple[float, int]] = field(default_factory=list)
 
 
 # Variabel lingkungan yang diteruskan ke LaTeX/biber. SELAIN INI TIDAK DITERUSKAN: rahasia worker (DATABASE_URL,
@@ -139,6 +141,15 @@ def _load_warm(workdir: Path, warm: dict[str, bytes] | None) -> bool:
         if name.startswith("main.") and "/" not in name and "\\" not in name and not name.endswith(".sha")                 and Path(name).suffix not in {".tex", ".pdf", ".log"}:
             (workdir / name).write_bytes(data)
     return "main.aux" in warm
+
+
+# "Overfull \hbox (12.3pt too wide) in paragraph at lines 120--125" / "... in alignment at lines 88--92"
+OVERFULL = re.compile(r"Overfull \\hbox \(([\d.]+)pt too wide\) (?:in paragraph|in alignment|detected) at lines? (\d+)")
+OVERFLOW_MIN_PT = 1.0   # di bawah ini tidak terlihat mata (TeX menoleransi beberapa pt)
+
+
+def overflows_from_log(log: str) -> list[tuple[float, int]]:
+    return [(float(w), int(line)) for w, line in OVERFULL.findall(log) if float(w) > OVERFLOW_MIN_PT]
 
 
 RERUN_PATTERN = re.compile(r"Please rerun LaTeX|Rerun to get|Label\(s\) may have changed")
@@ -287,6 +298,7 @@ def compile_pdf(
             aux_files["main.bcf.sha"] = (_sha(workdir / "main.bcf") or "").encode()
             aux_files["refs.sha"] = bib_hash.encode()
 
+            overflows = overflows_from_log((workdir / "main.log").read_text(encoding="utf-8", errors="replace"))
             pdf = workdir / "main.pdf"
             pages = len(PdfReader(str(pdf)).pages)
             if pages > max_pages:
@@ -301,4 +313,4 @@ def compile_pdf(
                     shutil.rmtree(keep_dir)
                 shutil.copytree(workdir, keep_dir)
 
-    return RenderResult(out_pdf, pages, engine, round(time.perf_counter() - started, 2), steps, aux_files)
+    return RenderResult(out_pdf, pages, engine, round(time.perf_counter() - started, 2), steps, aux_files, overflows)

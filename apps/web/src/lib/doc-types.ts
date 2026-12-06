@@ -90,4 +90,6 @@ export type RenderJob = {
   page_count: number | null;
   expires_at: string | null;
   pdf_available: boolean;
+  /** Teks yang melewati margin (kosong = semua dalam batas kertas). */
+  warnings?: { width_pt: number; section_id: string | null; node_id: string | null; page_key: string | null }[];
 };

@@ -42,6 +42,14 @@ def public_catalog(db: Session) -> list[dict[str, Any]]:
             university = db.get(University, faculty.university_id)
         elif t.scope_type == ScopeType.university and t.scope_id:
             university = db.get(University, t.scope_id)
+        # Prodi yang memakai template ini: satu prodi (scope prodi) atau semua prodi di fakultas.
+        if program:
+            programs = [program]
+        elif faculty:
+            programs = list(db.scalars(select(StudyProgram).where(StudyProgram.faculty_id == faculty.id)
+                                       .order_by(StudyProgram.degree_level.desc(), StudyProgram.name)))
+        else:
+            programs = []
         out.append({
             "version_id": str(v.id),
             "name": t.name,
@@ -53,5 +61,6 @@ def public_catalog(db: Session) -> list[dict[str, Any]]:
             "university": _org(university),
             "faculty": _org(faculty),
             "study_program": _org(program),
+            "programs": [{"name": p.name, "level": p.degree_level.value} for p in programs],
         })
     return out

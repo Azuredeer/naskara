@@ -1,11 +1,57 @@
 {
-  "_note": "Hanya data yang tertulis di pedoman FMIPA USK 2024 (docs/04). Departemen dan prodi ditambahkan setelah prodi pilot diputuskan.",
+  "_note": "Fakultas & prodi FMIPA USK (8 prodi: 7 S1 + D3 Manajemen Informatika, sesuai keputusan pemilik produk). Gelar lulusan tidak tercantum di pedoman FMIPA 2024, jadi dikosongkan; admin mengisinya di menu Organisasi.",
   "universities": [
     {
       "code": "USK",
       "name": "Universitas Syiah Kuala",
       "faculties": [
-        {"code": "FMIPA", "name": "Fakultas Matematika dan Ilmu Pengetahuan Alam", "departments": [], "study_programs": []}
+        {
+          "code": "FMIPA",
+          "name": "Fakultas Matematika dan Ilmu Pengetahuan Alam",
+          "departments": [],
+          "study_programs": [
+            {
+              "code": "S1-INF",
+              "name": "Informatika",
+              "degree_level": "S1"
+            },
+            {
+              "code": "S1-FAR",
+              "name": "Farmasi",
+              "degree_level": "S1"
+            },
+            {
+              "code": "S1-BIO",
+              "name": "Biologi",
+              "degree_level": "S1"
+            },
+            {
+              "code": "S1-KIM",
+              "name": "Kimia",
+              "degree_level": "S1"
+            },
+            {
+              "code": "S1-FIS",
+              "name": "Fisika",
+              "degree_level": "S1"
+            },
+            {
+              "code": "S1-MAT",
+              "name": "Matematika",
+              "degree_level": "S1"
+            },
+            {
+              "code": "S1-STA",
+              "name": "Statistika",
+              "degree_level": "S1"
+            },
+            {
+              "code": "D3-MI",
+              "name": "Manajemen Informatika",
+              "degree_level": "D3"
+            }
+          ]
+        }
       ]
     }
   ]

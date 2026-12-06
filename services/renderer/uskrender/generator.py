@@ -347,6 +347,7 @@ class _Body:
         for item in template["structure"]:
             src = item.get("source")
             if item["kind"] == "generated":
+                out.append(f"% page:{item['key']}\n")      # penanda lokasi (peringatan teks keluar batas)
                 if src in ("cover", "title_page"):
                     out.append(self._title_page(item))
                 elif src == "approval_page":

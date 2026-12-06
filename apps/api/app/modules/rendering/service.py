@@ -7,6 +7,7 @@ isi revisi, snapshot template, referensi, aset, layout pack, dan versi renderer 
 import hashlib
 import io
 import os
+import re
 import socket
 import tempfile
 import uuid
@@ -199,6 +200,40 @@ def _save_warm(storage: Storage, document_id: uuid.UUID, version_id: uuid.UUID, 
         logging.getLogger("usk.render").warning("gagal menyimpan cache render %s", document_id, exc_info=True)
 
 
+_MARKER = re.compile(r"^% (node|section|page):(\S+)")
+
+
+def locate_overflows(main_tex: str, overflows: list[tuple[float, int]], limit: int = 20) -> list[dict[str, Any]]:
+    """Petakan baris main.tex yang melewati margin ke penanda terdekat sebelumnya (paragraf/bagian/halaman otomatis)."""
+    lines = main_tex.splitlines()
+    out: list[dict[str, Any]] = []
+    seen: set[tuple] = set()
+    for width, line in overflows:
+        loc: dict[str, str | None] = {"section_id": None, "node_id": None, "page_key": None}
+        for i in range(min(line, len(lines)) - 1, -1, -1):
+            m = _MARKER.match(lines[i])
+            if not m:
+                continue
+            kind, value = m.groups()
+            if kind == "node":
+                if loc["node_id"] is None:
+                    loc["node_id"] = value
+                continue                        # paragraf lain sebelumnya: terus cari penanda bagian
+            if kind == "section":
+                loc["section_id"] = value
+            elif kind == "page" and loc["node_id"] is None:
+                loc["page_key"] = value
+            break
+        key = (loc["node_id"], loc["section_id"], loc["page_key"])
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"width_pt": round(width, 1), **loc})
+        if len(out) >= limit:
+            break
+    return out
+
+
 def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Settings) -> RenderJob:
     from uskrender.compiler import RenderError, compile_pdf
     from uskrender.generator import ValidationFailed, generate
@@ -265,6 +300,7 @@ def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Setti
         expires = (datetime.now(UTC) + timedelta(hours=settings.preview_retention_hours)
                    if job.kind in (RenderKind.preview, RenderKind.draft) else None)
         db.add(RenderOutput(render_job_id=job.id, pdf_file_id=pdf_file.id,
+                            warnings=locate_overflows(src.main_tex, result.overflows),
                             log_file_id=log_file.id if log_file else None,
                             cache_key=job.cache_key, page_count=result.page_count, renderer_version=renderer_version(),
                             engine=result.engine, expires_at=expires))
@@ -297,7 +333,8 @@ def job_out(db: Session, job: RenderJob) -> dict[str, Any]:
             "started_at": job.started_at, "finished_at": job.finished_at,
             "page_count": out.page_count if out else None,
             "expires_at": out.expires_at if out else None,
-            "pdf_available": bool(out and (out.expires_at is None or out.expires_at > datetime.now(UTC)))}
+            "pdf_available": bool(out and (out.expires_at is None or out.expires_at > datetime.now(UTC))),
+            "warnings": (out.warnings or []) if out else []}
 
 
 def list_jobs(db: Session, doc: Document, limit: int = 20) -> list[RenderJob]:

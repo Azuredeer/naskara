@@ -159,6 +159,26 @@ export function RenderPanel({
               <p className="text-xs text-muted">Masih gagal? Laporkan lewat tombol Umpan balik di atas.</p>
             </div>
           )}
+          {current.status === "succeeded" && (
+            current.warnings?.length ? (
+              <div className="space-y-1.5 rounded-md border border-amber-200 bg-amber-50 p-2.5 text-amber-900">
+                <p className="font-medium">{current.warnings.length} bagian teks melewati margin</p>
+                <p className="text-xs">Biasanya karena kata/alamat web yang sangat panjang atau isian yang terlalu panjang. Perbaiki agar sesuai aturan template.</p>
+                <ul className="space-y-1 text-xs">
+                  {current.warnings.map((w, i) => (
+                    <li key={i} className="flex items-center justify-between gap-2">
+                      <span>{w.page_key ? `Halaman otomatis (${w.page_key.replace(/_/g, " ")}) — periksa Data dokumen` : `Lebih ${w.width_pt} pt dari margin`}</span>
+                      {!w.page_key && (w.node_id || w.section_id) && (
+                        <button type="button" className="shrink-0 font-medium underline" onClick={() => onGoTo({ node_id: w.node_id, section_id: w.section_id })}>Tunjukkan</button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p className="text-xs text-teal">✓ Semua teks di dalam batas kertas</p>
+            )
+          )}
           {current.status === "succeeded" && current.pdf_available && (
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-muted">{current.page_count} halaman</span>

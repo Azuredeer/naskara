@@ -267,3 +267,15 @@ def test_second_render_reuses_previous_aux_files(client, w, db):
     assert client.patch(f"/api/v1/documents/{d['id']}", json={"base_version": cur["head_version"], "content": content}).status_code == 200
     second = client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "draft"}).json()
     assert second["status"] == "succeeded" and second["id"] != first["id"], second
+
+
+def test_overflow_lines_mapped_to_paragraph_section_or_page():
+    from app.modules.rendering.service import locate_overflows
+
+    tex = "\n".join(["% page:approval_page", "x", "% section:s1", "% node:p1", "teks", "% node:p2", "lebar"])
+    got = locate_overflows(tex, [(5.2, 2), (3.1, 5), (9.0, 7), (4.0, 7)])
+    assert got == [
+        {"width_pt": 5.2, "section_id": None, "node_id": None, "page_key": "approval_page"},
+        {"width_pt": 3.1, "section_id": "s1", "node_id": "p1", "page_key": None},
+        {"width_pt": 9.0, "section_id": "s1", "node_id": "p2", "page_key": None},      # duplikat p2 dibuang
+    ]
