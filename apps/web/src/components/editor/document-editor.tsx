@@ -144,6 +144,24 @@ function Workspace({ doc, template, draft }: Loaded) {
     };
   }, [doc.id, savedAt, status.kind]);
 
+  // Siapkan draf PDF di latar belakang agar tombol Unduh biasanya langsung siap: saat panel PDF dibuka, atau
+  // setelah 1 menit tanpa mengetik (maks. sekali per 3 menit). Isi sama → server memakai hasil yang ada.
+  const lastPrefetch = useRef(0);
+  const prefetchDraft = useCallback((force = false) => {
+    const now = Date.now();
+    if (!force && now - lastPrefetch.current < 180_000) return;
+    lastPrefetch.current = now;
+    api(`/documents/${doc.id}/renders`, { method: "POST", body: JSON.stringify({ kind: "draft" }) }).catch(() => undefined);
+  }, [doc.id]);
+  useEffect(() => {
+    if (status.kind !== "saved" || !savedAt) return;
+    const t = setTimeout(() => prefetchDraft(), 60_000);
+    return () => clearTimeout(t);
+  }, [status.kind, savedAt, prefetchDraft]);
+  useEffect(() => {
+    if (panel === "render" && status.kind === "saved") prefetchDraft(true);
+  }, [panel, status.kind, prefetchDraft]);
+
   const targets = useMemo<Target[]>(() => {
     const out: Target[] = [];
     for (const sec of content.sections) {

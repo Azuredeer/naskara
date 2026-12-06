@@ -279,3 +279,16 @@ def test_overflow_lines_mapped_to_paragraph_section_or_page():
         {"width_pt": 3.1, "section_id": "s1", "node_id": "p1", "page_key": None},
         {"width_pt": 9.0, "section_id": "s1", "node_id": "p2", "page_key": None},      # duplikat p2 dibuang
     ]
+
+
+def test_same_content_render_joins_running_job(client, w, db, monkeypatch):
+    """Permintaan kedua untuk isi yang sama saat job masih mengantre tidak membuat job baru."""
+    w.settings.render_mode = "celery"     # job tidak langsung dikerjakan
+    import app.worker as worker
+    calls = []
+    monkeypatch.setattr(worker.render_document, "delay", lambda job_id: calls.append(job_id))
+    login(client, w.student)
+    d = client.post("/api/v1/documents", json={"template_version_id": str(w.version.id)}).json()
+    a = client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "draft"}).json()
+    b = client.post(f"/api/v1/documents/{d['id']}/renders", json={"kind": "draft"}).json()
+    assert a["status"] == "queued" and b["id"] == a["id"] and len(calls) == 1

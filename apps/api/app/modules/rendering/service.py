@@ -143,6 +143,13 @@ def request_render(db: Session, doc: Document, user: User, kind: RenderKind) -> 
                job_id=str(job.id), kind=kind.value)
         return job, False
 
+    # Render dengan isi sama sedang berjalan (mis. disiapkan di latar belakang): ikut menunggu job itu.
+    running = db.scalar(select(RenderJob).where(
+        RenderJob.document_id == doc.id, RenderJob.cache_key == key,
+        RenderJob.status.in_((JobStatus.queued, JobStatus.running))).order_by(RenderJob.requested_at.desc()).limit(1))
+    if running is not None:
+        return running, False
+
     job = RenderJob(document_id=doc.id, revision_id=revision.id, template_version_id=version.id, kind=kind,
                     status=JobStatus.queued, cache_key=key, requested_by=user.id)
     db.add(job)
