@@ -17,7 +17,7 @@ async function login(page: Page) {
 
 const status = (page: Page) => page.getByRole("status").first();
 const saved = (page: Page) => expect(status(page)).toContainText("Tersimpan", { timeout: 20_000 });
-const editor = (page: Page) => page.getByRole("textbox", { name: "TINJAUAN KEPUSTAKAAN" });
+const editor = (page: Page) => page.getByRole("textbox", { name: "TINJAUAN PUSTAKA" });
 
 async function endOfEditor(page: Page) {
   await editor(page).click();
@@ -39,7 +39,7 @@ test("persamaan, sitasi, tabel bernomor, referensi silang, catatan kaki", async 
   await expect(page.getByRole("main").getByText("BAB I", { exact: true })).toBeVisible();
   await expect(page.locator(".heading-number").first()).toHaveText(/1\.1/);
 
-  await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "BAB II Tinjauan Kepustakaan", exact: true }).click();
+  await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "BAB II Tinjauan Pustaka", exact: true }).click();
   await endOfEditor(page);
   await page.keyboard.type("Rata-rata dihitung dengan persamaan berikut.");
 
@@ -76,9 +76,9 @@ test("persamaan, sitasi, tabel bernomor, referensi silang, catatan kaki", async 
   await dlg.getByLabel("Nama jurnal").fill("Jurnal Contoh");
   await dlg.getByLabel(/Halaman/).first().fill("10-20");
   await dlg.getByRole("button", { name: "Simpan & pilih" }).click();
-  await expect(dlg.getByText("Pratinjau: (Kim and Lee, 2002)")).toBeVisible();
+  await expect(dlg.getByText("Preview: (Kim and Lee, 2002)")).toBeVisible();
   await dlg.getByLabel("Bentuk sitasi").selectOption("narrative");
-  await expect(dlg.getByText("Pratinjau: Kim and Lee (2002)")).toBeVisible();
+  await expect(dlg.getByText("Preview: Kim and Lee (2002)")).toBeVisible();
   await dlg.getByRole("button", { name: "Sisipkan" }).click();
   await expect(page.locator(".citation-chip")).toHaveText("Kim and Lee (2002)");
 
@@ -116,7 +116,7 @@ test("persamaan, sitasi, tabel bernomor, referensi silang, catatan kaki", async 
 
   // Tersimpan setelah dimuat ulang
   await page.reload();
-  await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "BAB II Tinjauan Kepustakaan", exact: true }).click();
+  await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "BAB II Tinjauan Pustaka", exact: true }).click();
   await expect(page.locator(".citation-chip")).toHaveText("Kim and Lee (2002)");
   await expect(page.locator(".crossref-chip")).toHaveText("Tabel 2.1");
   await expect(page.locator(".equation-number")).toHaveText("(2.1)");
@@ -132,6 +132,7 @@ test("tabel tanpa nomor untuk biodata", async ({ page }) => {
   await page.getByRole("button", { name: "Sisipkan tabel" }).click();
   await page.getByRole("dialog").getByLabel("Judul tabel").fill("sementara");
   await page.getByRole("dialog").getByRole("button", { name: "Sisipkan" }).click();
+  await page.getByRole("button", { name: "Atur tabel" }).click();
   await page.getByLabel("Tabel tanpa nomor").check();
   await expect(page.getByLabel("Judul tabel")).toBeDisabled(); // judul diabaikan untuk tabel tanpa nomor
   await expect(page.locator(".table-caption-plain")).toBeVisible();

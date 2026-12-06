@@ -8,7 +8,7 @@
     "study_program": null,
     "document_type": "undergraduate_thesis",
     "variant": "empirical",
-    "version": "0.1.0",
+    "version": "0.3.0",
     "status": "draft",
     "is_dummy": false,
     "layout_pack": {
@@ -127,14 +127,15 @@
       }
     },
     "bibliography.title": {
-      "value": "DAFTAR KEPUSTAKAAN",
+      "value": "DAFTAR PUSTAKA",
       "status": "extracted",
       "source": {
         "guideline_rule_id": "FMIPA-USK-2024-R009",
         "page": 108,
         "quote": "DAFTAR KEPUSTAKAAN",
         "inherited_from": null,
-        "note": null
+        "note": null,
+        "override_reason": "Mengikuti contoh TA FMIPA yang diterima (keputusan pemilik produk 7 Des 2026). Pedoman 2024 menulis 'DAFTAR KEPUSTAKAAN'."
       }
     },
     "caption.figure.label": {
@@ -1014,14 +1015,15 @@
       }
     },
     "typography.line_spacing": {
-      "value": 1.5,
+      "value": 1.3,
       "status": "extracted",
       "source": {
         "guideline_rule_id": "FMIPA-USK-2024-R085",
         "page": 51,
         "quote": "Seluruh Bagian Isi diketik dengan jarak 1,5 spasi",
         "inherited_from": null,
-        "note": "K11: konversi spasi Word perlu kalibrasi golden document"
+        "note": null,
+        "override_reason": "Disesuaikan dengan contoh TA FMIPA yang diterima (jarak baris ±18 pt; keputusan pemilik produk 7 Des 2026). Pedoman 2024 menyebut 1,5 spasi."
       }
     }
   },
@@ -1143,6 +1145,56 @@
       "source_ref": {
         "page": 103,
         "quote": "Lampiran 9. Pernyataan Bebas Plagiasi"
+      }
+    },
+    {
+      "key": "publication_statement",
+      "kind": "generated",
+      "source": "statement",
+      "required": true,
+      "title": "PERNYATAAN PERSETUJUAN PUBLIKASI DAN EMBARGO KARYA TULIS CIVITAS AKADEMIKA USK",
+      "toc_title": null,
+      "hide_page_number": true,
+      "requires_metadata": [
+        "author",
+        "student_id",
+        "title",
+        "faculty",
+        "department",
+        "study_program",
+        "supervisors.0.name",
+        "program_coordinator.name"
+      ],
+      "params": {
+        "intro": "Saya yang bertanda tangan di bawah ini:",
+        "identity": [
+          "Nama|{author}",
+          "NPM|{student_id}",
+          "Judul|{title}",
+          "Fakultas|{faculty}",
+          "Departemen|{department}",
+          "Program Studi|{study_program}"
+        ],
+        "paragraphs": [
+          "menyetujui:",
+          "( ) untuk mengunggah softcopy Tugas Akhir saya di atas secara penuh atau full-text di Repository Perpustakaan USK dan diakses atau terbaca lewat mesin pencari internet secara publik;",
+          "( ) untuk mengunggah softcopy Tugas Akhir saya di atas secara parsial atau hanya bagian tertentu (misalnya Cover, Lembar Pengesahan, Abstrak, Daftar Isi, Pendahuluan dan Kesimpulan) ke Repository Perpustakaan USK dan diakses atau terbaca lewat mesin pencari internet secara publik;",
+          "( ) untuk tidak membolehkan sama sekali bagian Tugas Akhir diakses online sampai dengan .......... (tulis tanggal, bulan, tahun; atau selamanya/tidak terhingga) dengan alasan: ..........",
+          "dan setuju memberikan atau mengunggah softcopy Tugas Akhir kepada Perpustakaan USK secara penuh dalam bentuk PDF untuk disimpan secara private ke dalam Repository yang tidak bisa dijangkau oleh mesin pencari (mis. Google). Demikian pernyataan ini dibuat untuk dipergunakan sebagaimana mestinya."
+        ],
+        "place_date": "Banda Aceh, {signed_date}",
+        "closing_label": "Yang menyatakan,",
+        "signer_name": "{author}",
+        "signer_id": "",
+        "acknowledge_label": "Mengetahui,",
+        "signatures": [
+          "Pembimbing|{supervisors.0.name}|NIP. {supervisors.0.nip}",
+          "Koordinator Program Studi|{program_coordinator.name}|NIP. {program_coordinator.nip}"
+        ],
+        "note": "* Centang ( ) salah satu",
+        "paragraph_gap": "0.3",
+        "line_spacing": "1",
+        "compact": "1"
       }
     },
     {
@@ -1281,7 +1333,7 @@
       "key": "chapter_2",
       "kind": "editable",
       "render_as": "chapter",
-      "title": "TINJAUAN KEPUSTAKAAN",
+      "title": "TINJAUAN PUSTAKA",
       "title_locked": true,
       "required": true,
       "min": 1,

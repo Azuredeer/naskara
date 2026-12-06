@@ -40,9 +40,11 @@ def rule_rows(db: Session, v: TemplateVersion) -> list[tuple[TemplateVersionRule
 def rule_json(row: TemplateVersionRule, gr: GuidelineRule | None) -> dict[str, Any]:
     if gr is None:
         return {"value": row.value, "status": row.status.value, "source": None}
-    return {"value": row.value, "status": row.status.value, "source": {
-        "guideline_rule_id": gr.code, "page": gr.source_page, "quote": gr.source_quote,
-        "inherited_from": None, "note": row.note if row.note is not None else gr.note}}
+    source = {"guideline_rule_id": gr.code, "page": gr.source_page, "quote": gr.source_quote,
+              "inherited_from": None, "note": row.note if row.note is not None else gr.note}
+    if row.override_reason:
+        source["override_reason"] = row.override_reason
+    return {"value": row.value, "status": row.status.value, "source": source}
 
 
 def _guideline_info(db: Session, rows: list[tuple[TemplateVersionRule, GuidelineRule | None]]) -> dict | None:
@@ -124,14 +126,17 @@ def rows_from_snapshot_rules(db: Session, version_id: uuid.UUID, rules: dict[str
             if gr.rule_key != key:
                 errors.append(f"{key}: aturan pedoman {code} adalah untuk '{gr.rule_key}'")
                 continue
-            if gr.candidate_value != rule["value"]:
+            reason = (src.get("override_reason") or "").strip() or None
+            if gr.candidate_value != rule["value"] and not reason:
                 errors.append(f"{key}: nilai {rule['value']!r} berbeda dari aturan pedoman {code} "
-                              f"({gr.candidate_value!r})")
+                              f"({gr.candidate_value!r}); sertakan override_reason bila disengaja")
                 continue
             note = src.get("note")
-            rows.append(TemplateVersionRule(template_version_id=version_id, rule_key=key, value=gr.candidate_value,
+            # Nilai menyimpang dari pedoman hanya bila alasannya tercatat (override_reason) dan tetap merujuk aturan.
+            rows.append(TemplateVersionRule(template_version_id=version_id, rule_key=key,
+                                            value=rule["value"] if reason else gr.candidate_value,
                                             status=gr.status, guideline_rule_id=gr.id,
-                                            note=None if note == gr.note else note))
+                                            note=None if note == gr.note else note, override_reason=reason))
         elif rule["value"] is None:
             rows.append(TemplateVersionRule(template_version_id=version_id, rule_key=key, value=None,
                                             status="unknown"))

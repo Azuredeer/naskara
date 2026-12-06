@@ -110,7 +110,9 @@ def test_line_spacing_calibrated_to_official_template(tmp_path):
     body = titles.index(next(t for t in titles if t.startswith("BAB I")))
     abstract = titles.index("ABSTRAK")
     gaps = _line_gaps(result.pdf_path, body)
-    assert gaps.count(20.7) + gaps.count(20.6) >= 0.7 * len(gaps), gaps
+    # jarak antarbaseline = 13,8 pt x nilai spasi template (1,5 -> 20,7 pt; 1,3 -> 17,9 pt seperti contoh TA)
+    expected = round(13.8 * TPL["rules"]["typography.line_spacing"]["value"], 1)
+    assert sum(1 for g in gaps if abs(g - expected) <= 0.2) >= 0.7 * len(gaps), (expected, gaps)
     single = _line_gaps(result.pdf_path, abstract)
     assert sum(1 for g in single if abs(g - 13.8) <= 0.15) >= 3, single
 

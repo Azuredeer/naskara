@@ -19,7 +19,7 @@ const STATUS: Record<RenderJob["status"], { label: string; tone: "gray" | "amber
   cancelled: { label: "Dibatalkan", tone: "gray" },
 };
 
-const KIND_LABEL: Record<RenderJob["kind"], string> = { draft: "Draf", preview: "Pratinjau", export: "Ekspor" };
+const KIND_LABEL: Record<RenderJob["kind"], string> = { draft: "Draf", preview: "Preview", export: "Ekspor" };
 
 export const pdfUrl = (job: RenderJob, download = false) => `/api/v1/renders/${job.id}/pdf${download ? "?download=1" : ""}`;
 
@@ -121,11 +121,11 @@ export function RenderPanel({
       <section aria-label="PDF final" className="space-y-2">
         <p className="font-medium">PDF final — untuk dikumpulkan</p>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" disabled={busy || working} onClick={() => render("preview")}>Buat pratinjau PDF</Button>
+          <Button size="sm" disabled={busy || working} onClick={() => render("preview")}>Buat preview PDF</Button>
           <Button size="sm" disabled={busy || working} onClick={() => render("export")}>Ekspor PDF</Button>
         </div>
         <p className="text-xs text-muted">
-          Hanya bisa jika dokumen sudah lengkap. Pratinjau dan draf disimpan 24 jam; ekspor disimpan permanen.
+          Hanya bisa jika dokumen sudah lengkap. Preview dan draf disimpan 24 jam; ekspor disimpan permanen.
         </p>
       </section>
       <ErrorBox>{error}</ErrorBox>
@@ -208,7 +208,7 @@ export function RenderPanel({
             {history.data.map((j) => (
               <li key={j.id} className="flex items-center justify-between gap-2 py-1.5">
                 <span>
-                  <span>{j.kind === "draft" ? "Draf" : j.kind === "export" || j.expires_at === null ? "Ekspor" : "Pratinjau"} #{j.revision_no}</span>{" "}
+                  <span>{j.kind === "draft" ? "Draf" : j.kind === "export" || j.expires_at === null ? "Ekspor" : "Preview"} #{j.revision_no}</span>{" "}
                   <Badge tone={STATUS[j.status].tone}>{STATUS[j.status].label}</Badge>
                   <span className="block text-xs text-muted">{formatDate(j.requested_at, true)}{j.page_count ? ` · ${j.page_count} hlm.` : ""}</span>
                 </span>
@@ -225,7 +225,7 @@ export function RenderPanel({
       </div>
 
       <Dialog open={!!viewing} onClose={() => setViewing(undefined)} title={`PDF · revisi #${viewing?.revision_no ?? ""}`} full>
-        {viewing && <iframe title="Pratinjau PDF" src={pdfUrl(viewing)} className="h-[80vh] w-full rounded border border-border" />}
+        {viewing && <iframe title="Preview PDF" src={pdfUrl(viewing)} className="h-[80vh] w-full rounded border border-border" />}
       </Dialog>
     </div>
   );

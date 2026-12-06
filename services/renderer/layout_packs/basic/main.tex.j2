@@ -269,7 +269,7 @@
 \newcommand{\uskFormFooter}[1]{\vfill{\centering\uskSetSpasi{1}#1\par}\clearpage}
 \newcommand{\uskStatementHead}[1]{\uskFormPage{\vspace*{1\uskSpasi}{\uskCoverFont{<< (rule.get("approval.heading_font_size") or {"amount": 14}).amount >>}\bfseries\MakeUppercase{#1}\par}}\vspace{2\uskSpasi}}
 \newcommand{\uskSignatureBlock}[4]{% tempat-tanggal, label, nama, id
-  \par\vspace{2\uskSpasi}\hfill\begin{minipage}{0.45\linewidth}\uskSetSpasi{1}#1\\#2\\[3\uskSpasi]\uline{#3}\\#4\end{minipage}\par\clearpage}
+  \par\vspace{2\uskSpasi}\hfill\begin{minipage}{0.45\linewidth}\uskSetSpasi{1}#1\\#2\\[3\uskSpasi]\uline{#3}\\#4\end{minipage}\par}
 
 % --- Gambar & tabel ---------------------------------------------------------
 \edef\uskCaptionStretch{\uskStretch{<< rule["spacing.caption_multiline"] >>}}

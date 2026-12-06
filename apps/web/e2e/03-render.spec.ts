@@ -68,7 +68,7 @@ test("dokumen belum lengkap: diarahkan ke panel kelengkapan", async ({ page }) =
   await login(page, "mhs@e2e.example.ac.id");
   await page.goto(`/documents/${doc.id}`);
   await page.getByRole("button", { name: "PDF", exact: true }).click();
-  await page.getByRole("button", { name: "Buat pratinjau PDF" }).click();
+  await page.getByRole("button", { name: "Buat preview PDF" }).click();
   await expect(page.getByText("Dokumen belum lengkap untuk PDF final.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Unduh draf PDF" })).toBeEnabled();   // draf tetap tersedia
   await page.getByRole("button", { name: "Buka panel Kelengkapan" }).click();
@@ -81,13 +81,13 @@ test("mahasiswa membuat pratinjau, membuka, dan mengunduh PDF", async ({ page })
   await login(page, "mhs@e2e.example.ac.id");
   await page.goto(`/documents/${id}`);
   await page.getByRole("button", { name: "PDF", exact: true }).click();
-  await page.getByRole("button", { name: "Buat pratinjau PDF" }).click();
+  await page.getByRole("button", { name: "Buat preview PDF" }).click();
   const panel = page.locator("aside");
   await expect(panel.getByRole("status")).toContainText("Selesai", { timeout: 150_000 });
   await expect(panel.getByText(/\d+ halaman/)).toBeVisible();
 
   // PDF terbuka otomatis begitu selesai
-  const frame = page.getByTitle("Pratinjau PDF");
+  const frame = page.getByTitle("Preview PDF");
   await expect(frame).toBeVisible();
   const src = await frame.getAttribute("src");
   const pdf = await page.request.get(src!);

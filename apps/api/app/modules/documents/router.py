@@ -36,6 +36,19 @@ def document_template(document_id: uuid.UUID, p: Principal = Depends(current_pri
     return service.pinned_snapshot(db, service.get_owned(db, document_id, p.user))
 
 
+@router.get("/{document_id}/template-upgrade")
+def template_upgrade_info(document_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = DbSession):
+    """Apakah tersedia versi template yang lebih baru untuk dokumen ini."""
+    return service.upgrade_info(db, service.get_owned(db, document_id, p.user))
+
+
+@router.post("/{document_id}/template-upgrade", response_model=schemas.DocumentOut)
+def template_upgrade(document_id: uuid.UUID, body: schemas.UpgradeIn, p: Principal = Depends(current_principal),
+                     db: Session = DbSession):
+    doc = service.upgrade_template(db, service.get_owned(db, document_id, p.user), p.user, body.base_version)
+    return service.detail(db, doc)
+
+
 @router.patch("/{document_id}", response_model=schemas.SaveResult)
 def save_document(document_id: uuid.UUID, body: schemas.DocumentSave, p: Principal = Depends(current_principal),
                   db: Session = DbSession, settings: Settings = Depends(get_settings)):

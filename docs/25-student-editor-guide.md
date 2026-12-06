@@ -116,3 +116,25 @@ Nama aksesibel semua tombol dipertahankan; e2e yang menyesuaikan diri hanya pada
   - GSAP dihapus karena tidak lagi dipakai;
   - animasi tersisa: transisi halaman, umpan balik tombol, dropdown;
   - salinan beranda ditulis apa adanya.
+
+## Tambahan: layar laptop, preview seluruh dokumen, penyesuaian dengan contoh TA FMIPA
+
+- **Layar laptop (1366 px)**: daftar bagian otomatis disembunyikan saat preview dibuka (tombol "Bagian" untuk menampilkannya); panel preview ≤ 44vw.
+  - Toolbar menjadi satu baris menempel di atas area tulis (bisa digeser bila sempit), tidak lagi mengambang menutupi kertas.
+  - Bilah tabel satu baris; pengaturan jarang dipakai ada di menu "Atur tabel".
+- **Preview seluruh dokumen** (`components/editor/document-preview.tsx`):
+  - halaman judul, pengesahan, pernyataan, deklarasi, abstrak, kata pengantar, daftar isi/tabel/gambar/lampiran (dengan nomor halaman), bab, daftar pustaka, daftar istilah, lampiran, biodata;
+  - setiap bagian di halaman baru; nomor romawi untuk bagian awal, angka mulai BAB I;
+  - klik halaman membuka bagiannya.
+- **"Pratinjau" → "Preview"** di seluruh antarmuka.
+- **Perbarui ke versi template terbaru**: `GET/POST /documents/{id}/template-upgrade`.
+  - Isi tetap; keadaan lama disimpan sebagai revisi "migration".
+  - Editor menampilkan banner bila ada versi terbit yang lebih baru.
+- **Penyesuaian dengan contoh TA FMIPA** (keputusan pemilik produk, 7 Des 2026). Template FMIPA v0.3.0:
+  - spasi 1,3 (17,9 pt seperti TA, pedoman 1,5);
+  - "DAFTAR PUSTAKA" dan BAB II "TINJAUAN PUSTAKA";
+  - halaman "Pernyataan Persetujuan Publikasi dan Embargo" (pedoman Lampiran 16: spasi tunggal, mode padat, satu halaman);
+  - gelar S1 Informatika = Sarjana Komputer.
+
+  Penyimpangan dari pedoman dicatat dengan `override_reason` (schema template), dan aturan tetap merujuk aturan pedoman; tanpa alasan tetap ditolak. Nilai resmi pedoman: `seed/.../guideline.json` → `official_values`.
+- Tetap mengikuti pedoman: nomor halaman footer 2,0 cm; Biodata sebagai bagian tersendiri.

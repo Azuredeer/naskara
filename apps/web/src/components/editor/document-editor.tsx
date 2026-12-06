@@ -23,12 +23,12 @@ import type { Target } from "./academic-dialogs";
 import { SectionEditor, type AcademicBase } from "./section-editor";
 import { buildOutline, groupStructure, guideFor, metaFilled, type OutlineEntry } from "@/lib/editor/section-guide";
 import { CitedReferencesView, FloatsListView, GeneratedPageView, GuideLine, OutlineView, type CitedRef } from "./section-guide-views";
-import { LivePreview } from "./live-preview";
+import { DocumentPreview } from "./document-preview";
 import { documentProgress } from "@/lib/editor/progress";
 import { AnimatePresence, motion } from "motion/react";
 import { Collapsible, spring } from "../motion";
 import { CommandPalette, type Command } from "./command-palette";
-import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Maximize2, Minimize2, Eye, FileCog, FileDown, History, IdCard, ListChecks, Plus, Search, X } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Maximize2, Minimize2, PanelLeft, Eye, FileCog, FileDown, History, IdCard, ListChecks, Plus, Search, X } from "lucide-react";
 import { previewStyle } from "@/lib/editor/preview-style";
 
 type Loaded = { doc: DocumentOut; template: TemplateSnapshot; draft: LocalDraft | undefined };
@@ -71,7 +71,7 @@ export function DocumentEditor() {
 
 const DOT = { gray: "bg-zinc-400", green: "bg-teal", amber: "bg-amber-500", red: "bg-danger" } as const;
 const PANELS = [
-  { id: "preview", label: "Pratinjau", icon: Eye },
+  { id: "preview", label: "Preview", icon: Eye },
   { id: "validation", label: "Kelengkapan", icon: ListChecks },
   { id: "revisions", label: "Riwayat", icon: History },
   { id: "render", label: "PDF", icon: FileDown },
@@ -117,8 +117,13 @@ function Workspace({ doc, template, draft }: Loaded) {
   const [panel, setPanel] = useState<"none" | "preview" | "revisions" | "validation" | "render">("none"); // kertas mendapat ruang penuh; pratinjau dibuka bila perlu
   const [metaOpen, setMetaOpen] = useState(false);
   const [palette, setPalette] = useState(false);
+  const upgrade = useApi<{ available: boolean; current_version: string | null; new_version: string | null }>(`/documents/${doc.id}/template-upgrade`);
+  const [upgrading, setUpgrading] = useState(false);
+  const [upgradeError, setUpgradeError] = useState<string>();
   // Mode fokus: sembunyikan daftar bagian & panel samping; hanya kertas yang tampil.
   const [focusMode, setFocusMode] = useState(false);
+  // Daftar bagian: otomatis disembunyikan saat preview dibuka di layar laptop agar kertas tetap lega.
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   // Bab yang subjudulnya dibuka/ditutup manual (bab aktif terbuka otomatis kecuali ditutup).
   const [openChapters, setOpenChapters] = useState<Set<string>>(new Set());
   const [closedChapters, setClosedChapters] = useState<Set<string>>(new Set());
@@ -266,6 +271,11 @@ function Workspace({ doc, template, draft }: Loaded) {
     return () => window.removeEventListener("keydown", onKey);
   }, [flush]);
 
+  const openPanel = useCallback((next: "none" | "preview" | "revisions" | "validation" | "render") => {
+    setPanel(next);
+    if (next === "preview" && typeof window !== "undefined" && window.innerWidth < 1500) setSidebarOpen(false);
+  }, []);
+
   const goOutline = useCallback((e: OutlineEntry) => goTo({ section_id: e.sectionId, node_id: e.nodeId ?? null }), [goTo]);
   const commands = useMemo<Command[]>(() => [
     ...outline.filter((e) => e.level <= 1).map((e, i) => ({
@@ -274,12 +284,12 @@ function Workspace({ doc, template, draft }: Loaded) {
     })),
     ...structure.filter((s) => s.kind === "generated").map((s) => ({ id: `g${s.key}`, group: "Bagian" as const, label: guideFor(s).label, hint: "otomatis", run: () => setActiveId(`generated:${s.key}`) })),
     { id: "meta", group: "Perintah" as const, label: "Isi data dokumen (judul, pembimbing, NIP, …)", run: () => setMetaOpen(true) },
-    { id: "pv", group: "Perintah" as const, label: "Buka pratinjau langsung", run: () => setPanel("preview") },
+    { id: "pv", group: "Perintah" as const, label: "Buka preview", run: () => openPanel("preview") },
     { id: "val", group: "Perintah" as const, label: "Periksa kelengkapan dokumen", run: () => setPanel("validation") },
     { id: "rev", group: "Perintah" as const, label: "Riwayat revisi", run: () => setPanel("revisions") },
     { id: "pdf", group: "Perintah" as const, label: "Buat PDF", run: () => setPanel("render") },
     { id: "save", group: "Perintah" as const, label: "Simpan sekarang", hint: "Ctrl+S", run: () => void flush() },
-  ], [outline, structure, goTo, flush]);
+  ], [outline, structure, goTo, flush, openPanel]);
   // Progres kelompok: bagian yang sudah berisi tulisan + halaman otomatis yang datanya lengkap.
   const groupProgress = (items: StructureItem[]): [number, number] => {
     let done = 0;
@@ -354,9 +364,26 @@ function Workspace({ doc, template, draft }: Loaded) {
 
   const st = statusLabel(status);
 
+  async function doUpgrade() {
+    setUpgrading(true);
+    setUpgradeError(undefined);
+    try {
+      if (!(await flush())) throw new Error("Perubahan terakhir belum tersimpan; tunggu status Tersimpan lalu coba lagi.");
+      await api(`/documents/${doc.id}/template-upgrade`, { method: "POST", body: JSON.stringify({ base_version: headVersion() }) });
+      window.location.reload();   // muat ulang dengan aturan & halaman versi baru
+    } catch (e) {
+      setUpgradeError(errorMessage(e));
+      setUpgrading(false);
+    }
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-3 border-b border-border bg-surface px-4 py-2">
+        <button type="button" onClick={() => setSidebarOpen((o) => !o)} aria-pressed={sidebarOpen} title={sidebarOpen ? "Sembunyikan daftar bagian" : "Tampilkan daftar bagian"}
+          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-2 text-xs font-medium hover:bg-subtle">
+          <PanelLeft aria-hidden className="size-4" /> Bagian
+        </button>
         <Link href="/dashboard" aria-label="Kembali ke daftar dokumen" title="Kembali ke daftar dokumen"
           className="grid size-8 place-items-center rounded-md text-muted hover:bg-subtle hover:text-foreground">
           <ArrowLeft aria-hidden className="size-4" />
@@ -394,7 +421,7 @@ function Workspace({ doc, template, draft }: Loaded) {
               key={id}
               type="button"
               aria-pressed={panel === id}
-              onClick={() => setPanel(panel === id ? "none" : id)}
+              onClick={() => openPanel(panel === id ? "none" : id)}
               className={`inline-flex h-7 items-center gap-1.5 rounded px-2.5 text-xs font-medium transition-colors ${panel === id ? "bg-surface text-accent shadow-card" : "text-muted hover:text-foreground"}`}
             >
               <Icon aria-hidden className="size-3.5" />
@@ -404,6 +431,16 @@ function Workspace({ doc, template, draft }: Loaded) {
         </div>
       </div>
 
+      {upgrade.data?.available && (
+        <div role="note" className="flex flex-wrap items-center gap-3 border-b-2 border-ink bg-pop-cyan/30 px-5 py-2 text-sm">
+          <span>
+            Versi template baru tersedia (<b>v{upgrade.data.new_version}</b>, saat ini v{upgrade.data.current_version}). Isi tulisan tetap;
+            format halaman mengikuti pembaruan. Keadaan sekarang disimpan di Riwayat.
+          </span>
+          <Button size="sm" variant="primary" disabled={upgrading} onClick={doUpgrade}>{upgrading ? "Memperbarui…" : "Perbarui sekarang"}</Button>
+          {upgradeError && <span className="text-danger">{upgradeError}</span>}
+        </div>
+      )}
       {pendingDraft && (
         <div className="border-b-2 border-ink bg-pop-yellow/40 px-5 py-2 text-sm text-amber-900">
           Ada perubahan yang belum tersimpan di perangkat ini ({formatDate(pendingDraft.savedAt, true)}).{" "}
@@ -429,7 +466,7 @@ function Workspace({ doc, template, draft }: Loaded) {
       )}
 
       <div className="flex min-h-0 flex-1">
-        <nav aria-label="Bagian dokumen" hidden={focusMode} className="w-64 shrink-0 overflow-y-auto border-r border-border bg-surface px-2 py-3 text-sm">
+        <nav aria-label="Bagian dokumen" hidden={focusMode || !sidebarOpen} className="w-64 shrink-0 overflow-y-auto border-r border-border bg-surface px-2 py-3 text-sm">
           {groups.map((g) => {
             const [done, total] = groupProgress(g.items);
             return (
@@ -604,29 +641,31 @@ function Workspace({ doc, template, draft }: Loaded) {
         </main>
 
         {panel !== "none" && !focusMode && (
-          <aside className={`${panel === "preview" ? "w-[min(54rem,50vw)]" : "w-80"} shrink-0 overflow-y-auto border-l border-border bg-surface p-4`}>
+          <aside className={`${panel === "preview" ? "w-[min(46rem,44vw)]" : "w-80"} shrink-0 overflow-y-auto border-l border-border bg-surface p-4`}>
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="font-semibold">{panel === "preview" ? "Pratinjau langsung" : panel === "revisions" ? "Riwayat revisi" : panel === "render" ? "PDF" : "Kelengkapan dokumen"}</h2>
+              <h2 className="font-semibold">{panel === "preview" ? "Preview" : panel === "revisions" ? "Riwayat revisi" : panel === "render" ? "PDF" : "Kelengkapan dokumen"}</h2>
               <button type="button" onClick={() => setPanel("none")} aria-label="Tutup panel" title="Tutup panel"
                 className="grid size-7 place-items-center rounded-md text-muted hover:bg-subtle hover:text-foreground">
                 <X aria-hidden className="size-4" />
               </button>
             </div>
             {panel === "preview" ? (
-              active && activeItem && !generatedItem ? (
-                <LivePreview
-                  section={active}
-                  item={activeItem}
-                  chapterNumber={chapterLabel.get(active.id)}
-                  style={pStyle}
-                  numbering={numbering}
-                  references={refs.data ?? []}
-                  citation={academic.style}
-                  documentId={doc.id}
-                />
-              ) : (
-                <p className="text-sm text-muted">Halaman otomatis disusun saat PDF dibuat. Pilih bab atau bagian yang Anda tulis untuk melihat pratinjaunya.</p>
-              )
+              <DocumentPreview
+                structure={structure}
+                sections={content.sections}
+                metadata={content.metadata}
+                rules={template.rules}
+                style={pStyle}
+                numbering={numbering}
+                references={refs.data ?? []}
+                citation={academic.style}
+                documentId={doc.id}
+                outline={outline}
+                targets={targets}
+                chapterLabel={chapterLabel}
+                activeId={activeId}
+                onOpen={(id) => { setActiveId(id); setFocus(undefined); }}
+              />
             ) : panel === "render" ? (
               <RenderPanel documentId={doc.id} flush={flush} onShowCompleteness={() => setPanel("validation")} onGoTo={goTo} />
             ) : panel === "revisions" ? (

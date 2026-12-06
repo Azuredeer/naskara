@@ -246,6 +246,14 @@
                 "null"
               ],
               "maxLength": 1000
+            },
+            "override_reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 1000,
+              "description": "Alasan nilai berbeda dari aturan pedoman yang dirujuk (keputusan tercatat)"
             }
           }
         }

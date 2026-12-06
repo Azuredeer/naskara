@@ -54,8 +54,12 @@ def seed_fmipa(db: Session, seed_file: Path = SEED_FILE) -> list[str]:
         src = rule["source"]
         if src["guideline_rule_id"] in existing:
             continue
+        # Template boleh menyimpang dengan alasan tercatat; pedoman tetap memakai nilai resminya.
+        official = rule["value"]
+        if src.get("override_reason"):
+            official = data.get("official_values", {}).get(key, rule["value"])
         db.add(GuidelineRule(guideline_id=g.id, code=src["guideline_rule_id"], rule_key=key,
-                             candidate_value=rule["value"], source_page=src.get("page"), source_quote=src.get("quote"),
+                             candidate_value=official, source_page=src.get("page"), source_quote=src.get("quote"),
                              extraction_method=ExtractionMethod.ai_assisted,
                              status=RuleStatus.extracted if rule["value"] is not None else RuleStatus.unknown,
                              note=src.get("note")))

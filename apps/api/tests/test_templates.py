@@ -46,7 +46,7 @@ def test_export_equals_library_file(client, w):
 def test_version_detail_shows_provenance(client, w):
     login(client, w.approver)
     d = client.get(V(w)).json()
-    assert len(d["rules"]) == 85 and len(d["structure"]) == 20
+    assert len(d["rules"]) == 85 and len(d["structure"]) == 21
     m = next(r for r in d["rules"] if r["rule_key"] == "typography.font_family")
     assert m["guideline_rule_code"].startswith("FMIPA-USK-2024-R") and m["required"]
     assert m["note"].startswith("K10") and m["source_page"] == 50
@@ -172,12 +172,12 @@ def test_published_cannot_be_edited_via_api(client, w, db):
 def test_new_version_from_published(client, w, db):
     _published(client, w, db)
     login(client, w.admin)
-    r = client.post(f"{API}/templates/{w.template.id}/versions", json={"version": "0.2.0"})
+    r = client.post(f"{API}/templates/{w.template.id}/versions", json={"version": "0.4.0"})
     assert r.status_code == 201
     d = r.json()
     assert d["version"]["status"] == "draft" and d["version"]["based_on_version_id"] == str(w.version.id)
     assert len(d["rules"]) == 85
-    dup = client.post(f"{API}/templates/{w.template.id}/versions", json={"version": "0.2.0"})
+    dup = client.post(f"{API}/templates/{w.template.id}/versions", json={"version": "0.4.0"})
     assert dup.status_code == 409
 
 
@@ -325,7 +325,7 @@ def test_inheritance_from_published_base(client, w, db):
     # Anak: draft FMIPA mewarisi base; hanya simpan satu aturan sendiri yang menimpa base.
     login(client, w.admin)
     r = client.put(f"{V(w)}/extends", json={"parents": [{"parent_version_id": base_vid, "priority": 0}]})
-    assert r.status_code == 200 and r.json()["extends"][0]["parent_ref"] == "FMIPA-BASE@0.1.0"
+    assert r.status_code == 200 and r.json()["extends"][0]["parent_ref"] == "FMIPA-BASE@0.3.0"
     for rule in client.get(V(w)).json()["rules"]:
         if rule["rule_key"] != "page.margin_left":
             assert client.delete(f"{V(w)}/rules/{rule['rule_key']}").status_code == 204
@@ -337,15 +337,15 @@ def test_inheritance_from_published_base(client, w, db):
     snap = client.get(f"{V(w)}/snapshot").json()
     assert snap["rules"]["page.margin_left"]["value"] == {"amount": 4, "unit": "cm"}
     assert snap["rules"]["page.margin_left"]["source"]["inherited_from"] is None
-    assert snap["rules"]["page.paper_size"]["source"]["inherited_from"] == "FMIPA-BASE@0.1.0"
-    assert snap["structure"] == base_snap["structure"] or len(snap["structure"]) == 20
+    assert snap["rules"]["page.paper_size"]["source"]["inherited_from"] == "FMIPA-BASE@0.3.0"
+    assert snap["structure"] == base_snap["structure"] or len(snap["structure"]) == 21
     check = client.get(f"{V(w)}/check").json()
     assert check["render_errors"] == [] and check["publishable"]
     r = _submit_review_publish(client, w)
     assert r.status_code == 200
     trace = db.get(TemplateVersion, w.version.id).resolution_trace_json
-    assert trace["parents"] == ["FMIPA-BASE@0.1.0"]
-    assert trace["rules"]["page.margin_left"]["overrides"] == "FMIPA-BASE@0.1.0"
+    assert trace["parents"] == ["FMIPA-BASE@0.3.0"]
+    assert trace["rules"]["page.margin_left"]["overrides"] == "FMIPA-BASE@0.3.0"
 
 
 def test_extends_requires_published_base(client, w, db):

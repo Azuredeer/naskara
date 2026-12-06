@@ -62,8 +62,8 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
   const c = () => editor.chain().focus();
 
   return (
-    <div className="sticky top-3 z-10 rounded-2xl border-2 border-ink bg-surface/95 shadow-pop backdrop-blur-md">
-      <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5">
+    <div className="sticky top-0 z-10 -mx-4 border-b-2 border-ink bg-surface px-2 sm:-mx-8">
+      <div className="flex items-center gap-0.5 overflow-x-auto py-1.5 [scrollbar-width:thin]">
         <select
           aria-label="Jenis paragraf"
           className={`${inputBase} h-8 min-h-8 py-0 text-[13px] font-medium`}
@@ -106,48 +106,38 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
         <Tool label="Ulangi" icon={Redo2} shortcut="Ctrl+Y" disabled={!s.canRedo} onClick={() => c().redo().run()} />
       </div>
       {s.inTable && (
-        <div className="flex flex-wrap items-center gap-2 rounded-b-2xl border-t border-border bg-subtle/60 px-3 py-1.5 text-sm">
-          <span className="font-medium">Tabel:</span>
-          <label className="flex items-center gap-1 text-xs">
-            <input
-              type="checkbox"
-              aria-label="Tabel tanpa nomor"
-              checked={s.table.numbered === false}
-              onChange={(e) => editor.commands.updateAttributes("table", { numbered: e.target.checked ? false : true })}
-            />
-            Tanpa nomor (biodata)
-          </label>
+        <div className="flex items-center gap-2 overflow-x-auto border-t border-border bg-subtle/60 py-1.5 text-sm">
+          <span className="shrink-0 text-xs font-semibold">Tabel</span>
           <input
             aria-label="Judul tabel"
             disabled={s.table.numbered === false}
-            className={`${inputBase} w-72 py-1 ${s.table.caption?.trim() || s.table.numbered === false ? "" : "border-danger"}`}
+            className={`${inputBase} h-8 min-h-8 w-56 shrink-0 py-0 text-xs ${s.table.caption?.trim() || s.table.numbered === false ? "" : "border-danger"}`}
             placeholder="Judul tabel (wajib)"
             value={s.table.caption ?? ""}
             onChange={(e) => editor.commands.updateAttributes("table", { caption: e.target.value })}
           />
-          <input
-            aria-label="Catatan tabel"
-            className={`${inputBase} w-56 py-1`}
-            placeholder="Sumber/keterangan (opsional)"
-            value={s.table.note ?? ""}
-            onChange={(e) => editor.commands.updateAttributes("table", { note: e.target.value || null })}
+          <select aria-label="Lebar tabel" title="Lebar tabel" className={`${inputBase} h-8 min-h-8 shrink-0 py-0 text-xs`} value={String(s.table.width_ratio ?? 1)}
+            onChange={(e) => editor.commands.updateAttributes("table", { width_ratio: Number(e.target.value) })}>
+            <option value="1">Lebar penuh</option>
+            <option value="0.75">Lebar 3/4</option>
+            <option value="0.5">Lebar 1/2</option>
+          </select>
+          <span className="hidden shrink-0 text-[11px] text-muted xl:inline">↔ tarik garis kolom</span>
+          <TableMenu
+            numbered={s.table.numbered !== false}
+            note={s.table.note ?? ""}
+            onNumbered={(v) => editor.commands.updateAttributes("table", { numbered: v })}
+            onNote={(v) => editor.commands.updateAttributes("table", { note: v || null })}
+            run={(cmd) => {
+              const ch = c();
+              if (cmd === "row") ch.addRowAfter().run();
+              if (cmd === "col") ch.addColumnAfter().run();
+              if (cmd === "delrow") ch.deleteRow().run();
+              if (cmd === "delcol") ch.deleteColumn().run();
+              if (cmd === "header") ch.toggleHeaderRow().run();
+              if (cmd === "delete") ch.deleteTable().run();
+            }}
           />
-          <label className="flex items-center gap-1 text-xs">
-            Lebar
-            <select aria-label="Lebar tabel" className={`${inputBase} h-8 min-h-8 py-0 text-xs`} value={String(s.table.width_ratio ?? 1)}
-              onChange={(e) => editor.commands.updateAttributes("table", { width_ratio: Number(e.target.value) })}>
-              <option value="1">Penuh</option>
-              <option value="0.75">3/4 halaman</option>
-              <option value="0.5">1/2 halaman</option>
-            </select>
-          </label>
-          <span className="text-[11px] text-muted" title="Tarik garis antarkolom di tabel untuk mengatur lebar kolom">↔ tarik garis kolom</span>
-          <Button size="sm" onClick={() => c().addRowAfter().run()}>+ Baris</Button>
-          <Button size="sm" onClick={() => c().addColumnAfter().run()}>+ Kolom</Button>
-          <Button size="sm" onClick={() => c().deleteRow().run()}>− Baris</Button>
-          <Button size="sm" onClick={() => c().deleteColumn().run()}>− Kolom</Button>
-          <Button size="sm" onClick={() => c().toggleHeaderRow().run()}>Baris judul kolom</Button>
-          <Button size="sm" variant="danger" onClick={() => c().deleteTable().run()}>Hapus tabel</Button>
         </div>
       )}
       <InsertTableDialog
@@ -228,7 +218,7 @@ function InsertMenu({ items }: { items: { label: string; text: string; icon: Luc
         <Plus aria-hidden className="size-4" /> Sisipkan <ChevronDown aria-hidden className="size-3.5" />
       </button>
       {open && (
-        <div className="animate-pop absolute left-0 z-30 mt-1.5 w-64 origin-top-left rounded-xl border-2 border-ink bg-surface p-1 shadow-pop">
+        <div className="animate-pop fixed z-40 mt-1.5 w-64 origin-top-left rounded-xl border-2 border-ink bg-surface p-1 shadow-pop">
           {items.map(({ label, text, icon: Icon, run }) => (
             <button
               key={label}
@@ -241,6 +231,47 @@ function InsertMenu({ items }: { items: { label: string; text: string; icon: Luc
               <Icon aria-hidden className="size-4 text-muted" /> {text}
             </button>
           ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Pengaturan tabel yang jarang dipakai dalam satu menu agar bilah tabel tetap satu baris. */
+function TableMenu({ numbered, note, onNumbered, onNote, run }: {
+  numbered: boolean; note: string; onNumbered: (v: boolean) => void; onNote: (v: string) => void;
+  run: (cmd: "row" | "col" | "delrow" | "delcol" | "header" | "delete") => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => box.current && !box.current.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+  const item = "flex w-full items-center rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-subtle";
+  return (
+    <div ref={box} className="relative shrink-0">
+      <button type="button" aria-expanded={open} onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen((o) => !o)}
+        className={`inline-flex h-8 items-center gap-1 rounded-md border border-border bg-surface px-2.5 text-xs font-medium ${open ? "border-ink" : ""}`}>
+        Atur tabel <ChevronDown aria-hidden className="size-3.5" />
+      </button>
+      {open && (
+        <div className="animate-pop fixed z-40 mt-1 w-64 rounded-xl border-2 border-ink bg-surface p-1.5 shadow-pop">
+          <div className="grid grid-cols-2 gap-1">
+            <button type="button" className={item} onMouseDown={(e) => e.preventDefault()} onClick={() => run("row")}>+ Baris</button>
+            <button type="button" className={item} onMouseDown={(e) => e.preventDefault()} onClick={() => run("col")}>+ Kolom</button>
+            <button type="button" className={item} onMouseDown={(e) => e.preventDefault()} onClick={() => run("delrow")}>− Baris</button>
+            <button type="button" className={item} onMouseDown={(e) => e.preventDefault()} onClick={() => run("delcol")}>− Kolom</button>
+          </div>
+          <button type="button" className={item} onMouseDown={(e) => e.preventDefault()} onClick={() => run("header")}>Baris judul kolom</button>
+          <label className={`${item} gap-2`}>
+            <input type="checkbox" aria-label="Tabel tanpa nomor" checked={!numbered} onChange={(e) => onNumbered(!e.target.checked)} />
+            Tanpa nomor (biodata)
+          </label>
+          <input aria-label="Catatan tabel" className={`${inputBase} mt-1 w-full py-1 text-xs`} placeholder="Sumber/keterangan (opsional)" value={note} onChange={(e) => onNote(e.target.value)} />
+          <button type="button" className={`${item} mt-1 text-danger`} onMouseDown={(e) => e.preventDefault()} onClick={() => { setOpen(false); run("delete"); }}>Hapus tabel</button>
         </div>
       )}
     </div>

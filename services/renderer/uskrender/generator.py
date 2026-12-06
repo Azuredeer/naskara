@@ -330,13 +330,27 @@ class _Body:
         # halaman pengesahan); paragraf rata kiri tanpa indentasi dengan satu baris kosong di antaranya.
         indent = p.get("identity_indent") or getattr(self, "rules", {}).get("paragraph.first_line_indent")
         indent_tex = f"{format(indent['amount'], 'g')}{indent['unit']}" if isinstance(indent, dict) else None
+        # Halaman padat (mis. Lampiran 16) memakai spasi tunggal agar muat satu halaman seperti template resmi.
+        if p.get("line_spacing"):
+            out.append(f"\\begingroup\\uskSetSpasi{{{format(float(p['line_spacing']), 'g')}}}"
+                       + ("\\small" if p.get("compact") else ""))
         if p.get("intro"):
             out.append(f"\\noindent {self.fill(p['intro'])}\\par")
         if p.get("identity"):
             out.append(self._identity(p["identity"], indent_tex))
-        out += [f"\\par\\vspace{{1\\uskSpasi}}\\noindent {self.fill(par)}\\par\n" for par in p.get("paragraphs", [])]
+        gap = format(float(p.get("paragraph_gap", 1)), "g")
+        out += [f"\\par\\vspace{{{gap}\\uskSpasi}}\\noindent {self.fill(par)}\\par\n" for par in p.get("paragraphs", [])]
         out.append(f"\\uskSignatureBlock{{{self.fill(p.get('place_date', ''))}}}{{{self.fill(p.get('closing_label', ''))}}}"
                    f"{{{self.fill(p.get('signer_name', ''))}}}{{{self.fill(p.get('signer_id', ''))}}}")
+        # "Mengetahui": tanda tangan pembimbing/koordinator (mis. pernyataan publikasi & embargo, Lampiran 16)
+        if p.get("signatures"):
+            out.append(f"\\uskCenterLabel{{{self.fill(p.get('acknowledge_label', ''))}}}")
+            out.append(self._signatures(p["signatures"]))
+        if p.get("note"):
+            out.append(f"\\par\\vspace{{1\\uskSpasi}}{{\\footnotesize\\noindent {self.fill(p['note'])}\\par}}")
+        if p.get("line_spacing"):
+            out.append("\\par\\endgroup")
+        out.append("\\clearpage")
         return "\n".join(x for x in out if x) + "\n\n"
 
     def _toc_entry(self, item: dict, front: bool) -> str:

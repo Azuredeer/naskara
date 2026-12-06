@@ -17,44 +17,143 @@
   "template_file": "template-library/fmipa-usk-2024/laporan-ta-empiris.json",
   "issues_decision": "Keputusan sementara product owner (2026-12-04): usulan sementara disetujui. Belum diverifikasi pemilik pedoman.",
   "issues": [
-    {"code": "K1", "pages": [41, 45, 108], "location": "hlm. 41, 45 vs 108",
-     "description": "Urutan Abstrak vs Kata Pengantar: tabel sistematika menaruh Abstrak dulu, contoh Daftar Isi menaruh Kata Pengantar dulu",
-     "proposed_resolution": "Ikuti teks aturan (hlm. 45): Abstrak → Kata Pengantar"},
-    {"code": "K2", "pages": [46, 106], "location": "hlm. 46 vs 106",
-     "description": "Abstract (Inggris): \"ditempatkan pada halaman yang berbeda\" vs \"dimulai 6 spasi dari kata kunci Abstrak\" (yang berarti satu halaman)",
-     "proposed_resolution": "Halaman berbeda (teks aturan)"},
-    {"code": "K3", "pages": [41, 52, 108], "location": "hlm. 52 vs 108",
-     "description": "Titik setelah nomor subjudul: aturan \"1.1\" vs contoh Daftar Isi \"1.1.\" (hlm. 41 bahkan mencampur \"1.1\" dan \"1.2.\")",
-     "proposed_resolution": "\"1.1\" (teks aturan)"},
-    {"code": "K4", "pages": [52], "location": "hlm. 52",
-     "description": "Perataan judul bab tidak disebut",
-     "proposed_resolution": "Tengah (sesuai contoh di panduan sendiri)"},
-    {"code": "K5", "pages": [53, 54, 59, 60], "location": "hlm. 53–54, 59–60",
-     "description": "Versi APA: contoh sitasi memakai \"Kim and Lee\" dan \"(Kim, 2002)\". APA 7 memakai \"&\" di dalam kurung. Contoh daftar pustaka juga tidak konsisten dengan APA 7",
-     "proposed_resolution": "APA 7 (paket biblatex-apa) dengan kata sambung disesuaikan jadi \"and\" seperti contoh. Perlu konfirmasi"},
-    {"code": "K6", "pages": [45, 46, 47, 48, 49], "location": "hlm. 45–49",
-     "description": "Rujukan nomor lampiran di teks salah (Sampul \"Lampiran 5\", Pengesahan \"Lampiran 6\", dst.; seharusnya 7, 8, 9, 10, 12, 14)",
-     "proposed_resolution": "Hanya ralat, tidak memengaruhi sistem"},
-    {"code": "K7", "pages": [41, 45], "location": "hlm. 45 vs 41",
-     "description": "Daftar Singkatan disebut di urutan pembuka, tetapi tidak ada di tabel sistematika; tabel memakai Daftar Istilah di bagian penutup",
-     "proposed_resolution": "Daftar Istilah di penutup; Daftar Singkatan ditunda"},
-    {"code": "K8", "pages": [50, 52], "location": "hlm. 50 vs 52",
-     "description": "Judul bab \"dapat menggunakan huruf dan ukuran sesuai kebutuhan\" vs \"14 poin\"",
-     "proposed_resolution": "14 pt"},
-    {"code": "K9", "pages": [45], "location": "hlm. 45",
-     "description": "Apakah sampul ikut di PDF? Sampul dicetak di karton coklat muda, formatnya sama dengan halaman judul",
-     "proposed_resolution": "PDF mulai dari Halaman Judul; sampul jadi opsi ekspor terpisah"},
-    {"code": "K10", "pages": [50], "location": "hlm. 50",
-     "description": "Times New Roman berlisensi Microsoft. Di server Linux perlu lisensi, atau pakai klon metrik TeX Gyre Termes / Liberation Serif",
-     "proposed_resolution": "TeX Gyre Termes (metrik sama, bebas). Perlu persetujuan"},
-    {"code": "K11", "pages": [51], "location": "hlm. 51",
-     "description": "\"1,5 spasi\" adalah konsep Word. \\setstretch{1.5} di LaTeX menghasilkan jarak baris sedikit berbeda",
-     "proposed_resolution": "Kalibrasi terhadap contoh skripsi yang sudah disetujui (golden document)"},
-    {"code": "K12", "pages": [56, 101, 102], "location": "hlm. 101–102, 56",
-     "description": "Nilai berupa rentang: judul sampul 18–20 pt, judul pengesahan 16–18 pt, isi tabel 1–2 spasi",
-     "proposed_resolution": "Admin template memilih satu nilai; provenance mencatat \"rentang dari pedoman\""},
-    {"code": "K13", "pages": [2], "location": "hlm. 2",
-     "description": "Aturan tingkat prodi: \"disesuaikan dengan ketentuan yang berlaku di masing-masing prodi\"",
-     "proposed_resolution": "Perlu dicek apakah prodi pilot punya aturan tambahan"}
-  ]
+    {
+      "code": "K1",
+      "pages": [
+        41,
+        45,
+        108
+      ],
+      "location": "hlm. 41, 45 vs 108",
+      "description": "Urutan Abstrak vs Kata Pengantar: tabel sistematika menaruh Abstrak dulu, contoh Daftar Isi menaruh Kata Pengantar dulu",
+      "proposed_resolution": "Ikuti teks aturan (hlm. 45): Abstrak → Kata Pengantar"
+    },
+    {
+      "code": "K2",
+      "pages": [
+        46,
+        106
+      ],
+      "location": "hlm. 46 vs 106",
+      "description": "Abstract (Inggris): \"ditempatkan pada halaman yang berbeda\" vs \"dimulai 6 spasi dari kata kunci Abstrak\" (yang berarti satu halaman)",
+      "proposed_resolution": "Halaman berbeda (teks aturan)"
+    },
+    {
+      "code": "K3",
+      "pages": [
+        41,
+        52,
+        108
+      ],
+      "location": "hlm. 52 vs 108",
+      "description": "Titik setelah nomor subjudul: aturan \"1.1\" vs contoh Daftar Isi \"1.1.\" (hlm. 41 bahkan mencampur \"1.1\" dan \"1.2.\")",
+      "proposed_resolution": "\"1.1\" (teks aturan)"
+    },
+    {
+      "code": "K4",
+      "pages": [
+        52
+      ],
+      "location": "hlm. 52",
+      "description": "Perataan judul bab tidak disebut",
+      "proposed_resolution": "Tengah (sesuai contoh di panduan sendiri)"
+    },
+    {
+      "code": "K5",
+      "pages": [
+        53,
+        54,
+        59,
+        60
+      ],
+      "location": "hlm. 53–54, 59–60",
+      "description": "Versi APA: contoh sitasi memakai \"Kim and Lee\" dan \"(Kim, 2002)\". APA 7 memakai \"&\" di dalam kurung. Contoh daftar pustaka juga tidak konsisten dengan APA 7",
+      "proposed_resolution": "APA 7 (paket biblatex-apa) dengan kata sambung disesuaikan jadi \"and\" seperti contoh. Perlu konfirmasi"
+    },
+    {
+      "code": "K6",
+      "pages": [
+        45,
+        46,
+        47,
+        48,
+        49
+      ],
+      "location": "hlm. 45–49",
+      "description": "Rujukan nomor lampiran di teks salah (Sampul \"Lampiran 5\", Pengesahan \"Lampiran 6\", dst.; seharusnya 7, 8, 9, 10, 12, 14)",
+      "proposed_resolution": "Hanya ralat, tidak memengaruhi sistem"
+    },
+    {
+      "code": "K7",
+      "pages": [
+        41,
+        45
+      ],
+      "location": "hlm. 45 vs 41",
+      "description": "Daftar Singkatan disebut di urutan pembuka, tetapi tidak ada di tabel sistematika; tabel memakai Daftar Istilah di bagian penutup",
+      "proposed_resolution": "Daftar Istilah di penutup; Daftar Singkatan ditunda"
+    },
+    {
+      "code": "K8",
+      "pages": [
+        50,
+        52
+      ],
+      "location": "hlm. 50 vs 52",
+      "description": "Judul bab \"dapat menggunakan huruf dan ukuran sesuai kebutuhan\" vs \"14 poin\"",
+      "proposed_resolution": "14 pt"
+    },
+    {
+      "code": "K9",
+      "pages": [
+        45
+      ],
+      "location": "hlm. 45",
+      "description": "Apakah sampul ikut di PDF? Sampul dicetak di karton coklat muda, formatnya sama dengan halaman judul",
+      "proposed_resolution": "PDF mulai dari Halaman Judul; sampul jadi opsi ekspor terpisah"
+    },
+    {
+      "code": "K10",
+      "pages": [
+        50
+      ],
+      "location": "hlm. 50",
+      "description": "Times New Roman berlisensi Microsoft. Di server Linux perlu lisensi, atau pakai klon metrik TeX Gyre Termes / Liberation Serif",
+      "proposed_resolution": "TeX Gyre Termes (metrik sama, bebas). Perlu persetujuan"
+    },
+    {
+      "code": "K11",
+      "pages": [
+        51
+      ],
+      "location": "hlm. 51",
+      "description": "\"1,5 spasi\" adalah konsep Word. \\setstretch{1.5} di LaTeX menghasilkan jarak baris sedikit berbeda",
+      "proposed_resolution": "Kalibrasi terhadap contoh skripsi yang sudah disetujui (golden document)"
+    },
+    {
+      "code": "K12",
+      "pages": [
+        56,
+        101,
+        102
+      ],
+      "location": "hlm. 101–102, 56",
+      "description": "Nilai berupa rentang: judul sampul 18–20 pt, judul pengesahan 16–18 pt, isi tabel 1–2 spasi",
+      "proposed_resolution": "Admin template memilih satu nilai; provenance mencatat \"rentang dari pedoman\""
+    },
+    {
+      "code": "K13",
+      "pages": [
+        2
+      ],
+      "location": "hlm. 2",
+      "description": "Aturan tingkat prodi: \"disesuaikan dengan ketentuan yang berlaku di masing-masing prodi\"",
+      "proposed_resolution": "Perlu dicek apakah prodi pilot punya aturan tambahan"
+    }
+  ],
+  "official_values": {
+    "typography.line_spacing": 1.5,
+    "bibliography.title": "DAFTAR KEPUSTAKAAN"
+  },
+  "_official_values_note": "Nilai resmi pedoman untuk aturan yang di template dimodifikasi dengan override_reason (template-library)."
 }

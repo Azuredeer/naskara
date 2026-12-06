@@ -95,3 +95,7 @@ class AssetOut(BaseModel):
     original_filename: str | None
     created_at: datetime
     in_use: bool
+
+
+class UpgradeIn(BaseModel):
+    base_version: int

@@ -51,8 +51,8 @@ test("daftar isi hidup: subjudul bernomor, bisa diubah langsung dan dibuka", asy
   await expect(page.getByRole("textbox", { name: "PENDAHULUAN" }).getByText("Latar Belakang Penelitian")).toBeVisible();
 
   // pratinjau langsung di samping editor mengikuti ketikan
-  await page.getByRole("button", { name: "Pratinjau", exact: true }).click();   // pratinjau dibuka bila perlu
-  const preview = page.getByRole("region", { name: "Pratinjau halaman" });
+  await page.getByRole("button", { name: "Preview", exact: true }).click();   // pratinjau dibuka bila perlu
+  const preview = page.getByRole("region", { name: "Preview halaman" });
   await expect(preview).toContainText("BAB I");
   await expect(preview).toContainText("1.1");
   const editor = page.getByRole("textbox", { name: "PENDAHULUAN" });
@@ -78,4 +78,21 @@ test("sidebar: kelompok bisa ditutup, bab menampilkan subjudul yang bisa diklik"
   await expect(subs.getByRole("button").first()).toBeVisible();
   await subs.getByRole("button").first().click();
   await expect(page.getByRole("heading", { name: "PENDAHULUAN" })).toBeVisible();
+});
+
+test("preview seluruh dokumen: halaman judul sampai biodata, klik halaman membuka bagiannya", async ({ page }) => {
+  await newDocument(page);
+  await page.getByRole("button", { name: "Preview", exact: true }).click();
+  const preview = page.getByRole("region", { name: "Preview halaman" });
+  for (const text of ["PENGESAHAN", "PERNYATAAN BEBAS PLAGIASI", "DAFTAR ISI", "BAB I", "BIODATA"]) {
+    await expect(preview).toContainText(text);
+  }
+  await expect(preview).toContainText(/DAFTAR (KEPUSTAKAAN|PUSTAKA)/);
+  // klik halaman BIODATA → bagian Biodata terbuka di editor
+  await preview.getByRole("button", { name: /klik untuk membuka/ }).last().click();
+  await expect(page.getByRole("textbox", { name: "BIODATA" })).toBeVisible();
+  // daftar bagian bisa disembunyikan/ditampilkan
+  await page.getByRole("button", { name: "Bagian", exact: true }).click();
+  const nav = page.getByRole("navigation", { name: "Bagian dokumen" });
+  await expect(nav).toBeVisible();
 });

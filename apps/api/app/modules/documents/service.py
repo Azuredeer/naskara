@@ -375,3 +375,60 @@ def delete_asset(db: Session, doc: Document, asset_id: uuid.UUID, user: User) ->
            asset_id=str(asset.id))
 
 
+
+
+# --- pembaruan ke versi template terbaru -----------------------------------------------------------
+
+def upgrade_target(db: Session, doc: Document) -> TemplateVersion | None:
+    """Versi terbit terbaru dari template yang sama, bila lebih baru dari versi yang dipakai dokumen."""
+    cur = db.get(TemplateVersion, doc.template_version_id)
+    if cur is None:
+        return None
+    latest = db.scalar(select(TemplateVersion).where(TemplateVersion.template_id == cur.template_id,
+                                                     TemplateVersion.status == VersionStatus.published)
+                       .order_by(TemplateVersion.published_at.desc()).limit(1))
+    if latest is None or latest.id == cur.id or latest.resolved_config_json is None:
+        return None
+    if cur.published_at and latest.published_at and latest.published_at <= cur.published_at:
+        return None
+    return latest
+
+
+def upgrade_info(db: Session, doc: Document) -> dict[str, Any]:
+    cur = db.get(TemplateVersion, doc.template_version_id)
+    target = upgrade_target(db, doc)
+    return {"available": target is not None, "current_version": cur.version if cur else None,
+            "new_version": target.version if target else None}
+
+
+def upgrade_template(db: Session, doc: Document, user: User, base_version: int) -> Document:
+    """Pindahkan dokumen ke versi template terbaru. Isi tetap; format (aturan & halaman otomatis) mengikuti versi baru.
+    Keadaan sebelumnya disimpan sebagai revisi sehingga bisa dipulihkan."""
+    if doc.head_version != base_version:
+        raise Conflict("Dokumen sudah diubah di tempat lain; muat ulang dulu.", code="version_conflict",
+                       details={"head_version": doc.head_version})
+    target = upgrade_target(db, doc)
+    if target is None:
+        raise AppError("Tidak ada versi template yang lebih baru.", code="no_upgrade", status_code=409)
+    snapshot = target.resolved_config_json
+    editable = {s["key"] for s in snapshot["structure"] if s["kind"] == "editable"}
+    missing = sorted({s["section_key"] for s in doc.content_json["sections"]} - editable)
+    if missing:
+        raise AppError("Versi baru tidak memuat semua bagian dokumen ini; hubungi admin template.",
+                       code="upgrade_incompatible", details=missing, status_code=422)
+    content = {**doc.content_json, "template_version_id": str(target.id)}
+    assets, refs = _known_ids(db, doc)
+    report = validate_draft(content, snapshot, asset_ids=assets, reference_ids=refs)
+    if not report.ok:
+        raise AppError("Dokumen tidak valid untuk versi baru.", code="upgrade_invalid", details=report.errors,
+                       status_code=422)
+    _create_revision(db, doc, RevisionReason.migration, user.id, dedupe=False)   # titik pulih versi template lama
+    old = doc.template_version_id
+    now = datetime.now(UTC)
+    doc.template_version_id = target.id
+    doc.content_json, doc.head_version = content, doc.head_version + 1
+    doc.last_saved_at = doc.updated_at = now
+    db.flush()
+    record(db, action="document.template_upgraded", entity_type="document", entity_id=doc.id, actor_id=user.id,
+           from_version=str(old), to_version=str(target.id))
+    return doc

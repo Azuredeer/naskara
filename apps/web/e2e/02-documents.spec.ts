@@ -163,8 +163,8 @@ test("server gagal: perubahan disimpan di perangkat dan dapat dipulihkan", async
   await login(page);
   await page.goto(docUrl);
   await page.route("**/api/v1/documents/*", (route) => (route.request().method() === "PATCH" ? route.abort() : route.continue()));
-  await openSection(page, "BAB II Tinjauan Kepustakaan");
-  await typeAtEnd(page, "TINJAUAN KEPUSTAKAAN", "Ditulis saat jaringan putus.");
+  await openSection(page, "BAB II Tinjauan Pustaka");
+  await typeAtEnd(page, "TINJAUAN PUSTAKA", "Ditulis saat jaringan putus.");
   await expect(status(page)).toContainText("mencoba lagi", { timeout: 15_000 });
 
   await page.unroute("**/api/v1/documents/*");
@@ -172,7 +172,7 @@ test("server gagal: perubahan disimpan di perangkat dan dapat dipulihkan", async
   await page.goto(docUrl);
   await expect(page.getByText("Ada perubahan yang belum tersimpan di perangkat ini")).toBeVisible();
   await page.getByRole("button", { name: "Pulihkan", exact: true }).click();
-  await openSection(page, "BAB II Tinjauan Kepustakaan");
+  await openSection(page, "BAB II Tinjauan Pustaka");
   await expect(page.getByRole("main").getByText("Ditulis saat jaringan putus.")).toBeVisible();
   await saved(page);
 });

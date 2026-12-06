@@ -1,5 +1,5 @@
 {
-  "_note": "Fakultas & prodi FMIPA USK (8 prodi: 7 S1 + D3 Manajemen Informatika, sesuai keputusan pemilik produk). Gelar lulusan tidak tercantum di pedoman FMIPA 2024, jadi dikosongkan; admin mengisinya di menu Organisasi.",
+  "_note": "Fakultas & prodi FMIPA USK (8 prodi: 7 S1 + D3 Manajemen Informatika, sesuai keputusan pemilik produk). Gelar lulusan tidak tercantum di pedoman FMIPA 2024; S1 Informatika = Sarjana Komputer (dari contoh TA yang diterima), prodi lain diisi admin di menu Organisasi.",
   "universities": [
     {
       "code": "USK",
@@ -13,7 +13,8 @@
             {
               "code": "S1-INF",
               "name": "Informatika",
-              "degree_level": "S1"
+              "degree_level": "S1",
+              "degree_title": "Sarjana Komputer"
             },
             {
               "code": "S1-FAR",

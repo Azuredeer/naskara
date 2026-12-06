@@ -26,8 +26,8 @@ test("klik masalah di panel Kelengkapan → pindah bagian dan sorot node", async
   await expect(page).toHaveURL(/\/documents\//);
 
   // Subjudul kosong di Bab II
-  await nav(page).getByRole("button", { name: "BAB II Tinjauan Kepustakaan", exact: true }).click();
-  await page.getByRole("textbox", { name: "TINJAUAN KEPUSTAKAAN" }).click();
+  await nav(page).getByRole("button", { name: "BAB II Tinjauan Pustaka", exact: true }).click();
+  await page.getByRole("textbox", { name: "TINJAUAN PUSTAKA" }).click();
   await page.keyboard.press("Control+End");
   await page.keyboard.press("Enter");
   await page.getByLabel("Jenis paragraf").selectOption("1");
@@ -40,7 +40,7 @@ test("klik masalah di panel Kelengkapan → pindah bagian dan sorot node", async
   await expect(issue).toBeVisible();
   await expect(page.getByText(/h-[0-9a-z]+/)).toHaveCount(0); // id internal tidak tampil
   await issue.click();
-  await expect(nav(page).getByRole("button", { name: "BAB II Tinjauan Kepustakaan", exact: true })).toHaveAttribute("aria-current", "true");
+  await expect(nav(page).getByRole("button", { name: "BAB II Tinjauan Pustaka", exact: true })).toHaveAttribute("aria-current", "true");
   const hl = page.locator(".doc-editor .issue-highlight");
   await expect(hl).toHaveCount(1);
   await expect(hl).toBeInViewport();

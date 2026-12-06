@@ -80,7 +80,7 @@ def test_create_from_published_template(client, w):
 
 def test_only_published_non_base_templates(client, w, db):
     login(client, w.admin)
-    draft = client.post(f"/api/v1/admin/templates/{w.template.id}/versions", json={"version": "0.2.0"}).json()
+    draft = client.post(f"/api/v1/admin/templates/{w.template.id}/versions", json={"version": "0.4.0"}).json()
     login(client, w.student)
     r = client.post(D, json={"template_version_id": draft["version"]["id"]})
     assert r.status_code == 422 and r.json()["error"]["code"] == "template_not_published"
@@ -102,7 +102,7 @@ def test_other_users_cannot_see_document(client, w, db):
 def test_template_snapshot_endpoint(client, w):
     d = create(client, w)
     snap = client.get(f"{D}/{d['id']}/template").json()
-    assert snap["template"]["status"] == "published" and len(snap["structure"]) == 20
+    assert snap["template"]["status"] == "published" and len(snap["structure"]) == 21
 
 
 def test_delete_is_soft_and_hidden(client, w):
@@ -209,7 +209,7 @@ def test_revisions_append_only_and_c5(client, w, connection):
             connection.execute(text(stmt))
         sp.rollback()
     login(client, w.admin)
-    draft = client.post(f"/api/v1/admin/templates/{w.template.id}/versions", json={"version": "0.3.0"}).json()
+    draft = client.post(f"/api/v1/admin/templates/{w.template.id}/versions", json={"version": "0.4.0"}).json()
     with pytest.raises(DBAPIError, match="published"):
         connection.execute(text("UPDATE documents SET template_version_id = :v WHERE id = :d"),
                            {"v": draft["version"]["id"], "d": d["id"]})
@@ -287,3 +287,31 @@ def test_document_list_includes_progress(client, w):
     p = item["progress"]
     assert p["sections_written"] == 0 and p["sections_total"] > 0 and p["data_total"] > 0
     assert 0 <= p["percent"] < 100
+
+
+def test_upgrade_document_to_newer_template_version(client, w, db):
+    """Dokumen pindah ke versi template terbit terbaru; isi tetap, keadaan lama tersimpan sebagai revisi."""
+    from app.modules.templates.schemas import NewVersionIn, ReviewIn
+
+    login(client, w.student)
+    d = client.post("/api/v1/documents", json={"template_version_id": str(w.version.id), "title": "Uji Pembaruan"}).json()
+    assert client.get(f"/api/v1/documents/{d['id']}/template-upgrade").json()["available"] is False
+
+    v2 = tservice.new_version(db, w.template, NewVersionIn(version="9.0.0", based_on_version_id=w.version.id), w.admin.id)
+    tservice.submit(db, v2, w.template, w.admin.id, "test")
+    tservice.review(db, v2, w.template, ReviewIn(decision="approve"), w.approver.id)
+    tservice.publish(db, v2, w.template, w.approver.id, "test")
+    db.commit()
+
+    info = client.get(f"/api/v1/documents/{d['id']}/template-upgrade").json()
+    assert info == {"available": True, "current_version": w.version.version, "new_version": "9.0.0"}
+    stale = client.post(f"/api/v1/documents/{d['id']}/template-upgrade", json={"base_version": d["head_version"] + 5})
+    assert stale.status_code == 409
+    r = client.post(f"/api/v1/documents/{d['id']}/template-upgrade", json={"base_version": d["head_version"]})
+    assert r.status_code == 200, r.text
+    up = r.json()
+    assert up["template_version_id"] == str(v2.id) and up["content"]["template_version_id"] == str(v2.id)
+    assert up["content"]["sections"] == d["content"]["sections"]                     # isi tidak berubah
+    assert client.get(f"/api/v1/documents/{d['id']}/template-upgrade").json()["available"] is False
+    revs = client.get(f"/api/v1/documents/{d['id']}/revisions").json()
+    assert any(rv["reason"] == "migration" for rv in revs)

@@ -78,7 +78,7 @@ export function CitationDialog({
                 <input className={inputClass} maxLength={40} placeholder={`mis. ${style.locatorPrefix} 12`} value={locator} onChange={(e) => setLocator(e.target.value)} />
               </Field>
             </div>
-            <p className="rounded bg-background px-3 py-2 text-sm">Pratinjau: <b>{selected.length ? preview : "—"}</b></p>
+            <p className="rounded bg-background px-3 py-2 text-sm">Preview: <b>{selected.length ? preview : "—"}</b></p>
             <div className="flex justify-end gap-2">
               <Button onClick={onClose}>Batal</Button>
               <Button variant="primary" disabled={!selected.length} onClick={() => onSubmit({ reference_ids: selected, mode, locator: locator.trim() || null })}>

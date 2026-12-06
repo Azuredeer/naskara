@@ -58,7 +58,7 @@ test("approver memverifikasi satu aturan lalu menyetujui semua", async ({ page }
 test("admin mengajukan template, approver menyetujui dan menerbitkan", async ({ page }) => {
   await login(page, "admin@e2e.example.ac.id");
   await page.goto("/admin/templates");
-  await page.getByRole("link", { name: /v0\.1\.0/ }).click();
+  await page.getByRole("link", { name: /v0\.3\.0/ }).click();
   await expect(page.getByText("Siap terbit")).toBeVisible();
   await page.getByRole("button", { name: "Ajukan review" }).click();
   await expect(page.getByText("Dalam review").first()).toBeVisible();
@@ -83,7 +83,7 @@ test("versi terbit tidak bisa diubah; versi baru berupa draft", async ({ page })
   await page.getByRole("button", { name: "Versi baru" }).click();
   await page.getByRole("button", { name: "Buat draft" }).click();
   await expect(page).toHaveURL(/template-versions/);
-  await expect(page.getByText("v0.2.0")).toBeVisible();
+  await expect(page.getByText("v0.4.0")).toBeVisible();
   await expect(page.getByText("Draft", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Ubah" }).first()).toBeVisible();
 });
