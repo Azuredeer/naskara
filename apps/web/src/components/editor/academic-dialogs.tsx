@@ -213,6 +213,9 @@ function DoiLookup({ onFound }: { onFound: (ref: Partial<Reference>) => void }) 
   }
 
   const tone = { ok: "text-emerald-700", warn: "text-amber-800", error: "text-danger" };
+  // Yang diketik bukan DOI (mis. judul artikel)? Tawarkan pencarian judul di Crossref (dibuka di tab baru).
+  const looksLikeDoi = /^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)?10\.\d{4,9}\//i.test(doi.trim());
+  const crossrefSearch = `https://search.crossref.org/search/works?q=${encodeURIComponent(doi.trim())}&from_ui=yes`;
   return (
     <div className="rounded-md border border-border bg-background p-3">
       <div className="flex items-end gap-2">
@@ -233,9 +236,29 @@ function DoiLookup({ onFound }: { onFound: (ref: Partial<Reference>) => void }) 
             />
           </Field>
         </div>
-        <Button disabled={busy || !doi.trim()} onClick={search}>{busy ? "Mencari…" : "Cari"}</Button>
+        {doi.trim() && !looksLikeDoi ? (
+          <a href={crossrefSearch} target="_blank" rel="noopener noreferrer"
+            className="rounded-md border border-border bg-surface px-3.5 py-1.5 text-sm hover:bg-background">
+            Cari judul di Crossref ↗
+          </a>
+        ) : (
+          <Button disabled={busy || !doi.trim()} onClick={search}>{busy ? "Mencari…" : "Cari"}</Button>
+        )}
       </div>
+      {doi.trim() && !looksLikeDoi && (
+        <p className="mt-2 text-xs text-muted">Ini tampaknya judul, bukan DOI. Cari judulnya di Crossref, salin DOI dari hasil pencarian, lalu tempel di sini.</p>
+      )}
       {note && <p role="status" className={`mt-2 text-xs ${tone[note.tone]}`}>{note.text}</p>}
+      <details className="mt-2 text-xs text-muted">
+        <summary className="cursor-pointer text-accent">Di mana menemukan DOI?</summary>
+        <p className="mt-1">DOI adalah kode unik artikel/buku yang selalu diawali <code>10.</code>, mis. <code>10.1016/j.jhydrol.2020.124567</code>.</p>
+        <ul className="mt-1 list-disc pl-5">
+          <li>Halaman pertama PDF artikel: tertulis <code>DOI: 10.…</code> atau <code>https://doi.org/10.…</code>.</li>
+          <li>Halaman artikel di situs jurnal: dekat judul atau tombol “Cite”.</li>
+          <li>Tidak tahu DOI-nya? Ketik judul artikel di kotak di atas, lalu pilih “Cari judul di Crossref”.</li>
+          <li>Skripsi, buku lokal, dan situs web sering tidak punya DOI. Isi form di bawah secara manual.</li>
+        </ul>
+      </details>
     </div>
   );
 }

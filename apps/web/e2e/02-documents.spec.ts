@@ -43,24 +43,24 @@ test("mahasiswa membuat dokumen dari template terbit; ketikan tersimpan setelah 
   await expect(page).toHaveURL(/\/documents\//);
   docUrl = page.url();
   const nav = page.getByRole("navigation", { name: "Bagian dokumen" });
-  await expect(nav.getByRole("button", { name: "PENDAHULUAN", exact: true })).toBeVisible();
-  await expect(nav.getByText("Halaman Judul · otomatis")).toBeVisible();
+  await expect(nav.getByRole("button", { name: "BAB I Pendahuluan", exact: true })).toBeVisible();
+  await expect(nav.getByRole("button", { name: /^Halaman judul/ })).toBeVisible();
 
-  await openSection(page, "PENDAHULUAN");
+  await openSection(page, "BAB I Pendahuluan");
   await expect(page.getByRole("heading", { name: "PENDAHULUAN" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "PENDAHULUAN" }).getByText("Latar Belakang")).toBeVisible();
   await typeAtEnd(page, "PENDAHULUAN", "Kalimat uji yang harus tersimpan.");
   await saved(page);
 
   await page.reload();
-  await openSection(page, "PENDAHULUAN");
-  await expect(page.getByText("Kalimat uji yang harus tersimpan.")).toBeVisible();
+  await openSection(page, "BAB I Pendahuluan");
+  await expect(page.getByRole("textbox", { name: "PENDAHULUAN" }).getByText("Kalimat uji yang harus tersimpan.")).toBeVisible();
 });
 
 test("menyisipkan tabel berjudul dan gambar; judul gambar wajib", async ({ page }) => {
   await login(page);
   await page.goto(docUrl);
-  await openSection(page, "METODE PENELITIAN");
+  await openSection(page, "BAB III Metode Penelitian");
   await page.getByRole("textbox", { name: "METODE PENELITIAN" }).click();
   await page.keyboard.press("Control+End");
 
@@ -112,16 +112,16 @@ test("konflik dua tab: pengguna memilih versi tersimpan", async ({ page, context
   await page.goto(docUrl);
   const other = await context.newPage();
   await other.goto(docUrl);
-  await openSection(other, "KESIMPULAN DAN SARAN");
+  await openSection(other, "BAB V Kesimpulan dan Saran");
   await typeAtEnd(other, "KESIMPULAN DAN SARAN", "Ditulis dari tab kedua.");
   await saved(other);
 
-  await openSection(page, "KESIMPULAN DAN SARAN");
+  await openSection(page, "BAB V Kesimpulan dan Saran");
   await typeAtEnd(page, "KESIMPULAN DAN SARAN", "Ditulis dari tab pertama.");
   const dialog = page.getByRole("dialog", { name: "Dokumen diubah di tempat lain" });
   await expect(dialog).toBeVisible({ timeout: 15_000 });
   await dialog.getByRole("button", { name: "Muat versi tersimpan" }).click();
-  await expect(page.getByText("Ditulis dari tab kedua.")).toBeVisible();
+  await expect(page.getByRole("main").getByText("Ditulis dari tab kedua.")).toBeVisible();
   await expect(page.getByText("Ditulis dari tab pertama.")).toHaveCount(0);
   await saved(page);
   await other.close();
@@ -137,7 +137,7 @@ test("riwayat revisi: simpan lalu pulihkan", async ({ page }) => {
   const top = aside.locator("li").first();
   await expect(top).toContainText("Disimpan manual");
 
-  await openSection(page, "HASIL DAN PEMBAHASAN");
+  await openSection(page, "BAB IV Hasil dan Pembahasan");
   await typeAtEnd(page, "HASIL DAN PEMBAHASAN", "Teks yang akan dibatalkan.");
   await saved(page);
   await top.getByRole("button", { name: "Pulihkan" }).click();
@@ -150,7 +150,7 @@ test("server gagal: perubahan disimpan di perangkat dan dapat dipulihkan", async
   await login(page);
   await page.goto(docUrl);
   await page.route("**/api/v1/documents/*", (route) => (route.request().method() === "PATCH" ? route.abort() : route.continue()));
-  await openSection(page, "TINJAUAN KEPUSTAKAAN");
+  await openSection(page, "BAB II Tinjauan Kepustakaan");
   await typeAtEnd(page, "TINJAUAN KEPUSTAKAAN", "Ditulis saat jaringan putus.");
   await expect(status(page)).toContainText("mencoba lagi", { timeout: 15_000 });
 
@@ -159,7 +159,7 @@ test("server gagal: perubahan disimpan di perangkat dan dapat dipulihkan", async
   await page.goto(docUrl);
   await expect(page.getByText("Ada perubahan yang belum tersimpan di perangkat ini")).toBeVisible();
   await page.getByRole("button", { name: "Pulihkan", exact: true }).click();
-  await openSection(page, "TINJAUAN KEPUSTAKAAN");
-  await expect(page.getByText("Ditulis saat jaringan putus.")).toBeVisible();
+  await openSection(page, "BAB II Tinjauan Kepustakaan");
+  await expect(page.getByRole("main").getByText("Ditulis saat jaringan putus.")).toBeVisible();
   await saved(page);
 });

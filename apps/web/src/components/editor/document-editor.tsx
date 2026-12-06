@@ -21,6 +21,10 @@ import { ConflictDialog, RevisionsPanel, ValidationPanel, type GoTo } from "./pa
 import type { NumberEntry } from "./academic-context";
 import type { Target } from "./academic-dialogs";
 import { SectionEditor, type AcademicBase } from "./section-editor";
+import { buildOutline, groupStructure, guideFor, metaFilled, type OutlineEntry } from "@/lib/editor/section-guide";
+import { GeneratedPageView, GuideBox, OutlineView } from "./section-guide-views";
+import { LivePreview } from "./live-preview";
+import { previewStyle } from "@/lib/editor/preview-style";
 
 type Loaded = { doc: DocumentOut; template: TemplateSnapshot; draft: LocalDraft | undefined };
 
@@ -88,7 +92,7 @@ function Workspace({ doc, template, draft }: Loaded) {
   const contentRef = useRef(content);
   const [activeId, setActiveId] = useState<string | undefined>(doc.content.sections[0]?.id);
   const [epoch, setEpoch] = useState(0); // naikkan untuk me-mount ulang editor setelah konten diganti dari luar
-  const [panel, setPanel] = useState<"none" | "revisions" | "validation" | "render">("none");
+  const [panel, setPanel] = useState<"none" | "preview" | "revisions" | "validation" | "render">("preview"); // pratinjau terbuka sejak awal
   const [metaOpen, setMetaOpen] = useState(false);
   const [focus, setFocus] = useState<{ nodeId: string; nonce: number }>();
   const mainRef = useRef<HTMLElement>(null);
@@ -182,6 +186,27 @@ function Workspace({ doc, template, draft }: Loaded) {
 
   const active = content.sections.find((s) => s.id === activeId);
   const activeItem = active ? structure.find((s) => s.key === active.section_key) : undefined;
+  // Halaman otomatis (sampul, pengesahan, daftar isi, ...) juga bisa dipilih: id "generated:<key>".
+  const generatedItem = activeId?.startsWith("generated:") ? structure.find((s) => `generated:${s.key}` === activeId) : undefined;
+  const groups = useMemo(() => groupStructure(structure), [structure]);
+  const pStyle = useMemo(() => previewStyle(template.rules), [template.rules]);
+  const outline = useMemo(() => buildOutline(structure, content.sections, template.rules), [structure, content.sections, template.rules]);
+  const chapterLabel = useMemo(() => new Map(outline.filter((e) => e.level === 0 && e.number).map((e) => [e.sectionId, e.number])), [outline]);
+
+  const renameHeading = useCallback(
+    (e: OutlineEntry, text: string) =>
+      update((c) => ({
+        ...c,
+        sections: c.sections.map((s) =>
+          s.id !== e.sectionId
+            ? s
+            : { ...s, content: { ...s.content, content: s.content.content.map((n) => (n.attrs?.id === e.nodeId ? { ...n, content: text ? [{ type: "text", text }] : undefined } : n)) } },
+        ),
+      })),
+    [update],
+  );
+  const goOutline = useCallback((e: OutlineEntry) => goTo({ section_id: e.sectionId, node_id: e.nodeId ?? null }), [goTo]);
+  const missingMeta = (item: StructureItem) => ((item.requires_metadata as string[] | undefined) ?? []).filter((p) => !metaFilled(content.metadata as Record<string, unknown>, p)).length;
 
   const onSectionChange = useCallback(
     (sectionId: string, doc: SchemaDoc) =>
@@ -231,6 +256,7 @@ function Workspace({ doc, template, draft }: Loaded) {
         </div>
         <span role="status" aria-live="polite"><Badge tone={st.tone}>{st.text}</Badge></span>
         <Button size="sm" onClick={() => setMetaOpen(true)}>Data dokumen</Button>
+        <Button size="sm" variant={panel === "preview" ? "primary" : "secondary"} onClick={() => setPanel(panel === "preview" ? "none" : "preview")}>Pratinjau</Button>
         <Button size="sm" variant={panel === "validation" ? "primary" : "secondary"} onClick={() => setPanel(panel === "validation" ? "none" : "validation")}>Kelengkapan</Button>
         <Button size="sm" variant={panel === "revisions" ? "primary" : "secondary"} onClick={() => setPanel(panel === "revisions" ? "none" : "revisions")}>Riwayat</Button>
         <Button size="sm" variant={panel === "render" ? "primary" : "secondary"} onClick={() => setPanel(panel === "render" ? "none" : "render")}>PDF</Button>
@@ -262,44 +288,73 @@ function Workspace({ doc, template, draft }: Loaded) {
 
       <div className="flex min-h-0 flex-1">
         <nav aria-label="Bagian dokumen" className="w-64 shrink-0 overflow-y-auto border-r border-border bg-surface px-2 py-3 text-sm">
-          {structure.map((item) => {
-            const label = item.title ?? (item.toc_title as string | undefined) ?? item.key;
-            if (item.kind === "generated") {
-              return <p key={item.key} className="px-2 py-1 text-xs text-muted" title="Dibuat otomatis saat PDF dirender">{label} · otomatis</p>;
-            }
-            const secs = content.sections.filter((s) => s.section_key === item.key);
-            const max = (item.max as number | null | undefined) ?? (item.repeatable ? null : 1);
-            const min = Math.max((item.min as number | undefined) ?? 0, item.required ? 1 : 0);
-            const canAdd = max === null || secs.length < max;
-            return (
-              <div key={item.key} className="py-0.5">
-                {secs.map((s, i) => (
-                  <div key={s.id} className="group flex items-center">
+          {groups.map((g) => (
+            <div key={g.id} className="mb-3">
+              <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted">{g.label}</p>
+              {g.items.map((item) => {
+                const guide = guideFor(item, template.rules);
+                if (item.kind === "generated") {
+                  const id = `generated:${item.key}`;
+                  const miss = missingMeta(item);
+                  return (
                     <button
+                      key={item.key}
                       type="button"
-                      onClick={() => { setActiveId(s.id); setFocus(undefined); }}
-                      aria-current={s.id === activeId ? "true" : undefined}
-                      className={`flex-1 truncate rounded px-2 py-1 text-left ${s.id === activeId ? "bg-accent/10 font-medium text-accent" : "hover:bg-background"}`}
+                      onClick={() => { setActiveId(id); setFocus(undefined); }}
+                      aria-current={id === activeId ? "true" : undefined}
+                      title="Dibuat otomatis — klik untuk melihat penjelasan dan data yang dibutuhkan"
+                      className={`flex w-full items-center gap-1 rounded px-2 py-1 text-left ${id === activeId ? "bg-accent/10 font-medium text-accent" : "text-muted hover:bg-background"}`}
                     >
-                      {item.title_locked ? label : s.title || `${label} ${secs.length > 1 ? i + 1 : ""}`.trim() || "(tanpa judul)"}
+                      <span className="flex-1 truncate">{guide.label}</span>
+                      {miss > 0 ? <span className="text-xs text-amber-700" aria-label={`${miss} data belum diisi`}>● {miss}</span> : <span className="text-[10px] uppercase">otomatis</span>}
                     </button>
-                    {secs.length > min && (
-                      <button type="button" aria-label={`Hapus ${s.title || label}`} className="invisible px-1 text-muted hover:text-danger group-hover:visible" onClick={() => removeSection(s)}>✕</button>
+                  );
+                }
+                const secs = content.sections.filter((s) => s.section_key === item.key);
+                const max = (item.max as number | null | undefined) ?? (item.repeatable ? null : 1);
+                const min = Math.max((item.min as number | undefined) ?? 0, item.required ? 1 : 0);
+                const canAdd = max === null || secs.length < max;
+                return (
+                  <div key={item.key}>
+                    {secs.map((s, i) => {
+                      const num = chapterLabel.get(s.id);
+                      const name = item.title_locked || item.render_as === "chapter" ? guide.label : s.title || `${guide.label} ${secs.length > 1 ? i + 1 : ""}`.trim();
+                      return (
+                        <div key={s.id} className="group flex items-center">
+                          <button
+                            type="button"
+                            onClick={() => { setActiveId(s.id); setFocus(undefined); }}
+                            aria-current={s.id === activeId ? "true" : undefined}
+                            className={`flex-1 truncate rounded px-2 py-1 text-left ${s.id === activeId ? "bg-accent/10 font-medium text-accent" : "hover:bg-background"}`}
+                          >
+                            {num && <span className="text-xs text-muted">{num} </span>}
+                            {name || "(tanpa judul)"}
+                          </button>
+                          {secs.length > min && (
+                            <button type="button" aria-label={`Hapus ${s.title || guide.label}`} className="invisible px-1 text-muted hover:text-danger group-hover:visible" onClick={() => removeSection(s)}>✕</button>
+                          )}
+                        </div>
+                      );
+                    })}
+                    {canAdd && (secs.length === 0 || item.repeatable) && (
+                      <button type="button" className="w-full rounded px-2 py-1 text-left text-xs text-accent hover:bg-background" onClick={() => addSection(item)}>
+                        + {secs.length ? "Tambah" : ""} {guide.label}
+                      </button>
                     )}
                   </div>
-                ))}
-                {canAdd && (secs.length === 0 || item.repeatable) && (
-                  <button type="button" className="w-full rounded px-2 py-1 text-left text-xs text-accent hover:bg-background" onClick={() => addSection(item)}>
-                    + {secs.length ? "Tambah" : ""} {label}
-                  </button>
-                )}
-              </div>
-            );
-          })}
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto bg-background px-6 py-6">
-          {active && activeItem ? (
+          {generatedItem ? (
+            <div className="mx-auto max-w-4xl space-y-4">
+              <GeneratedPageView item={generatedItem} guide={guideFor(generatedItem, template.rules)} metadata={content.metadata} onOpenMetadata={() => setMetaOpen(true)} />
+              {generatedItem.source === "toc" && <OutlineView entries={outline} numbering={numbering} onGo={goOutline} onRename={renameHeading} />}
+            </div>
+          ) : active && activeItem ? (
             <div className="mx-auto max-w-4xl space-y-3">
               {numbering[active.id] && <p className="text-sm font-semibold tracking-wide text-muted">{numbering[active.id].label}</p>}
               {activeItem.title_locked ? (
@@ -313,6 +368,7 @@ function Workspace({ doc, template, draft }: Loaded) {
                   onChange={(e) => update((c) => ({ ...c, sections: c.sections.map((s) => (s.id === active.id ? { ...s, title: e.target.value } : s)) }))}
                 />
               )}
+              <GuideBox guide={guideFor(activeItem, template.rules)} />
               {activeItem.render_as === "abstract" && (
                 <Notice>Kata kunci abstrak diisi di <button type="button" className="underline" aria-label="Isi kata kunci di data dokumen" onClick={() => setMetaOpen(true)}>Data dokumen</button>.</Notice>
               )}
@@ -332,9 +388,24 @@ function Workspace({ doc, template, draft }: Loaded) {
         </main>
 
         {panel !== "none" && (
-          <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-surface p-4">
-            <h2 className="mb-3 font-semibold">{panel === "revisions" ? "Riwayat revisi" : panel === "render" ? "PDF" : "Kelengkapan dokumen"}</h2>
-            {panel === "render" ? (
+          <aside className={`${panel === "preview" ? "w-[30rem]" : "w-80"} shrink-0 overflow-y-auto border-l border-border bg-surface p-4`}>
+            <h2 className="mb-3 font-semibold">{panel === "preview" ? "Pratinjau langsung" : panel === "revisions" ? "Riwayat revisi" : panel === "render" ? "PDF" : "Kelengkapan dokumen"}</h2>
+            {panel === "preview" ? (
+              active && activeItem && !generatedItem ? (
+                <LivePreview
+                  section={active}
+                  item={activeItem}
+                  chapterNumber={chapterLabel.get(active.id)}
+                  style={pStyle}
+                  numbering={numbering}
+                  references={refs.data ?? []}
+                  citation={academic.style}
+                  documentId={doc.id}
+                />
+              ) : (
+                <p className="text-sm text-muted">Halaman otomatis disusun saat PDF dibuat. Pilih bab atau bagian yang Anda tulis untuk melihat pratinjaunya.</p>
+              )
+            ) : panel === "render" ? (
               <RenderPanel documentId={doc.id} flush={flush} onShowCompleteness={() => setPanel("validation")} onGoTo={goTo} />
             ) : panel === "revisions" ? (
               <RevisionsPanel

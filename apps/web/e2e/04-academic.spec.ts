@@ -35,11 +35,11 @@ test("persamaan, sitasi, tabel bernomor, referensi silang, catatan kaki", async 
   docUrl = page.url();
 
   // Nomor subjudul bab I tampil di editor
-  await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "PENDAHULUAN", exact: true }).click();
-  await expect(page.getByText("BAB I", { exact: true })).toBeVisible();
+  await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "BAB I Pendahuluan", exact: true }).click();
+  await expect(page.getByRole("main").getByText("BAB I", { exact: true })).toBeVisible();
   await expect(page.locator(".heading-number").first()).toHaveText(/1\.1/);
 
-  await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "TINJAUAN KEPUSTAKAAN", exact: true }).click();
+  await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "BAB II Tinjauan Kepustakaan", exact: true }).click();
   await endOfEditor(page);
   await page.keyboard.type("Rata-rata dihitung dengan persamaan berikut.");
 
@@ -100,7 +100,7 @@ test("persamaan, sitasi, tabel bernomor, referensi silang, catatan kaki", async 
 
   // Tersimpan setelah dimuat ulang
   await page.reload();
-  await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "TINJAUAN KEPUSTAKAAN", exact: true }).click();
+  await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "BAB II Tinjauan Kepustakaan", exact: true }).click();
   await expect(page.locator(".citation-chip")).toHaveText("Kim and Lee (2002)");
   await expect(page.locator(".crossref-chip")).toHaveText("Tabel 2.1");
   await expect(page.locator(".equation-number")).toHaveText("(2.1)");
@@ -110,7 +110,7 @@ test("persamaan, sitasi, tabel bernomor, referensi silang, catatan kaki", async 
 test("tabel tanpa nomor untuk biodata", async ({ page }) => {
   await login(page);
   await page.goto(docUrl);
-  await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "BIODATA", exact: true }).click();
+  await page.getByRole("navigation", { name: "Bagian dokumen" }).getByRole("button", { name: "Biodata", exact: true }).click();
   await page.getByRole("textbox", { name: "BIODATA" }).click();
   await page.getByRole("button", { name: "Sisipkan tabel" }).click();
   await page.getByRole("dialog").getByLabel("Judul tabel").fill("sementara");

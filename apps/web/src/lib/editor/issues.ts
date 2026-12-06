@@ -4,7 +4,7 @@ import { walk } from "./convert";
 
 export type Issue = { severity: "error" | "warning"; message: string; section_id: string | null; node_id: string | null };
 
-const META_LABEL: Record<string, string> = {
+export const META_LABEL: Record<string, string> = {
   title: "Judul", title_en: "Judul (Inggris)", author: "Nama", student_id: "NPM", birth_place_date: "Tempat, tanggal lahir",
   degree: "Gelar", study_program: "Program studi", department: "Departemen", faculty: "Fakultas", university: "Universitas",
   city: "Kota", month: "Bulan", year: "Tahun", "supervisors.0.name": "Nama pembimbing 1", "supervisors.1.name": "Nama pembimbing 2",

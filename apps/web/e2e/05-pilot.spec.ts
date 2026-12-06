@@ -26,7 +26,7 @@ test("klik masalah di panel Kelengkapan → pindah bagian dan sorot node", async
   await expect(page).toHaveURL(/\/documents\//);
 
   // Subjudul kosong di Bab II
-  await nav(page).getByRole("button", { name: "TINJAUAN KEPUSTAKAAN", exact: true }).click();
+  await nav(page).getByRole("button", { name: "BAB II Tinjauan Kepustakaan", exact: true }).click();
   await page.getByRole("textbox", { name: "TINJAUAN KEPUSTAKAAN" }).click();
   await page.keyboard.press("Control+End");
   await page.keyboard.press("Enter");
@@ -34,13 +34,13 @@ test("klik masalah di panel Kelengkapan → pindah bagian dan sorot node", async
   await saved(page);
 
   // Pindah ke Bab I, lalu tuju masalahnya dari panel
-  await nav(page).getByRole("button", { name: "PENDAHULUAN", exact: true }).click();
+  await nav(page).getByRole("button", { name: "BAB I Pendahuluan", exact: true }).click();
   await page.getByRole("button", { name: "Kelengkapan" }).click();
   const issue = page.getByRole("list", { name: "Perlu dilengkapi" }).getByRole("button", { name: /Ada subjudul yang masih kosong/ });
   await expect(issue).toBeVisible();
   await expect(page.getByText(/h-[0-9a-z]+/)).toHaveCount(0); // id internal tidak tampil
   await issue.click();
-  await expect(nav(page).getByRole("button", { name: "TINJAUAN KEPUSTAKAAN", exact: true })).toHaveAttribute("aria-current", "true");
+  await expect(nav(page).getByRole("button", { name: "BAB II Tinjauan Kepustakaan", exact: true })).toHaveAttribute("aria-current", "true");
   const hl = page.locator(".doc-editor .issue-highlight");
   await expect(hl).toHaveCount(1);
   await expect(hl).toBeInViewport();
