@@ -2,31 +2,39 @@
 
 import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
-import { useState, type ReactNode } from "react";
+import {
+  Asterisk, Bold, Image as ImageIcon, Italic, Link2, List, ListOrdered, Quote, Redo2, SeparatorHorizontal, Sigma,
+  Subscript, Superscript, Table, TextQuote, Underline, Undo2, type LucideIcon,
+} from "lucide-react";
+import { useState } from "react";
 import { Button, Dialog, Field, inputBase, inputClass } from "../ui";
 import { useAcademic } from "./academic-context";
 import { AssetPicker } from "./asset-picker";
 
 const HEADING_LABEL: Record<number, string> = { 1: "Subjudul (1.1)", 2: "Sub-subjudul (1.1.1)", 3: "Tingkat 3 (1.1.1.1)" };
 
-function Tool({ active, disabled, onClick, label, children }: { active?: boolean; disabled?: boolean; onClick: () => void; label: string; children: ReactNode }) {
+/** Tombol toolbar: ikon + (opsional) teks; nama untuk pembaca layar = label; tooltip menyebut pintasan. */
+function Tool({ active, disabled, onClick, label, icon: Icon, text, shortcut }: {
+  active?: boolean; disabled?: boolean; onClick: () => void; label: string; icon: LucideIcon; text?: string; shortcut?: string;
+}) {
   return (
     <button
       type="button"
-      title={label}
+      title={shortcut ? `${label} (${shortcut})` : label}
       aria-label={label}
       aria-pressed={active}
       disabled={disabled}
       onMouseDown={(e) => e.preventDefault()} // jangan ambil fokus dari editor
       onClick={onClick}
-      className={`min-w-8 rounded px-2 py-1 text-sm disabled:opacity-40 ${active ? "bg-accent/15 text-accent" : "hover:bg-background"}`}
+      className={`inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-md px-2 text-[13px] font-medium transition-colors disabled:opacity-35 ${active ? "bg-accent-soft text-accent" : "text-foreground/80 hover:bg-subtle hover:text-foreground"}`}
     >
-      {children}
+      <Icon aria-hidden className="size-4" strokeWidth={2} />
+      {text && <span className="hidden xl:inline">{text}</span>}
     </button>
   );
 }
 
-const Sep = () => <span className="mx-1 h-5 w-px bg-border" aria-hidden />;
+const Sep = () => <span className="mx-1.5 h-5 w-px bg-border" aria-hidden />;
 
 export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadingLevel: number }) {
   const s = useEditorState({
@@ -53,11 +61,11 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
   const c = () => editor.chain().focus();
 
   return (
-    <div className="sticky top-0 z-10 border-b border-border bg-surface/95 backdrop-blur">
+    <div className="sticky top-0 z-10 border-b border-border bg-surface">
       <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5">
         <select
           aria-label="Jenis paragraf"
-          className={`${inputBase} py-1`}
+          className={`${inputBase} h-8 min-h-8 py-0 font-medium`}
           value={s.level}
           onChange={(e) => {
             const level = Number(e.target.value);
@@ -71,30 +79,30 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
           ))}
         </select>
         <Sep />
-        <Tool label="Tebal" active={s.bold} onClick={() => c().toggleBold().run()}><b>B</b></Tool>
-        <Tool label="Miring" active={s.italic} onClick={() => c().toggleItalic().run()}><i>I</i></Tool>
-        <Tool label="Garis bawah" active={s.underline} onClick={() => c().toggleUnderline().run()}><u>U</u></Tool>
-        <Tool label="Superskrip" active={s.sup} onClick={() => c().toggleSuperscript().run()}>x²</Tool>
-        <Tool label="Subskrip" active={s.sub} onClick={() => c().toggleSubscript().run()}>x₂</Tool>
+        <Tool label="Tebal" icon={Bold} shortcut="Ctrl+B" active={s.bold} onClick={() => c().toggleBold().run()} />
+        <Tool label="Miring" icon={Italic} shortcut="Ctrl+I" active={s.italic} onClick={() => c().toggleItalic().run()} />
+        <Tool label="Garis bawah" icon={Underline} shortcut="Ctrl+U" active={s.underline} onClick={() => c().toggleUnderline().run()} />
+        <Tool label="Superskrip" icon={Superscript} active={s.sup} onClick={() => c().toggleSuperscript().run()} />
+        <Tool label="Subskrip" icon={Subscript} active={s.sub} onClick={() => c().toggleSubscript().run()} />
         <Sep />
-        <Tool label="Daftar berbutir" active={s.bullet} onClick={() => c().toggleBulletList().run()}>• Daftar</Tool>
-        <Tool label="Daftar bernomor" active={s.ordered} onClick={() => c().toggleOrderedList().run()}>1. Daftar</Tool>
-        <Tool label="Kutipan panjang" active={s.quote} onClick={() => c().toggleBlockquote().run()}>❝ Kutipan</Tool>
+        <Tool label="Daftar berbutir" icon={List} active={s.bullet} onClick={() => c().toggleBulletList().run()} />
+        <Tool label="Daftar bernomor" icon={ListOrdered} active={s.ordered} onClick={() => c().toggleOrderedList().run()} />
+        <Tool label="Kutipan panjang" icon={TextQuote} active={s.quote} onClick={() => c().toggleBlockquote().run()} />
         <Sep />
-        <Tool label="Sisipkan tabel" onClick={() => setTableDialog(true)}>▦ Tabel</Tool>
-        <Tool label="Sisipkan gambar" onClick={() => setImageDialog(true)}>🖼 Gambar</Tool>
-        <Tool label="Halaman baru" onClick={() => c().insertContent({ type: "pageBreak" }).run()}>⤓ Halaman baru</Tool>
+        <Tool label="Sisipkan tabel" icon={Table} text="Tabel" onClick={() => setTableDialog(true)} />
+        <Tool label="Sisipkan gambar" icon={ImageIcon} text="Gambar" onClick={() => setImageDialog(true)} />
+        <Tool label="Sisipkan persamaan" icon={Sigma} text="Persamaan" onClick={() => c().insertContent({ type: "equationBlock", attrs: { latex_math: "" } }).run()} />
+        <Tool label="Halaman baru" icon={SeparatorHorizontal} onClick={() => c().insertContent({ type: "pageBreak" }).run()} />
         <Sep />
-        <Tool label="Sisipkan persamaan" onClick={() => c().insertContent({ type: "equationBlock", attrs: { latex_math: "" } }).run()}>∑ Persamaan</Tool>
-        <Tool label="Sisipkan sitasi" onClick={() => academic.openCitation()}>❞ Sitasi</Tool>
-        <Tool label="Sisipkan referensi silang" onClick={() => academic.openCrossRef()}>↗ Ref. silang</Tool>
-        <Tool label="Sisipkan catatan kaki" onClick={() => academic.openFootnote()}>¹ Catatan kaki</Tool>
-        <Sep />
-        <Tool label="Batalkan" disabled={!s.canUndo} onClick={() => c().undo().run()}>↶</Tool>
-        <Tool label="Ulangi" disabled={!s.canRedo} onClick={() => c().redo().run()}>↷</Tool>
+        <Tool label="Sisipkan sitasi" icon={Quote} text="Sitasi" onClick={() => academic.openCitation()} />
+        <Tool label="Sisipkan referensi silang" icon={Link2} text="Ref. silang" onClick={() => academic.openCrossRef()} />
+        <Tool label="Sisipkan catatan kaki" icon={Asterisk} text="Catatan kaki" onClick={() => academic.openFootnote()} />
+        <span className="flex-1" />
+        <Tool label="Batalkan" icon={Undo2} shortcut="Ctrl+Z" disabled={!s.canUndo} onClick={() => c().undo().run()} />
+        <Tool label="Ulangi" icon={Redo2} shortcut="Ctrl+Y" disabled={!s.canRedo} onClick={() => c().redo().run()} />
       </div>
       {s.inTable && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-border bg-background px-3 py-1.5 text-sm">
+        <div className="flex flex-wrap items-center gap-2 border-t border-border bg-subtle/60 px-3 py-1.5 text-sm">
           <span className="font-medium">Tabel:</span>
           <label className="flex items-center gap-1 text-xs">
             <input

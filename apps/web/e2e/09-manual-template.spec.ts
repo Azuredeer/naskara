@@ -100,11 +100,11 @@ test("aturan FMIPA lama ditautkan ke PDF panduan dan semua kutipannya diperiksa 
   await page.getByLabel("Unggah berkas peraturan").setInputFiles(path.resolve(__dirname, "../../../template/_PANDUAN TA-TESIS 2024_Final.pdf"));
   const sources = page.getByRole("region", { name: "Berkas peraturan" });
   await expect(sources.getByText("152 hlm.", { exact: false })).toBeVisible({ timeout: 60_000 });
-  await sources.getByRole("button", { name: "Periksa semua kutipan" }).click();
+  await sources.getByRole("button", { name: "Periksa semua kutipan" }).last().click();       // berkas yang baru diunggah
   const summary = sources.getByRole("status");
   await expect(summary).toContainText(/\d+ aturan ditautkan/, { timeout: 60_000 });
   await expect(summary).toContainText("lists.toc_title");              // kutipan data awal yang perlu diperbaiki
   // dijalankan ulang: semuanya sudah tertaut
-  await sources.getByRole("button", { name: "Periksa semua kutipan" }).click();
+  await sources.getByRole("button", { name: "Periksa semua kutipan" }).last().click();       // berkas yang baru diunggah
   await expect(summary).toContainText("sudah tertaut");
 });

@@ -87,7 +87,7 @@ export function SectionEditor({
   if (!editor) return <div className="doc-editor text-muted">Memuat editor…</div>;
   return (
     <AcademicContext value={ctx}>
-      <div className="rounded-lg border border-border bg-surface">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
         <Toolbar editor={editor} maxHeadingLevel={maxHeadingLevel} />
         <EditorContent editor={editor} />
       </div>

@@ -13,7 +13,7 @@ import { useAutosave, type SaveStatus } from "@/lib/editor/use-autosave";
 import { formatDate } from "@/lib/format";
 import type { StructureItem } from "@/lib/types";
 import { errorMessage, useApi } from "@/lib/use-api";
-import { Badge, Button, ErrorBox, inputClass, Loading, Notice } from "../ui";
+import { Button, ErrorBox, inputClass, Kbd, Loading, Notice } from "../ui";
 import { DocumentIdContext } from "./document-context";
 import { MetadataDialog } from "./metadata-dialog";
 import { RenderPanel } from "./render-panel";
@@ -24,6 +24,8 @@ import { SectionEditor, type AcademicBase } from "./section-editor";
 import { buildOutline, groupStructure, guideFor, metaFilled, type OutlineEntry } from "@/lib/editor/section-guide";
 import { GeneratedPageView, GuideBox, OutlineView } from "./section-guide-views";
 import { LivePreview } from "./live-preview";
+import { CommandPalette, type Command } from "./command-palette";
+import { ArrowLeft, CheckCircle2, Circle, Eye, FileCog, FileDown, History, IdCard, ListChecks, Plus, Search, X } from "lucide-react";
 import { previewStyle } from "@/lib/editor/preview-style";
 
 type Loaded = { doc: DocumentOut; template: TemplateSnapshot; draft: LocalDraft | undefined };
@@ -64,6 +66,23 @@ export function DocumentEditor() {
   );
 }
 
+const DOT = { gray: "bg-zinc-400", green: "bg-teal", amber: "bg-amber-500", red: "bg-danger" } as const;
+const PANELS = [
+  { id: "preview", label: "Pratinjau", icon: Eye },
+  { id: "validation", label: "Kelengkapan", icon: ListChecks },
+  { id: "revisions", label: "Riwayat", icon: History },
+  { id: "render", label: "PDF", icon: FileDown },
+] as const;
+
+/** Bagian dianggap sudah ditulis bila ada teks di luar subjudul (subjudul bawaan template tidak dihitung). */
+function hasText(s: Section): boolean {
+  let found = false;
+  walk(s.content.content, (n) => {
+    if (!found && n.type !== "heading" && n.type === "paragraph" && plainText(n.content).trim()) found = true;
+  });
+  return found || s.content.content.some((n) => ["table", "figure", "equation"].includes(n.type));
+}
+
 function statusLabel(s: SaveStatus): { text: string; tone: "gray" | "green" | "amber" | "red" } {
   switch (s.kind) {
     case "saved":
@@ -94,6 +113,7 @@ function Workspace({ doc, template, draft }: Loaded) {
   const [epoch, setEpoch] = useState(0); // naikkan untuk me-mount ulang editor setelah konten diganti dari luar
   const [panel, setPanel] = useState<"none" | "preview" | "revisions" | "validation" | "render">("preview"); // pratinjau terbuka sejak awal
   const [metaOpen, setMetaOpen] = useState(false);
+  const [palette, setPalette] = useState(false);
   const [focus, setFocus] = useState<{ nodeId: string; nonce: number }>();
   const mainRef = useRef<HTMLElement>(null);
   const [pendingDraft, setPendingDraft] = useState(draft && !sameJson(draft.content, doc.content) ? draft : undefined);
@@ -205,7 +225,32 @@ function Workspace({ doc, template, draft }: Loaded) {
       })),
     [update],
   );
+  // Pintasan: Ctrl+S = simpan sekarang (bukan "simpan halaman" peramban), Ctrl+K = cari bagian/perintah.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const k = e.key.toLowerCase();
+      if (k === "s") { e.preventDefault(); void flush(); }
+      if (k === "k") { e.preventDefault(); setPalette((o) => !o); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [flush]);
+
   const goOutline = useCallback((e: OutlineEntry) => goTo({ section_id: e.sectionId, node_id: e.nodeId ?? null }), [goTo]);
+  const commands = useMemo<Command[]>(() => [
+    ...outline.filter((e) => e.level <= 1).map((e, i) => ({
+      id: `o${i}`, group: "Bagian" as const, label: [e.number, e.text].filter(Boolean).join("  "),
+      run: () => (e.sectionId.startsWith("generated:") ? setActiveId(e.sectionId) : goTo({ section_id: e.sectionId, node_id: e.nodeId ?? null })),
+    })),
+    ...structure.filter((s) => s.kind === "generated").map((s) => ({ id: `g${s.key}`, group: "Bagian" as const, label: guideFor(s).label, hint: "otomatis", run: () => setActiveId(`generated:${s.key}`) })),
+    { id: "meta", group: "Perintah" as const, label: "Isi data dokumen (judul, pembimbing, NIP, …)", run: () => setMetaOpen(true) },
+    { id: "pv", group: "Perintah" as const, label: "Buka pratinjau langsung", run: () => setPanel("preview") },
+    { id: "val", group: "Perintah" as const, label: "Periksa kelengkapan dokumen", run: () => setPanel("validation") },
+    { id: "rev", group: "Perintah" as const, label: "Riwayat revisi", run: () => setPanel("revisions") },
+    { id: "pdf", group: "Perintah" as const, label: "Buat PDF", run: () => setPanel("render") },
+    { id: "save", group: "Perintah" as const, label: "Simpan sekarang", hint: "Ctrl+S", run: () => void flush() },
+  ], [outline, structure, goTo, flush]);
   const missingMeta = (item: StructureItem) => ((item.requires_metadata as string[] | undefined) ?? []).filter((p) => !metaFilled(content.metadata as Record<string, unknown>, p)).length;
 
   const onSectionChange = useCallback(
@@ -245,21 +290,41 @@ function Workspace({ doc, template, draft }: Loaded) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-3 border-b border-border bg-surface px-5 py-2">
-        <Link href="/dashboard" className="text-sm text-muted hover:text-foreground">← Dokumen</Link>
+      <div className="flex flex-wrap items-center gap-3 border-b border-border bg-surface px-4 py-2">
+        <Link href="/dashboard" aria-label="Kembali ke daftar dokumen" title="Kembali ke daftar dokumen"
+          className="grid size-8 place-items-center rounded-md text-muted hover:bg-subtle hover:text-foreground">
+          <ArrowLeft aria-hidden className="size-4" />
+        </Link>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{content.metadata.title}</p>
+          <p className="truncate font-display text-[1.02rem] font-semibold leading-tight">{content.metadata.title || "(tanpa judul)"}</p>
           <p className="truncate text-xs text-muted">
             {doc.template_name} · v{doc.template_version}
             {template.template.is_dummy && " · DUMMY"}
           </p>
         </div>
-        <span role="status" aria-live="polite"><Badge tone={st.tone}>{st.text}</Badge></span>
-        <Button size="sm" onClick={() => setMetaOpen(true)}>Data dokumen</Button>
-        <Button size="sm" variant={panel === "preview" ? "primary" : "secondary"} onClick={() => setPanel(panel === "preview" ? "none" : "preview")}>Pratinjau</Button>
-        <Button size="sm" variant={panel === "validation" ? "primary" : "secondary"} onClick={() => setPanel(panel === "validation" ? "none" : "validation")}>Kelengkapan</Button>
-        <Button size="sm" variant={panel === "revisions" ? "primary" : "secondary"} onClick={() => setPanel(panel === "revisions" ? "none" : "revisions")}>Riwayat</Button>
-        <Button size="sm" variant={panel === "render" ? "primary" : "secondary"} onClick={() => setPanel(panel === "render" ? "none" : "render")}>PDF</Button>
+        <span role="status" aria-live="polite" className="inline-flex items-center gap-1.5 text-xs text-muted" title={st.text}>
+          <span aria-hidden className={`size-2 rounded-full ${DOT[st.tone]} ${status.kind === "saving" ? "animate-pulse" : ""}`} />
+          <span className="max-w-56 truncate">{st.text}</span>
+        </span>
+        <button type="button" onClick={() => setPalette(true)} title="Cari bagian atau perintah (Ctrl+K)"
+          className="hidden h-8 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-xs text-muted shadow-card hover:bg-subtle lg:inline-flex">
+          <Search aria-hidden className="size-3.5" /> Cari… <Kbd>Ctrl K</Kbd>
+        </button>
+        <Button size="sm" icon={IdCard} onClick={() => setMetaOpen(true)}>Data dokumen</Button>
+        <div role="group" aria-label="Panel samping" className="inline-flex rounded-md border border-border bg-subtle/70 p-0.5">
+          {PANELS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={panel === id}
+              onClick={() => setPanel(panel === id ? "none" : id)}
+              className={`inline-flex h-7 items-center gap-1.5 rounded px-2.5 text-xs font-medium transition-colors ${panel === id ? "bg-surface text-accent shadow-card" : "text-muted hover:text-foreground"}`}
+            >
+              <Icon aria-hidden className="size-3.5" />
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {pendingDraft && (
@@ -290,7 +355,7 @@ function Workspace({ doc, template, draft }: Loaded) {
         <nav aria-label="Bagian dokumen" className="w-64 shrink-0 overflow-y-auto border-r border-border bg-surface px-2 py-3 text-sm">
           {groups.map((g) => (
             <div key={g.id} className="mb-3">
-              <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted">{g.label}</p>
+              <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">{g.label}</p>
               {g.items.map((item) => {
                 const guide = guideFor(item, template.rules);
                 if (item.kind === "generated") {
@@ -303,10 +368,15 @@ function Workspace({ doc, template, draft }: Loaded) {
                       onClick={() => { setActiveId(id); setFocus(undefined); }}
                       aria-current={id === activeId ? "true" : undefined}
                       title="Dibuat otomatis — klik untuk melihat penjelasan dan data yang dibutuhkan"
-                      className={`flex w-full items-center gap-1 rounded px-2 py-1 text-left ${id === activeId ? "bg-accent/10 font-medium text-accent" : "text-muted hover:bg-background"}`}
+                      className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left ${id === activeId ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-subtle"}`}
                     >
+                      <FileCog aria-hidden className="size-3.5 shrink-0 opacity-70" />
                       <span className="flex-1 truncate">{guide.label}</span>
-                      {miss > 0 ? <span className="text-xs text-amber-700" aria-label={`${miss} data belum diisi`}>● {miss}</span> : <span className="text-[10px] uppercase">otomatis</span>}
+                      {miss > 0 ? (
+                        <span className="rounded-full bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800" aria-label={`${miss} data belum diisi`} title={`${miss} data belum diisi`}>{miss}</span>
+                      ) : (
+                        <span className="text-[10px] uppercase tracking-wide">otomatis</span>
+                      )}
                     </button>
                   );
                 }
@@ -325,20 +395,27 @@ function Workspace({ doc, template, draft }: Loaded) {
                             type="button"
                             onClick={() => { setActiveId(s.id); setFocus(undefined); }}
                             aria-current={s.id === activeId ? "true" : undefined}
-                            className={`flex-1 truncate rounded px-2 py-1 text-left ${s.id === activeId ? "bg-accent/10 font-medium text-accent" : "hover:bg-background"}`}
+                            className={`flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-2 py-1.5 text-left ${s.id === activeId ? "bg-accent-soft font-medium text-accent" : "hover:bg-subtle"}`}
                           >
-                            {num && <span className="text-xs text-muted">{num} </span>}
-                            {name || "(tanpa judul)"}
+                            {hasText(s) ? (
+                              <CheckCircle2 aria-hidden className="size-3.5 shrink-0 text-teal" />
+                            ) : (
+                              <Circle aria-hidden className="size-3.5 shrink-0 text-border-strong" />
+                            )}
+                            <span className="truncate">
+                              {num && <span className="text-xs text-muted">{num} </span>}
+                              {name || "(tanpa judul)"}
+                            </span>
                           </button>
                           {secs.length > min && (
-                            <button type="button" aria-label={`Hapus ${s.title || guide.label}`} className="invisible px-1 text-muted hover:text-danger group-hover:visible" onClick={() => removeSection(s)}>✕</button>
+                            <button type="button" aria-label={`Hapus ${s.title || guide.label}`} title="Hapus bagian" className="invisible grid size-7 place-items-center rounded-md text-muted hover:bg-red-50 hover:text-danger group-hover:visible focus-visible:visible" onClick={() => removeSection(s)}><X aria-hidden className="size-3.5" /></button>
                           )}
                         </div>
                       );
                     })}
                     {canAdd && (secs.length === 0 || item.repeatable) && (
-                      <button type="button" className="w-full rounded px-2 py-1 text-left text-xs text-accent hover:bg-background" onClick={() => addSection(item)}>
-                        + {secs.length ? "Tambah" : ""} {guide.label}
+                      <button type="button" className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs font-medium text-accent hover:bg-subtle" onClick={() => addSection(item)}>
+                        <Plus aria-hidden className="size-3.5" /> {secs.length ? "Tambah" : ""} {guide.label}
                       </button>
                     )}
                   </div>
@@ -358,7 +435,7 @@ function Workspace({ doc, template, draft }: Loaded) {
             <div className="mx-auto max-w-4xl space-y-3">
               {numbering[active.id] && <p className="text-sm font-semibold tracking-wide text-muted">{numbering[active.id].label}</p>}
               {activeItem.title_locked ? (
-                <h1 className="text-xl font-semibold">{activeItem.title}</h1>
+                <h1 className="font-display text-[1.4rem] font-semibold">{activeItem.title}</h1>
               ) : (
                 <input
                   aria-label="Judul bagian"
@@ -389,7 +466,13 @@ function Workspace({ doc, template, draft }: Loaded) {
 
         {panel !== "none" && (
           <aside className={`${panel === "preview" ? "w-[30rem]" : "w-80"} shrink-0 overflow-y-auto border-l border-border bg-surface p-4`}>
-            <h2 className="mb-3 font-semibold">{panel === "preview" ? "Pratinjau langsung" : panel === "revisions" ? "Riwayat revisi" : panel === "render" ? "PDF" : "Kelengkapan dokumen"}</h2>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="font-semibold">{panel === "preview" ? "Pratinjau langsung" : panel === "revisions" ? "Riwayat revisi" : panel === "render" ? "PDF" : "Kelengkapan dokumen"}</h2>
+              <button type="button" onClick={() => setPanel("none")} aria-label="Tutup panel" title="Tutup panel"
+                className="grid size-7 place-items-center rounded-md text-muted hover:bg-subtle hover:text-foreground">
+                <X aria-hidden className="size-4" />
+              </button>
+            </div>
             {panel === "preview" ? (
               active && activeItem && !generatedItem ? (
                 <LivePreview
@@ -424,6 +507,7 @@ function Workspace({ doc, template, draft }: Loaded) {
         )}
       </div>
 
+      <CommandPalette open={palette} onClose={() => setPalette(false)} commands={commands} />
       <MetadataDialog
         key={metaOpen ? "open" : "closed"}
         open={metaOpen}
