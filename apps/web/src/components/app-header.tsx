@@ -19,13 +19,14 @@ export async function AppHeader() {
   );
 }
 
-export function Brand() {
+/** `compact`: di layar sangat sempit (< 400 px) hanya ikon; nama tetap terbaca lewat aria-label. */
+export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/dashboard" className="flex shrink-0 items-center gap-2" aria-label="USK Academic Writer — beranda">
       <span aria-hidden className="grid size-9 place-items-center rounded-lg border-2 border-ink bg-pop-yellow text-ink">
         <BookOpenText className="size-4.5" strokeWidth={2} />
       </span>
-      <span className="font-display text-[1.1rem] leading-none text-ink">
+      <span className={`font-display text-[1.1rem] leading-none text-ink ${compact ? "hidden min-[400px]:inline" : ""}`}>
         USK <span className="text-accent">Academic Writer</span>
       </span>
     </Link>

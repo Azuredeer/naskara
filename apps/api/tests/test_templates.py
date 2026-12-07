@@ -309,6 +309,7 @@ def test_inheritance_from_published_base(client, w, db):
     approve_all_rules(db, w.guideline, w.approver)
     base_snap = load(FMIPA_FILE)
     base_snap["template"]["code"] = "FMIPA-BASE"
+    base_ref = f"FMIPA-BASE@{base_snap['template']['version']}"
     login(client, w.admin)
     r = client.post(f"{API}/templates/import", json={"scope_type": "faculty", "scope_id": str(w.fac.id),
                                                      "is_base": True, "snapshot": base_snap})
@@ -325,7 +326,7 @@ def test_inheritance_from_published_base(client, w, db):
     # Anak: draft FMIPA mewarisi base; hanya simpan satu aturan sendiri yang menimpa base.
     login(client, w.admin)
     r = client.put(f"{V(w)}/extends", json={"parents": [{"parent_version_id": base_vid, "priority": 0}]})
-    assert r.status_code == 200 and r.json()["extends"][0]["parent_ref"] == "FMIPA-BASE@0.3.0"
+    assert r.status_code == 200 and r.json()["extends"][0]["parent_ref"] == base_ref
     for rule in client.get(V(w)).json()["rules"]:
         if rule["rule_key"] != "page.margin_left":
             assert client.delete(f"{V(w)}/rules/{rule['rule_key']}").status_code == 204
@@ -337,15 +338,15 @@ def test_inheritance_from_published_base(client, w, db):
     snap = client.get(f"{V(w)}/snapshot").json()
     assert snap["rules"]["page.margin_left"]["value"] == {"amount": 4, "unit": "cm"}
     assert snap["rules"]["page.margin_left"]["source"]["inherited_from"] is None
-    assert snap["rules"]["page.paper_size"]["source"]["inherited_from"] == "FMIPA-BASE@0.3.0"
+    assert snap["rules"]["page.paper_size"]["source"]["inherited_from"] == base_ref
     assert snap["structure"] == base_snap["structure"] or len(snap["structure"]) == 21
     check = client.get(f"{V(w)}/check").json()
     assert check["render_errors"] == [] and check["publishable"]
     r = _submit_review_publish(client, w)
     assert r.status_code == 200
     trace = db.get(TemplateVersion, w.version.id).resolution_trace_json
-    assert trace["parents"] == ["FMIPA-BASE@0.3.0"]
-    assert trace["rules"]["page.margin_left"]["overrides"] == "FMIPA-BASE@0.3.0"
+    assert trace["parents"] == [base_ref]
+    assert trace["rules"]["page.margin_left"]["overrides"] == base_ref
 
 
 def test_extends_requires_published_base(client, w, db):
