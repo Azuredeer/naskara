@@ -71,8 +71,8 @@ export function DocumentPreview(props: {
   const title = (t: string, size = style.chapter.fontPt) => (
     <div style={{ textAlign: "center", fontWeight: 700, fontSize: pt(size), lineHeight: 1.2, paddingBottom: pt(style.chapter.afterLines * line) }}>{t}</div>
   );
-  const rows = (items: string[], indentMm: number) => (
-    <table style={{ marginLeft: `${indentMm}mm`, borderCollapse: "collapse", lineHeight: 1.2, textAlign: "left" }}>
+  const rows = (items: string[], indentMm: number, lineHeight = 1.2) => (
+    <table style={{ marginLeft: `${indentMm}mm`, borderCollapse: "collapse", lineHeight, textAlign: "left" }}>
       <tbody>
         {items.map((r, i) => {
           const [a, b] = r.split("|");
@@ -143,7 +143,7 @@ export function DocumentPreview(props: {
             <div data-kind="atomic" style={{ lineHeight: str("line_spacing") ? 1.2 : style.lineSpacing * 1.2, fontSize: compact ? pt(style.fontPt - 1) : undefined, textAlign: style.align }}>
               {title(it.title ?? "", 14)}
               <p style={{ margin: 0 }}>{str("intro")}</p>
-              {rows(arr("identity"), style.indentMm)}
+              {rows(arr("identity"), style.indentMm, str("identity_line_spacing") === "body" ? style.lineSpacing * 1.2 : Number(str("identity_line_spacing") || 1) * 1.2)}
               {arr("paragraphs").map((x, i) => <p key={i} style={{ margin: `${pt(line * Number(str("paragraph_gap") || 1))} 0 0` }}>{fill(x)}</p>)}
               <div style={{ marginLeft: "55%", marginTop: pt(line * 1.5), lineHeight: 1.2, textAlign: "left" }}>
                 <div>{fill(str("place_date"))}</div><div>{str("closing_label")}</div>
@@ -229,7 +229,7 @@ export function DocumentPreview(props: {
     let entries: { text: string; page: string; level: number; bold?: boolean }[] = [];
     if (kind === "toc") {
       entries = outline.map((e) => ({
-        text: [e.number, e.text].filter(Boolean).join(e.level === 0 ? " " : "  "),
+        text: [e.number && e.level > 0 ? `${e.number}.` : e.number, e.text].filter(Boolean).join(e.level === 0 ? " " : "  "),
         page: pageOfKey(keyOfSection(e.sectionId), e.nodeId),
         level: e.level,
         bold: e.level === 0,
@@ -247,7 +247,7 @@ export function DocumentPreview(props: {
     return (
       <>
         {head}
-        <div data-kind="atomic" style={{ textAlign: "right", fontWeight: 700, marginBottom: pt(line * 0.5) }}>Halaman</div>
+        <div data-kind="atomic" style={{ textAlign: "right", fontStyle: "italic", marginBottom: pt(line * 0.5) }}>Halaman</div>
         {entries.map((e, i) => (
           <div key={i} data-kind="text" style={{ ...entryStyle, paddingLeft: `${e.level * 1}cm`, fontWeight: e.bold ? 700 : 400, marginTop: e.bold && i > 0 ? pt(line * 0.5) : 0 }}>
             <span>{e.text}</span>{dots}<span>{e.page}</span>

@@ -301,10 +301,26 @@ class _Body:
         out.append("\\uskTitlePageFooter{" + r"\\".join(self.fill(x) for x in footer) + "}")
         return "\n".join(x for x in out if x) + "\n\n"
 
-    def _identity(self, rows: list[str], indent: str | None = None) -> str:
+    def _identity(self, rows: list[str], indent: str | None = None, spacing: str | None = None) -> str:
         cells = "".join(f"\\uskIdentityRow{{{a}}}{{{b}}}" for a, b in (self._fields(r)[:2] for r in rows))
         opt = f"[{indent}]" if indent else ""
-        return f"\\begin{{uskIdentity}}{opt}{cells}\\end{{uskIdentity}}"
+        body = f"\\begin{{uskIdentity}}{opt}{cells}\\end{{uskIdentity}}"
+        return f"{{\\renewcommand{{\\uskIdentitySpasi}}{{{spacing}}}{body}}}" if spacing else body
+
+    def _spacing_param(self, value: str | None) -> str | None:
+        """Param jarak baris: angka (kelipatan spasi tunggal) atau "body" (= typography.line_spacing)."""
+        if not value:
+            return None
+        if value == "body":
+            value = getattr(self, "rules", {}).get("typography.line_spacing")
+        try:
+            return format(float(value), "g")
+        except (TypeError, ValueError):
+            return None
+
+    @staticmethod
+    def _hide_page(item: dict) -> str:
+        return "\\uskHidePageNumber" if item.get("hide_page_number") else ""
 
     def _signatures(self, rows: list[str]) -> str:
         left, right = (self._fields(r) + ["", "", ""] for r in (rows + ["||"])[:2])
@@ -314,6 +330,7 @@ class _Body:
         p = item.get("params", {})
         out = [f"\\uskApprovalHead{{{self.fill(p.get('heading', ''))}}}{{{escape_tex(self.value('title'))}}}"
                f"{{{escape_tex(self.value('title_en'))}}}{{{self.fill(p.get('by_label', ''))}}}",
+               self._hide_page(item),
                self._toc_entry(item, front=True),
                self._identity(p.get("identity", []))]
         for label_key, sig_key in (("approve_label", "signatures_1"), ("acknowledge_label", "signatures_2")):
@@ -325,7 +342,8 @@ class _Body:
 
     def _statement(self, item: dict) -> str:
         p = item.get("params", {})
-        out = [f"\\uskStatementHead{{{self.fill(item.get('title') or '')}}}", self._toc_entry(item, front=True)]
+        out = [f"\\uskStatementHead{{{self.fill(item.get('title') or '')}}}", self._hide_page(item),
+               self._toc_entry(item, front=True)]
         # Sesuai template resmi FMIPA (Lampiran 9): identitas menjorok selebar indentasi paragraf (bukan indentasi
         # halaman pengesahan); paragraf rata kiri tanpa indentasi dengan satu baris kosong di antaranya.
         indent = p.get("identity_indent") or getattr(self, "rules", {}).get("paragraph.first_line_indent")
@@ -337,7 +355,7 @@ class _Body:
         if p.get("intro"):
             out.append(f"\\noindent {self.fill(p['intro'])}\\par")
         if p.get("identity"):
-            out.append(self._identity(p["identity"], indent_tex))
+            out.append(self._identity(p["identity"], indent_tex, self._spacing_param(p.get("identity_line_spacing"))))
         gap = format(float(p.get("paragraph_gap", 1)), "g")
         out += [f"\\par\\vspace{{{gap}\\uskSpasi}}\\noindent {self.fill(par)}\\par\n" for par in p.get("paragraphs", [])]
         out.append(f"\\uskSignatureBlock{{{self.fill(p.get('place_date', ''))}}}{{{self.fill(p.get('closing_label', ''))}}}"
@@ -429,7 +447,10 @@ class _Body:
                     out.append(f"\\uskFrontChapter{{{t}}}{{{toc}}}\n\\begin{{uskAbstract}}\n")
                     out.append(self.blocks(sec["content"]["content"]))
                     if kws:
-                        out.append(f"\\uskKeywords{{{self.fill(p.get('keywords_label', ''))}}}"
+                        label = self.fill(p.get("keywords_label", ""))
+                        if p.get("keywords_label_style") == "bold":
+                            label = f"\\textbf{{{label}}}"
+                        out.append(f"\\uskKeywords{{{label}}}"
                                    f"{{{escape_tex(', '.join(kws))}}}\n")
                     out.append("\\end{uskAbstract}\n\n")
                 else:  # unnumbered_chapter

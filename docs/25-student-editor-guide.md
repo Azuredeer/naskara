@@ -135,6 +135,16 @@ Nama aksesibel semua tombol dipertahankan; e2e yang menyesuaikan diri hanya pada
   - "DAFTAR PUSTAKA" dan BAB II "TINJAUAN PUSTAKA";
   - halaman "Pernyataan Persetujuan Publikasi dan Embargo" (pedoman Lampiran 16: spasi tunggal, mode padat, satu halaman);
   - gelar S1 Informatika = Sarjana Komputer.
+  - v0.3.1 (perbandingan halaman demi halaman dengan TA yang diterima):
+    - entri Daftar Isi untuk daftar pustaka ikut menjadi "DAFTAR PUSTAKA" (sebelumnya masih "DAFTAR KEPUSTAKAAN");
+    - judul bab → subjudul pertama dan jarak sebelum subjudul = 2,6 spasi (satu baris kosong ±36 pt seperti TA; pedoman 3 × 1,5 dan 3 spasi), dengan `override_reason`;
+    - nomor halaman tercetak di Pernyataan Bebas Plagiasi, Pernyataan Publikasi dan Deklarasi (pedoman hlm. 45–46 hanya menyembunyikan nomor Halaman Judul dan Pengesahan). Kedua pernyataan juga tercantum di Daftar Isi seperti di TA;
+    - identitas Pernyataan Bebas Plagiasi berjarak seperti isi (param `identity_line_spacing: "body"`, sesuai Lampiran 9 dan TA);
+    - label "Kata kunci:" tebal seperti TA (param `keywords_label_style: "bold"`; tanpa param label polos sesuai Lampiran 11a).
+  - Layout pack (berlaku untuk semua template, mengikuti contoh pedoman Lampiran 11a & 13):
+    - abstrak tanpa indentasi baris pertama;
+    - Daftar Isi: entri bab tebal, nomor subjudul bertitik ("1.1."), tajuk "Halaman" miring;
+    - halaman pengesahan/pernyataan tidak lagi selalu tanpa nomor: nomor disembunyikan hanya bila `hide_page_number` diisi pada item struktur.
 
   Penyimpangan dari pedoman dicatat dengan `override_reason` (schema template), dan aturan tetap merujuk aturan pedoman; tanpa alasan tetap ditolak. Nilai resmi pedoman: `seed/.../guideline.json` → `official_values`.
 - Tetap mengikuti pedoman: nomor halaman footer 2,0 cm; Biodata sebagai bagian tersendiri.

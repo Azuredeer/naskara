@@ -168,14 +168,14 @@
 \contentsuse{uskfront}{toc}
 \contentsuse{uskappendix}{loa}
 \titlecontents{uskfront}[0pt]{}{}{}{\uskTocFiller}
-\titlecontents{chapter}[0pt]{\uskTocChapterGap}{\uskTocLabelChapter}{\uskTocLabelNone}{\uskTocPage}
-\titlecontents{section}[2.2em]{}{\contentslabel{2.2em}}{}{\uskTocFiller}
-\titlecontents{subsection}[5em]{}{\contentslabel{2.8em}}{}{\uskTocFiller}
-\titlecontents{subsubsection}[8.5em]{}{\contentslabel{3.5em}}{}{\uskTocFiller}
+\titlecontents{chapter}[0pt]{\uskTocChapterGap\bfseries}{\uskTocLabelChapter}{\uskTocLabelNone}{\uskTocPage}
+\titlecontents{section}[2.5em]{}{\contentslabel[\thecontentslabel.]{2.5em}}{}{\uskTocFiller}
+\titlecontents{subsection}[5.7em]{}{\contentslabel[\thecontentslabel.]{3.2em}}{}{\uskTocFiller}
+\titlecontents{subsubsection}[9.7em]{}{\contentslabel[\thecontentslabel.]{4em}}{}{\uskTocFiller}
 \titlecontents{figure}[0pt]{}{<< rule["caption.figure.label"] >>~\thecontentslabel\uskListSep\ }{}{\uskTocFiller}
 \titlecontents{table}[0pt]{}{<< rule["caption.table.label"] >>~\thecontentslabel\uskListSep\ }{}{\uskTocFiller}
 \titlecontents{uskappendix}[0pt]{}{}{}{\uskTocFiller}
-\newcommand{\uskPageHeader}{<% if rule.get("lists.page_column_header") %>\hfill << rule["lists.page_column_header"] >>\par<% endif %>}
+\newcommand{\uskPageHeader}{<% if rule.get("lists.page_column_header") %>\hfill\textit{<< rule["lists.page_column_header"] >>}\par<% endif %>}
 \makeatletter
 \newcommand{\uskListBody}[1]{\begin{uskSpacing}{<< rule["spacing.toc"] >>}\uskPageHeader\@starttoc{#1}\end{uskSpacing}}
 \makeatother
@@ -201,8 +201,8 @@
 \newcommand{\uskListOfAppendices}[2]{\uskFrontChapter{#1}{#2}\uskListBody{loa}}
 
 % Abstrak: isi dengan spasi khusus + kata kunci
-\newenvironment{uskAbstract}{\begin{uskSpacing}{<< rule["spacing.abstract"] >>}}{\end{uskSpacing}}
-\newcommand{\uskKeywords}[2]{\par\noindent\textit{#1} #2\par}
+\newenvironment{uskAbstract}{\begin{uskSpacing}{<< rule["spacing.abstract"] >>}\setlength{\parindent}{0pt}}{\end{uskSpacing}}
+\newcommand{\uskKeywords}[2]{\par\noindent #1 #2\par}
 
 % Lampiran: "<prefix> <nomor>. <judul>" (DEFAULT PACK: tebal)
 \newcounter{uskappendix}
@@ -242,7 +242,7 @@
   \begin{center}{\uskCoverFont{<< (rule.get("cover.footer_font_size") or {"amount": 14}).amount >>}\bfseries\MakeUppercase{#1}\par}\end{center}\clearpage}
 
 % --- Halaman pengesahan & pernyataan (tata letak DEFAULT PACK) ---------------
-\newcommand{\uskFormPage}[1]{\clearpage\thispagestyle{empty}\begin{center}\uskCenteredLines#1\end{center}}
+\newcommand{\uskFormPage}[1]{\clearpage\begin{center}\uskCenteredLines#1\end{center}}
 \newcommand{\uskApprovalHead}[4]{% heading, judul, judul EN, oleh
   \uskFormPage{%
     \vspace*{1\uskSpasi}
@@ -256,7 +256,8 @@
 % Kolom isian (mis. judul panjang) dibungkus di dalam batas kertas: lebar = lebar teks dikurangi indentasi.
 \newlength{\uskIdentityIndent}\setlength{\uskIdentityIndent}{<< (rule.get("approval.identity_indent") or {"amount": 0, "unit": "cm"})|len >>}
 % Argumen opsional: indentasi khusus (mis. pernyataan bebas plagiasi memakai indentasi paragraf).
-\newenvironment{uskIdentity}[1][\uskIdentityIndent]{\par\uskSetSpasi{1}\noindent\hspace*{#1}\tabularx{\dimexpr\linewidth-#1\relax}{@{}l@{\ :\ }>{\raggedright\arraybackslash}X@{}}}{\endtabularx\par}
+\newcommand{\uskIdentitySpasi}{1}
+\newenvironment{uskIdentity}[1][\uskIdentityIndent]{\par\uskSetSpasi{\uskIdentitySpasi}\noindent\hspace*{#1}\tabularx{\dimexpr\linewidth-#1\relax}{@{}l@{\ :\ }>{\raggedright\arraybackslash}X@{}}}{\endtabularx\par}
 \newcommand{\uskIdentityRow}[2]{#1 & #2\\}
 \newcommand{\uskCenterLabel}[1]{\par\vspace{1\uskSpasi}{\centering #1\par}\vspace{0.5\uskSpasi}}
 \newcommand{\uskSignaturePair}[6]{% peran kiri, nama kiri, NIP kiri, peran kanan, nama kanan, NIP kanan

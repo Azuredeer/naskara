@@ -153,7 +153,9 @@
   ],
   "official_values": {
     "typography.line_spacing": 1.5,
-    "bibliography.title": "DAFTAR KEPUSTAKAAN"
+    "bibliography.title": "DAFTAR KEPUSTAKAAN",
+    "spacing.chapter_title_after": 4.5,
+    "spacing.section_before": 3
   },
   "_official_values_note": "Nilai resmi pedoman untuk aturan yang di template dimodifikasi dengan override_reason (template-library)."
 }

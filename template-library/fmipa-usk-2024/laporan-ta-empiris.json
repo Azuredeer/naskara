@@ -8,7 +8,7 @@
     "study_program": null,
     "document_type": "undergraduate_thesis",
     "variant": "empirical",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "status": "draft",
     "is_dummy": false,
     "layout_pack": {
@@ -844,14 +844,15 @@
       }
     },
     "spacing.chapter_title_after": {
-      "value": 4.5,
+      "value": 2.6,
       "status": "extracted",
       "source": {
         "guideline_rule_id": "FMIPA-USK-2024-R070",
         "page": 52,
         "quote": "Judul bab dengan baris pertama atau subjudul berjarak 3 x 1,5 spasi",
         "inherited_from": null,
-        "note": null
+        "note": null,
+        "override_reason": "Disesuaikan dengan contoh TA FMIPA yang diterima: judul bab/subjudul berjarak satu baris kosong (±36 pt, = 2 x spasi 1,3; keputusan pemilik produk 7 Des 2026). Pedoman 2024 menyebut 3 x 1,5 spasi."
       }
     },
     "spacing.float_after": {
@@ -910,14 +911,15 @@
       }
     },
     "spacing.section_before": {
-      "value": 3,
+      "value": 2.6,
       "status": "extracted",
       "source": {
         "guideline_rule_id": "FMIPA-USK-2024-R076",
         "page": 52,
         "quote": "Jarak antara baris terakhir suatu paragraf dengan subjudul baru adalah tiga spasi",
         "inherited_from": null,
-        "note": null
+        "note": null,
+        "override_reason": "Disesuaikan dengan contoh TA FMIPA yang diterima: judul bab/subjudul berjarak satu baris kosong (±36 pt, = 2 x spasi 1,3; keputusan pemilik produk 7 Des 2026). Pedoman 2024 menyebut 3 spasi."
       }
     },
     "spacing.subsection_after": {
@@ -1113,8 +1115,7 @@
       "source": "statement",
       "required": true,
       "title": "PERNYATAAN BEBAS PLAGIASI",
-      "toc_title": null,
-      "hide_page_number": true,
+      "toc_title": "Pernyataan Bebas Plagiasi",
       "requires_metadata": [
         "author",
         "birth_place_date",
@@ -1140,7 +1141,8 @@
         "place_date": "Banda Aceh, {signed_date}",
         "closing_label": "Yang menyatakan,",
         "signer_name": "{author}",
-        "signer_id": "NPM. {student_id}"
+        "signer_id": "NPM. {student_id}",
+        "identity_line_spacing": "body"
       },
       "source_ref": {
         "page": 103,
@@ -1153,8 +1155,7 @@
       "source": "statement",
       "required": true,
       "title": "PERNYATAAN PERSETUJUAN PUBLIKASI DAN EMBARGO KARYA TULIS CIVITAS AKADEMIKA USK",
-      "toc_title": null,
-      "hide_page_number": true,
+      "toc_title": "Pernyataan Persetujuan Publikasi",
       "requires_metadata": [
         "author",
         "student_id",
@@ -1204,7 +1205,6 @@
       "title": "DEKLARASI",
       "title_locked": true,
       "toc_title": null,
-      "hide_page_number": true,
       "required": false,
       "min": 0,
       "max": 1,
@@ -1228,7 +1228,8 @@
       ],
       "params": {
         "keywords_field": "keywords_id",
-        "keywords_label": "Kata kunci:"
+        "keywords_label": "Kata kunci:",
+        "keywords_label_style": "bold"
       },
       "source_ref": {
         "page": 105,
@@ -1250,7 +1251,8 @@
       ],
       "params": {
         "keywords_field": "keywords_en",
-        "keywords_label": "Keywords:"
+        "keywords_label": "Keywords:",
+        "keywords_label_style": "bold"
       },
       "source_ref": {
         "page": 106,
@@ -1399,7 +1401,7 @@
       "kind": "generated",
       "source": "bibliography",
       "required": true,
-      "toc_title": "DAFTAR KEPUSTAKAAN"
+      "toc_title": "DAFTAR PUSTAKA"
     },
     {
       "key": "glossary",

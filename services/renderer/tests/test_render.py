@@ -247,3 +247,20 @@ def test_table_width_and_column_widths_compile_within_margins(tmp_path):
     log = (tmp_path / "work" / "main.log").read_text(encoding="utf-8", errors="replace")
     assert not [float(x) for x in re.findall(r"Overfull \\hbox \(([\d.]+)pt too wide\)", log) if float(x) > 2]
     assert result.page_count > 5
+
+
+def test_statement_pages_numbered_unless_hidden():
+    tex = generate(DOC, TPL, REFS, FIX / "assets").main_tex
+    body = tex.split(r"\begin{document}")[1]
+    # Pedoman: hanya Halaman Judul & Pengesahan yang nomornya disembunyikan; halaman pernyataan bernomor.
+    plag = body.split(r"\uskStatementHead{PERNYATAAN BEBAS PLAGIASI}")[1].split(r"\clearpage")[0]
+    assert r"\uskHidePageNumber" not in plag and r"\uskFrontTocEntry{Pernyataan Bebas Plagiasi}" in plag
+    appr = body.split(r"\uskApprovalHead")[1].split(r"\uskFormFooter")[0]
+    assert r"\uskHidePageNumber" in appr
+    assert r"\uskBackTocEntry{DAFTAR KEPUSTAKAAN}" not in body and "{DAFTAR PUSTAKA}{DAFTAR PUSTAKA}" in body
+
+
+def test_identity_spacing_and_bold_keywords():
+    tex = generate(DOC, TPL, REFS, FIX / "assets").main_tex
+    assert r"{\renewcommand{\uskIdentitySpasi}{1.3}\begin{uskIdentity}" in tex
+    assert r"\uskKeywords{\textbf{Kata kunci:}}" in tex
