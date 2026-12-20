@@ -73,7 +73,7 @@ export function FileDropzone({
       <p className="text-sm text-muted">atau</p>
       <label
         htmlFor={inputId}
-        className={`inline-flex h-10 cursor-pointer items-center rounded-lg border border-border-strong bg-surface px-4 text-sm font-medium text-foreground shadow-card transition-colors hover:bg-[#faf9f6] ${disabled ? "pointer-events-none" : ""}`}
+        className={`inline-flex h-10 cursor-pointer items-center rounded-lg border border-border-strong bg-surface px-4 text-sm font-medium text-foreground shadow-card transition-colors hover:bg-hover ${disabled ? "pointer-events-none" : ""}`}
       >
         Pilih file dari komputer
       </label>

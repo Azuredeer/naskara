@@ -49,7 +49,7 @@ function GoogleButton({ mode, next }: { mode: "login" | "register"; next: string
     <>
       <a
         href={`/api/v1/auth/google/start?next=${encodeURIComponent(next)}`}
-        className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-border-strong bg-surface px-4 font-medium text-foreground shadow-card transition-colors hover:bg-[#faf9f6]"
+        className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-border-strong bg-surface px-4 font-medium text-foreground shadow-card transition-colors hover:bg-hover"
       >
         <GoogleMark />
         {mode === "login" ? "Masuk dengan Google" : "Daftar dengan Google"}

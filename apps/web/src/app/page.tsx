@@ -17,7 +17,7 @@ const POINTS = [
 
 
 const primaryCta = "inline-flex h-12 items-center gap-2 rounded-lg bg-accent px-5 font-medium text-white transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.98]";
-const secondaryCta = "inline-flex h-12 items-center rounded-lg border border-border-strong bg-surface px-5 font-medium text-foreground transition-colors duration-150 hover:bg-[#faf9f6]";
+const secondaryCta = "inline-flex h-12 items-center rounded-lg border border-border-strong bg-surface px-5 font-medium text-foreground transition-colors duration-150 hover:bg-hover";
 
 export default function Home() {
   return (
@@ -28,7 +28,7 @@ export default function Home() {
       <main className="flex-1">
         <section className="mx-auto grid max-w-6xl items-center gap-16 px-6 pb-24 pt-12 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[1.2fr_1fr] lg:py-16">
           <div>
-            <p className="text-sm text-muted">Untuk mahasiswa FMIPA USK, kampus lain menyusul</p>
+            <p className="text-sm text-muted">Untuk mahasiswa perguruan tinggi di Aceh, dari D3 sampai S2</p>
             <h1 className="mt-4 font-display text-[2.5rem] leading-[1.06] tracking-[-0.02em] sm:text-[3.25rem] xl:text-[3.5rem]">
               Tulis tugas akhirmu. Formatnya kami ikutkan pedoman kampus
             </h1>

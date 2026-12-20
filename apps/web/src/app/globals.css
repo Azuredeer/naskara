@@ -1,28 +1,83 @@
 @import "tailwindcss";
 
-/* Arah desain "meja revisi" (diturunkan dengan skill unslop oleh Damir Sokolovsky, @heydamir, CC BY 4.0):
-   kertas A4, tinta biru, penggaris margin. Antarmuka tenang dan netral agak hangat; warna dan detail disimpan
-   untuk halaman dokumen itu sendiri. Satu aksen (biru tinta), bayangan lembut, garis rambut. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Arah desain "meja revisi", versi 2 (Des 2026): netral sejuk, satu aksen biru-indigo, sudut lebih bulat,
+   bayangan berlapis yang lembut. Tanpa warna pop dan bayangan keras. Warna dan detail disimpan untuk halaman
+   dokumen itu sendiri. Tema gelap: kelas `dark` di <html> (lihat components/theme.tsx). */
 :root {
-  --background: #f6f5f2;      /* meja: abu hangat sangat muda */
-  --foreground: #1f1b16;      /* teks utama */
-  --muted: #5e554a;           /* teks sekunder */
-  --faint: #7b7266;           /* meta, keterangan kecil */
-  --subtle: #efede8;          /* permukaan naik: baris aktif, input nonaktif */
-  --border: #e4e0d8;          /* garis rambut */
-  --border-strong: #cdc7bc;
+  color-scheme: light;
+  --background: #f6f7f9;      /* meja */
+  --foreground: #14161c;      /* teks utama */
+  --muted: #535866;           /* teks sekunder */
+  --faint: #6f7484;           /* meta, keterangan kecil */
+  --subtle: #eef0f3;          /* permukaan naik: baris aktif, input nonaktif */
+  --hover: #f8f9fb;           /* sorotan baris/tombol sekunder */
+  --border: #e2e5ea;          /* garis rambut */
+  --border-strong: #cbd0d8;
   --surface: #ffffff;
-  --accent: #24439b;          /* biru tinta; kontras dengan putih > 8:1 */
-  --accent-hover: #1b3478;
-  --accent-soft: #e9eef9;
+  --desk: #eceef2;            /* latar di sekitar kertas (editor) */
+  --desk-deep: #dfe2e8;       /* latar preview halaman */
+  --accent: #3346d3;          /* biru-indigo; kontras dengan putih > 6:1 */
+  --accent-hover: #2735ad;
+  --accent-soft: #eceffd;
+  --selection: #d6dcfb;
   --teal: #15803d;            /* status baik */
   --warning: #92600a;
   --danger: #c0352b;
   --pen: #b42318;             /* tinta merah pembimbing (hanya untuk catatan revisi) */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-sm: 0 1px 2px rgb(31 27 22 / 0.06);
-  --shadow-md: 0 1px 2px rgb(31 27 22 / 0.05), 0 8px 24px rgb(31 27 22 / 0.08);
+  --shadow-sm: 0 1px 2px rgb(20 22 28 / 0.05), 0 1px 1px rgb(20 22 28 / 0.03);
+  --shadow-md: 0 1px 2px rgb(20 22 28 / 0.04), 0 4px 8px rgb(20 22 28 / 0.04), 0 16px 32px rgb(20 22 28 / 0.08);
 }
+
+.dark {
+  color-scheme: dark;
+  --background: #0d0e12;
+  --foreground: #e9eaf0;
+  --muted: #a2a6b4;
+  --faint: #868b9b;
+  --subtle: #1c1e26;
+  --hover: #191b22;
+  --border: #272a34;
+  --border-strong: #383c49;
+  --surface: #14161c;
+  --desk: #0a0b0e;
+  --desk-deep: #08090c;
+  --accent: #5468ee;          /* tombol: kontras teks putih > 4,5:1 */
+  --accent-hover: #6a7cf2;
+  --accent-soft: #1b2045;
+  --selection: #2c3577;
+  --teal: #4ade80;
+  --warning: #f2b84b;
+  --danger: #f87171;
+  --pen: #f87171;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px rgb(0 0 0 / 0.5);
+}
+
+/* Kertas (halaman A4 di editor, preview, contoh di beranda) tetap putih di tema gelap, seperti hasil cetak. */
+.dark .paper, .dark .light-scope {
+  color-scheme: light;
+  --foreground: #14161c; --muted: #535866; --faint: #6f7484; --subtle: #eef0f3; --hover: #f8f9fb;
+  --border: #e2e5ea; --border-strong: #cbd0d8; --surface: #ffffff;
+  --accent: #3346d3; --accent-hover: #2735ad; --accent-soft: #eceffd;
+  --teal: #15803d; --warning: #92600a; --danger: #c0352b; --pen: #b42318;
+  color: var(--foreground);
+}
+
+/* Warna status bawaan Tailwind yang masih dipakai langsung (amber/emerald/red): versi redup di tema gelap. */
+.dark :where(.bg-amber-50, .bg-amber-100) { background-color: rgb(242 184 75 / 0.12); }
+.dark :where(.bg-emerald-50) { background-color: rgb(74 222 128 / 0.1); }
+.dark :where(.bg-red-50) { background-color: rgb(248 113 113 / 0.12); }
+.dark :where(.border-amber-200) { border-color: rgb(242 184 75 / 0.3); }
+.dark :where(.border-emerald-200) { border-color: rgb(74 222 128 / 0.28); }
+.dark :where(.border-red-200) { border-color: rgb(248 113 113 / 0.3); }
+.dark :where(.text-amber-700, .text-amber-800, .text-amber-900) { color: #f2c46d; }
+.dark :where(.text-emerald-700, .text-emerald-900, .text-green-700) { color: #6ee7a0; }
+.dark :where(.text-sky-800) { color: #7cc4f5; }
+.dark :where(.paper, .light-scope) :where(.bg-amber-50, .bg-amber-100) { background-color: #fffbeb; }
+.dark :where(.paper, .light-scope) :where(.text-amber-700, .text-amber-800, .text-amber-900) { color: #92400e; }
 
 @theme inline {
   --color-background: var(--background);
@@ -30,6 +85,9 @@
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-subtle: var(--subtle);
+  --color-hover: var(--hover);
+  --color-desk: var(--desk);
+  --color-desk-deep: var(--desk-deep);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-surface: var(--surface);
@@ -47,6 +105,10 @@
   --shadow-card: var(--shadow-sm);
   --shadow-pop: var(--shadow-md);
   --ease-out: var(--ease);
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
 }
 
 body {
@@ -68,14 +130,14 @@ body {
 
 /* Kerangka memuat. */
 .skeleton {
-  background: linear-gradient(100deg, var(--subtle) 30%, #f7f5f1 50%, var(--subtle) 70%);
+  background: linear-gradient(100deg, var(--subtle) 30%, var(--hover) 50%, var(--subtle) 70%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
 @keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 
-::selection { background: #cfdaf3; color: var(--foreground); }
+::selection { background: var(--selection); color: var(--foreground); }
 
 @media (prefers-reduced-motion: no-preference) {
   .animate-in { animation: fade-in 200ms var(--ease); }
@@ -103,7 +165,7 @@ body {
 }
 .data-table tbody tr { border-top: 1px solid var(--border); transition: background-color 150ms var(--ease); }
 .data-table tbody tr:first-child { border-top: 0; }
-.data-table tbody tr:hover { background: #faf9f6; }
+.data-table tbody tr:hover { background: var(--hover); }
 .data-table td { vertical-align: top; }
 
 /* --- Editor dokumen ------------------------------------------------------------------------- */
@@ -117,7 +179,7 @@ body {
   color: #1b2433;
 }
 /* Kertas: putih polos dengan bayangan lembut, seperti selembar halaman di atas meja. */
-.paper { border-color: var(--border) !important; border-width: 1px !important; box-shadow: 0 1px 2px rgb(31 27 22 / 0.06), 0 12px 32px rgb(31 27 22 / 0.07); }
+.paper { background-color: #fff; border-color: var(--border) !important; border-width: 1px !important; box-shadow: 0 1px 2px rgb(20 22 28 / 0.06), 0 12px 32px rgb(20 22 28 / 0.07); }
 .doc-editor p { margin: 0 0 0.6em; text-indent: 1.25cm; text-align: justify; }
 .doc-editor li p, .doc-editor td p, .doc-editor th p, .doc-editor blockquote p { text-indent: 0; }
 .doc-editor h1 { font-size: 1.1rem; font-weight: 700; text-transform: uppercase; margin: 1.2em 0 0.5em; }

@@ -24,7 +24,7 @@ export function EquationDemo() {
         <MathField value={latex} onChange={setLatex} autoFocus={false} />
         <p className="text-xs text-muted">Klik kotak pertama, ketik angka, lalu tekan Tab untuk pindah ke kotak berikutnya.</p>
       </div>
-      <div className="border-t border-border bg-[#faf9f6] px-4 py-3">
+      <div className="border-t border-border bg-hover px-4 py-3">
         <div className="flex items-center justify-between gap-3 text-xs text-muted">
           <span>Preview halaman</span>
           <span className={empty ? "text-warning" : "text-teal"}>{empty ? "Masih ada kotak kosong" : "Lengkap, siap dicetak"}</span>

@@ -36,7 +36,7 @@ export function ProductDemo() {
             {STEPS.map((s, i) => (
               <li key={s.title}>
                 <button type="button" onClick={() => setStep(i)} aria-current={i === step ? "step" : undefined}
-                  className={`relative flex w-full gap-4 overflow-hidden rounded-lg p-3 text-left transition-colors ${i === step ? "bg-subtle" : "hover:bg-[#faf9f6]"}`}>
+                  className={`relative flex w-full gap-4 overflow-hidden rounded-lg p-3 text-left transition-colors ${i === step ? "bg-subtle" : "hover:bg-hover"}`}>
                   <span className={`grid size-7 shrink-0 place-items-center rounded-md font-mono text-xs tabular-nums transition-colors ${i === step ? "bg-accent text-white" : "bg-subtle text-muted"}`}>{i + 1}</span>
                   <span>
                     <span className="block font-medium">{s.title}</span>
@@ -53,7 +53,7 @@ export function ProductDemo() {
         </div>
 
         <div aria-hidden className="overflow-hidden rounded-xl border border-border bg-surface shadow-[0_1px_2px_rgb(31_27_22/0.05),0_16px_40px_rgb(31_27_22/0.08)]">
-          <div className="flex items-center gap-1.5 border-b border-border bg-[#faf9f6] px-3 py-2">
+          <div className="flex items-center gap-1.5 border-b border-border bg-hover px-3 py-2">
             {[0, 1, 2].map((c) => <span key={c} className="size-2.5 rounded-full bg-border-strong" />)}
             <span className="ml-3 truncate text-xs font-medium text-muted">Naskara · Laporan Tugas Akhir</span>
           </div>
@@ -76,7 +76,7 @@ export function ProductDemo() {
 const Bar = ({ w, className = "bg-foreground/12" }: { w: string; className?: string }) => <div className={`h-1.5 rounded-full ${className}`} style={{ width: w }} />;
 
 function TemplateScene() {
-  const items = ["Laporan Tugas Akhir (Empiris) · FMIPA", "Skripsi · Fakultas Teknik", "Tesis · Pascasarjana"];
+  const items = ["Skripsi (S1) · Fakultas Teknik", "Laporan Tugas Akhir (D3) · Politeknik", "Tesis (S2) · Pascasarjana"];
   return (
     <div className="grid h-full place-items-center p-6">
       <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-4 shadow-card">
@@ -128,7 +128,7 @@ function WriteScene() {
         <p className="mt-2 font-serif text-[14px] leading-relaxed">{typed}<span className="ml-px inline-block h-3.5 w-0.5 translate-y-0.5 animate-pulse bg-accent" /></p>
       </div>
       <div className="grid place-items-center border-l border-border/10 bg-subtle p-3">
-        <div className="aspect-[210/297] w-full rounded border border-border-strong bg-white py-3 pl-[16%] pr-[11%] shadow-sm">
+        <div className="light-scope aspect-[210/297] w-full rounded border border-border-strong bg-white py-3 pl-[16%] pr-[11%] shadow-sm">
           <p className="text-[6px] font-bold">1.1 Latar Belakang</p>
           <p className="mt-1 text-justify font-serif text-[5px] leading-[1.9] indent-2">{typed}</p>
           <p className="mt-auto pt-24 text-right text-[5px]">1</p>

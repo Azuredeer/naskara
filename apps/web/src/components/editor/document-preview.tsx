@@ -17,7 +17,8 @@ import { block, type Ctx, kindOf, pt } from "./live-preview";
 type Rules = Record<string, { value: unknown } | undefined>;
 type Target = { id: string; kind: string; label: string; text: string };
 type Layout = { pages: number; anchors: Record<string, number> };
-type Item = { key: string; openId: string; front: boolean; hidePage: boolean; flow: ReactNode };
+// `list`: halaman daftar (daftar isi/tabel/gambar/lampiran/pustaka); isinya dibangun setelah nomor halaman dihitung.
+type Item = { key: string; openId: string; front: boolean; hidePage: boolean; flow: ReactNode; list?: string };
 
 // Isi bab yang sudah dibangun, per objek section (objek section yang tidak diedit tetap sama di antara ketikan).
 // `token` berganti bila gaya/penomoran/referensi berubah sehingga semua entri lama otomatis tidak terpakai.
@@ -134,6 +135,7 @@ export function DocumentPreview(props: {
       const arr = (k: string) => (Array.isArray(p[k]) ? (p[k] as string[]) : []);
       if (it.kind === "generated") {
         let flow: ReactNode = null;
+        let list: string | undefined;
         const src = it.source;
         if (src === "title_page" || src === "cover") {
           const lines = arr("institution_lines");
@@ -180,9 +182,9 @@ export function DocumentPreview(props: {
             </div>
           );
         } else if (src === "toc" || src === "list_of_tables" || src === "list_of_figures" || src === "list_of_appendices" || src === "bibliography") {
-          flow = listFlow(src);
+          list = src;
         }
-        out.push({ key: `g:${it.key}`, openId: `generated:${it.key}`, front, hidePage: !!it.hide_page_number, flow });
+        out.push({ key: `g:${it.key}`, openId: `generated:${it.key}`, front, hidePage: !!it.hide_page_number, flow, list });
         return;
       }
       for (const sec of sections.filter((s) => s.section_key === it.key)) {
@@ -223,7 +225,6 @@ export function DocumentPreview(props: {
       }
     });
     return out;
-    // ListFlow membaca nomor halaman dari `pageOfKey` (closure di bawah) — dibangun ulang tiap render.
   })();
 
   // Nomor halaman global
@@ -238,6 +239,8 @@ export function DocumentPreview(props: {
     return label(starts[key] + (anchor ? (layouts[key]?.anchors[anchor] ?? 0) : 0));
   };
   const keyOfSection = (id: string) => (id.startsWith("generated:") ? `g:${id.slice(10)}` : `s:${id}`);
+  // Halaman daftar butuh nomor halaman (`pageOfKey`), jadi baru dibangun di sini, bukan saat menyusun `items`.
+  for (const it of items) if (it.list) it.flow = listFlow(it.list);
 
   function listFlow(kind: string): ReactNode {
     const entryStyle: CSSProperties = { display: "flex", gap: "0.4em", alignItems: "baseline", lineHeight: 1.25, textAlign: "left" };
@@ -307,7 +310,7 @@ export function DocumentPreview(props: {
           ))}
         </div>
       </div>
-      <div ref={box} role="region" aria-label="Preview halaman" className="overflow-x-auto rounded-lg bg-[#e7e3d8] p-1">
+      <div ref={box} role="region" aria-label="Preview halaman" className="overflow-x-auto rounded-lg bg-desk-deep p-1">
         <div style={{ zoom: scale, width: pageW }} className="mx-auto space-y-3 py-1">
           {items.map((it) => (
             <PagedItem
@@ -412,7 +415,7 @@ function PagedItemInner({ item, style, startIndex, mainIdx, position, onLayout, 
               aria-label={`Halaman ${item.hidePage ? "" : label(startIndex + i)}: klik untuk membuka bagian ini di editor`.replace("  ", " ")}
               onClick={() => open.current()}
               onKeyDown={(e) => e.key === "Enter" && open.current()}
-              className="relative mb-3 cursor-pointer bg-white shadow-[0_1px_3px_rgb(0_0_0/0.25)] outline-offset-2 hover:outline hover:outline-2 hover:outline-[#2a3bdb]"
+              className="light-scope relative mb-3 cursor-pointer bg-white shadow-[0_1px_3px_rgb(0_0_0/0.25)] outline-offset-2 hover:outline hover:outline-2 hover:outline-[#2a3bdb]"
               style={{ width: pageW, height: pageH, padding: `${m.top}mm ${m.right}mm ${m.bottom}mm ${m.left}mm` }}
             >
               <NearViewport style={{ height: Math.min(h, contentH), overflow: "hidden" }}>

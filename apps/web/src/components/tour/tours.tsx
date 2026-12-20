@@ -23,7 +23,7 @@ const DASHBOARD: TourStep[] = [
   {
     target: "new-document",
     title: "Mulai dokumen baru",
-    body: "Pilih template prodimu (misalnya Laporan Tugas Akhir FMIPA). Semua bab wajib langsung disiapkan.",
+    body: "Pilih template prodimu (misalnya Skripsi fakultasmu). Semua bab wajib langsung disiapkan.",
   },
   {
     target: "doc-list",

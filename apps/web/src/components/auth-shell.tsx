@@ -1,5 +1,6 @@
 import { FileCheck2, Quote, ScrollText } from "lucide-react";
 import { BrandMark } from "./app-header";
+import { ThemeToggle } from "./theme";
 import type { ReactNode } from "react";
 
 const POINTS = [
@@ -10,7 +11,8 @@ const POINTS = [
 
 export function AuthShell({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <main className="relative grid flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <ThemeToggle className="absolute right-4 top-4 z-10" />
       <div className="flex items-center justify-center px-5 py-12 sm:px-10">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-2">

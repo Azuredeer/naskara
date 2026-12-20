@@ -138,9 +138,9 @@ function CreateGuidelineDialog({
           </select>
         </Field>
         <Field label="Kode" hint="huruf kapital, angka, tanda -">
-          <input name="code" required pattern="[A-Z0-9\-]{3,64}" placeholder="FMIPA-USK-2024" className={inputClass} />
+          <input name="code" required pattern="[A-Z0-9\-]{3,64}" placeholder="KODEFAKULTAS-KAMPUS-2024" className={inputClass} />
         </Field>
-        <Field label="Judul" hint="[Fakultas] - [Universitas]"><input name="title" required placeholder="Fakultas Kelautan dan Perikanan - Universitas Syiah Kuala" className={inputClass} /></Field>
+        <Field label="Judul" hint="[Fakultas] - [Universitas]"><input name="title" required placeholder="mis. Fakultas Teknik - Universitas Malikussaleh" className={inputClass} /></Field>
         <Field label="Penerbit"><input name="issuer" className={inputClass} /></Field>
         <div className="grid grid-cols-3 gap-3">
           <Field label="Nomor SK"><input name="document_number" className={inputClass} /></Field>

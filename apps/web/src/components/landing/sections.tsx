@@ -27,7 +27,7 @@ export function RevisionNotes() {
             <p className="flex-1 px-5 pb-4 pt-5 font-serif text-[1.0625rem] leading-snug text-pen">
               “{n.note}”
             </p>
-            <p className="flex gap-2.5 border-t border-border bg-[#faf9f6] px-5 py-3 text-sm text-muted">
+            <p className="flex gap-2.5 border-t border-border bg-hover px-5 py-3 text-sm text-muted">
               <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={2} /> {n.fix}
             </p>
           </li>
@@ -94,7 +94,7 @@ export function Traceable() {
           Kalau template sengaja berbeda dari pedoman, misalnya agar sama dengan contoh tugas akhir yang sudah diterima prodi,
           alasannya wajib ditulis. Jadi kamu selalu tahu sebuah format datang dari mana.
         </p>
-        <p className="mt-5 text-sm text-muted">Contoh dari template Laporan Tugas Akhir FMIPA USK (Panduan TA &amp; Tesis 2024).</p>
+        <p className="mt-5 text-sm text-muted">Contoh dari salah satu template yang sudah terbit.</p>
       </div>
       <div className="space-y-4">
         {RULES.map((r) => (
@@ -112,7 +112,7 @@ export function Traceable() {
             <span className="rounded-md bg-amber-50 px-2 py-0.5 text-xs font-medium text-warning">Disesuaikan</span>
           </div>
           <p className="mt-2 text-sm text-muted">
-            Pedoman hlm. 51 menyebut 1,5 spasi. Template mengikuti jarak baris contoh tugas akhir FMIPA yang sudah diterima, dan
+            Pedoman hlm. 51 menyebut 1,5 spasi. Template mengikuti jarak baris contoh tugas akhir yang sudah diterima prodi, dan
             alasannya tercatat.
           </p>
         </div>
@@ -132,7 +132,7 @@ const FAQ = [
   { q: "Bagaimana kalau pedomannya berubah?",
     a: "Admin menerbitkan versi template baru. Dokumenmu bisa diperbarui ke versi itu tanpa kehilangan isi, dan keadaan sebelumnya tetap tersimpan di Riwayat." },
   { q: "Prodiku belum ada di katalog.",
-    a: "Saat ini tersedia untuk FMIPA USK: tujuh program S1 dan D3 Manajemen Informatika. Template prodi lain disusun admin dari pedoman resminya." },
+    a: "Katalog terus bertambah. Template fakultas dan prodi lain di perguruan tinggi Aceh disusun admin dari pedoman resminya; cek katalog untuk yang sudah tersedia." },
 ];
 
 export function Faq() {

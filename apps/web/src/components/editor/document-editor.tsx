@@ -591,7 +591,7 @@ function Workspace({ doc, template, draft }: Loaded) {
           })}
         </nav>
 
-        <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto bg-[#f3f1eb] px-4 pb-10 pt-1 sm:px-8">
+        <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto bg-desk px-4 pb-10 pt-1 sm:px-8">
           {generatedItem ? (
             <div className="mx-auto max-w-3xl space-y-4 pt-6">
               <GeneratedPageView item={generatedItem} guide={guideFor(generatedItem, template.rules)} metadata={content.metadata} onOpenMetadata={() => setMetaOpen(true)} />

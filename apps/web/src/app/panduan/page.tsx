@@ -21,7 +21,7 @@ const STEPS: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <>
         <p>Daftar dengan email atau akun Google, lalu buka <b>Dokumen</b> dan pilih <b>Dokumen baru</b>.</p>
-        <p>Pilih template prodimu, misalnya <i>Laporan Tugas Akhir (Empiris) FMIPA</i>. Semua bagian wajib, dari sampul sampai lampiran, langsung tersusun. Cek dulu ketersediaannya di <Link href="/templates" className="text-accent underline-offset-2 hover:underline">katalog template</Link>.</p>
+        <p>Pilih template prodimu, misalnya <i>Skripsi (S1)</i> fakultasmu. Semua bagian wajib, dari sampul sampai lampiran, langsung tersusun. Cek dulu ketersediaannya di <Link href="/templates" className="text-accent underline-offset-2 hover:underline">katalog template</Link>.</p>
       </>
     ),
   },
@@ -205,7 +205,7 @@ export default function GuidePage() {
 
             <div className="mt-16 flex flex-wrap items-center gap-3 sm:pl-10">
               <Link href="/register" className="inline-flex h-11 items-center rounded-lg bg-accent px-5 font-medium text-white transition-colors hover:bg-accent-hover">Mulai menulis</Link>
-              <Link href="/templates" className="inline-flex h-11 items-center rounded-lg border border-border-strong bg-surface px-5 font-medium transition-colors hover:bg-[#faf9f6]">Cek template prodimu</Link>
+              <Link href="/templates" className="inline-flex h-11 items-center rounded-lg border border-border-strong bg-surface px-5 font-medium transition-colors hover:bg-hover">Cek template prodimu</Link>
             </div>
           </div>
         </div>

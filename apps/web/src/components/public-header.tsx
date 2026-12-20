@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { Brand } from "./app-header";
+import { ThemeToggle } from "./theme";
 
 const link = "hidden rounded-md px-3 py-2 font-medium text-muted transition-colors hover:text-foreground sm:inline-block";
 const cta = "rounded-lg bg-accent px-3.5 py-2 font-medium text-white transition-colors hover:bg-accent-hover sm:px-4";
@@ -16,6 +17,7 @@ export async function PublicHeader() {
           <Link href="/templates" className={link}>Katalog template</Link>
           <Link href="/panduan" className={link}>Panduan</Link>
           <Link href="/verifikasi" className={link.replace("sm:inline-block", "md:inline-block")}>Verifikasi PDF</Link>
+          <ThemeToggle />
           {signedIn ? (
             <Link href="/dashboard" className={`${cta} ml-2`}>Ke dashboard</Link>
           ) : (

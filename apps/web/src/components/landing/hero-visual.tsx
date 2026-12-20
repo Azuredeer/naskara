@@ -27,8 +27,8 @@ export function HeroVisual() {
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
     >
       {/* halaman di bawahnya: dokumen, bukan selembar kertas */}
-      <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-[3px] border border-border bg-[#fbfaf7]" />
-      <div className="relative aspect-[210/297] rounded-[3px] border border-border bg-white shadow-[0_1px_2px_rgb(31_27_22/0.06),0_24px_48px_rgb(31_27_22/0.10)] [container-type:inline-size]">
+      <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-[3px] border border-border bg-[#fbfbfc] light-scope" />
+      <div className="light-scope relative aspect-[210/297] rounded-[3px] border border-border bg-white shadow-[0_1px_2px_rgb(31_27_22/0.06),0_24px_48px_rgb(31_27_22/0.10)] [container-type:inline-size]">
         {/* garis bantu margin (putus-putus, biru tinta) */}
         <div className="absolute border border-dashed border-accent/25" style={{ left: w(3.5), right: w(3), top: h(3), bottom: h(3) }} />
 
@@ -67,7 +67,7 @@ export function HeroVisual() {
       <span className="absolute hidden w-px bg-accent/60 sm:block" style={{ right: `calc(${w(3)} + 0.8%)`, top: `calc(100% - ${h(1.1)})`, height: `calc(${h(1.1)} + 28px)` }} />
       <div className="absolute right-0 top-[calc(100%+28px)] hidden rounded-lg border border-border bg-surface px-3 py-2 text-xs shadow-[0_8px_24px_rgb(31_27_22/0.08)] sm:block">
         <p className="font-medium text-foreground">Nomor halaman kanan bawah</p>
-        <p className="mt-0.5 font-mono text-[11px] text-faint">Pedoman FMIPA 2024, hlm. 51</p>
+        <p className="mt-0.5 font-mono text-[11px] text-faint">Pedoman fakultas, hlm. 51</p>
       </div>
     </m.div>
   );

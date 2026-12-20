@@ -27,7 +27,7 @@ type Variant = "primary" | "secondary" | "danger" | "ghost";
 const VARIANTS: Record<Variant, string> = {
   // Satu tombol utama berwarna aksen; sisanya permukaan putih dengan garis rambut.
   primary: "border-accent bg-accent text-white hover:border-accent-hover hover:bg-accent-hover",
-  secondary: "border-border bg-surface text-foreground shadow-card hover:border-border-strong hover:bg-[#faf9f6]",
+  secondary: "border-border bg-surface text-foreground shadow-card hover:border-border-strong hover:bg-hover",
   danger: "border-border bg-surface text-danger shadow-card hover:border-danger/40 hover:bg-red-50",
   ghost: "border-transparent text-foreground hover:bg-subtle",
 };

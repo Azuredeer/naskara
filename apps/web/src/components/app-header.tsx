@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MainNav, UserMenu } from "@/components/app-nav";
 import { FeedbackButton } from "@/components/feedback-button";
+import { ThemeToggle } from "@/components/theme";
 import { TourButton } from "@/components/tour/tours";
 import { isStaff } from "@/lib/access";
 import { requireMe } from "@/lib/session";
@@ -14,6 +15,7 @@ export async function AppHeader() {
       <div className="flex items-center gap-1">
         <TourButton />
         <FeedbackButton />
+        <ThemeToggle />
         <UserMenu name={me.user.display_name} email={me.user.email} />
       </div>
     </div>
