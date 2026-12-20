@@ -182,11 +182,14 @@ def apply_quote_check(db: Session, storage: Storage, g: Guideline, r: GuidelineR
 
 
 def link_rules_to_source(db: Session, storage: Storage, s: GuidelineSource, f: StoredFile, g: Guideline,
-                         actor_id: uuid.UUID) -> dict[str, Any]:
+                         actor_id: uuid.UUID | None, *, physical_pages: bool = False) -> dict[str, Any]:
     """Tautkan semua aturan pedoman yang belum punya berkas sumber (tetapi sudah punya kutipan) ke PDF ini dan
     periksa kutipannya. Nilai & status verifikasi tidak berubah: yang ditambahkan hanya rujukan berkas dan hasil
-    pemeriksaan; nomor halaman dikoreksi bila kutipan ditemukan di halaman lain berkas yang sama."""
-    access.require_scope_role(db, actor_id, gservice.EDITORS, gservice.scope_of(g), "menautkan berkas ke aturan")
+    pemeriksaan; nomor halaman dikoreksi bila kutipan ditemukan di halaman lain berkas yang sama.
+    actor_id None = dijalankan CLI operator (seed), tanpa pemeriksaan peran. physical_pages: nomor halaman aturan
+    sudah halaman fisik PDF (seed template-library), sehingga printed_page_offset tidak ditambahkan."""
+    if actor_id is not None:
+        access.require_scope_role(db, actor_id, gservice.EDITORS, gservice.scope_of(g), "menautkan berkas ke aturan")
     if f.mime_type != PDF:
         raise AppError("Hanya berkas PDF yang dapat dipakai memeriksa kutipan.", code="not_pdf", status_code=422)
     doc = read_source(storage, f, s.kind.value, s.position)
@@ -197,7 +200,7 @@ def link_rules_to_source(db: Session, storage: Storage, s: GuidelineSource, f: S
     corrected: list[dict[str, Any]] = []
     not_found: list[dict[str, Any]] = []
     # Aturan lama mencatat nomor halaman TERCETAK pedoman; berkas PDF utama memakai selisih printed_page_offset.
-    offset = (g.printed_page_offset or 0) if g.file_id == f.id else 0
+    offset = (g.printed_page_offset or 0) if g.file_id == f.id and not physical_pages else 0
     for r in rules:
         if not (r.source_quote or "").strip():
             continue

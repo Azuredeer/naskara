@@ -5,7 +5,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import event, select
 from sqlalchemy.orm import Session
 
 from app.core.enums import AppRole, ScopeType
@@ -30,10 +30,29 @@ _SCOPE_MODEL = {ScopeType.university: University, ScopeType.faculty: Faculty,
                 ScopeType.study_program: StudyProgram}
 
 
+_ROLES_KEY = "access.active_roles"
+
+
 def active_roles(db: Session, user_id: uuid.UUID) -> list[RoleAssignment]:
-    return list(db.scalars(select(RoleAssignment).where(
-        RoleAssignment.user_id == user_id, RoleAssignment.revoked_at.is_(None)
-    ).order_by(RoleAssignment.granted_at)))
+    """Peran aktif pengguna. Di-cache per transaksi: halaman daftar memeriksa peran untuk setiap baris (pedoman,
+    template), yang sebelumnya berarti satu query per baris. Cache dibuang saat peran diubah dan saat transaksi
+    selesai (commit/rollback), jadi request berikutnya selalu membaca data terbaru."""
+    cache: dict[uuid.UUID, list[RoleAssignment]] = db.info.setdefault(_ROLES_KEY, {})
+    if user_id not in cache:
+        cache[user_id] = list(db.scalars(select(RoleAssignment).where(
+            RoleAssignment.user_id == user_id, RoleAssignment.revoked_at.is_(None)
+        ).order_by(RoleAssignment.granted_at)))
+    return list(cache[user_id])
+
+
+def _forget_roles(db: Session) -> None:
+    db.info.pop(_ROLES_KEY, None)
+
+
+@event.listens_for(Session, "after_commit")
+@event.listens_for(Session, "after_soft_rollback")
+def _clear_roles_cache(session: Session, *_: object) -> None:
+    _forget_roles(session)
 
 
 def ancestors(db: Session, scope: Scope) -> set[Scope]:
@@ -82,6 +101,7 @@ def grant(db: Session, *, user_id: uuid.UUID, role: AppRole, scope: Scope,
                         granted_by=granted_by)
     db.add(ra)
     db.flush()
+    _forget_roles(db)
     return ra
 
 
@@ -89,6 +109,7 @@ def revoke(db: Session, assignment: RoleAssignment) -> None:
     if assignment.revoked_at is not None:
         raise Conflict("Peran ini sudah dicabut.", code="role_already_revoked")
     assignment.revoked_at = datetime.now(UTC)
+    _forget_roles(db)
 
 
 def require_scope_role(db: Session, user_id: uuid.UUID, roles: set[AppRole], scope: Scope,

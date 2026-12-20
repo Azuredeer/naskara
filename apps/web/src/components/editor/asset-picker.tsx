@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import type { Asset } from "@/lib/doc-types";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Button, Dialog, Empty, ErrorBox, Field, inputClass, Loading } from "../ui";
+import { FileDropzone } from "../file-dropzone";
 import { assetUrl, useDocumentId } from "./document-context";
 
 export function AssetPicker({ open, onClose, onInsert }: { open: boolean; onClose: () => void; onInsert: (assetId: string, caption: string) => void }) {
@@ -34,19 +35,15 @@ export function AssetPicker({ open, onClose, onInsert }: { open: boolean; onClos
   return (
     <Dialog open={open} onClose={onClose} title="Sisipkan gambar" wide>
       <div className="space-y-4">
-        <Field label="Unggah gambar baru" hint="PNG/JPEG, maks. 10 MB">
-          <input
-            type="file"
-            accept="image/png,image/jpeg"
-            disabled={uploading}
-            className="text-sm"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void upload(f);
-              e.target.value = "";
-            }}
-          />
-        </Field>
+        <FileDropzone
+          accept={["image/png", "image/jpeg"]}
+          maxBytes={10 * 1024 * 1024}
+          disabled={uploading}
+          inputLabel="Unggah gambar baru (PNG/JPEG)"
+          hint="PNG atau JPEG, maksimal 10 MB. Bisa juga tempel gambar dengan Ctrl+V."
+          onFile={(f) => void upload(f)}
+          onReject={setError}
+        />
         {uploading && <Loading label="Mengunggah…" />}
         <ErrorBox>{error}</ErrorBox>
         {assets.loading && !assets.data ? (
@@ -54,13 +51,16 @@ export function AssetPicker({ open, onClose, onInsert }: { open: boolean; onClos
         ) : !assets.data?.length ? (
           <Empty>Belum ada gambar di dokumen ini.</Empty>
         ) : (
+          <>
+          <p className="text-sm font-semibold">Gambar di dokumen ini <span className="font-normal text-muted">(klik untuk memilih)</span></p>
           <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
             {assets.data.map((a) => (
               <li key={a.id}>
                 <button
                   type="button"
                   onClick={() => setSelected(a.id)}
-                  className={`block w-full overflow-hidden rounded-md border-2 bg-background ${selected === a.id ? "border-accent" : "border-transparent"}`}
+                  className={`relative block w-full overflow-hidden rounded-md border-2 bg-background ${selected === a.id ? "border-accent ring-2 ring-accent/30" : "border-border hover:border-border-strong"}`}
+                  aria-pressed={selected === a.id}
                   aria-label={`Pilih ${a.original_filename ?? "gambar"}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- gambar privat dari API */}
@@ -70,6 +70,7 @@ export function AssetPicker({ open, onClose, onInsert }: { open: boolean; onClos
               </li>
             ))}
           </ul>
+          </>
         )}
         <Field label="Judul gambar" hint="wajib, tanpa titik di akhir">
           <input className={inputClass} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="mis. Diagram alir penelitian" />

@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { GoogleMark } from "./google-mark";
+import { PasswordInput } from "./password-input";
+import { useApi } from "@/lib/use-api";
 import { ApiError, api, type Me } from "@/lib/api";
 import { ProgramPicker } from "./program-picker";
 import { ErrorBox, Spinner, inputClass } from "./ui";
@@ -17,7 +20,6 @@ const FIELDS: Record<"login" | "register", Field[]> = {
   register: [
     { name: "display_name", label: "Nama lengkap", autoComplete: "name", required: true },
     { name: "email", label: "Email", type: "email", autoComplete: "email", required: true },
-    { name: "student_id", label: "NPM", hint: "Opsional" },
     { name: "password", label: "Password", type: "password", autoComplete: "new-password", required: true, hint: "Minimal 10 karakter" },
   ],
 };
@@ -27,9 +29,41 @@ function safeNext(next: string | null): string {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
 }
 
+// Pesan untuk ?error= dari callback Google (apps/api/app/modules/auth/router.py).
+const GOOGLE_ERRORS: Record<string, string> = {
+  google_cancelled: "Masuk dengan Google dibatalkan.",
+  google_state: "Sesi masuk dengan Google kedaluwarsa. Silakan coba lagi.",
+  google_unavailable: "Masuk dengan Google belum diaktifkan di server ini.",
+  google_email_unverified: "Email akun Google ini belum terverifikasi.",
+  google_unreachable: "Tidak dapat menghubungi Google. Coba lagi sebentar lagi.",
+  email_domain_not_allowed: "Domain email ini tidak diizinkan mendaftar.",
+  account_inactive: "Akun tidak aktif. Hubungi admin.",
+  external_conflict: "Email ini sudah tertaut ke cara masuk lain.",
+};
+
+/** Tombol masuk dengan Google; hanya tampil bila server mengaktifkannya (GOOGLE_CLIENT_ID/SECRET). */
+function GoogleButton({ mode, next }: { mode: "login" | "register"; next: string }) {
+  const options = useApi<{ google_login?: boolean }>("/auth/options");
+  if (!options.data?.google_login) return null;
+  return (
+    <>
+      <a
+        href={`/api/v1/auth/google/start?next=${encodeURIComponent(next)}`}
+        className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-border-strong bg-surface px-4 font-medium text-foreground shadow-card transition-colors hover:bg-[#faf9f6]"
+      >
+        <GoogleMark />
+        {mode === "login" ? "Masuk dengan Google" : "Daftar dengan Google"}
+      </a>
+      <div className="flex items-center gap-3 text-xs text-muted" aria-hidden>
+        <span className="h-px flex-1 bg-border" /> atau dengan email <span className="h-px flex-1 bg-border" />
+      </div>
+    </>
+  );
+}
+
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const params = useSearchParams();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => GOOGLE_ERRORS[params.get("error") ?? ""] ?? null);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -56,20 +90,32 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate={false}>
+      <GoogleButton mode={mode} next={safeNext(params.get("next"))} />
       {FIELDS[mode].map((f) => (
         <label key={f.name} className="block">
           <span className="flex justify-between text-sm font-medium">
             {f.label}
             {f.hint && <span className="font-normal text-muted">{f.hint}</span>}
           </span>
-          <input
-            name={f.name}
-            type={f.type ?? "text"}
-            autoComplete={f.autoComplete}
-            required={f.required}
-            minLength={f.name === "password" && mode === "register" ? 10 : undefined}
-            className={`mt-1.5 ${inputClass} h-11 text-[0.95rem]`}
-          />
+          {f.type === "password" ? (
+            <div className="mt-1.5">
+              <PasswordInput
+                name={f.name}
+                autoComplete={f.autoComplete}
+                required={f.required}
+                minLength={mode === "register" ? 10 : undefined}
+                className={`${inputClass} h-11 text-[0.95rem]`}
+              />
+            </div>
+          ) : (
+            <input
+              name={f.name}
+              type={f.type ?? "text"}
+              autoComplete={f.autoComplete}
+              required={f.required}
+              className={`mt-1.5 ${inputClass} h-11 text-[0.95rem]`}
+            />
+          )}
         </label>
       ))}
       {mode === "register" && (
@@ -85,7 +131,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       <button
         type="submit"
         disabled={pending}
-        className="brutal-hover inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-ink bg-pop-yellow px-4 font-bold text-ink shadow-card disabled:opacity-60"
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 font-medium text-white transition-colors hover:bg-accent-hover active:scale-[0.98] disabled:opacity-60"
       >
         {pending && <Spinner />}
         {pending ? "Memproses…" : mode === "login" ? "Masuk" : "Daftar"}

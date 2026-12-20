@@ -63,6 +63,20 @@ export const MATH_PALETTE: PaletteGroup[] = [
       { label: "Peluang", snippet: "P(A) = \\frac{n(A)}{n(S)}" },
     ],
   },
+  {
+    // Rumus dengan kotak kosong: pengguna mengisi angka hasil pengamatannya sendiri (Tab pindah ke kotak berikutnya).
+    id: "isian",
+    title: "Isi nilai",
+    items: [
+      { label: "Hitung rata-rata", snippet: "\\bar{x} = \\frac{| + {} + {}}{{}} = {}", preview: "\\bar{x} = \\frac{70 + 80 + 90}{3} = 80" },
+      { label: "Persentase", snippet: "P = \\frac{|}{{}} \\times 100 = {}", preview: "P = \\frac{18}{24} \\times 100 = 75" },
+      { label: "Rumus abc dengan angka", snippet: "x_{1,2} = \\frac{-(|) \\pm \\sqrt{({})^2 - 4({})({})}}{2({})}", preview: "x_{1,2} = \\frac{-(5) \\pm \\sqrt{(5)^2 - 4(1)(6)}}{2(1)}" },
+      { label: "Pythagoras dengan angka", snippet: "c = \\sqrt{|^2 + {}^2} = {}", preview: "c = \\sqrt{3^2 + 4^2} = 5" },
+      { label: "Newton II dengan angka", snippet: "F = | \\cdot {} = {} \\text{ N}", preview: "F = 2 \\cdot 9{,}8 = 19{,}6 \\text{ N}" },
+      { label: "Molaritas dengan angka", snippet: "M = \\frac{|}{{}} = {} \\text{ M}", preview: "M = \\frac{0{,}5}{0{,}25} = 2 \\text{ M}" },
+      { label: "Galat relatif", snippet: "\\text{galat} = \\left| \\frac{| - {}}{{}} \\right| \\times 100 = {}", preview: "\\text{galat} = \\left| \\frac{9{,}6 - 9{,}8}{9{,}8} \\right| \\times 100 = 2{,}04" },
+    ],
+  },
 ];
 
 /** Sisipkan potongan di posisi kursor; kembalikan teks baru & posisi kursor (di tanda "|" atau setelah potongan). */

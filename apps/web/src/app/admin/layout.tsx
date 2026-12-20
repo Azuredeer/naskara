@@ -7,7 +7,7 @@ import { AppHeader, HeaderShell } from "@/components/app-header";
 import { isStaff } from "@/lib/access";
 import { requireMe } from "@/lib/session";
 
-export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin · USK Academic Writer" } };
+export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin · Naskara" } };
 
 async function StaffGate({ children }: { children: React.ReactNode }) {
   const me = await requireMe();

@@ -6,12 +6,14 @@ import io
 import secrets
 import string
 import uuid
+from collections import OrderedDict
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from PIL import Image, UnidentifiedImageError
 from sqlalchemy import delete, select, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
+from sqlalchemy.orm.attributes import set_committed_value
 from uskcore.canonical import canonical_json
 from uskcore.document import document_progress, document_schema_version, iter_nodes, validate_complete, validate_draft
 
@@ -25,6 +27,7 @@ from app.modules.auth.models import User
 from app.modules.documents import schemas
 from app.modules.documents.models import BibReference, Document, DocumentAsset, DocumentCitation, DocumentRevision
 from app.modules.files.models import StoredFile
+from app.modules.ledger import service as ledger
 from app.modules.org.models import StudyProgram
 from app.modules.templates.models import Template, TemplateVersion
 
@@ -52,11 +55,31 @@ def pinned_snapshot(db: Session, doc: Document) -> dict[str, Any]:
     return v.resolved_config_json
 
 
+# Progres dokumen dihitung dari isi lengkap (didekripsi) — mahal untuk daftar/dasbor. Hasilnya di-cache per
+# (dokumen, head_version, versi template): setiap perubahan isi menaikkan head_version, jadi cache tidak basi.
+_PROGRESS_CACHE: OrderedDict[tuple[uuid.UUID, int, uuid.UUID], Any] = OrderedDict()
+_PROGRESS_CACHE_MAX = 4096
+
+
+def _progress(doc: Document, v: TemplateVersion) -> Any:
+    if v.resolved_config_json is None:
+        return None
+    key = (doc.id, doc.head_version, v.id)
+    hit = _PROGRESS_CACHE.get(key)
+    if hit is not None:
+        _PROGRESS_CACHE.move_to_end(key)
+        return hit
+    value = document_progress(doc.content_json, v.resolved_config_json)
+    _PROGRESS_CACHE[key] = value
+    if len(_PROGRESS_CACHE) > _PROGRESS_CACHE_MAX:
+        _PROGRESS_CACHE.popitem(last=False)
+    return value
+
+
 def _summary_fields(db: Session, doc: Document) -> dict[str, Any]:
     v = db.get(TemplateVersion, doc.template_version_id)
     t = db.get(Template, v.template_id) if v else None
-    progress = (document_progress(doc.content_json, v.resolved_config_json)
-                if v is not None and v.resolved_config_json is not None else None)
+    progress = _progress(doc, v) if v is not None else None
     return {"template_code": t.code if t else "", "template_name": t.name if t else "",
             "template_version": v.version if v else "", "progress": progress}
 
@@ -76,7 +99,9 @@ def _doc_dict(doc: Document) -> dict[str, Any]:
 
 
 def list_documents(db: Session, user: User) -> list[schemas.DocumentSummary]:
-    docs = db.scalars(select(Document).where(Document.owner_id == user.id, Document.deleted_at.is_(None))
+    # Isi terenkripsi tidak dimuat; hanya didekripsi bila progresnya belum ada di cache.
+    docs = db.scalars(select(Document).options(defer(Document.content_json))
+                      .where(Document.owner_id == user.id, Document.deleted_at.is_(None))
                       .order_by(Document.updated_at.desc()))
     return [summary(db, d) for d in docs]
 
@@ -171,7 +196,10 @@ def save(db: Session, doc: Document, body: schemas.DocumentSave, user: User, set
         db.refresh(doc)
         raise Conflict("Dokumen sudah diubah di tempat lain (tab atau perangkat lain).", code="version_conflict",
                        details={"head_version": doc.head_version, "content": doc.content_json})
-    db.refresh(doc)
+    # Nilai baru sudah diketahui: isi objek tanpa membaca (dan mendekripsi) ulang baris dari database.
+    for k, v in (("content_json", content), ("head_version", new_version), ("title", title),
+                 ("last_saved_at", now), ("updated_at", now)):
+        set_committed_value(doc, k, v)
     _rebuild_citations(db, doc)
     created = _periodic_revision(db, doc, user, settings)
     return schemas.SaveResult(head_version=new_version, last_saved_at=now, revision_created=created)
@@ -217,6 +245,9 @@ def _create_revision(db: Session, doc: Document, reason: RevisionReason, user_id
                            reason=reason, created_by=user_id)
     db.add(rev)
     db.flush()
+    # Sidik jari revisi masuk buku besar berantai (blockchain privat) di transaksi yang sama.
+    ledger.append(db, "revision", sha, document_id=doc.id, subject_id=rev.id,
+                  meta={"revision_no": rev.revision_no, "reason": str(reason)})
     return rev, True
 
 

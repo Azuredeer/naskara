@@ -3,7 +3,8 @@
 // Katalog template publik: dikelompokkan universitas → fakultas, bisa dicari & difilter. "Pakai template ini"
 // membuka dialog Dokumen baru dengan template terpilih (login dulu bila belum).
 import { ArrowRight, Building2, CalendarDays, GraduationCap, Layers, Search } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatDate } from "@/lib/format";
@@ -63,7 +64,7 @@ export function TemplateCatalog() {
 
   return (
     <div className="space-y-8">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={softSpring} className="max-w-2xl">
+      <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={softSpring} className="max-w-2xl">
         <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted">
           <Layers aria-hidden className="size-3.5" /> {total} template tersedia
         </p>
@@ -71,7 +72,7 @@ export function TemplateCatalog() {
         <p className="mt-3 text-muted">
           Setiap template disusun dari pedoman resmi prodi, fakultas, atau universitas. Pilih milik prodi Anda, lalu mulai menulis — format mengikuti otomatis.
         </p>
-      </motion.div>
+      </m.div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
@@ -95,9 +96,9 @@ export function TemplateCatalog() {
         <div className="space-y-10">
           <AnimatePresence mode="popLayout">
             {shown.map((g) => (
-              <motion.section key={g.key} layout aria-label={`${g.faculty}, ${g.university}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <m.section key={g.key} layout aria-label={`${g.faculty}, ${g.university}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 <div className="mb-4 flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-xl border-2 border-ink bg-surface text-ink"><Building2 aria-hidden className="size-5" /></span>
+                  <span className="grid size-10 place-items-center rounded-xl border border-border bg-surface text-ink"><Building2 aria-hidden className="size-5" /></span>
                   <div>
                     <h2 className="text-lg font-semibold leading-tight">{g.faculty}</h2>
                     <p className="text-sm text-muted">{g.university} · {g.items.length} template</p>
@@ -105,14 +106,14 @@ export function TemplateCatalog() {
                 </div>
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {g.items.map((it, i) => (
-                    <motion.li
+                    <m.li
                       key={it.version_id}
                       layout
                       initial={{ opacity: 0, y: 16 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ ...softSpring, delay: Math.min(i, 8) * 0.04 }}
                       whileHover={{ y: -4 }}
-                      className="group flex flex-col rounded-2xl border-2 border-ink bg-surface p-5 shadow-pop"
+                      className="group flex flex-col rounded-2xl border border-border bg-surface p-5 shadow-pop"
                     >
                       <span className="inline-flex w-fit items-center gap-1 rounded-full bg-subtle px-2.5 py-0.5 text-[11px] font-semibold text-muted">
                         <GraduationCap aria-hidden className="size-3.5" /> {it.document_type.name}
@@ -135,14 +136,14 @@ export function TemplateCatalog() {
                       <Link
                         href={`/dashboard?template=${it.version_id}`}
                         aria-label={`Pakai template ${it.name}`}
-                        className="brutal-hover mt-5 inline-flex h-11 items-center justify-center gap-1.5 rounded-full border-2 border-ink bg-pop-yellow px-4 text-sm font-bold text-ink shadow-card"
+                        className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
                       >
                         Pakai template ini <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
                       </Link>
-                    </motion.li>
+                    </m.li>
                   ))}
                 </ul>
-              </motion.section>
+              </m.section>
             ))}
           </AnimatePresence>
         </div>

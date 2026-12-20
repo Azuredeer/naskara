@@ -1,6 +1,6 @@
 // Bagian-bagian beranda. Isinya ditulis apa adanya: setiap klaim merujuk fitur yang memang ada di aplikasi,
 // dan contoh aturan diambil dari template FMIPA USK 2024 (nilai, halaman, dan kutipan pedoman yang asli).
-import { Check, Eye, FileDown, LayoutList, ListChecks, Quote, Sigma } from "lucide-react";
+import { Check, Eye, FileDown, LayoutList, ListChecks, Plus, Quote, Sigma } from "lucide-react";
 
 /* --- Catatan revisi format yang biasa diterima, dan siapa yang kini mengurusnya -------------------- */
 const NOTES = [
@@ -14,21 +14,21 @@ const NOTES = [
 
 export function RevisionNotes() {
   return (
-    <section aria-labelledby="revisi" className="mx-auto max-w-6xl px-6 py-16">
+    <section aria-labelledby="revisi" className="mx-auto max-w-6xl px-6 py-24">
       <div className="max-w-2xl">
         <h2 id="revisi" className="font-display text-3xl sm:text-4xl">Catatan revisi yang tidak perlu kamu terima lagi</h2>
         <p className="mt-3 text-muted">
           Waktu bimbingan sebaiknya habis untuk isi penelitian, bukan untuk margin dan nomor halaman.
         </p>
       </div>
-      <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {NOTES.map((n) => (
-          <li key={n.note} className="flex flex-col rounded-xl border-2 border-ink bg-surface shadow-card">
-            <p className="flex-1 px-5 pb-4 pt-5 font-serif text-[1.05rem] italic leading-snug text-danger">
+          <li key={n.note} className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-card">
+            <p className="flex-1 px-5 pb-4 pt-5 font-serif text-[1.0625rem] leading-snug text-pen">
               “{n.note}”
             </p>
-            <p className="flex gap-2 border-t-2 border-ink bg-subtle px-5 py-3 text-sm text-ink/80">
-              <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-teal" strokeWidth={3} /> {n.fix}
+            <p className="flex gap-2.5 border-t border-border bg-[#faf9f6] px-5 py-3 text-sm text-muted">
+              <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={2} /> {n.fix}
             </p>
           </li>
         ))}
@@ -39,33 +39,31 @@ export function RevisionNotes() {
 
 /* --- Fitur ------------------------------------------------------------------------------------ */
 const FEATURES = [
-  { icon: LayoutList, color: "bg-pop-yellow", title: "Bab sudah disiapkan",
+  { icon: LayoutList, title: "Bab sudah disiapkan",
     text: "Bagian wajib dari pedoman, mulai sampul sampai lampiran, sudah tersusun. Setiap bagian punya panduan singkat tentang isinya." },
-  { icon: Eye, color: "bg-pop-cyan", title: "Preview A4 saat mengetik",
+  { icon: Eye, title: "Preview A4 saat mengetik",
     text: "Lihat dokumenmu halaman demi halaman, termasuk daftar isi dan nomor halaman, tanpa menunggu PDF." },
-  { icon: Quote, color: "bg-pop-pink", title: "Sitasi tanpa ribet",
+  { icon: Quote, title: "Sitasi tanpa ribet",
     text: "Tempel kutipan dari Google Scholar, impor BibTeX, atau isi dari DOI. Daftar pustaka tersusun sendiri." },
-  { icon: Sigma, color: "bg-pop-lime", title: "Tabel, gambar, persamaan",
-    text: "Penomoran per bab, palet simbol untuk persamaan, dan rujukan silang yang ikut berubah saat urutan bergeser." },
-  { icon: ListChecks, color: "bg-pop-yellow", title: "Tahu apa yang kurang",
+  { icon: Sigma, title: "Tabel, gambar, persamaan",
+    text: "Persamaan diisi langsung lewat kotak pecahan dan pangkat, tabel tiga garis atau satu garis, gambar cukup ditarik ke editor. Semua dinomori per bab." },
+  { icon: ListChecks, title: "Tahu apa yang kurang",
     text: "Panel Kelengkapan menunjukkan bagian dan data yang belum diisi. Klik satu, langsung ke tempatnya." },
-  { icon: FileDown, color: "bg-pop-cyan", title: "PDF untuk pembimbing",
+  { icon: FileDown, title: "PDF untuk pembimbing",
     text: "Unduh draf kapan saja. Teks yang melewati margin ditandai, dan versi tulisanmu tersimpan di Riwayat." },
 ];
 
 export function Features() {
   return (
-    <section aria-labelledby="fitur" className="border-y-2 border-ink bg-surface">
-      <div className="mx-auto max-w-6xl px-6 py-16">
+    <section aria-labelledby="fitur" className="border-y border-border bg-surface">
+      <div className="mx-auto max-w-6xl px-6 py-24">
         <h2 id="fitur" className="font-display text-3xl sm:text-4xl">Yang kamu dapat</h2>
-        <ul className="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(({ icon: Icon, color, title, text }) => (
-            <li key={title} className="flex gap-4">
-              <span className={`grid size-11 shrink-0 place-items-center rounded-lg border-2 border-ink ${color} shadow-card`}>
-                <Icon aria-hidden className="size-5 text-ink" strokeWidth={2.4} />
-              </span>
+        <ul className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="flex gap-3">
+              <Icon aria-hidden className="mt-0.5 size-[18px] shrink-0 text-muted" strokeWidth={1.5} />
               <span>
-                <span className="block font-semibold">{title}</span>
+                <span className="block font-medium">{title}</span>
                 <span className="mt-1 block text-sm leading-relaxed text-muted">{text}</span>
               </span>
             </li>
@@ -85,14 +83,14 @@ const RULES = [
 
 export function Traceable() {
   return (
-    <section aria-labelledby="sumber" className="mx-auto grid max-w-6xl items-start gap-12 px-6 py-16 lg:grid-cols-[1fr_1.1fr]">
+    <section aria-labelledby="sumber" className="mx-auto grid max-w-6xl items-start gap-12 px-6 py-24 lg:grid-cols-[1fr_1.1fr]">
       <div>
         <h2 id="sumber" className="font-display text-3xl sm:text-4xl">Formatnya bukan tebakan</h2>
-        <p className="mt-4 leading-relaxed text-ink/80">
+        <p className="mt-4 leading-relaxed text-muted">
           Setiap aturan di template mencatat halaman dan kutipan pedoman resmi yang menjadi sumbernya. Admin memeriksanya sebelum
           template diterbitkan.
         </p>
-        <p className="mt-3 leading-relaxed text-ink/80">
+        <p className="mt-3 leading-relaxed text-muted">
           Kalau template sengaja berbeda dari pedoman, misalnya agar sama dengan contoh tugas akhir yang sudah diterima prodi,
           alasannya wajib ditulis. Jadi kamu selalu tahu sebuah format datang dari mana.
         </p>
@@ -100,18 +98,18 @@ export function Traceable() {
       </div>
       <div className="space-y-4">
         {RULES.map((r) => (
-          <div key={r.label} className="rounded-xl border-2 border-ink bg-surface px-5 py-4 shadow-card">
+          <div key={r.label} className="rounded-xl border border-border bg-surface px-5 py-4 shadow-card">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="font-semibold">{r.label}: <span className="text-accent">{r.value}</span></span>
-              <span className="rounded-full border-2 border-ink bg-pop-lime px-2.5 py-0.5 text-xs font-bold text-ink">Pedoman {r.source}</span>
+              <span className="font-medium">{r.label}: <span className="text-accent">{r.value}</span></span>
+              <span className="font-mono text-xs text-faint">Pedoman {r.source}</span>
             </div>
-            <p className="mt-2 font-serif text-sm italic text-muted">“{r.quote}”</p>
+            <p className="mt-2 border-l-2 border-border pl-3 font-serif text-[15px] text-muted">“{r.quote}”</p>
           </div>
         ))}
-        <div className="rounded-xl border-2 border-dashed border-ink bg-subtle px-5 py-4">
+        <div className="rounded-xl border border-dashed border-border-strong bg-subtle px-5 py-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="font-semibold">Jarak baris isi: <span className="text-accent">1,3 spasi</span></span>
-            <span className="rounded-full border-2 border-ink bg-pop-yellow px-2.5 py-0.5 text-xs font-bold text-ink">Disesuaikan</span>
+            <span className="font-medium">Jarak baris isi: <span className="text-accent">1,3 spasi</span></span>
+            <span className="rounded-md bg-amber-50 px-2 py-0.5 text-xs font-medium text-warning">Disesuaikan</span>
           </div>
           <p className="mt-2 text-sm text-muted">
             Pedoman hlm. 51 menyebut 1,5 spasi. Template mengikuti jarak baris contoh tugas akhir FMIPA yang sudah diterima, dan
@@ -139,17 +137,17 @@ const FAQ = [
 
 export function Faq() {
   return (
-    <section aria-labelledby="faq" className="border-t-2 border-ink bg-surface">
-      <div className="mx-auto max-w-3xl px-6 py-16">
+    <section aria-labelledby="faq" className="border-t border-border bg-surface">
+      <div className="mx-auto max-w-3xl px-6 py-24">
         <h2 id="faq" className="font-display text-3xl sm:text-4xl">Pertanyaan umum</h2>
         <div className="mt-8 space-y-3">
           {FAQ.map((f) => (
-            <details key={f.q} className="group rounded-xl border-2 border-ink bg-background shadow-card open:bg-surface">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+            <details key={f.q} className="group rounded-xl border border-border bg-surface">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-medium [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-ink text-lg leading-none transition-transform group-open:rotate-45">+</span>
+                <Plus aria-hidden className="size-4 shrink-0 text-muted transition-transform duration-200 ease-out group-open:rotate-45" strokeWidth={1.5} />
               </summary>
-              <p className="px-5 pb-5 text-sm leading-relaxed text-ink/80">{f.a}</p>
+              <p className="px-5 pb-5 text-sm leading-relaxed text-muted">{f.a}</p>
             </details>
           ))}
         </div>

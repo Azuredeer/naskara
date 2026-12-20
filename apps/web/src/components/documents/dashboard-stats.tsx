@@ -9,7 +9,7 @@ import { CountUp } from "../count-up";
 
 function Stat({ href, label, value }: { href: string; label: string; value: number | undefined }) {
   return (
-    <Link href={href} className="rounded-xl px-3 py-1.5 text-right hover:bg-subtle">
+    <Link href={href} className="rounded-lg px-3 py-1.5 text-right transition-colors hover:bg-subtle">
       <span className="block font-display text-2xl leading-none tabular-nums">{value === undefined ? "–" : <CountUp value={value} />}</span>
       <span className="mt-1 block text-xs text-muted">{label}</span>
     </Link>
@@ -21,7 +21,7 @@ export function DashboardStats() {
   const refs = useApi<Reference[]>("/references");
   const catalog = useApi<unknown[]>("/catalog/templates");
   return (
-    <div className="flex divide-x-2 divide-ink/15">
+    <div className="flex gap-1">
       <Stat href="#docs-title" label="dokumen" value={docs.data?.length} />
       <Stat href="/references" label="referensi" value={refs.data?.length} />
       <Stat href="/templates" label="template tersedia" value={catalog.data?.length} />

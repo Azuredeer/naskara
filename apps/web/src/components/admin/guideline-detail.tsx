@@ -2,7 +2,7 @@
 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { hasRole, scopeName } from "@/lib/access";
 import { api } from "@/lib/api";
@@ -11,6 +11,7 @@ import type { GuidelineIssue, GuidelineRule, GuidelineSource, GuidelineSummary, 
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Badge, Button, Card, Dialog, Empty, ErrorBox, Field, inputClass, Loading, Notice, Tabs, inputBase } from "../ui";
 import { PersonName, useAdmin, usePeople } from "./admin-context";
+import { AuthoringSteps } from "./authoring-guide";
 import { RuleValueInput } from "./rule-value-input";
 import { QUOTE, RuleWorkspace, SourcesPanel } from "./rule-workspace";
 
@@ -24,7 +25,16 @@ export function GuidelineDetail() {
   const rules = useApi<GuidelineRule[]>(`/admin/guidelines/${id}/rules`);
   const issues = useApi<GuidelineIssue[]>(`/admin/guidelines/${id}/issues`);
   const sources = useApi<GuidelineSource[]>(`/admin/guidelines/${id}/sources`);
-  const [chosenTab, setTab] = useState<Tab | null>(null);
+  // ?tab=… dari panduan langkah (mis. "Buka daftar verifikasi")
+  const urlTab = useSearchParams().get("tab");
+  const [chosenTab, setTab] = useState<Tab | null>(() => (["compose", "rules", "issues", "info"].includes(urlTab ?? "") ? (urlTab as Tab) : null));
+  // Progres penyusunan ada di ringkasan daftar pedoman (dipakai bersama halaman Pedoman/Template, tercache).
+  const summaries = useApi<GuidelineSummary[]>("/admin/guidelines");
+  const summary = summaries.data?.find((x) => x.id === id);
+  const reloadRules = () => {
+    rules.reload();
+    summaries.reload();
+  };
 
   if (g.error) return <ErrorBox>{errorMessage(g.error)}</ErrorBox>;
   if (!g.data) return <Loading />;
@@ -55,6 +65,11 @@ export function GuidelineDetail() {
           ))}
         </div>
       </div>
+      {summary?.progress && canEdit && (
+        <div className="rounded-xl border border-border bg-surface p-4 shadow-card">
+          <AuthoringSteps guideline={summary} />
+        </div>
+      )}
       <Tabs<Tab>
         value={tab}
         onChange={setTab}
@@ -67,12 +82,12 @@ export function GuidelineDetail() {
       />
       {tab === "compose" && (
         <div className="space-y-4">
-          <SourcesPanel guidelineId={id} sources={sources.data} reload={sources.reload} onRulesChanged={rules.reload} canEdit={canEdit} />
-          <RuleWorkspace guidelineId={id} rules={rules.data} reloadRules={rules.reload} sources={sources.data} canEdit={canEdit} />
+          <SourcesPanel guidelineId={id} sources={sources.data} reload={sources.reload} onRulesChanged={reloadRules} canEdit={canEdit} />
+          <RuleWorkspace guidelineId={id} rules={rules.data} reloadRules={reloadRules} sources={sources.data} canEdit={canEdit} />
         </div>
       )}
       {tab === "rules" && (
-        <RulesTab guidelineId={id} rules={rules.data} loading={rules.loading} error={rules.error} reload={rules.reload} canEdit={canEdit} canReview={canReview} />
+        <RulesTab guidelineId={id} rules={rules.data} loading={rules.loading} error={rules.error} reload={reloadRules} canEdit={canEdit} canReview={canReview} />
       )}
       {tab === "issues" && <IssuesTab guidelineId={id} issues={issues.data} reload={issues.reload} canDecide={canEdit || canReview} canAdd={canEdit || canReview} />}
       {tab === "info" && <InfoTab g={g.data} canEdit={canEdit} reload={g.reload} />}
@@ -186,9 +201,9 @@ function RulesTab({
       {!shown.length ? (
         <Empty>Tidak ada aturan yang cocok dengan filter.</Empty>
       ) : (
-        <div className="overflow-x-auto rounded-lg border-2 border-ink bg-surface shadow-card">
+        <div className="overflow-x-auto rounded-lg border border-border bg-surface shadow-card">
           <table className="data-table w-full text-sm">
-            <thead className="border-b border-border bg-background text-left text-xs uppercase tracking-wide text-muted">
+            <thead className="border-b border-border bg-background text-left text-xs font-medium text-muted">
               <tr>
                 {canReview && (
                   <th className="w-8 px-3 py-2">
@@ -437,7 +452,7 @@ function IssuesTab({
       </div>
       {!issues.length && <Empty>Belum ada isu tercatat.</Empty>}
       {issues.map((i) => (
-        <article key={i.id} className="rounded-lg border-2 border-ink bg-surface p-4">
+        <article key={i.id} className="rounded-lg border border-border bg-surface p-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="font-mono text-sm font-semibold">{i.code}</span>

@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "template": {
     "code": "FMIPA-USK-2024-TA-EMPIRIS",
-    "name": "Laporan Tugas Akhir (S1) — Penelitian Empiris — FMIPA USK 2024 (DRAF)",
+    "name": "Laporan Tugas Akhir (S1) — Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Syiah Kuala",
     "university": "Universitas Syiah Kuala",
     "faculty": "Fakultas Matematika dan Ilmu Pengetahuan Alam",
     "study_program": null,
@@ -17,7 +17,7 @@
     },
     "guideline": {
       "id": "FMIPA-USK-2024",
-      "title": "Panduan Tugas Akhir dan Tesis FMIPA USK 2024",
+      "title": "Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Syiah Kuala",
       "issued": "2024-10-31",
       "scope": "faculty"
     }

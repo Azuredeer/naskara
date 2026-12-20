@@ -4,7 +4,12 @@
                                                                                  atau dari env USK_ADMIN_PASSWORD)
   python -m app.cli seed-org [--file seed/org.json]
   python -m app.cli seed-fmipa     (pedoman FMIPA USK 2024 + template draft; butuh seed-org)
+  python -m app.cli seed-fkp       (pedoman FKP USK 2024 + template draf Skripsi & Proposal; butuh seed-org)
   python -m app.cli seed-assets    (logo USK; butuh seed-org)
+  python -m app.cli generate-keys  (kunci enkripsi dokumen & kunci tanda tangan buku besar untuk .env produksi)
+  python -m app.cli security-migrate  (enkripsi data lama + catat riwayat lama ke buku besar; aman diulang)
+  python -m app.cli ledger-verify  (periksa seluruh rantai buku besar)
+  python -m app.cli ledger-anchor  (cap waktu blok teratas ke Bitcoin lewat OpenTimestamps sekarang)
 """
 
 import argparse
@@ -112,10 +117,41 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("seed-org")
     s.add_argument("--file", type=Path, default=SEED_FILE)
     sub.add_parser("seed-fmipa")
+    sub.add_parser("seed-fkp")
     sub.add_parser("seed-assets")
     sub.add_parser("cleanup", help="hapus PDF pratinjau kedaluwarsa, log render lama, sesi & token lama")
     sub.add_parser("check-config", help="periksa konfigurasi produksi (keluar 1 bila ada masalah)")
+    sub.add_parser("generate-keys", help="buat DOCUMENT_ENCRYPTION_KEYS dan LEDGER_SIGNING_KEY baru")
+    sub.add_parser("security-migrate", help="enkripsi dokumen/revisi lama dan catat riwayat lama ke buku besar")
+    sub.add_parser("ledger-verify", help="periksa keutuhan rantai buku besar (keluar 1 bila rusak)")
+    sub.add_parser("ledger-anchor", help="cap waktu blok teratas ke Bitcoin (OpenTimestamps) sekarang")
     args = parser.parse_args(argv)
+
+    if args.cmd == "generate-keys":
+        from app.core.crypto import generate_secret
+
+        print("# Simpan di .env produksi (rahasia; cadangkan terpisah dari backup database).")
+        print("# Kunci enkripsi yang hilang = dokumen tidak bisa dibuka lagi.")
+        print(f"DOCUMENT_ENCRYPTION_KEYS={generate_secret()}")
+        print(f"LEDGER_SIGNING_KEY={generate_secret()}")
+        return 0
+    if args.cmd in ("security-migrate", "ledger-verify", "ledger-anchor"):
+        from app.modules.ledger import service as ledger_service
+        from app.modules.ledger.migrate import security_migrate
+
+        with Session(get_engine()) as db, db.begin():
+            if args.cmd == "security-migrate":
+                out = security_migrate(db)
+                print(json.dumps(out, indent=2))
+                return 0
+            if args.cmd == "ledger-anchor":
+                a = ledger_service.anchor_head(db, get_settings(), force=True)
+                print(f"dicap: blok #{a.block_seq} ke {a.calendar}" if a else "tidak ada blok baru / gagal (lihat log)")
+                return 0
+            r = ledger_service.verify_chain(db)
+            print(f"{r.blocks} blok, teratas #{r.head_seq} {r.head_hash or ''}")
+            print("rantai UTUH" if r.ok else f"RANTAI RUSAK: {r.problem}")
+            return 0 if r.ok else 1
 
     if args.cmd == "check-config":
         problems = get_settings().production_problems()
@@ -144,9 +180,9 @@ def main(argv: list[str] | None = None) -> int:
                 created = seed_assets(db)
                 print("\n".join(f"dibuat: {c}" for c in created) or "tidak ada perubahan")
             else:
-                from app.seed_fmipa import seed_fmipa
+                from app.seed_fmipa import seed_fkp, seed_fmipa
 
-                created = seed_fmipa(db)
+                created = seed_fkp(db) if args.cmd == "seed-fkp" else seed_fmipa(db)
                 print("\n".join(f"dibuat: {c}" for c in created) or "tidak ada perubahan")
         except (AppError, RuntimeError) as e:
             if isinstance(e, RuntimeError):

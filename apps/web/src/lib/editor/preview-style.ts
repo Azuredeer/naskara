@@ -42,6 +42,7 @@ export type PreviewStyle = {
   section: { fontPt: number; uppercase: boolean; beforeLines: number; afterLines: number };
   subsection: { beforeLines: number; afterLines: number };
   quoteSpacing: number;
+  equation: { left: boolean; indentMm: number };
 };
 
 export function previewStyle(rules: Rules): PreviewStyle {
@@ -83,6 +84,7 @@ export function previewStyle(rules: Rules): PreviewStyle {
     },
     subsection: { beforeLines: n(rules, "spacing.subsection_before", 1.5), afterLines: n(rules, "spacing.subsection_after", 1) },
     quoteSpacing: n(rules, "spacing.quote", 1),
+    equation: { left: rules["equation.alignment"]?.value === "left", indentMm: toMm(rules["equation.indent"]?.value, 0) },
   };
 }
 

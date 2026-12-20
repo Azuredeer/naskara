@@ -61,9 +61,9 @@ export function UsersAdmin() {
       ) : !users.data?.length ? (
         <Empty>Tidak ada pengguna.</Empty>
       ) : (
-        <div className="overflow-x-auto rounded-lg border-2 border-ink bg-surface shadow-card">
+        <div className="overflow-x-auto rounded-lg border border-border bg-surface shadow-card">
           <table className="data-table w-full text-sm">
-            <thead className="border-b border-border bg-background text-left text-xs uppercase tracking-wide text-muted">
+            <thead className="border-b border-border bg-background text-left text-xs font-medium text-muted">
               <tr>
                 <th className="px-3 py-2">Pengguna</th>
                 <th className="px-3 py-2">Peran</th>

@@ -3,7 +3,7 @@
 // Preview seluruh dokumen: halaman judul sampai biodata, termasuk halaman otomatis (pengesahan, pernyataan,
 // daftar isi/tabel/gambar/lampiran, daftar pustaka). Setiap bagian dimulai di halaman baru seperti PDF; isi panjang
 // dipotong per halaman (paginate.ts). Nomor halaman: romawi kecil untuk bagian awal, angka mulai BAB I.
-import { type CSSProperties, Fragment, type ReactNode, useDeferredValue, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, Fragment, memo, type ReactNode, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Metadata, Section } from "@/lib/doc-types";
 import { type CitationStyle, formatReferenceLine, type Reference } from "@/lib/editor/citation-format";
 import type { JSONNode } from "@/lib/editor/convert";
@@ -18,6 +18,10 @@ type Rules = Record<string, { value: unknown } | undefined>;
 type Target = { id: string; kind: string; label: string; text: string };
 type Layout = { pages: number; anchors: Record<string, number> };
 type Item = { key: string; openId: string; front: boolean; hidePage: boolean; flow: ReactNode };
+
+// Isi bab yang sudah dibangun, per objek section (objek section yang tidak diedit tetap sama di antara ketikan).
+// `token` berganti bila gaya/penomoran/referensi berubah sehingga semua entri lama otomatis tidak terpakai.
+const FLOW_CACHE = new WeakMap<Section, { token: object; offset: number; node: ReactNode }>();
 
 const PLACEHOLDER = /\{([a-z_]+(?:\.[a-z0-9_]+)*)\}/g;
 
@@ -58,7 +62,28 @@ export function DocumentPreview(props: {
   const line = style.linePt;
   const meta = metadata as Record<string, unknown>;
   const fill = (t: string) => t.replace(PLACEHOLDER, (_, p: string) => lookup(meta, p) || "……");
-  const ctx: Ctx = { s: style, numbering, refs: new Map(references.map((r) => [r.id, r])), cite: citation, documentId, footnotes: [] };
+  const refsMap = useMemo(() => new Map(references.map((r) => [r.id, r])), [references]);
+  // Isi tiap bab di-cache per objek section: saat mengetik di satu bab, bab lain tidak dibangun ulang.
+  // Cache dibuang bila hal yang memengaruhi semua bab berubah (gaya, nomor, referensi, label bab).
+  const chapterKey = JSON.stringify([...chapterLabel]);
+  const cacheToken = useMemo(
+    () => ({}),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- kunci cache, bukan nilai yang dipakai di dalam
+    [style, numbering, refsMap, citation, documentId, structure, chapterKey],
+  );
+  // Peta node → section untuk daftar tabel/gambar (sekali per perubahan isi, bukan per entri).
+  const sectionOfNode = useMemo(() => {
+    const m = new Map<string, string>();
+    const walk = (nodes: JSONNode[] | undefined, sid: string) => {
+      for (const node of nodes ?? []) {
+        const id = node.attrs?.id;
+        if (typeof id === "string") m.set(id, sid);
+        walk(node.content, sid);
+      }
+    };
+    for (const s of sections) walk(s.content.content as JSONNode[] | undefined, s.id);
+    return m;
+  }, [sections]);
 
   useLayoutEffect(() => {
     const el = box.current;
@@ -101,6 +126,7 @@ export function DocumentPreview(props: {
   const items: Item[] = (() => {
     const firstChapter = structure.findIndex((s) => s.render_as === "chapter");
     const out: Item[] = [];
+    let footnoteOffset = 0;
     structure.forEach((it, idx) => {
       const front = firstChapter < 0 || idx < firstChapter;
       const p = (it.params ?? {}) as Record<string, unknown>;
@@ -154,12 +180,19 @@ export function DocumentPreview(props: {
             </div>
           );
         } else if (src === "toc" || src === "list_of_tables" || src === "list_of_figures" || src === "list_of_appendices" || src === "bibliography") {
-          flow = <ListFlow kind={src} />;
+          flow = listFlow(src);
         }
         out.push({ key: `g:${it.key}`, openId: `generated:${it.key}`, front, hidePage: !!it.hide_page_number, flow });
         return;
       }
       for (const sec of sections.filter((s) => s.section_key === it.key)) {
+        const cached = FLOW_CACHE.get(sec);
+        if (cached && cached.token === cacheToken && cached.offset === footnoteOffset) {
+          out.push({ key: `s:${sec.id}`, openId: sec.id, front, hidePage: false, flow: cached.node });
+          footnoteOffset += countFootnotes(sec.content.content as JSONNode[] | undefined);
+          continue;
+        }
+        const ctx: Ctx = { s: style, numbering, refs: refsMap, cite: citation, documentId, footnotes: Array.from({ length: footnoteOffset }, () => 0) };
         const t = (it.title_locked ? it.title : sec.title || it.title) ?? "";
         const blocks = (sec.content.content ?? []) as JSONNode[];
         let head: ReactNode;
@@ -174,19 +207,19 @@ export function DocumentPreview(props: {
         } else {
           head = <div data-kind="atomic">{title(t.toUpperCase())}</div>;
         }
-        out.push({
-          key: `s:${sec.id}`, openId: sec.id, front, hidePage: false,
-          flow: (
-            <>
-              {head}
-              {blocks.map((n, i) => (
-                <div key={String(n.attrs?.id ?? i)} data-kind={kindOf(n.type)} data-anchor={["heading", "table", "figure"].includes(n.type) ? String(n.attrs?.id) : undefined} style={{ display: "flow-root" }}>
-                  {block(n, ctx, i === 0 || blocks[i - 1]?.type === "heading", it.render_as === "abstract")}
-                </div>
-              ))}
-            </>
-          ),
-        });
+        const node = (
+          <>
+            {head}
+            {blocks.map((n, i) => (
+              <div key={String(n.attrs?.id ?? i)} data-kind={kindOf(n.type)} data-anchor={["heading", "table", "figure"].includes(n.type) ? String(n.attrs?.id) : undefined} style={{ display: "flow-root" }}>
+                {block(n, ctx, i === 0 || blocks[i - 1]?.type === "heading", it.render_as === "abstract")}
+              </div>
+            ))}
+          </>
+        );
+        FLOW_CACHE.set(sec, { token: cacheToken, offset: footnoteOffset, node });
+        footnoteOffset = ctx.footnotes.length;
+        out.push({ key: `s:${sec.id}`, openId: sec.id, front, hidePage: false, flow: node });
       }
     });
     return out;
@@ -199,14 +232,14 @@ export function DocumentPreview(props: {
   for (const it of items) { starts[it.key] = n; n += layouts[it.key]?.pages ?? 1; }
   const mainStart = items.find((it) => !it.front);
   const mainIdx = mainStart ? starts[mainStart.key] : Infinity;
-  const label = (idx: number) => (idx < mainIdx ? roman(idx + 1).toLowerCase() : String(idx - mainIdx + 1));
+  const label = (idx: number) => pageLabel(idx, mainIdx);
   const pageOfKey = (key: string, anchor?: string) => {
     if (starts[key] === undefined) return "";
     return label(starts[key] + (anchor ? (layouts[key]?.anchors[anchor] ?? 0) : 0));
   };
   const keyOfSection = (id: string) => (id.startsWith("generated:") ? `g:${id.slice(10)}` : `s:${id}`);
 
-  function ListFlow({ kind }: { kind: string }) {
+  function listFlow(kind: string): ReactNode {
     const entryStyle: CSSProperties = { display: "flex", gap: "0.4em", alignItems: "baseline", lineHeight: 1.25, textAlign: "left" };
     const dots = <span style={{ flex: 1, borderBottom: "1px dotted #555", transform: "translateY(-0.25em)" }} />;
     const titleText = kind === "toc" ? rules["lists.toc_title"]?.value : kind === "list_of_tables" ? rules["lists.lot_title"]?.value
@@ -240,8 +273,8 @@ export function DocumentPreview(props: {
     } else {
       const want = kind === "list_of_tables" ? "table" : "figure";
       entries = targets.filter((t) => t.kind === want).map((t) => {
-        const sec = sections.find((s) => JSON.stringify(s.content).includes(`"${t.id}"`));
-        return { text: `${t.label}. ${t.text}`, page: sec ? pageOfKey(`s:${sec.id}`, t.id) : "", level: 0 };
+        const sid = sectionOfNode.get(t.id);
+        return { text: `${t.label}. ${t.text}`, page: sid ? pageOfKey(`s:${sid}`, t.id) : "", level: 0 };
       });
     }
     return (
@@ -268,9 +301,9 @@ export function DocumentPreview(props: {
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted">{total} halaman · seluruh dokumen · klik halaman untuk membuka bagiannya</p>
-        <div role="group" aria-label="Zoom preview" className="inline-flex rounded-full border-2 border-ink bg-surface p-0.5 text-xs">
+        <div role="group" aria-label="Zoom preview" className="inline-flex rounded-full border border-border bg-surface p-0.5 text-xs">
           {([["fit", "Pas lebar"], ["real", "100%"]] as const).map(([id, lbl]) => (
-            <button key={id} type="button" aria-pressed={zoom === id} onClick={() => setZoom(id)} className={`rounded-full px-2.5 py-0.5 ${zoom === id ? "bg-pop-yellow font-semibold" : ""}`}>{lbl}</button>
+            <button key={id} type="button" aria-pressed={zoom === id} onClick={() => setZoom(id)} className={`rounded-md px-2.5 py-0.5 transition-colors ${zoom === id ? "bg-surface font-medium text-foreground shadow-card" : "text-muted hover:text-foreground"}`}>{lbl}</button>
           ))}
         </div>
       </div>
@@ -282,7 +315,7 @@ export function DocumentPreview(props: {
               item={it}
               style={style}
               startIndex={starts[it.key]}
-              label={label}
+              mainIdx={mainIdx}
               position={(it.front ? rules["pagination.front_matter_position"]?.value : rules["pagination.main_matter_position"]?.value) as string | undefined}
               onLayout={(l) => setLayouts((cur) => (sameLayout(cur[it.key], l) ? cur : { ...cur, [it.key]: l }))}
               onOpen={() => props.onOpen(it.openId)}
@@ -304,11 +337,29 @@ function walkCites(nodes: JSONNode[] | undefined, out: Set<string>) {
 const sameLayout = (a: Layout | undefined, b: Layout) =>
   !!a && a.pages === b.pages && JSON.stringify(a.anchors) === JSON.stringify(b.anchors);
 
-/** Satu bagian dokumen: diukur tersembunyi, lalu dipotong menjadi lembar-lembar A4. */
-function PagedItem({ item, style, startIndex, label, position, onLayout, onOpen }: {
-  item: Item; style: PreviewStyle; startIndex: number; label: (i: number) => string; position?: string;
+const pageLabel = (idx: number, mainIdx: number) => (idx < mainIdx ? roman(idx + 1).toLowerCase() : String(idx - mainIdx + 1));
+
+function countFootnotes(nodes: JSONNode[] | undefined): number {
+  let n = 0;
+  for (const node of nodes ?? []) n += (node.type === "footnote" ? 1 : 0) + countFootnotes(node.content);
+  return n;
+}
+
+type PagedProps = {
+  item: Item; style: PreviewStyle; startIndex: number; mainIdx: number; position?: string;
   onLayout: (l: Layout) => void; onOpen: () => void;
-}) {
+};
+
+/** Satu bagian dokumen: diukur tersembunyi, lalu dipotong menjadi lembar-lembar A4.
+ *  Hanya digambar ulang bila isinya atau penomorannya berubah (fungsi callback dibaca lewat ref). */
+const PagedItem = memo(PagedItemInner, (a, b) =>
+  a.item.flow === b.item.flow && a.item.key === b.item.key && a.item.hidePage === b.item.hidePage &&
+  a.style === b.style && a.startIndex === b.startIndex && a.mainIdx === b.mainIdx && a.position === b.position);
+
+function PagedItemInner({ item, style, startIndex, mainIdx, position, onLayout, onOpen }: PagedProps) {
+  const label = (i: number) => pageLabel(i, mainIdx);
+  const open = useRef(onOpen);
+  useEffect(() => { open.current = onOpen; });
   const flowRef = useRef<HTMLDivElement>(null);
   const [breaks, setBreaks] = useState<number[]>([0]);
   const { margin: m } = style;
@@ -359,14 +410,14 @@ function PagedItem({ item, style, startIndex, label, position, onLayout, onOpen 
               tabIndex={0}
               title="Klik untuk membuka bagian ini di editor"
               aria-label={`Halaman ${item.hidePage ? "" : label(startIndex + i)}: klik untuk membuka bagian ini di editor`.replace("  ", " ")}
-              onClick={onOpen}
-              onKeyDown={(e) => e.key === "Enter" && onOpen()}
+              onClick={() => open.current()}
+              onKeyDown={(e) => e.key === "Enter" && open.current()}
               className="relative mb-3 cursor-pointer bg-white shadow-[0_1px_3px_rgb(0_0_0/0.25)] outline-offset-2 hover:outline hover:outline-2 hover:outline-[#2a3bdb]"
               style={{ width: pageW, height: pageH, padding: `${m.top}mm ${m.right}mm ${m.bottom}mm ${m.left}mm` }}
             >
-              <div style={{ height: Math.min(h, contentH), overflow: "hidden" }}>
+              <NearViewport style={{ height: Math.min(h, contentH), overflow: "hidden" }}>
                 <div aria-hidden={i > 0} style={{ ...flowStyle, transform: `translateY(${-start}px)` }}>{item.flow}</div>
-              </div>
+              </NearViewport>
               {!item.hidePage && (
                 <span className="absolute text-black/60" style={{ bottom: `${Math.max(m.bottom - 10, 8)}mm`, left: `${m.left}mm`, right: `${m.right}mm`, textAlign: align, fontFamily: style.fontFamily, fontSize: pt(style.fontPt) }}>
                   {label(startIndex + i)}
@@ -378,4 +429,22 @@ function PagedItem({ item, style, startIndex, label, position, onLayout, onOpen 
       })}
     </div>
   );
+}
+
+/** Isi halaman hanya digambar bila halaman dekat layar; halaman jauh tetap kosong berukuran sama.
+ *  Dokumen 80 halaman tidak lagi menggambar 80 salinan isi setiap kali mengetik. */
+function NearViewport({ style, children }: { style: CSSProperties; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "1500px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return <div ref={ref} style={style}>{near ? children : null}</div>;
 }

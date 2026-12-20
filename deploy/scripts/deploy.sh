@@ -27,6 +27,7 @@ fi
 
 echo "== migrasi database"
 dc run --rm api alembic upgrade head
+dc run --rm api python -m app.cli security-migrate  # enkripsi data lama & catat ke buku besar (idempoten)
 
 echo "== jalankan"
 dc up -d --remove-orphans

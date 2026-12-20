@@ -28,6 +28,14 @@ class User(CreatedAt, Base):
     status: Mapped[UserStatus] = mapped_column(pg_enum(UserStatus, "user_status"), default=UserStatus.active)
     external_provider: Mapped[str | None] = mapped_column(Text)
     external_subject: Mapped[str | None] = mapped_column(Text)
+
+    @property
+    def google_linked(self) -> bool:
+        return self.external_provider == "google"
+
+    @property
+    def has_password(self) -> bool:
+        return bool(self.password_hash)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Setelah reset oleh admin: semua endpoint selain ganti password/me/logout ditolak sampai password diganti.
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())

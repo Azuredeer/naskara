@@ -1,12 +1,12 @@
 "use client";
 
 // Navigasi utama & menu pengguna (client: penanda halaman aktif, menu buka-tutup).
-import { BookMarked, ChevronDown, FileText, LayoutGrid, LogOut, Settings2, UserRound } from "lucide-react";
+import { BookMarked, BookOpenText, ChevronDown, FileText, LayoutGrid, LogOut, Settings2, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { useEffect, useRef, useState } from "react";
-import { spring } from "./motion";
+
 import { api } from "@/lib/api";
 
 const LINKS = [
@@ -27,10 +27,11 @@ export function MainNav({ staff }: { staff: boolean }) {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`relative inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors ${active ? "font-bold text-ink" : "text-muted hover:bg-subtle hover:text-foreground"}`}
+            data-tour={`nav-${href.slice(1)}`}
+            className={`relative inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors ${active ? "text-foreground" : "text-muted hover:bg-subtle hover:text-foreground"}`}
           >
             {/* Penanda aktif meluncur ke menu yang dipilih (layoutId). */}
-            {active && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-full border-2 border-ink bg-pop-yellow shadow-[2px_2px_0_#121212]" transition={spring} />}
+            {active && <m.span layoutId="nav-active" className="absolute inset-0 rounded-lg bg-subtle" transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }} />}
             <Icon aria-hidden className="relative size-4" />
             <span className="relative">{label}</span>
           </Link>
@@ -80,18 +81,21 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
         onClick={() => setOpen((o) => !o)}
         className="inline-flex h-9 items-center gap-2 rounded-full pl-1 pr-2.5 text-sm transition-colors hover:bg-subtle"
       >
-        <span aria-hidden className="grid size-8 place-items-center rounded-full border-2 border-ink bg-pop-pink text-[11px] font-bold text-ink">{initials(name)}</span>
+        <span aria-hidden className="grid size-8 place-items-center rounded-full bg-accent-soft text-[11px] font-medium text-accent">{initials(name)}</span>
         <span className="hidden max-w-36 truncate font-medium sm:inline">{name}</span>
         <ChevronDown aria-hidden className="size-4 text-muted" />
       </button>
       {open && (
-        <div role="menu" className="animate-pop absolute right-0 z-30 mt-2 w-60 origin-top-right rounded-2xl border-2 border-ink bg-surface p-1.5 shadow-pop">
+        <div role="menu" className="animate-pop absolute right-0 z-30 mt-2 w-60 origin-top-right rounded-xl border border-border bg-surface p-1.5 shadow-pop">
           <div className="border-b border-border px-3 py-2">
             <p className="truncate text-sm font-medium">{name}</p>
             <p className="truncate text-xs text-muted">{email}</p>
           </div>
           <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className="mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-subtle">
-            <UserRound aria-hidden className="size-4 text-muted" /> Akun &amp; password
+            <UserRound aria-hidden className="size-4 text-muted" strokeWidth={1.5} /> Akun &amp; password
+          </Link>
+          <Link role="menuitem" href="/panduan" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-subtle">
+            <BookOpenText aria-hidden className="size-4 text-muted" strokeWidth={1.5} /> Panduan lengkap
           </Link>
           <button role="menuitem" type="button" disabled={pending} onClick={logout} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-danger hover:bg-red-50 disabled:opacity-60">
             <LogOut aria-hidden className="size-4" /> Keluar

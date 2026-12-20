@@ -35,8 +35,8 @@ const shortDay = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "shor
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-lg border-2 border-ink bg-surface px-4 py-3">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
+    <div className="rounded-lg border border-border bg-surface px-4 py-3">
+      <p className="text-xs text-muted">{label}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
       {sub && <p className="mt-0.5 text-xs text-muted">{sub}</p>}
     </div>
@@ -149,7 +149,7 @@ export function PilotDashboard() {
           <Card title="Rincian harian">
             <div className="max-h-80 overflow-y-auto">
               <table className="data-table w-full text-sm">
-                <thead className="sticky top-0 bg-surface text-left text-xs uppercase tracking-wide text-muted">
+                <thead className="sticky top-0 bg-surface text-left text-xs font-medium text-muted">
                   <tr><th className="py-1.5">Tanggal</th><th className="py-1.5 text-right">Render</th><th className="py-1.5 text-right">Gagal</th><th className="py-1.5 text-right">Pengguna baru</th><th className="py-1.5 text-right">Dokumen aktif</th></tr>
                 </thead>
                 <tbody className="divide-y divide-border">

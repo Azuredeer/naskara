@@ -304,6 +304,9 @@
 %   \uskTableBegin{kolom}{caption}{label} [judul kolom] \uskTableFirstHead [judul kolom] \uskTableRepeatHead
 %   [baris isi] \uskTableEnd{caption}{label}{catatan}
 \newcommand{\uskTableHeader}[1]{\textbf{#1}}
+% Garis tabel diatur generator per tabel (gaya border_style): \uskTableRules{atas}{bawah judul kolom}{bawah}
+\newcommand{\uskRuleTop}{\toprule}\newcommand{\uskRuleMid}{\midrule}\newcommand{\uskRuleBottom}{\bottomrule}
+\newcommand{\uskTableRules}[3]{\renewcommand{\uskRuleTop}{#1}\renewcommand{\uskRuleMid}{#2}\renewcommand{\uskRuleBottom}{#3}}
 \newlength{\uskColW}
 \newcolumntype{U}{>{\raggedright\arraybackslash}p{\uskColW}}
 % #1 = spesifikasi kolom (lebar tiap kolom dihitung generator dari lebar tabel & proporsi kolom; total <= \linewidth)
@@ -313,11 +316,11 @@
 <% if rule["caption.table.position"] == "above" %>
   \caption{#2}\label{#3}\\
 <% endif %>
-  \toprule}
-\newcommand{\uskTableFirstHead}{\midrule\endfirsthead\toprule}
-\newcommand{\uskTableRepeatHead}{\midrule\endhead}
+  \uskRuleTop}
+\newcommand{\uskTableFirstHead}{\uskRuleMid\endfirsthead\uskRuleTop}
+\newcommand{\uskTableRepeatHead}{\uskRuleMid\endhead}
 \newcommand{\uskTableEnd}[3]{%
-  \bottomrule
+  \uskRuleBottom
 <% if rule["caption.table.position"] == "below" %>
   \caption{#1}\label{#2}\\
 <% endif %>
@@ -329,9 +332,9 @@
 \newcommand{\uskTableBeginPlain}[1]{%
   \par\begingroup\uskSetSpasi{<< rule["spacing.table_content"] >>}%
   \begin{longtable}{#1}
-  \toprule}
+  \uskRuleTop}
 \newcommand{\uskTableEndPlain}[1]{%
-  \bottomrule
+  \uskRuleBottom
   \end{longtable}\endgroup
   \addtocounter{table}{-1}% longtable menaikkan counter tabel walau tanpa \caption
   \ifblank{#1}{}{{\fontsize{<< rule["table.note_font_size"].amount >>}{<< (rule["table.note_font_size"].amount * cal.single_line_em)|round(2) >>}\selectfont\noindent #1\par}}%

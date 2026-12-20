@@ -69,6 +69,8 @@ const CaptionedTable = Table.extend({
       numbered: { default: true, parseHTML: (el) => el.getAttribute("data-numbered") !== "false", renderHTML: (a) => (a.numbered === false ? { "data-numbered": "false" } : {}) },
       // Lebar tabel terhadap lebar halaman (1 = penuh); di PDF tidak pernah melebihi margin.
       width_ratio: { default: 1, parseHTML: (el) => Number(el.getAttribute("data-width") ?? 1), renderHTML: (a) => (a.width_ratio && a.width_ratio < 1 ? { "data-width": String(a.width_ratio) } : {}) },
+      // Gaya garis (lib/editor/table-style.ts); editor menampilkannya lewat atribut data-border.
+      border_style: { default: "three_line", parseHTML: (el) => el.getAttribute("data-border") ?? "three_line", renderHTML: (a) => ({ "data-border": a.border_style || "three_line" }) },
     };
   },
 });

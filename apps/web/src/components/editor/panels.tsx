@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/format";
 import { friendly, isMetadataIssue, type Issue } from "@/lib/editor/issues";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Badge, Button, Dialog, Empty, ErrorBox, Loading } from "../ui";
+import { IntegrityCard } from "./integrity-card";
 
 const REASON: Record<Revision["reason"], string> = {
   manual: "Disimpan manual",
@@ -66,6 +67,7 @@ export function RevisionsPanel({
 
   return (
     <div className="space-y-3">
+      <IntegrityCard documentId={documentId} />
       <Button variant="primary" size="sm" disabled={busy} onClick={snapshot}>Simpan revisi sekarang</Button>
       <ErrorBox>{error}</ErrorBox>
       {revs.loading && !revs.data ? (

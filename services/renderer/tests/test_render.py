@@ -264,3 +264,71 @@ def test_identity_spacing_and_bold_keywords():
     tex = generate(DOC, TPL, REFS, FIX / "assets").main_tex
     assert r"{\renewcommand{\uskIdentitySpasi}{1.3}\begin{uskIdentity}" in tex
     assert r"\uskKeywords{\textbf{Kata kunci:}}" in tex
+
+
+@pytest.mark.parametrize("style,expect,absent", [
+    ("three_line", [r"\uskTableRules{\toprule}{\midrule}{\bottomrule}"], []),
+    ("grid", [r"\uskTableRules{\hline}{\hline}{\hline}", "{|>{"], [r"\toprule"]),
+    ("header_line", [r"\uskTableRules{}{\hline}{}"], []),
+    ("header_box", [r"\uskTableRules{\toprule}{\midrule}{}"], [r"\bottomrule"]),
+    ("none", [r"\uskTableRules{}{}{}"], []),
+])
+def test_table_border_styles(style, expect, absent):
+    doc = json.loads(json.dumps(DOC))
+    tables = [n for s in doc["sections"] for n in s["content"]["content"] if n["type"] == "table"]
+    tables[0]["attrs"]["border_style"] = style
+    tex = generate(doc, TPL, REFS, FIX / "assets").main_tex
+    body = tex.split(r"\begin{document}")[1]
+    first = body[body.index(r"\uskTableRules"):].split(r"\uskTableEnd")[0]
+    for e in expect:
+        assert e in first
+    for a in absent:
+        assert a not in first
+
+
+# --- Template FKP USK 2024 (Skripsi & Proposal) ---------------------------------------------------------------
+FKP = REPO / "template-library" / "fkp-usk-2024"
+
+
+def _fkp_doc(template: dict) -> dict:
+    """Dokumen contoh FMIPA disesuaikan ke bagian template FKP (bagian yang tidak ada di template dibuang)."""
+    import copy
+
+    doc = copy.deepcopy(DOC)
+    keys = {s["key"] for s in template["structure"]}
+    doc["sections"] = [s for s in doc["sections"] if s["section_key"] in keys]
+    doc["metadata"]["degree"] = "Sarjana Perikanan"
+    return doc
+
+
+@pytest.mark.parametrize("name", ["laporan-skripsi.json", "proposal-skripsi.json"])
+def test_generate_fkp(name, tmp_path):
+    tpl = json.loads((FKP / name).read_text(encoding="utf-8"))
+    for f in (FIX / "assets").iterdir():
+        shutil.copy(f, tmp_path / f.name)
+    shutil.copy(FIX / "assets" / "ASSET-001.png", tmp_path / "logo.png")
+    tex = generate(_fkp_doc(tpl), tpl, REFS, tmp_path).main_tex
+    # Logo berdiameter 5,0 cm (pedoman FKP hlm. 4 & 11), bukan bawaan 3,5 cm
+    assert r"\includegraphics[width=5cm]{assets/logo.png}" in tex
+    assert "Fakultas Kelautan dan Perikanan" in tex and r"\uskChapter{PENDAHULUAN}" in tex
+    if name == "laporan-skripsi.json":
+        assert r"\uskChapter{PENUTUP}" in tex
+    else:
+        assert "PROPOSAL SKRIPSI" in tex and r"\uskChapter{PENUTUP}" not in tex
+
+
+def test_logo_width_param_is_bounded():
+    from uskrender.generator import _logo_width
+
+    assert _logo_width("5cm") == "5cm" and _logo_width("45mm") == "4.5cm"
+    assert _logo_width(None) == "3.5cm" and _logo_width("5in") == "3.5cm" and _logo_width("99cm") == "8cm"
+
+
+@pytest.mark.latex
+@pytest.mark.skipif(shutil.which("lualatex") is None, reason="TeX Live tidak terpasang")
+def test_compile_fkp_skripsi(tmp_path):
+    tpl = json.loads((FKP / "laporan-skripsi.json").read_text(encoding="utf-8"))
+    result = compile_pdf(generate(_fkp_doc(tpl), tpl, REFS, FIX / "assets"), tmp_path / "out.pdf")
+    assert result.page_count >= 15
+    if os.environ.get("USK_KEEP_PDF"):
+        shutil.copy(result.pdf_path, os.environ["USK_KEEP_PDF"])

@@ -2,10 +2,13 @@
 
 // Penggambar blok dokumen untuk preview (paragraf, subjudul, daftar, tabel, gambar, persamaan, sitasi) dengan
 // ukuran huruf, spasi, indentasi, dan gaya judul dari template. Dipakai oleh document-preview.tsx.
+import katex from "katex";
+import "katex/dist/katex.min.css"; // hanya di halaman yang menampilkan rumus
 import type { ReactNode } from "react";
 import { type CitationStyle, formatCitation, type Reference } from "@/lib/editor/citation-format";
 import type { JSONNode } from "@/lib/editor/convert";
 import type { PreviewStyle } from "@/lib/editor/preview-style";
+import { borderStyleOf, cellBorder } from "@/lib/editor/table-style";
 import type { FlowBlock } from "@/lib/editor/paginate";
 import type { NumberEntry } from "./academic-context";
 import { assetUrl } from "./document-context";
@@ -13,6 +16,18 @@ import { assetUrl } from "./document-context";
 export type Ctx = { s: PreviewStyle; numbering: Record<string, NumberEntry>; refs: Map<string, Reference>; cite: CitationStyle; documentId: string; footnotes: number[] };
 
 export const pt = (v: number) => `${v}pt`;
+
+// KaTeX cukup dihitung sekali per rumus: preview dibangun ulang saat mengetik, rumusnya jarang berubah.
+const MATH_CACHE = new Map<string, string>();
+function mathHtml(latex: string): string {
+  let html = MATH_CACHE.get(latex);
+  if (html === undefined) {
+    html = katex.renderToString(`\\displaystyle ${latex}`, { displayMode: false, throwOnError: false, trust: false, strict: "ignore", maxExpand: 200, output: "html" });
+    if (MATH_CACHE.size > 500) MATH_CACHE.clear();
+    MATH_CACHE.set(latex, html);
+  }
+  return html;
+}
 
 export function kindOf(type: string): FlowBlock["kind"] {
   if (type === "heading") return "heading";
@@ -55,6 +70,10 @@ export function block(n: JSONNode, c: Ctx, afterHeading: boolean, abstract: bool
     case "table": {
       const label = c.numbering[String(n.attrs?.id)]?.label;
       const caption = String(n.attrs?.caption ?? "");
+      const rows = n.content ?? [];
+      const border = borderStyleOf(n.attrs);
+      let headRows = 0;
+      while (headRows < rows.length && (rows[headRows].content ?? []).every((cell) => cell.attrs?.header)) headRows++;
       return (
         <figure key={key} style={{ margin: `${pt(line)} 0`, lineHeight: 1.2 }}>
           {(label || caption) && <figcaption style={{ textAlign: "center", marginBottom: pt(4) }}>{label ? `${label}. ` : ""}{caption}</figcaption>}
@@ -63,8 +82,13 @@ export function block(n: JSONNode, c: Ctx, afterHeading: boolean, abstract: bool
               <colgroup>{(n.attrs.col_widths as number[]).map((w, i) => <col key={i} style={{ width: `${w * 100}%` }} />)}</colgroup>
             )}
             <tbody>
-              {(n.content ?? []).map((row, r) => (
-                <tr key={r}>{(row.content ?? []).map((cell, i) => <td key={i} style={{ border: "0.5pt solid #333", padding: "1pt 3pt", textAlign: "left" }}>{(cell.content ?? []).map((b) => inline(b.content, c))}</td>)}</tr>
+              {rows.map((row, r) => (
+                <tr key={r}>{(row.content ?? []).map((cell, i) => (
+                  <td key={i} colSpan={Number(cell.attrs?.colspan) || 1}
+                    style={{ ...cellBorder(border, r, rows.length, headRows), padding: "1pt 3pt", textAlign: "left", fontWeight: cell.attrs?.header ? 700 : undefined }}>
+                    {(cell.content ?? []).some((b) => b.content?.length) ? (cell.content ?? []).map((b) => inline(b.content, c)) : " "}
+                  </td>
+                ))}</tr>
               ))}
             </tbody>
           </table>
@@ -86,7 +110,12 @@ export function block(n: JSONNode, c: Ctx, afterHeading: boolean, abstract: bool
       const num = c.numbering[String(n.attrs?.id)]?.number;
       return (
         <div key={key} style={{ display: "flex", alignItems: "center", margin: `${pt(line / 2)} 0` }}>
-          <code style={{ flex: 1, textAlign: "center", fontSize: "0.9em" }}>{String(n.attrs?.latex_math ?? "")}</code>
+          <span
+            className="preview-math"
+            style={{ flex: 1, textAlign: s.equation.left ? "left" : "center", paddingLeft: s.equation.left ? `${s.equation.indentMm}mm` : 0, overflow: "hidden" }}
+            // KaTeX aman: trust=false (tanpa \href/HTML), error ditampilkan sebagai teks merah, bukan dilempar.
+            dangerouslySetInnerHTML={{ __html: mathHtml(String(n.attrs?.latex_math ?? "")) }}
+          />
           {num && <span>({num})</span>}
         </div>
       );

@@ -1,7 +1,7 @@
 "use client";
 
 import { BookMarked, Clock3, FilePlus2, FileText, Plus, Trash2 } from "lucide-react";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import Link from "next/link";
 import { softSpring } from "../motion";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -42,7 +42,7 @@ export function DocumentList() {
           <Link href="/references" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-sm font-medium shadow-card hover:bg-subtle">
             <BookMarked aria-hidden className="size-4" /> Pustaka referensi
           </Link>
-          <Button variant="primary" icon={Plus} onClick={() => setCreating(true)}>Dokumen baru</Button>
+          <Button variant="primary" icon={Plus} data-tour="new-document" onClick={() => setCreating(true)}>Dokumen baru</Button>
         </div>
       </div>
       <ErrorBox>{error || (docs.error && errorMessage(docs.error))}</ErrorBox>
@@ -56,16 +56,16 @@ export function DocumentList() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {docs.data.map((d, i) => (
-            <motion.li
+            <m.li
               key={d.id}
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...softSpring, delay: Math.min(i, 8) * 0.05 }}
               whileHover={{ y: -4 }}
-              className="group relative flex flex-col rounded-2xl border-2 border-ink bg-surface shadow-pop"
+              className="group relative flex flex-col rounded-2xl border border-border bg-surface shadow-pop"
             >
               <Link href={`/documents/${d.id}`} className="flex flex-1 flex-col gap-3 p-5">
-                <span aria-hidden className="grid size-9 place-items-center rounded-lg border-2 border-ink bg-surface text-ink"><FileText className="size-4" /></span>
+                <span aria-hidden className="grid size-9 place-items-center rounded-lg border border-border bg-surface text-ink"><FileText className="size-4" /></span>
                 <span className="line-clamp-2 font-display text-[1.05rem] font-semibold leading-snug group-hover:text-accent">{d.title || "(tanpa judul)"}</span>
                 {d.progress && (
                   <span className="space-y-1.5">
@@ -74,8 +74,8 @@ export function DocumentList() {
                       <span className="font-display text-base tabular-nums">{d.progress.percent}%</span>
                     </span>
                     <span role="progressbar" aria-valuenow={d.progress.percent} aria-valuemin={0} aria-valuemax={100} aria-label={`Kelengkapan ${d.title}`}
-                      className="block h-3 overflow-hidden rounded-full border-2 border-ink bg-surface">
-                      <span className={`block h-full ${d.progress.percent === 100 ? "bg-pop-lime" : "bg-pop-yellow"} border-r-2 border-ink transition-[width] duration-700`} style={{ width: `${Math.max(d.progress.percent, 3)}%` }} />
+                      className="block h-3 overflow-hidden rounded-full border border-border bg-surface">
+                      <span className={`block h-full ${d.progress.percent === 100 ? "bg-teal" : "bg-accent"} transition-[width] duration-500 ease-out`} style={{ width: `${Math.max(d.progress.percent, 3)}%` }} />
                     </span>
                     <span className="block text-[11px] text-muted">
                       Bagian {d.progress.sections_written}/{d.progress.sections_total} ditulis · Data {d.progress.data_filled}/{d.progress.data_total} terisi
@@ -94,7 +94,7 @@ export function DocumentList() {
                   <Trash2 aria-hidden className="size-4" />
                 </button>
               </div>
-            </motion.li>
+            </m.li>
           ))}
         </ul>
       )}

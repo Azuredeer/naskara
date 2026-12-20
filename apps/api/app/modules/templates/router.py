@@ -1,16 +1,17 @@
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, File, Form, Response, UploadFile, status
 from sqlalchemy.orm import Session
 from uskcore.validate import registry
 
 from app.core.config import Settings, get_settings
 from app.core.db import DbSession
 from app.core.deps import Principal, current_principal
-from app.core.enums import VersionStatus
-from app.core.errors import NotFound
-from app.modules.templates import catalog, schemas, service
+from app.core.enums import AppRole, VersionStatus
+from app.core.errors import AppError, Forbidden, NotFound
+from app.modules.access.service import active_roles
+from app.modules.templates import catalog, pdf_structure, schemas, service
 from app.modules.templates.models import Template, TemplateVersion
 from app.modules.templates.public_catalog import public_catalog
 from app.modules.templates.snapshot import build_snapshot
@@ -68,6 +69,34 @@ def link_guideline(version_id: uuid.UUID, body: schemas.LinkGuidelineIn, p: Prin
 def import_template(body: schemas.ImportIn, p: Principal = Depends(current_principal), db: Session = DbSession):
     t, v = service.import_snapshot(db, body, p.user.id)
     return service.version_detail(db, v, t)
+
+
+MAX_SAMPLE_PDF = 60 * 1024 * 1024
+
+
+@admin.post("/templates/structure-from-pdf")
+async def structure_from_pdf(file: UploadFile = File(...), include_headings: bool = Form(True),
+                             p: Principal = Depends(current_principal), db: Session = DbSession) -> dict[str, Any]:
+    """Usulan struktur dari contoh PDF (TA yang diterima / template resmi). Tidak menyimpan apa pun: admin meninjau
+    usulan di editor struktur lalu menyimpannya seperti biasa."""
+    from app.modules.guidelines.sources import SourceError, read_pdf
+
+    if not any(r.role in (AppRole.template_admin, AppRole.super_admin) for r in active_roles(db, p.user.id)):
+        raise Forbidden("Hanya admin template yang dapat memakai fitur ini.")
+    data = await file.read(MAX_SAMPLE_PDF + 1)
+    if len(data) > MAX_SAMPLE_PDF:
+        raise AppError("Berkas terlalu besar (maksimal 60 MB).", code="file_too_large", status_code=413)
+    if not data.startswith(b"%PDF"):
+        raise AppError("Berkas bukan PDF.", code="not_pdf", status_code=422)
+    try:
+        pages, _scanned = read_pdf(data)
+    except SourceError as e:
+        raise AppError(str(e), code="pdf_unreadable", status_code=422) from e
+    proposal = pdf_structure.propose(pages, include_headings=include_headings)
+    out = proposal.as_dict()
+    out["page_count"] = len(pages)
+    out["errors"] = service.structure_errors(proposal.structure) if proposal.structure else []
+    return out
 
 
 @admin.get("/templates/{template_id}", response_model=schemas.TemplateDetail)

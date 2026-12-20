@@ -36,7 +36,7 @@ export function CommandPalette({ open, onClose, commands }: { open: boolean; onC
       ref={ref}
       aria-label="Cari bagian atau perintah"
       onClose={() => { setQ(""); setIdx(0); onClose(); }}
-      className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl rounded-xl border-2 border-ink bg-surface p-0 text-foreground shadow-pop backdrop:bg-[#1b2433]/40"
+      className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl rounded-xl border border-border bg-surface p-0 text-foreground shadow-pop backdrop:bg-[#1b2433]/40"
     >
       {open && (
         <div className="animate-in">
@@ -67,7 +67,7 @@ export function CommandPalette({ open, onClose, commands }: { open: boolean; onC
                   onClick={() => choose(c)}
                   className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm ${i === idx ? "bg-accent-soft text-accent" : ""}`}
                 >
-                  <span className="w-16 shrink-0 text-[11px] uppercase tracking-wide text-muted">{c.group}</span>
+                  <span className="w-16 shrink-0 text-xs text-faint">{c.group}</span>
                   <span className="min-w-0 flex-1 truncate">{c.label}</span>
                   {c.hint && <span className="shrink-0 text-xs text-muted">{c.hint}</span>}
                   {i === idx && <CornerDownLeft aria-hidden className="size-3.5 shrink-0" />}

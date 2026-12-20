@@ -6,6 +6,7 @@ isi revisi, snapshot template, referensi, aset, layout pack, dan versi renderer 
 
 import hashlib
 import io
+import logging
 import os
 import re
 import socket
@@ -32,6 +33,7 @@ from app.modules.documents import service as docs
 from app.modules.documents.models import BibReference, Document, DocumentAsset, DocumentRevision
 from app.modules.files.models import StoredFile
 from app.modules.guidelines.models import InstitutionAsset
+from app.modules.ledger import service as ledger
 from app.modules.references.service import reference_dict, reference_errors
 from app.modules.rendering.models import RenderJob, RenderOutput
 from app.modules.templates.models import Template, TemplateVersion
@@ -219,7 +221,6 @@ def _save_warm(storage: Storage, document_id: uuid.UUID, version_id: uuid.UUID, 
     try:
         storage.put(_warm_key(document_id, version_id), buf.getvalue(), "application/zip")
     except Exception:  # noqa: BLE001 - cache opsional; kegagalan tidak menggagalkan render
-        import logging
 
         logging.getLogger("usk.render").warning("gagal menyimpan cache render %s", document_id, exc_info=True)
 
@@ -338,6 +339,9 @@ def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Setti
             result = compile_pdf(src, Path(tmp) / "out.pdf", step_timeout=settings.render_step_timeout_s,
                                  total_timeout=settings.render_total_timeout_s, max_pages=settings.render_max_pages,
                                  memory_mb=settings.render_memory_mb, warm=_load_warm(storage, doc.id, version.id))
+            # Waktu tiap langkah (tex-1, biber, tex-2 …) untuk memantau kecepatan render.
+            logging.getLogger("usk.render").info("render %s %s: %s halaman, %.1f s, langkah %s", job.kind, job.id,
+                                                 result.page_count, result.seconds, result.steps)
         except ValidationFailed as e:
             _fail(job, "CONTENT_INVALID", "; ".join(e.errors[:5]))
             return job
@@ -348,7 +352,6 @@ def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Setti
             _fail(job, e.code, e.user_message, e.node_id)
             return job
         except Exception:  # noqa: BLE001 - error tak terduga (mis. compiler tidak ada) tidak boleh menjatuhkan request
-            import logging
 
             logging.getLogger("usk.render").exception("render job %s gagal", job.id)
             _fail(job, "INTERNAL", "Terjadi kesalahan pada server render. Coba lagi nanti atau hubungi admin.")
@@ -362,11 +365,17 @@ def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Setti
                            "render_log", None) if log_path.is_file() else None)
         expires = (datetime.now(UTC) + timedelta(hours=settings.preview_retention_hours)
                    if job.kind in (RenderKind.preview, RenderKind.draft) else None)
-        db.add(RenderOutput(render_job_id=job.id, pdf_file_id=pdf_file.id,
-                            warnings=locate_overflows(src.main_tex, result.overflows),
-                            log_file_id=log_file.id if log_file else None,
-                            cache_key=job.cache_key, page_count=result.page_count, renderer_version=renderer_version(),
-                            engine=result.engine, expires_at=expires))
+        output = RenderOutput(render_job_id=job.id, pdf_file_id=pdf_file.id,
+                              warnings=locate_overflows(src.main_tex, result.overflows),
+                              log_file_id=log_file.id if log_file else None,
+                              cache_key=job.cache_key, page_count=result.page_count,
+                              renderer_version=renderer_version(), engine=result.engine, expires_at=expires)
+        db.add(output)
+        db.flush()
+        if job.kind in (RenderKind.export, RenderKind.draft):
+            # PDF yang dikirim ke pembimbing tercatat di buku besar: keasliannya dapat diperiksa di /verifikasi.
+            ledger.append(db, "render", pdf_file.sha256, document_id=doc.id, subject_id=output.id,
+                          meta={"kind": str(job.kind), "revision_id": str(job.revision_id), "pages": result.page_count})
     job.status, job.finished_at = JobStatus.succeeded, datetime.now(UTC)
     job.error_code = job.error_message = job.error_node_id = None
     db.flush()

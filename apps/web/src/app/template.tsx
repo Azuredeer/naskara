@@ -1,18 +1,4 @@
-"use client";
-
-// Transisi halus antarhalaman: setiap navigasi me-mount ulang template ini (fade + naik sedikit).
-// Mengikuti pengaturan "kurangi gerakan" lewat MotionConfig di layout.
-import { motion } from "motion/react";
-
+// Sengaja tanpa animasi transisi halaman: konten tampil seketika saat navigasi (lebih cepat terasa).
 export default function Template({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div
-      className="flex flex-1 flex-col"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 260, damping: 30 }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className="flex flex-1 flex-col">{children}</div>;
 }

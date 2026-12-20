@@ -2,7 +2,7 @@
 
 // Tampilan panduan bagian untuk mahasiswa: kotak "Apa yang ditulis di sini", halaman otomatis dengan daftar data
 // yang dibutuhkan (✓/✗), dan daftar isi yang hidup (bisa diklik & judulnya bisa disesuaikan langsung).
-import { ChevronDown, Info } from "lucide-react";
+import { Check, ChevronDown, Info, X } from "lucide-react";
 import { Button } from "@/components/ui";
 import type { Metadata } from "@/lib/doc-types";
 import { META_LABEL } from "@/lib/editor/issues";
@@ -32,7 +32,7 @@ export function GeneratedPageView({ item, guide, metadata, onOpenMetadata }: { i
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-muted">Halaman otomatis</p>
+        <p className="text-xs text-muted">Halaman otomatis</p>
         <h1 className="text-xl font-semibold">{guide.label}</h1>
       </div>
       <GuideBox guide={guide} />
@@ -49,7 +49,7 @@ export function GeneratedPageView({ item, guide, metadata, onOpenMetadata }: { i
               const ok = !missing.includes(p);
               return (
                 <li key={p} className="flex items-center gap-2">
-                  <span aria-hidden className={ok ? "text-green-700" : "text-amber-700"}>{ok ? "✓" : "✗"}</span>
+                  {ok ? <Check aria-hidden className="size-4 text-teal" strokeWidth={1.75} /> : <X aria-hidden className="size-4 text-warning" strokeWidth={1.75} />}
                   <span className={ok ? "" : "font-medium"}>{metaLabel(p)}</span>
                   <span className="sr-only">{ok ? "sudah diisi" : "belum diisi"}</span>
                 </li>
@@ -145,7 +145,7 @@ export function CitedReferencesView({ items, onGo }: { items: CitedRef[]; onGo: 
     );
   }
   return (
-    <section aria-label="Referensi dikutip" className="paper rounded-xl border-2 border-ink bg-surface px-6 py-8 sm:px-10">
+    <section aria-label="Referensi dikutip" className="paper rounded-xl border border-border bg-surface px-6 py-8 sm:px-10">
       <p className="mb-4 font-sans text-xs text-muted">{items.length} referensi dikutip · format akhir mengikuti gaya sitasi template di PDF</p>
       <ol className="space-y-3">
         {items.map((r) => (
@@ -172,7 +172,7 @@ export function FloatsListView({ kind, items, onGo }: { kind: "table" | "figure"
   const noun = kind === "table" ? "tabel" : "gambar";
   if (!items.length) {
     return (
-      <section aria-label={`Daftar ${noun}`} className="rounded-2xl border-2 border-dashed border-ink bg-surface p-6 text-center text-sm text-muted">
+      <section aria-label={`Daftar ${noun}`} className="rounded-2xl border border-dashed border-border-strong bg-surface p-6 text-center text-sm text-muted">
         Belum ada {noun} bernomor. Sisipkan lewat <b>Sisipkan → {kind === "table" ? "Tabel" : "Gambar"}</b> dan beri judul; {noun} langsung muncul di sini dan di PDF.
       </section>
     );
@@ -185,7 +185,7 @@ export function FloatsListView({ kind, items, onGo }: { kind: "table" | "figure"
           <li key={it.id} className="group flex items-baseline gap-2 text-[15px]">
             <span className="shrink-0 font-semibold">{it.label}.</span>
             <span className={`min-w-0 flex-1 ${it.text ? "" : "font-sans text-sm text-danger"}`}>{it.text || `Judul ${noun} belum diisi`}</span>
-            <span aria-hidden className="hidden flex-1 border-b border-dotted border-ink/30 sm:block" />
+            <span aria-hidden className="hidden flex-1 border-b border-dotted border-border-strong sm:block" />
             <button type="button" onClick={() => onGo(it.id)} className="shrink-0 font-sans text-xs text-accent hover:underline" aria-label={`Buka ${it.label}`}>
               Buka
             </button>

@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     # email dimatikan (hanya reset oleh admin).
     mail_backend: Literal["console", "file", "smtp", "disabled"] = "console"
     mail_file_dir: str = "var/mail"  # backend "file": tiap email ditulis sebagai .eml (development/e2e)
-    mail_from: str = "USK Academic Writer <no-reply@localhost>"
+    mail_from: str = "Naskara <no-reply@localhost>"
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_username: str | None = None
@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     password_reset_ttl_minutes: int = 30
     password_reset_max_per_email_per_hour: int = 3
     password_reset_max_per_ip_per_hour: int = 20
+
+    # Masuk dengan Google (OAuth/OpenID Connect). Kosong = tombol Google tidak ditampilkan.
+    # Redirect URI yang didaftarkan di Google Cloud Console: {PUBLIC_BASE_URL}/api/v1/auth/google/callback
+    google_client_id: str | None = None
+    google_client_secret: str | None = None
 
     # Pencarian DOI (Crossref). Kosongkan CROSSREF_ENABLED=false bila server tidak boleh mengakses internet.
     crossref_enabled: bool = True
@@ -81,6 +86,27 @@ class Settings(BaseSettings):
     # Revisi periodik dokumen saat autosave (ADR-009)
     revision_interval_minutes: int = 10
 
+    # Keamanan dokumen (app/core/crypto.py, app/modules/ledger). Buat nilainya: python -m app.cli generate-keys
+    # Beberapa kunci enkripsi dipisah koma: yang pertama dipakai menulis, sisanya hanya membaca (rotasi).
+    document_encryption_keys: Annotated[list[str], NoDecode] = []
+    ledger_signing_key: str | None = None
+    # Cap waktu akar buku besar ke blockchain Bitcoin lewat kalender OpenTimestamps (gratis, tanpa dompet).
+    # Dijalankan proses API (worker render tidak punya akses internet). Gagal/offline = dicoba lagi nanti.
+    opentimestamps_enabled: bool = True
+    opentimestamps_calendars: Annotated[list[str], NoDecode] = [
+        "https://a.pool.opentimestamps.org",
+        "https://b.pool.opentimestamps.org",
+        "https://a.pool.eternitywall.com",
+    ]
+    anchor_interval_minutes: int = 60
+
+    @field_validator("document_encryption_keys", "opentimestamps_calendars", mode="before")
+    @classmethod
+    def _split_csv_keep_case(cls, v: object) -> object:
+        if isinstance(v, str):
+            return [x.strip() for x in v.split(",") if x.strip()]
+        return v
+
     @field_validator("allowed_origins", "allowed_email_domains", mode="before")
     @classmethod
     def _split_csv(cls, v: object) -> object:
@@ -109,6 +135,10 @@ class Settings(BaseSettings):
                      "pakai smtp atau disabled")
         if self.mail_backend == "smtp" and not self.smtp_host:
             p.append("SMTP_HOST wajib diisi bila MAIL_BACKEND=smtp")
+        if not self.document_encryption_keys:
+            p.append("DOCUMENT_ENCRYPTION_KEYS wajib diisi (isi dokumen dienkripsi; buat dengan generate-keys)")
+        if not self.ledger_signing_key:
+            p.append("LEDGER_SIGNING_KEY wajib diisi (tanda tangan buku besar; buat dengan generate-keys)")
         if self.render_mode == "inline":
             p.append("RENDER_MODE=inline hanya untuk test")
         return p

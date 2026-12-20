@@ -12,6 +12,33 @@ export type ApiState<T> = {
 
 type Result<T> = { key: string; data?: T; error?: ApiError | Error };
 
+// Cache di memori tab (hilang saat muat ulang penuh, termasuk login/logout yang memakai navigasi penuh).
+// Halaman yang pernah dibuka tampil seketika dari cache sambil data terbaru diambil di belakang
+// (stale-while-revalidate). Permintaan GET yang sama dan sedang berjalan dipakai bersama.
+const cache = new Map<string, unknown>();
+const inflight = new Map<string, Promise<unknown>>();
+const CACHE_MAX = 200;
+
+function fetchShared<T>(path: string): Promise<T> {
+  let p = inflight.get(path) as Promise<T> | undefined;
+  if (!p) {
+    p = api<T>(path).then((data) => {
+      if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value as string);
+      cache.set(path, data);
+      return data;
+    });
+    const shared = p.finally(() => inflight.delete(path));
+    shared.catch(() => {});
+    inflight.set(path, shared);
+  }
+  return p;
+}
+
+/** Buang cache (mis. setelah perubahan yang memengaruhi banyak halaman). Tanpa argumen: semua. */
+export function invalidateApi(prefix?: string) {
+  for (const k of [...cache.keys()]) if (!prefix || k.startsWith(prefix)) cache.delete(k);
+}
+
 /** Ambil data dari API di Client Component. `path = null` berarti belum siap memanggil.
  *  Data lama tetap ditampilkan selama memuat ulang; `loading` diturunkan dari kunci permintaan. */
 export function useApi<T>(path: string | null): ApiState<T> {
@@ -22,16 +49,20 @@ export function useApi<T>(path: string | null): ApiState<T> {
   useEffect(() => {
     if (path === null) return;
     let alive = true;
-    api<T>(path)
+    // reload() selalu mengambil ulang; pemanggilan pertama boleh memakai permintaan yang sedang berjalan.
+    const run = tick > 0 ? api<T>(path).then((d) => (cache.set(path, d), d)) : fetchShared<T>(path);
+    run
       .then((data) => alive && setResult({ key, data }))
       .catch((error: ApiError | Error) => alive && setResult((prev) => ({ key, data: prev.data, error })));
     return () => {
       alive = false;
     };
-  }, [path, key]);
+  }, [path, key, tick]);
 
   const reload = useCallback(() => setTick((t) => t + 1), []);
-  return { data: result.data, error: result.error, loading: key !== "" && result.key !== key, reload };
+  const fresh = path !== null && result.key.startsWith(`${path}#`);
+  const data = fresh ? result.data : ((path !== null ? (cache.get(path) as T | undefined) : undefined) ?? result.data);
+  return { data, error: fresh ? result.error : undefined, loading: key !== "" && result.key !== key, reload };
 }
 
 export function errorMessage(e: unknown): string {

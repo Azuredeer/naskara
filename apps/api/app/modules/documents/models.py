@@ -7,6 +7,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CreatedAt
+from app.core.encrypted import EncryptedJSONB
 from app.core.enums import DocumentStatus, ReferenceType, RevisionReason, pg_enum
 from app.core.ids import uuid7
 
@@ -27,7 +28,8 @@ class Document(CreatedAt, Base):
     status: Mapped[DocumentStatus] = mapped_column(pg_enum(DocumentStatus, "document_status"),
                                                   default=DocumentStatus.active)
     schema_version: Mapped[str] = mapped_column(Text)
-    content_json: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    # Terenkripsi AES-256-GCM saat tersimpan (app/core/crypto.py).
+    content_json: Mapped[dict[str, Any]] = mapped_column(EncryptedJSONB)
     head_version: Mapped[int] = mapped_column(Integer, default=1)
     last_saved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -46,7 +48,8 @@ class DocumentRevision(Base):
     document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="RESTRICT"))
     revision_no: Mapped[int] = mapped_column(Integer)
     head_version: Mapped[int] = mapped_column(Integer)
-    content_json: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    content_json: Mapped[dict[str, Any]] = mapped_column(EncryptedJSONB)  # terenkripsi
+    # SHA-256 isi polos (kanonik): sidik jari revisi yang dicatat di buku besar (app/modules/ledger).
     content_sha256: Mapped[str] = mapped_column(Text)
     reason: Mapped[RevisionReason] = mapped_column(pg_enum(RevisionReason, "revision_reason"))
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))

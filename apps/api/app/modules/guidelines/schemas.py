@@ -53,9 +53,27 @@ class GuidelineOut(BaseModel):
     created_at: datetime
 
 
+class GuidelineTemplateRef(BaseModel):
+    template_id: uuid.UUID
+    name: str
+    version_id: uuid.UUID
+    version: str
+    status: str
+
+
+class AuthoringProgress(BaseModel):
+    """Progres menyusun template dari pedoman ini (untuk panduan langkah di halaman admin)."""
+    source_count: int = 0
+    required_total: int = 0      # jumlah aturan wajib di rule registry
+    required_filled: int = 0     # aturan wajib yang sudah dicatat bernilai
+    required_approved: int = 0   # aturan wajib yang sudah disetujui approver
+    templates: list[GuidelineTemplateRef] = []
+
+
 class GuidelineSummary(GuidelineOut):
     rule_counts: dict[str, int]
     open_issues: int
+    progress: AuthoringProgress = AuthoringProgress()
 
 
 class RuleIn(BaseModel):

@@ -37,12 +37,12 @@ function VersionSteps({ status }: { status: VersionStatus }) {
         const now = i === current;
         return (
           <li key={st.id} aria-current={now ? "step" : undefined} className="flex items-start gap-2">
-            {i > 0 && <span aria-hidden className={`mt-3.5 h-0.5 w-8 ${i <= current ? "bg-ink" : "border-t-2 border-dashed border-ink/40"}`} />}
-            <span className={`grid size-7 shrink-0 place-items-center rounded-full border-2 border-ink text-[11px] font-bold ${done && !now ? "bg-pop-lime text-ink" : now ? "bg-pop-yellow text-ink shadow-[2px_2px_0_#121212]" : "bg-surface text-ink/50"}`}>
+            {i > 0 && <span aria-hidden className={`mt-3.5 h-0.5 w-8 ${i <= current ? "bg-ink" : "border-t-2 border-dashed border-border-strong"}`} />}
+            <span className={`grid size-7 shrink-0 place-items-center rounded-full border border-border text-[11px] font-medium tabular-nums ${done && !now ? "border-transparent bg-emerald-50 text-teal" : now ? "border-accent bg-accent text-white" : "bg-surface text-ink/50"}`}>
               {done && !now ? <Check aria-hidden className="size-3.5" /> : i + 1}
             </span>
             <span className="leading-tight">
-              <span className={`block text-sm ${now ? "font-bold text-ink" : done ? "font-medium" : "text-muted"}`}>{st.label}</span>
+              <span className={`block text-sm ${now ? "font-medium text-foreground" : done ? "font-medium" : "text-muted"}`}>{st.label}</span>
               <span className="block max-w-44 text-xs text-muted">{st.hint}</span>
             </span>
           </li>
@@ -200,7 +200,7 @@ export function TemplateVersionDetail() {
         (d.data.approvals.length ? (
           <ul className="space-y-2">
             {d.data.approvals.map((a) => (
-              <li key={a.id} className="rounded-lg border-2 border-ink bg-surface px-4 py-3 text-sm">
+              <li key={a.id} className="rounded-lg border border-border bg-surface px-4 py-3 text-sm">
                 <div className="flex items-center gap-2">
                   <Badge tone={a.decision === "approve" ? "green" : a.decision === "reject" ? "red" : "amber"}>{DECISION_LABEL[a.decision]}</Badge>
                   <span><PersonName id={a.reviewer_id} people={people} /></span>
@@ -316,9 +316,9 @@ function RulesTab({ detail, editable, reload }: { detail: VersionDetail; editabl
       {detail.extends.length > 0 && (
         <p className="text-xs text-muted">Hanya aturan milik versi ini yang ditampilkan; aturan lain diwarisi dari induk (lihat tab Induk dan snapshot).</p>
       )}
-      <div className="overflow-x-auto rounded-lg border-2 border-ink bg-surface shadow-card">
+      <div className="overflow-x-auto rounded-lg border border-border bg-surface shadow-card">
         <table className="data-table w-full text-sm">
-          <thead className="border-b border-border bg-background text-left text-xs uppercase tracking-wide text-muted">
+          <thead className="border-b border-border bg-background text-left text-xs font-medium text-muted">
             <tr>
               <th className="px-3 py-2">Aturan</th>
               <th className="px-3 py-2">Nilai</th>
@@ -539,7 +539,7 @@ function ExtendsTab({ id, detail, editable, reload }: { id: string; detail: Vers
       {!detail.extends.length ? (
         <Empty>Tidak mewarisi template lain.</Empty>
       ) : (
-        <ul className="divide-y divide-border rounded-lg border-2 border-ink bg-surface shadow-card">
+        <ul className="divide-y divide-border rounded-lg border border-border bg-surface shadow-card">
           {detail.extends.map((e) => (
             <li key={e.parent_version_id} className="flex items-center justify-between px-4 py-2 text-sm">
               <span><span className="font-mono">{e.parent_ref}</span> <span className="text-muted">· prioritas {e.priority}</span></span>

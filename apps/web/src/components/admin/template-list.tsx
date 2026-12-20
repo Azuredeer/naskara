@@ -1,24 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { hasRole, scopeName } from "@/lib/access";
 import { api } from "@/lib/api";
 import { formatDate, SCOPE_LABEL, VERSION_STATUS } from "@/lib/format";
-import type { ScopeType, Template, VersionDetail } from "@/lib/types";
+import type { GuidelineSummary, ScopeType, Template, VersionDetail } from "@/lib/types";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Badge, Button, Dialog, Empty, ErrorBox, Field, inputClass, Loading } from "../ui";
 import { useAdmin } from "./admin-context";
+import { AuthoringSteps } from "./authoring-guide";
 import { NewTemplateDialog } from "./new-template-dialog";
 
 export function TemplateList() {
   const { me, org } = useAdmin();
   const list = useApi<Template[]>("/admin/templates");
   const [importing, setImporting] = useState(false);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<string | false>(false); // string = pedoman yang langsung dipilih
   const [versioning, setVersioning] = useState<Template | null>(null);
   const isAdminSomewhere = me?.roles.some((r) => r.role === "template_admin" || r.role === "super_admin");
+  // Tombol "Buat template dari pedoman ini" (panduan langkah) membuka dialog dengan pedoman terpilih.
+  const params = useSearchParams();
+  const wanted = params.get("new");
+  useEffect(() => {
+    if (wanted === null) return;
+    setCreating(wanted); // eslint-disable-line react-hooks/set-state-in-effect -- dibaca sekali dari URL
+    history.replaceState(null, "", window.location.pathname);
+  }, [wanted]);
 
   return (
     <div className="space-y-6">
@@ -30,10 +39,11 @@ export function TemplateList() {
         {isAdminSomewhere && (
           <div className="flex gap-2">
             <Button onClick={() => setImporting(true)}>Impor JSON</Button>
-            <Button variant="primary" onClick={() => setCreating(true)}>Template baru</Button>
+            <Button variant="primary" onClick={() => setCreating("")}>Template baru</Button>
           </div>
         )}
       </div>
+      {isAdminSomewhere && <AuthoringPanel />}
       <ErrorBox>{list.error && errorMessage(list.error)}</ErrorBox>
       {list.loading && !list.data ? (
         <Loading />
@@ -42,7 +52,7 @@ export function TemplateList() {
       ) : (
         <ul className="space-y-3">
           {list.data.map((t) => (
-            <li key={t.id} className="rounded-lg border-2 border-ink bg-surface p-4">
+            <li key={t.id} className="rounded-lg border border-border bg-surface p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-mono text-xs text-muted">{t.code}</p>
@@ -80,9 +90,49 @@ export function TemplateList() {
         </ul>
       )}
       <ImportDialog open={importing} onClose={() => setImporting(false)} />
-      <NewTemplateDialog open={creating} onClose={() => setCreating(false)} />
+      <NewTemplateDialog open={creating !== false} initialGuidelineId={creating || undefined} onClose={() => setCreating(false)} />
       <NewVersionDialog template={versioning} onClose={() => setVersioning(null)} />
     </div>
+  );
+}
+
+/** Panduan "menambah template": lima langkah per pedoman, dengan tombol menuju langkah berikutnya. */
+function AuthoringPanel() {
+  const { me, org } = useAdmin();
+  const guidelines = useApi<GuidelineSummary[]>("/admin/guidelines");
+  const mine = (guidelines.data ?? []).filter((g) => hasRole(me, ["template_admin"], { type: g.scope_type, id: g.scope_id }, org));
+  if (!guidelines.data) return null;
+  return (
+    <details open={mine.some((g) => !(g.progress?.templates ?? []).some((t) => t.status === "published"))} className="group rounded-xl border border-border bg-surface shadow-card">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="font-medium">Menambah template baru</span>
+          <span className="block text-sm text-muted">Template disusun dari peraturan resmi dalam 5 langkah. Ikuti tombol biru pada setiap pedoman.</span>
+        </span>
+        <span className="text-xs text-muted group-open:hidden">Tampilkan</span>
+        <span className="hidden text-xs text-muted group-open:inline">Sembunyikan</span>
+      </summary>
+      <div className="space-y-3 border-t border-border px-5 py-4">
+        {!mine.length ? (
+          <Empty action={<Link href="/admin/guidelines?new=1" className="text-sm font-medium text-accent hover:underline">Buat pedoman pertama</Link>}>
+            Mulai dari menu <b>Pedoman</b>: buat pedoman untuk fakultas/prodi Anda dan unggah PDF peraturannya.
+          </Empty>
+        ) : (
+          mine.map((g) => (
+            <div key={g.id} className="rounded-lg border border-border p-4">
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                <Link href={`/admin/guidelines/${g.id}`} className="font-medium hover:text-accent">{g.title}</Link>
+                <span className="text-xs text-muted">{SCOPE_LABEL[g.scope_type]} {scopeName(g.scope_type, g.scope_id, org)}</span>
+              </div>
+              <AuthoringSteps guideline={g} />
+            </div>
+          ))
+        )}
+        <p className="text-xs text-muted">
+          Fakultas baru? Buat pedoman di menu <Link href="/admin/guidelines?new=1" className="text-accent hover:underline">Pedoman</Link> terlebih dahulu; pedoman itu akan muncul di sini.
+        </p>
+      </div>
+    </details>
   );
 }
 

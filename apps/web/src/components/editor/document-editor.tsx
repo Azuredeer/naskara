@@ -25,11 +25,13 @@ import { buildOutline, groupStructure, guideFor, metaFilled, type OutlineEntry }
 import { CitedReferencesView, FloatsListView, GeneratedPageView, GuideLine, OutlineView, type CitedRef } from "./section-guide-views";
 import { DocumentPreview } from "./document-preview";
 import { documentProgress } from "@/lib/editor/progress";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { Collapsible, spring } from "../motion";
 import { CommandPalette, type Command } from "./command-palette";
 import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Maximize2, Minimize2, PanelLeft, Eye, FileCog, FileDown, History, IdCard, ListChecks, Plus, Search, X } from "lucide-react";
 import { previewStyle } from "@/lib/editor/preview-style";
+import { EditorTour } from "../tour/tours";
 
 type Loaded = { doc: DocumentOut; template: TemplateSnapshot; draft: LocalDraft | undefined };
 
@@ -395,10 +397,10 @@ function Workspace({ doc, template, draft }: Loaded) {
             {template.template.is_dummy && " · DUMMY"}
           </p>
         </div>
-        <button type="button" onClick={() => setPanel("validation")} title={`Bagian ${progress.sections_written}/${progress.sections_total} ditulis · Data ${progress.data_filled}/${progress.data_total} terisi — klik untuk melihat yang kurang`}
-          className="hidden items-center gap-2 rounded-full border-2 border-ink bg-surface px-2.5 py-1 text-xs font-semibold shadow-[2px_2px_0_#121212] md:inline-flex">
-          <span className="relative block h-2 w-16 overflow-hidden rounded-full border border-ink bg-subtle">
-            <span className={`absolute inset-y-0 left-0 ${progress.percent === 100 ? "bg-pop-lime" : "bg-pop-yellow"}`} style={{ width: `${progress.percent}%` }} />
+        <button type="button" data-tour="progress" onClick={() => setPanel("validation")} title={`Bagian ${progress.sections_written}/${progress.sections_total} ditulis · Data ${progress.data_filled}/${progress.data_total} terisi — klik untuk melihat yang kurang`}
+          className="hidden items-center gap-2 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold shadow-card md:inline-flex">
+          <span className="relative block h-1.5 w-16 overflow-hidden rounded-full bg-subtle">
+            <span className={`absolute inset-y-0 left-0 ${progress.percent === 100 ? "bg-teal" : "bg-accent"}`} style={{ width: `${progress.percent}%` }} />
           </span>
           Lengkap {progress.percent}%
         </button>
@@ -414,13 +416,14 @@ function Workspace({ doc, template, draft }: Loaded) {
           title="Mode fokus: hanya kertas yang tampil (Ctrl+.)" onClick={() => setFocusMode((f) => !f)}>
           {focusMode ? "Keluar fokus" : "Fokus"}
         </Button>
-        <Button size="sm" icon={IdCard} onClick={() => setMetaOpen(true)}>Data dokumen</Button>
+        <Button size="sm" icon={IdCard} data-tour="metadata" onClick={() => setMetaOpen(true)}>Data dokumen</Button>
         <div role="group" aria-label="Panel samping" className="inline-flex rounded-md border border-border bg-subtle/70 p-0.5">
           {PANELS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
               aria-pressed={panel === id}
+              data-tour={`panel-${id}`}
               onClick={() => openPanel(panel === id ? "none" : id)}
               className={`inline-flex h-7 items-center gap-1.5 rounded px-2.5 text-xs font-medium transition-colors ${panel === id ? "bg-surface text-accent shadow-card" : "text-muted hover:text-foreground"}`}
             >
@@ -432,7 +435,7 @@ function Workspace({ doc, template, draft }: Loaded) {
       </div>
 
       {upgrade.data?.available && (
-        <div role="note" className="flex flex-wrap items-center gap-3 border-b-2 border-ink bg-pop-cyan/30 px-5 py-2 text-sm">
+        <div role="note" className="flex flex-wrap items-center gap-3 border-b border-border bg-accent-soft px-5 py-2 text-sm">
           <span>
             Versi template baru tersedia (<b>v{upgrade.data.new_version}</b>, saat ini v{upgrade.data.current_version}). Isi tulisan tetap;
             format halaman mengikuti pembaruan. Keadaan sekarang disimpan di Riwayat.
@@ -442,7 +445,7 @@ function Workspace({ doc, template, draft }: Loaded) {
         </div>
       )}
       {pendingDraft && (
-        <div className="border-b-2 border-ink bg-pop-yellow/40 px-5 py-2 text-sm text-amber-900">
+        <div className="border-b border-amber-200 bg-amber-50 px-5 py-2 text-sm text-amber-900">
           Ada perubahan yang belum tersimpan di perangkat ini ({formatDate(pendingDraft.savedAt, true)}).{" "}
           <button
             type="button"
@@ -466,7 +469,7 @@ function Workspace({ doc, template, draft }: Loaded) {
       )}
 
       <div className="flex min-h-0 flex-1">
-        <nav aria-label="Bagian dokumen" hidden={focusMode || !sidebarOpen} className="w-64 shrink-0 overflow-y-auto border-r border-border bg-surface px-2 py-3 text-sm">
+        <nav aria-label="Bagian dokumen" data-tour="sections" hidden={focusMode || !sidebarOpen} className="w-64 shrink-0 overflow-y-auto border-r border-border bg-surface px-2 py-3 text-sm">
           {groups.map((g) => {
             const [done, total] = groupProgress(g.items);
             return (
@@ -501,7 +504,7 @@ function Workspace({ doc, template, draft }: Loaded) {
                       {miss > 0 ? (
                         <span className="rounded-full bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800" aria-label={`${miss} data belum diisi`} title={`${miss} data belum diisi`}>{miss}</span>
                       ) : (
-                        <span className="text-[10px] uppercase tracking-wide">otomatis</span>
+                        <span className="text-[11px] text-faint">otomatis</span>
                       )}
                     </button>
                   );
@@ -541,7 +544,7 @@ function Workspace({ doc, template, draft }: Loaded) {
                               title={expanded ? "Sembunyikan subjudul" : "Tampilkan subjudul"}
                               onClick={() => toggleChapter(s.id, expanded)}
                               className="grid size-7 shrink-0 place-items-center rounded-md text-muted hover:bg-subtle hover:text-foreground">
-                              <motion.span animate={{ rotate: expanded ? 90 : 0 }} transition={spring} className="grid place-items-center"><ChevronRight aria-hidden className="size-3.5" /></motion.span>
+                              <m.span animate={{ rotate: expanded ? 90 : 0 }} transition={spring} className="grid place-items-center"><ChevronRight aria-hidden className="size-3.5" /></m.span>
                             </button>
                           )}
                           {secs.length > min && (
@@ -550,7 +553,7 @@ function Workspace({ doc, template, draft }: Loaded) {
                         </div>
                         <AnimatePresence initial={false}>
                           {expanded && (
-                            <motion.ul
+                            <m.ul
                               key="subs"
                               aria-label={`Subjudul ${name}`}
                               initial={{ height: 0, opacity: 0 }}
@@ -569,7 +572,7 @@ function Workspace({ doc, template, draft }: Loaded) {
                                   </button>
                                 </li>
                               ))}
-                            </motion.ul>
+                            </m.ul>
                           )}
                         </AnimatePresence>
                         </div>
@@ -686,6 +689,7 @@ function Workspace({ doc, template, draft }: Loaded) {
       </div>
 
       <CommandPalette open={palette} onClose={() => setPalette(false)} commands={commands} />
+      <EditorTour />
       <MetadataDialog
         key={metaOpen ? "open" : "closed"}
         open={metaOpen}

@@ -80,7 +80,7 @@ export function InstitutionAssets() {
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {assets.data.map((a) => (
-            <li key={a.id} className="rounded-lg border-2 border-ink bg-surface p-3">
+            <li key={a.id} className="rounded-lg border border-border bg-surface p-3">
               {/* eslint-disable-next-line @next/next/no-img-element -- file privat dari API */}
               <img src={`/api/v1/admin/institution-assets/${a.id}/file?v=${version}`} alt={a.asset_key} className="mx-auto h-28 object-contain" />
               <p className="mt-2 font-mono text-xs">{a.asset_key}</p>

@@ -494,6 +494,18 @@
               "default": 1,
               "description": "Lebar tabel terhadap lebar area teks (1 = penuh); tidak pernah melebihi margin"
             },
+            "border_style": {
+              "enum": [
+                "three_line",
+                "grid",
+                "rows",
+                "header_line",
+                "header_box",
+                "none"
+              ],
+              "default": "three_line",
+              "description": "Gaya garis: tiga garis (atas, bawah judul kolom, bawah), semua garis, garis tiap baris, garis di atas dan di bawah judul kolom saja, satu garis di bawah judul kolom, atau tanpa garis"
+            },
             "col_widths": {
               "type": "array",
               "maxItems": 30,

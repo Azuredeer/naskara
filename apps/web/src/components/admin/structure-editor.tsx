@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import type { RuleHelp, SectionCatalogEntry, StructureItem } from "@/lib/types";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Badge, Button, Dialog, Empty, ErrorBox, Field, inputBase, inputClass, Notice } from "../ui";
+import { PdfStructureDialog } from "./pdf-structure";
 
 const PARAM_LABEL: Record<string, string> = {
   doc_type: "Jenis dokumen (mis. SKRIPSI)",
@@ -45,6 +46,7 @@ export function StructureEditor({ id, structure, editable, reload }: { id: strin
   const [error, setError] = useState<string | string[]>();
   const [saved, setSaved] = useState(false);
   const [jsonOpen, setJsonOpen] = useState(false);
+  const [pdfOpen, setPdfOpen] = useState(false);
 
   function change(next: StructureItem[], select: number | null = sel) {
     setItems(next);
@@ -115,6 +117,7 @@ export function StructureEditor({ id, structure, editable, reload }: { id: strin
           <span className="flex-1" />
           {saved && <span role="status" className="text-sm text-emerald-700">Struktur tersimpan.</span>}
           {dirty && <span className="text-sm text-amber-800">Ada perubahan belum disimpan</span>}
+          <Button size="sm" onClick={() => setPdfOpen(true)}>Usulkan dari contoh PDF</Button>
           <Button size="sm" variant="ghost" onClick={() => setJsonOpen(true)}>Edit JSON (lanjutan)</Button>
           <Button size="sm" variant="primary" disabled={!dirty || busy} onClick={save}>{busy ? "Menyimpan…" : "Simpan struktur"}</Button>
         </div>
@@ -131,7 +134,7 @@ export function StructureEditor({ id, structure, editable, reload }: { id: strin
         <Empty>Struktur kosong{editable ? ". Tambahkan bagian sesuai sistematika di peraturan." : " (diwarisi dari induk bila ada)."}</Empty>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <ol aria-label="Urutan bagian" className="divide-y divide-border self-start rounded-lg border-2 border-ink bg-surface shadow-card">
+          <ol aria-label="Urutan bagian" className="divide-y divide-border self-start rounded-lg border border-border bg-surface shadow-card">
             {items.map((s, i) => (
               <li key={`${s.key}-${i}`} className={`flex items-center gap-2 px-3 py-2 text-sm ${sel === i ? "bg-accent/5" : ""}`}>
                 <span className="w-6 text-right text-muted">{i + 1}</span>
@@ -164,6 +167,14 @@ export function StructureEditor({ id, structure, editable, reload }: { id: strin
         </div>
       )}
       <JsonDialog open={jsonOpen} items={items} onClose={() => setJsonOpen(false)} onApply={(next) => { change(next, null); setJsonOpen(false); }} />
+      <PdfStructureDialog
+        open={pdfOpen}
+        onClose={() => setPdfOpen(false)}
+        onApply={(next) => {
+          if (items.length && !confirm("Ganti struktur saat ini dengan usulan dari PDF? Perubahan belum tersimpan sampai Anda menekan Simpan struktur.")) return;
+          change(next, null);
+        }}
+      />
     </div>
   );
 }
@@ -184,7 +195,7 @@ function SectionForm({ item, editable, metadataFields, onChange }: { item: Struc
   const dis = !editable;
 
   return (
-    <fieldset disabled={dis} aria-label={`Rincian ${item.key}`} className="space-y-3 rounded-lg border-2 border-ink bg-surface p-4 text-sm">
+    <fieldset disabled={dis} aria-label={`Rincian ${item.key}`} className="space-y-3 rounded-lg border border-border bg-surface p-4 text-sm">
       <p className="font-mono text-xs text-muted">{item.key} · {KIND_TEXT(item)}</p>
       {(editableSection || item.source === "statement") && (
         <Field label="Judul bagian" hint={editableSection && item.render_as === "chapter" ? "mis. PENDAHULUAN" : undefined}>

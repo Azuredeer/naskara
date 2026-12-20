@@ -45,6 +45,8 @@ Buka `https://DOMAIN`. Sertifikat diterbitkan otomatis dalam beberapa detik; kal
 
 **Belum punya SMTP?** Isi `MAIL_BACKEND=disabled`. Tombol "Lupa password" akan meminta pengguna menghubungi admin, dan admin mereset lewat Admin → Pengguna & peran → **Reset password**.
 
+**Masuk dengan Google (opsional).** Di Google Cloud Console buat OAuth client jenis *Web application* dengan Authorized redirect URI `https://<DOMAIN>/api/v1/auth/google/callback`. Lalu isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` di `.env` dan jalankan ulang `api`. Bila kosong, tombol Google tidak tampil. Pengguna Google tetap dibatasi `ALLOWED_EMAIL_DOMAINS` bila diisi.
+
 ## 3. Pengaman yang aktif
 
 | Pengaman | Di mana |

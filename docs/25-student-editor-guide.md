@@ -148,3 +148,51 @@ Nama aksesibel semua tombol dipertahankan; e2e yang menyesuaikan diri hanya pada
 
   Penyimpangan dari pedoman dicatat dengan `override_reason` (schema template), dan aturan tetap merujuk aturan pedoman; tanpa alasan tetap ditolak. Nilai resmi pedoman: `seed/.../guideline.json` → `official_values`.
 - Tetap mengikuti pedoman: nomor halaman footer 2,0 cm; Biodata sebagai bagian tersendiri.
+
+## Tambahan: persamaan isi langsung, gaya garis tabel, unggah gambar, masuk dengan Google, tutorial
+
+- **Persamaan diisi langsung** (`components/editor/math-field.tsx`, pustaka MathLive, MIT; font di `public/mathlive/fonts`):
+  - tab "Isi langsung" (bawaan) dan "Kode LaTeX";
+  - `/` membuat pecahan, `^` pangkat, `_` indeks, Tab berpindah kotak; palet simbol menyisipkan template dengan kotak kosong (□);
+  - keluaran dinormalkan ke LaTeX yang lolos allowlist renderer (`lib/editor/mathlive.ts`, mis. `\mleft` → `\left`). Allowlist tidak dilonggarkan;
+  - "Selesai" ditolak selama masih ada kotak kosong;
+  - preview halaman merender persamaan dengan KaTeX, perataan dan indentasi mengikuti template.
+- **Gaya garis tabel** (`attrs.border_style`): Tiga garis (bawaan, booktabs), Semua garis, Garis tiap baris, Satu garis (hanya di bawah kepala tabel), Tanpa garis.
+  - Berlaku sama di editor, preview, dan PDF (`TABLE_BORDERS` di generator, makro `\uskTableRules` di layout pack).
+- **Unggah gambar** (`components/file-dropzone.tsx`): area tarik & lepas, tombol "Pilih file dari komputer", tempel dari clipboard (Ctrl+V); jenis dan ukuran diperiksa sebelum diunggah.
+- **Masuk dengan Google** (`app/modules/auth/google.py`): OpenID Connect authorization code flow di server.
+  - `GET /api/v1/auth/google/start?next=/...` → Google → `GET /api/v1/auth/google/callback`.
+  - `state` acak di cookie httponly (10 menit); `next` hanya jalur relatif (cegah open redirect).
+  - id_token diterima langsung dari Google lewat TLS; `aud`, `iss`, `exp`, dan `email_verified` diperiksa.
+  - Akun dicari menurut `(external_provider, external_subject)`. Bila belum ada, akun dengan email yang sama ditautkan. Bila tetap tidak ada, akun mahasiswa baru dibuat tanpa password. `ALLOWED_EMAIL_DOMAINS` tetap berlaku.
+  - Aktif hanya bila `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` diisi (`/auth/options` → `google_login`). Redirect URI di Google Cloud Console: `{PUBLIC_BASE_URL}/api/v1/auth/google/callback`.
+- **Tutorial animasi** (`components/tour/`): tur sorotan untuk dashboard (6 langkah) dan editor (8 langkah).
+  - Tampil otomatis sekali per perangkat (localStorage `usk-tour:<id>:done`); tombol "Tutorial" di header memutarnya lagi.
+  - Kendali ←/→/Esc. Sasaran ditandai `data-tour="..."`; bila sasaran tidak tampil, kartu muncul di tengah layar.
+  - Animasi mengikuti "kurangi gerakan".
+- **Beranda**: bagian "Lihat cara kerjanya" (`components/landing/product-demo.tsx`) memutar alur pilih template → tulis (dengan preview A4) → persamaan & tabel → unduh PDF.
+  - Langkah bisa diklik; berhenti saat kursor di atas daftar langkah.
+  - Menggantikan blok statis "Cara pakainya".
+
+## Tambahan: desain "meja revisi" (unslop), halaman Panduan, persamaan langsung ke preview, gaya tabel keenam
+
+- **Desain ulang dengan skill unslop** (Damir Sokolovsky, CC BY 4.0). Neobrutalism (garis tinta 2px, bayangan keras, empat warna pop, judul 800, gerak membal) diganti arah "meja revisi":
+  - Produk: menyusun format tugas akhir sesuai pedoman prodi. Karakter: teliti, tenang, sedikit hangat. Dunia: kertas A4, tinta biru, penggaris margin.
+  - Token di `app/globals.css`: netral hangat (`--background #f6f5f2`, garis rambut `--border #e4e0d8`), tiga peran teks (`foreground`, `muted`, `faint`), satu aksen biru tinta `--accent #24439b`, `--pen` merah hanya untuk catatan revisi pembimbing, bayangan lembut, satu kurva gerak `cubic-bezier(0.22, 1, 0.36, 1)`.
+  - Huruf: Plus Jakarta Sans untuk antarmuka, Source Serif 4 untuk judul besar (`.font-display`, bobot 500). Bricolage dihapus. Tidak ada label kapital renggang.
+  - Ciri khas: garis ukur bergaya redline (`.measure`), dipakai di halaman contoh beranda (margin 3,5 cm / 3 cm, nomor halaman kanan bawah dirujuk ke pedoman hlm. 51).
+  - Logo: tanda halaman dengan garis margin (`BrandMark` di `components/app-header.tsx`), satu warna.
+  - `spring`/`softSpring` di `components/motion.tsx` kini tween dengan kurva yang sama (tanpa membal).
+- **Halaman Panduan** `/panduan` (publik): 10 langkah dari akun sampai PDF, gambar mini setiap gaya tabel, demo persamaan yang kotaknya bisa diisi (`components/guide/equation-demo.tsx`), pintasan keyboard. Ditautkan dari header publik, footer, menu akun, dan langkah terakhir tur dashboard.
+- **Persamaan langsung ke preview**: selama mengedit, rumus yang lengkap dan lolos cek server langsung ditulis ke dokumen, jadi preview halaman ikut berubah tanpa menekan "Selesai". "Batal"/Esc mengembalikan rumus semula.
+  - Kelompok palet baru **Isi nilai**: rata-rata, persentase, rumus abc, Pythagoras, Newton II, molaritas, galat relatif dengan kotak angka kosong.
+- **Gaya tabel keenam** `header_box` ("Garis judul kolom"): garis di atas dan di bawah judul kolom saja, tanpa garis penutup. Dialog "Sisipkan tabel" kini memilih gaya garis lewat gambar mini (`components/editor/table-style-picker.tsx`). Sel kosong tetap punya tinggi di preview.
+
+## Keaslian dokumen
+
+- Isi dokumen dan revisinya dienkripsi AES-256-GCM di database. Mahasiswa tidak perlu mengatur apa pun.
+- Editor → **Riwayat** → **Periksa keaslian**: status enkripsi, revisi dan PDF yang tercatat di buku besar bertanda
+  tangan (Ed25519), serta cap waktu Bitcoin terakhir (OpenTimestamps) dengan berkas bukti `.json` + `.ots`.
+- Pembimbing atau penguji membuka `/verifikasi` dan mengunggah PDF. Hasilnya *Asli* bila PDF draf/final itu persis
+  yang dibuat Naskara. PDF yang sudah diberi anotasi atau disimpan ulang di aplikasi lain terbaca *tidak dikenal*.
+- Rincian teknis dan perintah admin: `docs/27-menjalankan-naskara.md` bagian 4.

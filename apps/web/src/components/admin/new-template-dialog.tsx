@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { hasRole, scopeName } from "@/lib/access";
 import { api } from "@/lib/api";
 import { SCOPE_LABEL } from "@/lib/format";
@@ -9,6 +9,7 @@ import type { GuidelineSummary, Template, VersionDetail } from "@/lib/types";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Button, Dialog, ErrorBox, Field, inputClass, Notice } from "../ui";
 import { useAdmin } from "./admin-context";
+import { type PdfProposal, PdfProposalPicker } from "./pdf-structure";
 
 const DOC_TYPES: Record<string, string> = {
   undergraduate_thesis: "Laporan Tugas Akhir / Skripsi (S1)",
@@ -17,7 +18,14 @@ const DOC_TYPES: Record<string, string> = {
 };
 
 /** Template baru yang disusun dari pedoman (peraturan resmi) — bukan dari nol tanpa dasar. */
-export function NewTemplateDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+// Nama pendek jenis dokumen untuk usulan nama template, mis. "Skripsi (S1) — Fakultas … - Universitas …"
+const DOC_SHORT: Record<string, string> = {
+  undergraduate_thesis: "Skripsi (S1)",
+  undergraduate_thesis_proposal: "Proposal Skripsi (S1)",
+  masters_thesis: "Tesis (S2)",
+};
+
+export function NewTemplateDialog({ open, onClose, initialGuidelineId }: { open: boolean; onClose: () => void; initialGuidelineId?: string }) {
   const router = useRouter();
   const { me, org } = useAdmin();
   const guidelines = useApi<GuidelineSummary[]>(open ? "/admin/guidelines" : null);
@@ -27,10 +35,20 @@ export function NewTemplateDialog({ open, onClose }: { open: boolean; onClose: (
   const [docType, setDocType] = useState("undergraduate_thesis");
   const [variant, setVariant] = useState("");
   const [copyFrom, setCopyFrom] = useState("");
+  const [fromPdf, setFromPdf] = useState(false);
+  const [proposal, setProposal] = useState<PdfProposal>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [nameTouched, setNameTouched] = useState(false);
+  // Dibuka dari panduan langkah: pedoman sudah dipilih.
+  useEffect(() => {
+    if (open && initialGuidelineId) setGuidelineId(initialGuidelineId); // eslint-disable-line react-hooks/set-state-in-effect -- sinkron dari prop saat dibuka
+  }, [open, initialGuidelineId]);
 
   const editable = (guidelines.data ?? []).filter((g) => hasRole(me, ["template_admin"], { type: g.scope_type, id: g.scope_id }, org));
+  const chosen = editable.find((g) => g.id === guidelineId);
+  // Nama otomatis dari jenis dokumen + judul pedoman sampai admin mengetik sendiri.
+  const shownName = nameTouched ? name : chosen ? `${DOC_SHORT[docType] ?? "Template"} — ${chosen.title}` : name;
   const versions = (templates.data ?? []).flatMap((t) =>
     (t.versions ?? []).filter((v) => v.status !== "archived").map((v) => ({ id: v.id, label: `${t.name} — v${v.version} (${v.status})` })));
 
@@ -41,11 +59,20 @@ export function NewTemplateDialog({ open, onClose }: { open: boolean; onClose: (
     try {
       const r = await api<{ detail: VersionDetail; link: { linked: string[]; skipped: string[] } }>("/admin/templates/from-guideline", {
         method: "POST",
-        body: JSON.stringify({ guideline_id: guidelineId, name: name.trim(), document_type: docType, variant: variant.trim() || null,
+        body: JSON.stringify({ guideline_id: guidelineId, name: shownName.trim(), document_type: docType, variant: variant.trim() || null,
           copy_structure_from_version_id: copyFrom || null }),
       });
+      const vid = r.detail.version.id;
+      if (fromPdf && proposal) {
+        // Struktur dari contoh PDF langsung dipasang; bila ditolak validasi, template tetap dibuat dan admin melihat pesannya.
+        try {
+          await api(`/admin/template-versions/${vid}/structure`, { method: "PUT", body: JSON.stringify({ structure: proposal.structure }) });
+        } catch (err) {
+          alert(`Template dibuat, tetapi struktur dari PDF belum dapat dipasang: ${errorMessage(err)}. Gunakan tombol "Usulkan dari contoh PDF" di tab Struktur.`);
+        }
+      }
       onClose();
-      router.push(`/admin/template-versions/${r.detail.version.id}?linked=${r.link.linked.length}`);
+      router.push(`/admin/template-versions/${vid}?linked=${r.link.linked.length}`);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -66,7 +93,7 @@ export function NewTemplateDialog({ open, onClose }: { open: boolean; onClose: (
           </select>
         </Field>
         {guidelines.data && !editable.length && <p className="text-sm text-amber-800">Belum ada pedoman di cakupan Anda. Buat pedoman dan unggah peraturannya terlebih dahulu.</p>}
-        <Field label="Nama template"><input required maxLength={200} className={inputClass} placeholder="mis. Skripsi Prodi Informatika" value={name} onChange={(e) => setName(e.target.value)} /></Field>
+        <Field label="Nama template" hint="terisi otomatis, boleh diubah"><input required maxLength={200} className={inputClass} placeholder="mis. Skripsi (S1) — Fakultas Kelautan dan Perikanan" value={shownName} onChange={(e) => { setNameTouched(true); setName(e.target.value); }} /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Jenis dokumen">
             <select className={inputClass} value={docType} onChange={(e) => setDocType(e.target.value)}>
@@ -76,16 +103,31 @@ export function NewTemplateDialog({ open, onClose }: { open: boolean; onClose: (
           <Field label="Varian" hint="opsional"><input maxLength={60} className={inputClass} placeholder="mis. penelitian empiris" value={variant} onChange={(e) => setVariant(e.target.value)} /></Field>
         </div>
         <Field label="Mulai dari" hint="struktur bab & halaman">
-          <select className={inputClass} value={copyFrom} onChange={(e) => setCopyFrom(e.target.value)}>
+          <select
+            className={inputClass}
+            value={fromPdf ? "__pdf" : copyFrom}
+            onChange={(e) => {
+              setFromPdf(e.target.value === "__pdf");
+              setCopyFrom(e.target.value === "__pdf" ? "" : e.target.value);
+            }}
+          >
             <option value="">Kerangka minimum (lengkapi sesuai peraturan)</option>
+            <option value="__pdf">Unggah contoh PDF (TA yang diterima / template resmi)</option>
             {versions.map((v) => <option key={v.id} value={v.id}>Salin kerangka: {v.label}</option>)}
           </select>
         </Field>
-        {copyFrom && <p className="text-xs text-muted">Struktur disalin sebagai titik awal; rujukan halaman dari peraturan asalnya dihapus. Sesuaikan dengan peraturan Anda di tab Struktur.</p>}
+        <p className="text-xs text-muted">
+          {fromPdf
+            ? "Paling cepat bila Anda punya contoh tugas akhir yang sudah diterima: susunan bab dibaca dari DAFTAR ISI-nya."
+            : copyFrom
+              ? "Struktur disalin sebagai titik awal; rujukan halaman dari peraturan asalnya dihapus. Sesuaikan dengan peraturan Anda di tab Struktur."
+              : "Hanya halaman judul, pengesahan, daftar isi, Bab 1, dan daftar pustaka. Pilih ini bila susunan fakultas Anda sangat berbeda."}
+        </p>
+        {fromPdf && <PdfProposalPicker onProposal={setProposal} />}
         <ErrorBox>{error}</ErrorBox>
         <div className="flex justify-end gap-2">
           <Button onClick={onClose}>Batal</Button>
-          <Button type="submit" variant="primary" disabled={busy || !guidelineId || !name.trim()}>{busy ? "Membuat…" : "Buat template"}</Button>
+          <Button type="submit" variant="primary" disabled={busy || !guidelineId || !shownName.trim() || (fromPdf && !proposal)}>{busy ? "Membuat…" : "Buat template"}</Button>
         </div>
       </form>
     </Dialog>

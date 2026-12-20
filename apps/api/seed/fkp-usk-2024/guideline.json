@@ -1,0 +1,74 @@
+{
+  "_note": "Dibangun oleh poc/scripts/build_fkp_template.py. Aturan diambil dari template di template-library agar provenance tunggal.",
+  "university_code": "USK",
+  "faculty_code": "FKP",
+  "guideline": {
+    "code": "FKP-USK",
+    "title": "Fakultas Kelautan dan Perikanan - Universitas Syiah Kuala",
+    "issuer": "Rektor Universitas Syiah Kuala",
+    "document_number": "4126/UN11/KPT/2024",
+    "issued_on": "2024-10-01",
+    "effective_from": "2024-10-01",
+    "page_count": 35,
+    "printed_page_offset": 6,
+    "status": "active",
+    "notes": "Panduan Penulisan Tugas Akhir Mahasiswa FKP USK, ditetapkan Keputusan Rektor 1 Oktober 2024. Halaman PDF = halaman tercetak + 6."
+  },
+  "template_files": [
+    "template-library/fkp-usk-2024/laporan-skripsi.json",
+    "template-library/fkp-usk-2024/proposal-skripsi.json"
+  ],
+  "extraction_method": "ai_assisted",
+  "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman FKP.",
+  "issues": [
+    {
+      "code": "FKP-I1",
+      "pages": [
+        13,
+        17,
+        30
+      ],
+      "location": "hlm. 7 & 11 (PDF 13 & 17)",
+      "description": "Beberapa jarak dan gaya tidak diatur tegas: jarak setelah sub bab dan sub-sub bab, jarak sebelum/sesudah tabel dan gambar, spasi isi tabel, keterangan dua baris, huruf tebal label keterangan, ukuran catatan tabel, perataan judul lampiran, kutipan langsung panjang",
+      "proposed_resolution": "Pakai usulan yang tertulis di catatan setiap aturan (jarak baris isi 1,5 spasi; isi tabel, keterangan, dan kutipan 1 spasi; label tidak tebal; catatan tabel 10 pt; lampiran rata kiri), lalu sesuaikan dengan contoh skripsi FKP yang diterima"
+    },
+    {
+      "code": "FKP-I2",
+      "pages": [
+        17
+      ],
+      "location": "seluruh pedoman",
+      "description": "Penulisan persamaan matematika (perataan, indentasi, penomoran) tidak diatur",
+      "proposed_resolution": "Persamaan di tengah tanpa indentasi, diberi nomor per bab seperti tabel dan gambar"
+    },
+    {
+      "code": "FKP-I3",
+      "pages": [
+        15,
+        18
+      ],
+      "location": "hlm. 9 & 12 (PDF 15 & 18)",
+      "description": "Gaya sitasi: dua penulis memakai \"dan\" tetapi lebih dari dua memakai \"et al.\"; format daftar pustaka (Nama, Inisial. Tahun. Judul. Jurnal. Vol(No): hlm.) tidak sama persis dengan gaya author-year bawaan; besar indentasi gantung tidak disebut",
+      "proposed_resolution": "Sementara pakai author-year berbahasa Indonesia (\"dan\", \"dkk.\") dengan indentasi gantung 1,25 cm; gaya khusus FKP menyusul bila disetujui"
+    },
+    {
+      "code": "FKP-I4",
+      "pages": [
+        19,
+        33
+      ],
+      "location": "hlm. 13 (PDF 19) vs Lampiran Daftar Isi (PDF 33)",
+      "description": "Penomoran halaman awal: teks menyebut halaman judul dihitung i tetapi tidak ditulis, sedangkan contoh Daftar Isi memberi PENGESAHAN nomor i",
+      "proposed_resolution": "Ikuti teks aturan: halaman sampul dihitung i tanpa nomor, pengesahan ii dan seterusnya"
+    },
+    {
+      "code": "FKP-I5",
+      "pages": [
+        17
+      ],
+      "location": "hlm. 11 (PDF 17)",
+      "description": "Jumlah halaman maksimum 70 (termasuk lampiran), kertas sampul Buffalo biru laut dan pembatas bab kertas doorslag biru belum dapat diperiksa atau dicetak sistem",
+      "proposed_resolution": "Ditampilkan sebagai panduan bagi mahasiswa; tidak diperiksa otomatis"
+    }
+  ]
+}

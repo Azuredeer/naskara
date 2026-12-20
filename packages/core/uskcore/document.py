@@ -8,10 +8,10 @@ Dua lapis:
   target referensi silang, aturan isi dari pedoman (sebagian berupa peringatan).
 """
 
+import hashlib
 import json
 from collections.abc import Iterator
 from functools import cache
-from pathlib import Path
 from typing import Any
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -22,24 +22,66 @@ from uskcore.validate import ValidationReport
 
 
 @cache
+def _schema() -> dict[str, Any]:
+    return json.loads((schema_dir() / "document.schema.json").read_text(encoding="utf-8"))
+
+
+@cache
 def _validator() -> Draft202012Validator:
-    schema = json.loads((schema_dir() / "document.schema.json").read_text(encoding="utf-8"))
-    return Draft202012Validator(schema, format_checker=FormatChecker())
+    return Draft202012Validator(_schema(), format_checker=FormatChecker())
+
+
+@cache
+def _section_validator() -> Draft202012Validator:
+    """Validator satu section ($defs/section), sama persis dengan yang dipakai skema dokumen untuk tiap item."""
+    schema = _schema()
+    sub = {k: schema[k] for k in ("$schema", "$id", "$defs") if k in schema} | {"$ref": "#/$defs/section"}
+    return Draft202012Validator(sub, format_checker=FormatChecker())
+
+
+# Section yang sudah terbukti valid (sidik jari isi -> True). Saat autosave biasanya hanya satu bab yang berubah,
+# jadi bab lain tidak perlu divalidasi ulang. Validasi skema murni fungsi dari isi section, jadi aman di-cache.
+_VALID_SECTIONS: dict[str, bool] = {}
+_VALID_SECTIONS_MAX = 20_000
+
+
+def _section_key(section: Any) -> str:
+    raw = json.dumps(section, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.blake2b(raw.encode("utf-8"), digest_size=20).hexdigest()
 
 
 def document_schema_version() -> str:
-    schema = json.loads(Path(schema_dir() / "document.schema.json").read_text(encoding="utf-8"))
-    return schema["properties"]["schema_version"]["const"]
+    return _schema()["properties"]["schema_version"]["const"]
+
+
+def _format(err: Any, prefix: list[Any]) -> tuple[list[Any], str]:
+    path = prefix + list(err.absolute_path)
+    loc = "/".join(str(p) for p in path) or "(root)"
+    # Pesan oneOf dari jsonschema sangat panjang (seluruh node); cukup lokasi + ringkasan.
+    msg = "bentuk node tidak dikenali atau atributnya tidak valid" if err.validator == "oneOf" else err.message
+    return path, f"{loc}: {msg[:300]}"
 
 
 def schema_errors(document: Any) -> list[str]:
-    out = []
-    for err in sorted(_validator().iter_errors(document), key=lambda e: list(e.absolute_path)):
-        loc = "/".join(str(p) for p in err.absolute_path) or "(root)"
-        # Pesan oneOf dari jsonschema sangat panjang (seluruh node); cukup lokasi + ringkasan.
-        msg = "bentuk node tidak dikenali atau atributnya tidak valid" if err.validator == "oneOf" else err.message
-        out.append(f"{loc}: {msg[:300]}")
-    return out
+    sections = document.get("sections") if isinstance(document, dict) else None
+    if not isinstance(sections, list):
+        found = [_format(e, []) for e in _validator().iter_errors(document)]
+    else:
+        # Bagian atas dokumen tanpa isi bab, lalu tiap bab sendiri-sendiri (hasil identik dengan validasi utuh).
+        found = [_format(e, []) for e in _validator().iter_errors({**document, "sections": []})]
+        for i, sec in enumerate(sections):
+            key = _section_key(sec)
+            if key in _VALID_SECTIONS:
+                continue
+            errs = [_format(e, ["sections", i]) for e in _section_validator().iter_errors(sec)]
+            if errs:
+                found.extend(errs)
+            else:
+                if len(_VALID_SECTIONS) >= _VALID_SECTIONS_MAX:
+                    _VALID_SECTIONS.clear()
+                _VALID_SECTIONS[key] = True
+    return [msg for _, msg in sorted(found, key=lambda x: [(0, p, "") if isinstance(p, int) else (1, 0, str(p))
+                                                             for p in x[0]])]
 
 
 def iter_nodes(node: Any) -> Iterator[dict]:

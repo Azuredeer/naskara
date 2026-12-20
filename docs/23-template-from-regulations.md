@@ -84,3 +84,13 @@ Perbaikan pengecek kutipan:
 **Bug tampilan diperbaiki:** form aturan di-mount ulang setelah aturan baru tersimpan (key berisi id), sehingga pesan "halaman diperbaiki" kadang hilang. Kini key = kunci aturan, dan kolom halaman diperbarui ke halaman hasil koreksi server.
 
 **Pengujian:** API +2 test (tautkan & periksa sekaligus: verifikasi tidak dibatalkan, aturan tanpa kutipan dilewati, idempoten, template Word ditolak, approver 403; elipsis berurutan & selisih halaman). E2E `09` +1 skenario dengan PDF panduan FMIPA asli (152 hlm.): tombol → ringkasan memuat `lists.toc_title`; dijalankan ulang → "sudah tertaut".
+
+## Tambahan: struktur dari contoh PDF
+
+`POST /admin/templates/structure-from-pdf` (khusus template_admin dan super_admin) menerima contoh PDF, yaitu TA
+yang diterima atau template resmi, lalu mengembalikan usulan `structure` beserta `findings`, `notes`, dan `errors`.
+Usulan dibaca dari DAFTAR ISI, atau dari judul halaman bila tidak ada daftar isi
+(`app/modules/templates/pdf_structure.py`). Endpoint tidak menyimpan apa pun: admin meninjau usulan di editor
+struktur dan menyimpannya lewat `PUT …/structure`, yang memakai validasi yang sama. Nilai format tetap berasal dari
+aturan pedoman. PDF hanya menentukan urutan bagian, judul bab, dan subjudul awal.
+

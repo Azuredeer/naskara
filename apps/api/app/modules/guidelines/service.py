@@ -57,11 +57,61 @@ def list_guidelines(db: Session, user_id: uuid.UUID) -> list[schemas.GuidelineSu
     open_issues = dict(db.execute(select(GuidelineIssue.guideline_id, func.count())
                                   .where(GuidelineIssue.status != IssueStatus.resolved)
                                   .group_by(GuidelineIssue.guideline_id)).all())
-    for g in db.scalars(select(Guideline).order_by(Guideline.code)):
-        if access.has_role(db, user_id, READERS, scope_of(g)):
-            out.append(schemas.GuidelineSummary(**schemas.GuidelineOut.model_validate(g).model_dump(),
-                                                rule_counts=dict(counts.get(g.id, {})),
-                                                open_issues=open_issues.get(g.id, 0)))
+    visible = [g for g in db.scalars(select(Guideline).order_by(Guideline.code))
+               if access.has_role(db, user_id, READERS, scope_of(g))]
+    progress = authoring_progress(db, [g.id for g in visible])
+    for g in visible:
+        out.append(schemas.GuidelineSummary(**schemas.GuidelineOut.model_validate(g).model_dump(),
+                                            rule_counts=dict(counts.get(g.id, {})),
+                                            open_issues=open_issues.get(g.id, 0),
+                                            progress=progress.get(g.id, schemas.AuthoringProgress())))
+    return out
+
+
+def authoring_progress(db: Session, guideline_ids: list[uuid.UUID]) -> dict[uuid.UUID, schemas.AuthoringProgress]:
+    """Progres per pedoman dalam beberapa query berkelompok (bukan per pedoman)."""
+    from uskcore.validate import registry
+
+    from app.modules.guidelines.models import GuidelineSource
+    from app.modules.templates.models import Template
+
+    if not guideline_ids:
+        return {}
+    required = {k for k, spec in registry()["rules"].items() if spec.get("required")}
+    out = {gid: schemas.AuthoringProgress(required_total=len(required)) for gid in guideline_ids}
+    for gid, n in db.execute(select(GuidelineSource.guideline_id, func.count())
+                             .where(GuidelineSource.guideline_id.in_(guideline_ids))
+                             .group_by(GuidelineSource.guideline_id)):
+        out[gid].source_count = n
+    filled: dict[uuid.UUID, set[str]] = {}
+    approved: dict[uuid.UUID, set[str]] = {}
+    for gid, key, status in db.execute(select(GuidelineRule.guideline_id, GuidelineRule.rule_key, GuidelineRule.status)
+                                       .where(GuidelineRule.guideline_id.in_(guideline_ids),
+                                              GuidelineRule.rule_key.in_(required),
+                                              GuidelineRule.status != RuleStatus.deprecated,
+                                              GuidelineRule.candidate_value.is_not(None))):
+        filled.setdefault(gid, set()).add(key)
+        if status == RuleStatus.approved:
+            approved.setdefault(gid, set()).add(key)
+    for gid in guideline_ids:
+        out[gid].required_filled = len(filled.get(gid, ()))
+        out[gid].required_approved = len(approved.get(gid, ()))
+    # Template yang memakai aturan pedoman ini: versi terbaru per template.
+    rows = db.execute(select(GuidelineRule.guideline_id, Template.id, Template.name, TemplateVersion.id,
+                             TemplateVersion.version, TemplateVersion.status, TemplateVersion.created_at)
+                      .join(TemplateVersionRule, TemplateVersionRule.guideline_rule_id == GuidelineRule.id)
+                      .join(TemplateVersion, TemplateVersion.id == TemplateVersionRule.template_version_id)
+                      .join(Template, Template.id == TemplateVersion.template_id)
+                      .where(GuidelineRule.guideline_id.in_(guideline_ids))
+                      .distinct())
+    latest: dict[tuple[uuid.UUID, uuid.UUID], tuple] = {}
+    for gid, tid, name, vid, version, status, created in rows:
+        cur = latest.get((gid, tid))
+        if cur is None or created > cur[4]:
+            latest[(gid, tid)] = (name, vid, version, status, created)
+    for (gid, tid), (name, vid, version, status, _) in sorted(latest.items(), key=lambda kv: kv[1][0]):
+        out[gid].templates.append(schemas.GuidelineTemplateRef(template_id=tid, name=name, version_id=vid,
+                                                               version=version, status=status.value))
     return out
 
 

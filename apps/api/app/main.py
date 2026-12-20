@@ -1,3 +1,7 @@
+import threading
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import APIRouter, Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -14,21 +18,33 @@ from app.modules.feedback.router import router as feedback_router
 from app.modules.guidelines.files import router as institution_files_router
 from app.modules.guidelines.router import router as guidelines_router
 from app.modules.guidelines.source_router import router as guideline_sources_router
+from app.modules.ledger import anchoring
+from app.modules.ledger.router import router as ledger_router
 from app.modules.org.router import router as org_router
 from app.modules.references.router import router as academic_router
 from app.modules.rendering.router import router as rendering_router
 from app.modules.stats.router import router as stats_router
+from app.modules.settings.router import router as settings_router
 from app.modules.templates.router import admin as templates_admin_router
 from app.modules.templates.router import catalog_router
 from app.modules.templates.router import public as templates_router
 
 
-def create_app() -> FastAPI:
+def create_app(*, background_tasks: bool = True) -> FastAPI:
     settings = get_settings()
     if settings.environment == "production" and (problems := settings.production_problems()):
         raise RuntimeError("Konfigurasi produksi tidak aman/tidak lengkap:\n- " + "\n- ".join(problems))
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        stop = threading.Event()
+        if background_tasks:
+            anchoring.start(stop)  # cap waktu buku besar ke Bitcoin secara berkala (OpenTimestamps)
+        yield
+        stop.set()
+
     app = FastAPI(
-        title="USK Academic Writer API",
+        lifespan=lifespan,
+        title="Naskara API",
         version="0.1.0",
         docs_url="/api/docs" if settings.environment != "production" else None,
         openapi_url="/api/openapi.json" if settings.environment != "production" else None,
@@ -59,6 +75,8 @@ def create_app() -> FastAPI:
     v1.include_router(academic_router)
     v1.include_router(feedback_router)
     v1.include_router(stats_router)
+    v1.include_router(ledger_router)
+    v1.include_router(settings_router)
     app.include_router(v1)
 
     @app.get("/api/health", tags=["ops"])

@@ -2,21 +2,26 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { Brand } from "./app-header";
 
-/** Header halaman publik (beranda, katalog). Server Component: membaca cookie sesi secara optimistis. */
+const link = "hidden rounded-md px-3 py-2 font-medium text-muted transition-colors hover:text-foreground sm:inline-block";
+const cta = "rounded-lg bg-accent px-3.5 py-2 font-medium text-white transition-colors hover:bg-accent-hover sm:px-4";
+
+/** Header halaman publik (beranda, katalog, panduan). Server Component: membaca cookie sesi secara optimistis. */
 export async function PublicHeader() {
   const signedIn = (await cookies()).has("usk_session");
   return (
-    <header className="sticky top-0 z-20 border-b-2 border-ink bg-background">
+    <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
         <Brand compact />
         <nav aria-label="Navigasi publik" className="flex flex-1 items-center justify-end gap-1 whitespace-nowrap text-sm">
-          <Link href="/templates" className="hidden rounded-full px-3.5 py-2 font-medium text-muted hover:bg-subtle hover:text-foreground sm:inline-block">Katalog template</Link>
+          <Link href="/templates" className={link}>Katalog template</Link>
+          <Link href="/panduan" className={link}>Panduan</Link>
+          <Link href="/verifikasi" className={link.replace("sm:inline-block", "md:inline-block")}>Verifikasi PDF</Link>
           {signedIn ? (
-            <Link href="/dashboard" className="brutal-hover rounded-full border-2 border-ink bg-pop-yellow px-4 py-2 font-bold text-ink shadow-card">Ke dashboard</Link>
+            <Link href="/dashboard" className={`${cta} ml-2`}>Ke dashboard</Link>
           ) : (
             <>
-              <Link href="/login" className="rounded-full px-2.5 py-2 font-medium text-foreground hover:bg-subtle sm:px-3.5">Masuk</Link>
-              <Link href="/register" className="brutal-hover rounded-full border-2 border-ink bg-pop-yellow px-3 py-2 font-bold text-ink shadow-card sm:px-4">Daftar<span className="hidden sm:inline"> gratis</span></Link>
+              <Link href="/login" className="rounded-md px-2.5 py-2 font-medium text-foreground transition-colors hover:text-accent sm:px-3">Masuk</Link>
+              <Link href="/register" className={cta}>Daftar<span className="hidden sm:inline"> gratis</span></Link>
             </>
           )}
         </nav>

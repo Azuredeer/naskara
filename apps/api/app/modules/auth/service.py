@@ -211,7 +211,7 @@ def reset_mail_text(settings: Settings, user: User, token: str) -> str:
     link = f"{settings.public_base_url.rstrip('/')}/reset-password#token={token}"
     return (
         f"Halo {user.display_name},\n\n"
-        "Kami menerima permintaan untuk mengatur ulang password akun USK Academic Writer Anda.\n"
+        "Kami menerima permintaan untuk mengatur ulang password akun Naskara Anda.\n"
         f"Buka tautan berikut dalam {settings.password_reset_ttl_minutes} menit:\n\n{link}\n\n"
         "Tautan hanya dapat dipakai sekali. Bila Anda tidak meminta reset, abaikan email ini; password Anda "
         "tidak berubah.\n"

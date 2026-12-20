@@ -193,6 +193,7 @@ function nodeFromTiptap(n: JSONNode, seen: Set<string>): JSONNode[] {
       const tattrs: Record<string, unknown> = { id: blockId(a, seen, "t"), caption: String(a.caption ?? ""), note: (a.note as string) || null };
       if (a.numbered === false) tattrs.numbered = false;
       if (typeof a.width_ratio === "number" && a.width_ratio < 1) tattrs.width_ratio = Math.max(0.3, Math.round(a.width_ratio * 100) / 100);
+      if (typeof a.border_style === "string" && a.border_style !== "three_line") tattrs.border_style = a.border_style;
       const widths = columnWidths(n);
       if (widths) tattrs.col_widths = widths;
       return [{ type: "table", attrs: tattrs, content: rows }];

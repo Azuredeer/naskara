@@ -1,4 +1,5 @@
-import { BookOpenText, FileCheck2, Quote, ScrollText } from "lucide-react";
+import { FileCheck2, Quote, ScrollText } from "lucide-react";
+import { BrandMark } from "./app-header";
 import type { ReactNode } from "react";
 
 const POINTS = [
@@ -13,10 +14,10 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
       <div className="flex items-center justify-center px-5 py-12 sm:px-10">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-2">
-            <span aria-hidden className="grid size-9 place-items-center rounded-lg border-2 border-ink bg-pop-yellow text-ink"><BookOpenText className="size-4.5" /></span>
-            <span className="font-display text-[1.1rem] text-ink">USK <span className="text-accent">Academic Writer</span></span>
+            <BrandMark />
+            <span className="text-[15px] font-semibold tracking-[-0.01em]">Naskara</span>
           </div>
-          <h1 className="font-display text-3xl font-semibold">{title}</h1>
+          <h1 className="font-display text-3xl">{title}</h1>
           <div className="mt-6">{children}</div>
           <p className="mt-8 text-center text-sm text-muted">
             Ingin tahu prodi Anda sudah didukung? <a href="/templates" className="font-medium text-accent hover:underline">Lihat katalog template</a>
@@ -24,14 +25,14 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
         </div>
       </div>
 
-      <aside aria-hidden className="relative hidden overflow-hidden border-l-2 border-ink bg-surface px-12 py-14 text-ink lg:flex lg:flex-col lg:justify-between">
-        <p className="text-sm font-medium tracking-wide text-ink/75">Platform penulisan karya ilmiah</p>
+      <aside aria-hidden className="relative hidden overflow-hidden border-l border-border bg-surface px-12 py-14 text-ink lg:flex lg:flex-col lg:justify-between">
+        <p className="text-sm text-muted">Platform penulisan karya ilmiah</p>
         <div className="max-w-md space-y-8">
           <h2 className="font-display text-[2.2rem] leading-tight">Fokus pada isi penelitian. Format mengikuti pedoman kampus.</h2>
           <ul className="space-y-5">
             {POINTS.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-md bg-surface border-2 border-ink shadow-[2px_2px_0_#121212]"><Icon className="size-4.5" /></span>
+                <Icon aria-hidden className="mt-0.5 size-[18px] shrink-0 text-muted" strokeWidth={1.5} />
                 <span>
                   <span className="block font-medium">{title}</span>
                   <span className="block text-sm text-ink/75">{text}</span>

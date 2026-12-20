@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ApiError, api } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
+import { PasswordInput } from "./password-input";
 
 const input =
   "mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
+const passwordInput = input.replace("mt-1 ", "");
 const primary = "w-full rounded-md bg-accent px-4 py-2 font-medium text-white hover:opacity-90 disabled:opacity-60";
 
 type Options = { password_reset_email: boolean; password_min_length: number };
@@ -30,11 +32,11 @@ function NewPasswordFields({ minLength, label = "Password baru" }: { minLength: 
     <>
       <label className="block">
         <span className="flex justify-between text-sm font-medium">{label}<span className="font-normal text-muted">Minimal {minLength} karakter</span></span>
-        <input name="new_password" type="password" autoComplete="new-password" required minLength={minLength} className={input} />
+        <div className="mt-1"><PasswordInput name="new_password" autoComplete="new-password" required minLength={minLength} className={passwordInput} /></div>
       </label>
       <label className="block">
         <span className="text-sm font-medium">Ulangi password baru</span>
-        <input name="confirm_password" type="password" autoComplete="new-password" required minLength={minLength} className={input} />
+        <div className="mt-1"><PasswordInput name="confirm_password" autoComplete="new-password" required minLength={minLength} className={passwordInput} /></div>
       </label>
     </>
   );
@@ -211,7 +213,7 @@ export function ChangePasswordForm({ forced }: { forced: boolean }) {
       {forced && <Alert>Admin telah mereset password Anda. Ganti password sementara sebelum melanjutkan.</Alert>}
       <label className="block">
         <span className="text-sm font-medium">{forced ? "Password sementara" : "Password saat ini"}</span>
-        <input name="current_password" type="password" autoComplete="current-password" required className={input} />
+        <div className="mt-1"><PasswordInput name="current_password" autoComplete="current-password" required className={passwordInput} /></div>
       </label>
       <NewPasswordFields minLength={options.data?.password_min_length ?? 10} />
       {error && <Alert>{error}</Alert>}

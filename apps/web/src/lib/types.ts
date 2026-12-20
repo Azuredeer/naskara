@@ -26,6 +26,16 @@ export type GuidelineSummary = {
   created_at: string;
   rule_counts?: Partial<Record<RuleStatus, number>>;
   open_issues?: number;
+  progress?: AuthoringProgress;
+};
+
+/** Progres menyusun template dari satu pedoman (GET /admin/guidelines). */
+export type AuthoringProgress = {
+  source_count: number;
+  required_total: number;
+  required_filled: number;
+  required_approved: number;
+  templates: { template_id: string; name: string; version_id: string; version: string; status: VersionStatus }[];
 };
 
 export type GuidelineRule = {
@@ -115,6 +125,8 @@ export type StructureItem = {
   source?: string;
   render_as?: string;
   title?: string | null;
+  toc_title?: string | null;
+  default_headings?: string[];
   required?: boolean;
   repeatable?: boolean;
   [k: string]: unknown;

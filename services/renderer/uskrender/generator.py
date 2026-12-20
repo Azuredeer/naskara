@@ -12,6 +12,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,16 @@ from .bib import references_to_bib
 from .escape import escape_tex
 
 ASSET_EXTENSIONS = (".png", ".jpg", ".jpeg")
+_LOGO_WIDTH = re.compile(r"^(\d{1,2}(?:\.\d{1,2})?)(cm|mm)$")
+
+
+def _logo_width(value: object) -> str:
+    """Lebar logo sampul dari param template (mis. "5cm" = diameter logo menurut pedoman); bawaan 3.5cm."""
+    m = _LOGO_WIDTH.match(str(value or "").strip())
+    if not m:
+        return "3.5cm"
+    cm = float(m.group(1)) / (10 if m.group(2) == "mm" else 1)
+    return f"{min(max(cm, 1.0), 8.0):g}cm"
 
 
 class ValidationFailed(ValueError):
@@ -43,12 +54,18 @@ def find_asset(asset_dir: Path, asset_id: str) -> Path | None:
     return None
 
 
+_VALID_TEMPLATES: set[str] = set()
+
+
 def require_valid(document: dict, template: dict, references: list[dict], asset_dir: Path | None,
                   draft: bool = False) -> None:
     """Final: dokumen harus lengkap. Draf: cukup aman dicetak (struktur, aset, sitasi, persamaan valid)."""
-    t = validate_template(template)
-    if not t.ok:
-        raise ValidationFailed(t.errors)
+    key = hashlib.sha256(json.dumps(template, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    if key not in _VALID_TEMPLATES:  # snapshot template beku: cukup divalidasi sekali per proses
+        t = validate_template(template)
+        if not t.ok:
+            raise ValidationFailed(t.errors)
+        _VALID_TEMPLATES.add(key)
     asset_ids = {p.stem for p in asset_dir.iterdir()} if asset_dir is not None and asset_dir.is_dir() else set()
     check = validate_draft if draft else validate_complete
     d = check(document, template, asset_ids=asset_ids, reference_ids={r["id"] for r in references})
@@ -56,7 +73,20 @@ def require_valid(document: dict, template: dict, references: list[dict], asset_
         raise ValidationFailed(d.errors)
 
 
-def column_spec(ncols: int, width_ratio: float | None = None, col_widths: list[float] | None = None) -> str:
+# Gaya garis tabel → (atas, bawah judul kolom, bawah, antar-baris, garis tegak). Nilai sama dengan
+# table.attrs.border_style di schema dan lib/editor/table-style.ts (web).
+TABLE_BORDERS = {
+    "three_line": (r"\toprule", r"\midrule", r"\bottomrule", "", False),
+    "grid": (r"\hline", r"\hline", r"\hline", r"\hline", True),
+    "rows": (r"\hline", r"\hline", r"\hline", r"\hline", False),
+    "header_line": ("", r"\hline", "", "", False),
+    "header_box": (r"\toprule", r"\midrule", "", "", False),
+    "none": ("", "", "", "", False),
+}
+
+
+def column_spec(ncols: int, width_ratio: float | None = None, col_widths: list[float] | None = None,
+                vlines: bool = False) -> str:
     """Spesifikasi kolom longtable: lebar total = width_ratio x lebar teks (dibatasi 0,3-1), dibagi menurut
     proporsi col_widths (atau rata). Lebar kolom = (total - padding semua kolom) x proporsi, jadi tabel tidak
     pernah melebihi margin. Angka ditulis sebagai bilangan bulat permil agar aman di \\dimexpr."""
@@ -69,7 +99,7 @@ def column_spec(ncols: int, width_ratio: float | None = None, col_widths: list[f
     r = round(1000 * ratio)
     cols = [f">{{\\raggedright\\arraybackslash}}p{{\\dimexpr(\\linewidth*{r}/1000-{2 * ncols}\\tabcolsep)*{p}/1000\\relax}}"
             for p in permille]
-    return "".join(cols)
+    return ("|" + "|".join(cols) + "|") if vlines else "".join(cols)
 
 
 class Tex(str):
@@ -242,20 +272,26 @@ class _Body:
                 n_head += 1
             else:
                 break
+        top, mid, bottom, sep, vlines = TABLE_BORDERS.get(n["attrs"].get("border_style") or "three_line",
+                                                         TABLE_BORDERS["three_line"])
         head = "\n".join(self._row(r, ncols) for r in rows[:n_head])
-        body = "\n".join(self._row(r, ncols) for r in rows[n_head:])
+        body_rows = [self._row(r, ncols) for r in rows[n_head:]]
+        if not head and mid and n["attrs"].get("border_style") in ("header_line", "header_box") and len(body_rows) > 1:
+            body_rows[0] += mid  # "satu garis" tanpa baris judul kolom: garis di bawah baris pertama
+        body = f"\n{sep}\n".join(body_rows) if sep else "\n".join(body_rows)
         note = escape_tex(n["attrs"].get("note") or "")
-        spec = column_spec(ncols, n["attrs"].get("width_ratio"), n["attrs"].get("col_widths"))
+        spec = column_spec(ncols, n["attrs"].get("width_ratio"), n["attrs"].get("col_widths"), vlines)
+        style = f"\\uskTableRules{{{top}}}{{{mid}}}{{{bottom}}}"
         if not n["attrs"].get("numbered", True):
             # Tabel tanpa nomor & judul (biodata, rincian biaya): tidak masuk Daftar Tabel.
-            out = [f"\\uskTableBeginPlain{{{spec}}}"]
+            out = [style, f"\\uskTableBeginPlain{{{spec}}}"]
             if head:
                 out += [head, r"\uskTableFirstHead", head, r"\uskTableRepeatHead"]
             out += [body, f"\\uskTableEndPlain{{{note}}}"]
             return "\n".join(out) + "\n\n"
         cap = escape_tex(n["attrs"]["caption"])
         lab = label("table", n["attrs"]["id"])
-        out = [f"\\uskTableBegin{{{spec}}}{{{cap}}}{{{lab}}}"]
+        out = [style, f"\\uskTableBegin{{{spec}}}{{{cap}}}{{{lab}}}"]
         if head:
             out += [head, r"\uskTableFirstHead", head, r"\uskTableRepeatHead"]
         out += [body, f"\\uskTableEnd{{{cap}}}{{{lab}}}{{{note}}}"]
@@ -291,7 +327,7 @@ class _Body:
             if src is not None:
                 name = f"assets/{p['logo_asset']}{src.suffix.lower()}"
                 self.assets[name] = src
-                logo = f"\\includegraphics[width=3.5cm]{{{name}}}"
+                logo = f"\\includegraphics[width={_logo_width(p.get('logo_width'))}]{{{name}}}"
         footer = p.get("institution_lines") or [x for x in (m.get("study_program"), m.get("faculty"),
                                                               str(m["year"]) if m.get("year") else None) if x]
         out = [f"\\uskTitlePage{{{escape_tex(self.value('title'))}}}{{{self.fill(p.get('doc_type', ''))}}}"
@@ -328,8 +364,10 @@ class _Body:
 
     def _approval_page(self, item: dict) -> str:
         p = item.get("params", {})
+        # Judul bahasa Inggris hanya bila pedoman memintanya (FMIPA ya, FKP tidak).
+        title_en = escape_tex(self.value("title_en")) if "title_en" in item.get("requires_metadata", []) else ""
         out = [f"\\uskApprovalHead{{{self.fill(p.get('heading', ''))}}}{{{escape_tex(self.value('title'))}}}"
-               f"{{{escape_tex(self.value('title_en'))}}}{{{self.fill(p.get('by_label', ''))}}}",
+               f"{{{title_en}}}{{{self.fill(p.get('by_label', ''))}}}",
                self._hide_page(item),
                self._toc_entry(item, front=True),
                self._identity(p.get("identity", []))]
@@ -494,7 +532,9 @@ def _flatten_rules(template: dict) -> dict[str, Any]:
     return {k: r["value"] for k, r in sorted(template["rules"].items())}
 
 
+@cache
 def _jinja_env(pack_dir: Path) -> Environment:
+    # Satu Environment per layout pack: main.tex.j2 cukup dikompilasi sekali per proses worker, bukan tiap render.
     def finalize(value: Any) -> str:
         # Semua nilai yang tidak ditandai Tex di-escape. Angka diformat tetap.
         if isinstance(value, Tex):

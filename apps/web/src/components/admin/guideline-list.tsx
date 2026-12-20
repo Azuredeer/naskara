@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { hasRole, scopeName } from "@/lib/access";
 import { api } from "@/lib/api";
 import { formatDate, RULE_STATUS, SCOPE_LABEL } from "@/lib/format";
@@ -9,12 +10,19 @@ import type { GuidelineSummary, RuleStatus, ScopeType } from "@/lib/types";
 import { errorMessage, useApi } from "@/lib/use-api";
 import { Badge, Button, Dialog, Empty, ErrorBox, Field, inputClass, Loading } from "../ui";
 import { useAdmin } from "./admin-context";
+import { AuthoringSteps } from "./authoring-guide";
 
 export function GuidelineList() {
   const { me, org } = useAdmin();
   const list = useApi<GuidelineSummary[]>("/admin/guidelines");
   const [creating, setCreating] = useState(false);
   const canCreate = me?.roles.some((r) => r.role === "template_admin" || r.role === "super_admin");
+  const wantNew = useSearchParams().get("new") === "1";
+  useEffect(() => {
+    if (!wantNew) return;
+    setCreating(true); // eslint-disable-line react-hooks/set-state-in-effect -- dibaca sekali dari URL
+    history.replaceState(null, "", window.location.pathname);
+  }, [wantNew]);
 
   return (
     <div className="space-y-6">
@@ -35,8 +43,8 @@ export function GuidelineList() {
           {list.data.map((g) => {
             const total = Object.values(g.rule_counts ?? {}).reduce((a, b) => a + (b ?? 0), 0);
             return (
-              <li key={g.id}>
-                <Link href={`/admin/guidelines/${g.id}`} className="block rounded-lg border-2 border-ink bg-surface p-4 hover:border-accent/50">
+              <li key={g.id} className="rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent/50">
+                <Link href={`/admin/guidelines/${g.id}`} className="block">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div>
                       <p className="font-mono text-xs text-muted">{g.code}</p>
@@ -54,6 +62,11 @@ export function GuidelineList() {
                     {!!g.open_issues && <Badge tone="amber">{g.open_issues} isu belum selesai</Badge>}
                   </div>
                 </Link>
+                {g.progress && hasRole(me, ["template_admin"], { type: g.scope_type, id: g.scope_id }, org) && (
+                  <div className="mt-4 border-t border-border pt-3">
+                    <AuthoringSteps guideline={g} compact />
+                  </div>
+                )}
               </li>
             );
           })}
@@ -127,7 +140,7 @@ function CreateGuidelineDialog({
         <Field label="Kode" hint="huruf kapital, angka, tanda -">
           <input name="code" required pattern="[A-Z0-9\-]{3,64}" placeholder="FMIPA-USK-2024" className={inputClass} />
         </Field>
-        <Field label="Judul"><input name="title" required className={inputClass} /></Field>
+        <Field label="Judul" hint="[Fakultas] - [Universitas]"><input name="title" required placeholder="Fakultas Kelautan dan Perikanan - Universitas Syiah Kuala" className={inputClass} /></Field>
         <Field label="Penerbit"><input name="issuer" className={inputClass} /></Field>
         <div className="grid grid-cols-3 gap-3">
           <Field label="Nomor SK"><input name="document_number" className={inputClass} /></Field>

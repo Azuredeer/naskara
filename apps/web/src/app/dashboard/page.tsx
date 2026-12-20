@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AppHeader, HeaderShell } from "@/components/app-header";
 import { DashboardStats } from "@/components/documents/dashboard-stats";
 import { DocumentList } from "@/components/documents/document-list";
+import { DashboardTour } from "@/components/tour/tours";
 import { ROLE_LABELS } from "@/lib/api";
 import { requireMe } from "@/lib/session";
 
@@ -45,13 +46,16 @@ async function Overview() {
       </div>
 
       {!user.study_program_id && roles.some((r) => r.role === "student") && (
-        <p role="note" className="rounded-xl border-2 border-ink bg-pop-yellow/40 px-4 py-2.5 text-sm text-ink shadow-card">
+        <p role="note" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-foreground">
           Program studi Anda belum diisi. <Link href="/account" className="font-medium underline">Lengkapi di halaman Akun</Link> agar
           admin kampus Anda dapat membantu.
         </p>
       )}
 
-      <DocumentList />
+      <div data-tour="doc-list">
+        <DocumentList />
+      </div>
+      <DashboardTour />
     </div>
   );
 }

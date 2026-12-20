@@ -106,3 +106,18 @@ def test_issues_carry_section_and_node_location():
     assert by_node["h-dot"]["severity"] == "warning" and by_node["h-dot"]["section_id"] == ch1["id"]
     # issues = errors + warnings, tidak ada yang hilang
     assert len(r.issues) == len(r.errors) + len(r.warnings)
+
+
+def test_per_section_validation_matches_full_schema_and_cache_never_hides_errors():
+    from uskcore.document import _validator, schema_errors
+
+    d = doc()
+    assert schema_errors(d) == [] and schema_errors(d) == []  # kedua kali dari cache
+    idx = d["sections"].index(chapter(d, "chapter_1"))
+    chapter(d, "chapter_1")["content"]["content"].append({"type": "html", "attrs": {"id": "h"}, "content": []})
+    d["metadata"]["unknown_field_xyz"] = 1
+    errs = schema_errors(d)
+    full = list(_validator().iter_errors(d))
+    assert len(errs) == len(full) and errs  # jumlah dan lokasi sama dengan validasi utuh
+    assert any(e.startswith(f"sections/{idx}/content/content/") for e in errs)
+    assert schema_errors(d) == errs  # section rusak tidak pernah masuk cache

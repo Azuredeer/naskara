@@ -17,6 +17,7 @@ dependencies = [
   "python-multipart==0.0.34",
   "boto3==1.44.18",
   "celery[redis]==5.7.0",
+  "cryptography==51.0.1",  # AES-256-GCM isi dokumen, tanda tangan Ed25519 buku besar
   # uskcore (packages/core) sengaja TIDAK dideklarasikan di sini agar pip tidak mencarinya di PyPI.
   # Pasang dari path lokal: pip install -e ../../packages/core
 ]

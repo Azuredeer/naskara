@@ -36,7 +36,7 @@ def _anon(client):
 
 def test_options(client):
     r = client.get(f"{A}/options").json()
-    assert r == {"password_reset_email": True, "password_min_length": 10}
+    assert r == {"password_reset_email": True, "password_min_length": 10, "google_login": False}
 
 
 def test_reset_flow_via_email(client, db):
@@ -174,8 +174,9 @@ def test_production_config_checks():
         _env_file=None, environment="production", cookie_secure=True, allowed_origins=["https://writer.example.id"],
         public_base_url="https://writer.example.id", database_url="postgresql+psycopg://app:s3cret@db/app",
         storage_backend="s3", s3_access_key="k", s3_secret_key="s", mail_backend="smtp", smtp_host="smtp.example.id",
-        render_mode="celery")
+        render_mode="celery", document_encryption_keys=["a" * 44], ledger_signing_key="b" * 44)
     assert good.production_problems() == []
+    assert any("DOCUMENT_ENCRYPTION_KEYS" in p for p in problems) and any("LEDGER_SIGNING_KEY" in p for p in problems)
 
 
 def test_file_mail_backend_writes_eml(tmp_path):

@@ -18,6 +18,8 @@ export type User = {
   created_at: string;
   last_login_at: string | null;
   must_change_password: boolean;
+  google_linked?: boolean;
+  has_password?: boolean;
 };
 
 export type Me = { user: User; roles: Role[] };

@@ -35,6 +35,7 @@ class PasswordResetConfirmIn(BaseModel):
 
 
 class AuthOptionsOut(BaseModel):
+    google_login: bool = False
     password_reset_email: bool
     password_min_length: int
 
@@ -64,6 +65,8 @@ class UserOut(BaseModel):
     created_at: datetime
     last_login_at: datetime | None
     must_change_password: bool = False
+    google_linked: bool = False
+    has_password: bool = True
 
 
 class MeOut(BaseModel):

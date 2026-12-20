@@ -11,6 +11,8 @@ import { useEffect, useRef, useState } from "react";
 import { Button, Dialog, Field, inputBase, inputClass } from "../ui";
 import { useAcademic } from "./academic-context";
 import { AssetPicker } from "./asset-picker";
+import { TABLE_BORDER_STYLES, type TableBorderStyle } from "@/lib/editor/table-style";
+import { TableStylePicker } from "./table-style-picker";
 
 const HEADING_LABEL: Record<number, string> = { 1: "Subjudul (1.1)", 2: "Sub-subjudul (1.1.1)", 3: "Tingkat 3 (1.1.1.1)" };
 
@@ -53,7 +55,7 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
       level: ([1, 2, 3] as const).find((l) => e.isActive("heading", { level: l })) ?? 0,
       canUndo: e.can().undo(),
       canRedo: e.can().redo(),
-      table: e.getAttributes("table") as { caption?: string; note?: string | null; numbered?: boolean; width_ratio?: number },
+      table: e.getAttributes("table") as { caption?: string; note?: string | null; numbered?: boolean; width_ratio?: number; border_style?: string },
     }),
   });
   const [tableDialog, setTableDialog] = useState(false);
@@ -62,7 +64,7 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
   const c = () => editor.chain().focus();
 
   return (
-    <div className="sticky top-0 z-10 -mx-4 border-b-2 border-ink bg-surface px-2 sm:-mx-8">
+    <div data-tour="toolbar" className="sticky top-0 z-10 -mx-4 border-b border-border bg-surface px-2 sm:-mx-8">
       <div className="flex items-center gap-0.5 overflow-x-auto py-1.5 [scrollbar-width:thin]">
         <select
           aria-label="Jenis paragraf"
@@ -122,6 +124,11 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
             <option value="0.75">Lebar 3/4</option>
             <option value="0.5">Lebar 1/2</option>
           </select>
+          <select aria-label="Gaya garis tabel" title={TABLE_BORDER_STYLES.find((b) => b.id === (s.table.border_style ?? "three_line"))?.hint}
+            className={`${inputBase} h-8 min-h-8 shrink-0 py-0 text-xs`} value={s.table.border_style ?? "three_line"}
+            onChange={(e) => editor.commands.updateAttributes("table", { border_style: e.target.value })}>
+            {TABLE_BORDER_STYLES.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
+          </select>
           <span className="hidden shrink-0 text-[11px] text-muted xl:inline">↔ tarik garis kolom</span>
           <TableMenu
             numbered={s.table.numbered !== false}
@@ -143,9 +150,9 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
       <InsertTableDialog
         open={tableDialog}
         onClose={() => setTableDialog(false)}
-        onInsert={(caption, rows, cols) => {
+        onInsert={(caption, rows, cols, border_style) => {
           setTableDialog(false);
-          c().insertTable({ rows, cols, withHeaderRow: true }).updateAttributes("table", { caption }).run();
+          c().insertTable({ rows, cols, withHeaderRow: true }).updateAttributes("table", { caption, border_style }).run();
         }}
       />
       <AssetPicker
@@ -160,17 +167,18 @@ export function Toolbar({ editor, maxHeadingLevel }: { editor: Editor; maxHeadin
   );
 }
 
-function InsertTableDialog({ open, onClose, onInsert }: { open: boolean; onClose: () => void; onInsert: (caption: string, rows: number, cols: number) => void }) {
+function InsertTableDialog({ open, onClose, onInsert }: { open: boolean; onClose: () => void; onInsert: (caption: string, rows: number, cols: number, style: TableBorderStyle) => void }) {
   const [caption, setCaption] = useState("");
+  const [style, setStyle] = useState<TableBorderStyle>("three_line");
   const [rows, setRows] = useState(3);
   const [cols, setCols] = useState(3);
   return (
-    <Dialog open={open} onClose={onClose} title="Sisipkan tabel">
+    <Dialog open={open} onClose={onClose} title="Sisipkan tabel" wide>
       <form
         className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
-          onInsert(caption.trim(), rows, cols);
+          onInsert(caption.trim(), rows, cols, style);
           setCaption("");
         }}
       >
@@ -181,6 +189,11 @@ function InsertTableDialog({ open, onClose, onInsert }: { open: boolean; onClose
           <Field label="Baris (termasuk judul kolom)"><input type="number" min={2} max={100} className={inputClass} value={rows} onChange={(e) => setRows(Number(e.target.value))} /></Field>
           <Field label="Kolom"><input type="number" min={1} max={30} className={inputClass} value={cols} onChange={(e) => setCols(Number(e.target.value))} /></Field>
         </div>
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">Gaya garis</legend>
+          <TableStylePicker value={style} onChange={setStyle} />
+          <p className="text-xs text-muted">{TABLE_BORDER_STYLES.find((b) => b.id === style)?.hint}. Bisa diubah nanti di bilah tabel.</p>
+        </fieldset>
         <div className="flex justify-end gap-2">
           <Button onClick={onClose}>Batal</Button>
           <Button type="submit" variant="primary" disabled={!caption.trim()}>Sisipkan</Button>
@@ -210,6 +223,7 @@ function InsertMenu({ items }: { items: { label: string; text: string; icon: Luc
       <button
         type="button"
         aria-label="Menu sisipkan"
+        data-tour="insert-menu"
         aria-expanded={open}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => setOpen((o) => !o)}
@@ -218,7 +232,7 @@ function InsertMenu({ items }: { items: { label: string; text: string; icon: Luc
         <Plus aria-hidden className="size-4" /> Sisipkan <ChevronDown aria-hidden className="size-3.5" />
       </button>
       {open && (
-        <div className="animate-pop fixed z-40 mt-1.5 w-64 origin-top-left rounded-xl border-2 border-ink bg-surface p-1 shadow-pop">
+        <div className="animate-pop fixed z-40 mt-1.5 w-64 origin-top-left rounded-xl border border-border bg-surface p-1 shadow-pop">
           {items.map(({ label, text, icon: Icon, run }) => (
             <button
               key={label}
@@ -254,11 +268,11 @@ function TableMenu({ numbered, note, onNumbered, onNote, run }: {
   return (
     <div ref={box} className="relative shrink-0">
       <button type="button" aria-expanded={open} onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen((o) => !o)}
-        className={`inline-flex h-8 items-center gap-1 rounded-md border border-border bg-surface px-2.5 text-xs font-medium ${open ? "border-ink" : ""}`}>
+        className={`inline-flex h-8 items-center gap-1 rounded-md border border-border bg-surface px-2.5 text-xs font-medium ${open ? "border-border-strong" : ""}`}>
         Atur tabel <ChevronDown aria-hidden className="size-3.5" />
       </button>
       {open && (
-        <div className="animate-pop fixed z-40 mt-1 w-64 rounded-xl border-2 border-ink bg-surface p-1.5 shadow-pop">
+        <div className="animate-pop fixed z-40 mt-1 w-64 rounded-xl border border-border bg-surface p-1.5 shadow-pop">
           <div className="grid grid-cols-2 gap-1">
             <button type="button" className={item} onMouseDown={(e) => e.preventDefault()} onClick={() => run("row")}>+ Baris</button>
             <button type="button" className={item} onMouseDown={(e) => e.preventDefault()} onClick={() => run("col")}>+ Kolom</button>

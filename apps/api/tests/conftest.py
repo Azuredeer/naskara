@@ -63,7 +63,7 @@ def db(connection: Connection) -> Iterator[Session]:
 
 @pytest.fixture
 def client(db: Session) -> Iterator[TestClient]:
-    app = create_app()
+    app = create_app(background_tasks=False)
 
     def _db() -> Iterator[Session]:
         try:
