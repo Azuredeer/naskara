@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.core.enums import ExtractionMethod, GuidelineStatus, IssueStatus, RuleStatus, ScopeType
 from app.modules.guidelines.models import Guideline, GuidelineIssue, GuidelineRule, GuidelineSource
-from app.modules.org.models import Faculty, University
+from app.modules.org.models import Faculty, StudyProgram, University
 from app.modules.templates.models import Template, TemplateVersion
 from app.modules.templates.schemas import ImportIn
 from app.modules.templates.service import import_snapshot
@@ -133,7 +133,15 @@ def seed_guideline(db: Session, seed_file: Path) -> list[str]:
         has_version = t is not None and db.scalar(select(TemplateVersion.id).where(
             TemplateVersion.template_id == t.id, TemplateVersion.version == tmeta["version"]))
         if not has_version:
-            import_snapshot(db, ImportIn(scope_type=ScopeType.faculty, scope_id=fac.id, snapshot=snapshot), None)
+            # Template prodi (template.study_program terisi) dipasang di scope prodi itu; selain itu di scope fakultas.
+            scope_type, scope_id = ScopeType.faculty, fac.id
+            if tmeta.get("study_program"):
+                sp = db.scalar(select(StudyProgram).where(StudyProgram.faculty_id == fac.id,
+                                                          StudyProgram.name == tmeta["study_program"]))
+                if sp is None:
+                    raise RuntimeError(f"Prodi '{tmeta['study_program']}' belum ada. Jalankan `python -m app.cli seed-org`.")
+                scope_type, scope_id = ScopeType.study_program, sp.id
+            import_snapshot(db, ImportIn(scope_type=scope_type, scope_id=scope_id, snapshot=snapshot), None)
             log.append(f"template {tmeta['code']}@{tmeta['version']} (draft)")
     return log
 

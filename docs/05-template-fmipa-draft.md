@@ -4,7 +4,7 @@
 |---|---|
 | Status | **Selesai — menunggu review** |
 | Tanggal | 2026-12-04 |
-| Template | `template-library/fmipa-usk-2024/laporan-ta-empiris.json` (kode `FMIPA-USK-2024-TA-EMPIRIS`, v0.1.0, status `draft`) |
+| Template | `template-library/fakultas-matematika-dan-ilmu-pengetahuan-alam/laporan-ta-empiris.json` (kode `FMIPA-USK-2024-TA-EMPIRIS`, v0.1.0, status `draft`) |
 | Sumber | Panduan TA/Tesis FMIPA USK 2024; inventaris di `docs/04-pedoman-fmipa-2024.md` |
 | Dibangun oleh | `poc/scripts/build_fmipa_template.py` (provenance tiap rule ada di skrip ini) |
 

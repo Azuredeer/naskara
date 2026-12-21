@@ -10,13 +10,14 @@ setiap aturan disetujui. Nilai yang tidak diatur tegas oleh pedoman diberi catat
 sebagai isu pedoman (apps/api/seed/fkp-usk-2024/guideline.json) untuk diputuskan pemilik pedoman.
 
 Jalankan:  python poc/scripts/build_fkp_template.py
-Output:    template-library/fkp-usk-2024/{laporan-skripsi,proposal-skripsi}.json
+Output:    template-library/fakultas-kelautan-dan-perikanan/{skripsi,proposal-skripsi}-<prodi>.json
+            (satu template per prodi per jenis dokumen; semuanya merujuk aturan pedoman FKP-USK yang sama)
 """
 
 import json
 from pathlib import Path
 
-LIB = Path(__file__).resolve().parents[2] / "template-library" / "fkp-usk-2024"
+LIB = Path(__file__).resolve().parents[2] / "template-library" / "fakultas-kelautan-dan-perikanan"
 GUIDELINE = "FKP-USK"
 FACULTY = "Fakultas Kelautan dan Perikanan"
 FULL = f"{FACULTY} - Universitas Syiah Kuala"
@@ -258,12 +259,21 @@ def rules() -> dict:
     return out
 
 
-def template(code: str, name: str, document_type: str, structure: list[dict]) -> dict:
+# Prodi FKP USK (kode sama dengan apps/api/seed/org.json). Satu template per prodi per jenis dokumen.
+PRODI = [
+    ("BDP", "budidaya-perairan", "Budidaya Perairan"),
+    ("IK", "ilmu-kelautan", "Ilmu Kelautan"),
+    ("PSP", "pemanfaatan-sumberdaya-perikanan", "Pemanfaatan Sumberdaya Perikanan"),
+    ("THP", "teknologi-industri-hasil-perikanan", "Teknologi Industri Hasil Perikanan"),
+]
+
+
+def template(code: str, name: str, document_type: str, structure: list[dict], study_program: str) -> dict:
     return {
         "schema_version": "1.0.0",
         "template": {
             "code": code, "name": name, "university": "Universitas Syiah Kuala", "faculty": FACULTY,
-            "study_program": None, "document_type": document_type, "variant": None, "version": "0.1.0",
+            "study_program": study_program, "document_type": document_type, "variant": None, "version": "0.1.0",
             "status": "draft", "is_dummy": False, "layout_pack": {"name": "basic", "version": "0.2.0"},
             "guideline": {"id": GUIDELINE, "title": FULL, "issued": "2024-10-01", "scope": "faculty"},
         },
@@ -272,11 +282,13 @@ def template(code: str, name: str, document_type: str, structure: list[dict]) ->
     }
 
 
-OUTPUTS = {
-    "laporan-skripsi.json": template("FKP-USK-2024-SKRIPSI", f"Skripsi (S1) — {FULL}", "undergraduate_thesis", SKRIPSI),
-    "proposal-skripsi.json": template("FKP-USK-2024-PROPOSAL", f"Proposal Skripsi (S1) — {FULL}",
-                                      "undergraduate_thesis_proposal", PROPOSAL),
-}
+OUTPUTS: dict[str, dict] = {}
+for code, slug, prodi in PRODI:
+    OUTPUTS[f"skripsi-{slug}.json"] = template(
+        f"FKP-USK-2024-SKRIPSI-{code}", f"Skripsi (S1) {prodi} — {FULL}", "undergraduate_thesis", SKRIPSI, prodi)
+    OUTPUTS[f"proposal-skripsi-{slug}.json"] = template(
+        f"FKP-USK-2024-PROPOSAL-{code}", f"Proposal Skripsi (S1) {prodi} — {FULL}",
+        "undergraduate_thesis_proposal", PROPOSAL, prodi)
 
 SEED = Path(__file__).resolve().parents[2] / "apps" / "api" / "seed" / "fkp-usk-2024" / "guideline.json"
 GUIDELINE_SEED = {
@@ -290,7 +302,7 @@ GUIDELINE_SEED = {
         "notes": "Panduan Penulisan Tugas Akhir Mahasiswa FKP USK, ditetapkan Keputusan Rektor 1 Oktober 2024. "
                  "Halaman PDF = halaman tercetak + 6.",
     },
-    "template_files": [f"template-library/fkp-usk-2024/{name}" for name in ("laporan-skripsi.json", "proposal-skripsi.json")],
+    "template_files": [f"template-library/{LIB.name}/{name}" for name in OUTPUTS],
     "extraction_method": "ai_assisted",
     "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman FKP.",
     "issues": ISSUES,

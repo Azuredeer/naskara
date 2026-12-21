@@ -14,7 +14,7 @@
     "status": "active",
     "notes": "Menggantikan Keputusan Dekan FMIPA No. 8 Tahun 2019 (hlm. viii). Selisih halaman PDF terhadap halaman tercetak tidak konstan (Bab V: PDF = hlm. + 14). Tanggal terbit = tanggal sambutan Dekan."
   },
-  "template_file": "template-library/fmipa-usk-2024/laporan-ta-empiris.json",
+  "template_file": "template-library/fakultas-matematika-dan-ilmu-pengetahuan-alam/laporan-ta-empiris.json",
   "issues_decision": "Keputusan sementara product owner (2026-12-04): usulan sementara disetujui. Belum diverifikasi pemilik pedoman.",
   "issues": [
     {

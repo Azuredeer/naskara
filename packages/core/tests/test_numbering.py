@@ -7,7 +7,7 @@ from uskcore.numbering import alpha, numbering, roman
 
 REPO = Path(__file__).resolve().parents[3]
 DOC = json.loads((REPO / "fixtures/dummy/document-fmipa.json").read_text(encoding="utf-8"))
-TPL = json.loads((REPO / "template-library/fmipa-usk-2024/laporan-ta-empiris.json").read_text(encoding="utf-8"))
+TPL = json.loads((REPO / "template-library/fakultas-matematika-dan-ilmu-pengetahuan-alam/laporan-ta-empiris.json").read_text(encoding="utf-8"))
 REFS = {r["id"] for r in json.loads((REPO / "fixtures/dummy/references-fmipa.json").read_text(encoding="utf-8"))}
 
 

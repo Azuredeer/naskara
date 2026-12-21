@@ -31,7 +31,7 @@
 - **API: 72 test lulus** terhadap PostgreSQL 16 (37 test baru untuk pedoman & template, plus 35 test M2).
 - **`packages/core`: 23 test lulus.**
 - Bukti penting:
-  - **Export = file sumber.** Seed → DB → `GET .../snapshot` menghasilkan JSON **identik** dengan `template-library/fmipa-usk-2024/laporan-ta-empiris.json`. Provenance tidak hilang di database.
+  - **Export = file sumber.** Seed → DB → `GET .../snapshot` menghasilkan JSON **identik** dengan `template-library/fakultas-matematika-dan-ilmu-pengetahuan-alam/laporan-ta-empiris.json`. Provenance tidak hilang di database.
   - **Alur penuh:** 85 aturan di-approve → submit → review → publish. Snapshot berstatus `published`, `content_hash` cocok, dan muncul di daftar template mahasiswa.
   - **Draft FMIPA sekarang:** dapat dirender, tetapi **tidak dapat diterbitkan** (semua aturan masih `extracted`).
   - **Inheritance:** base FMIPA diterbitkan, lalu template turunan mewarisinya. Override tanpa alasan ditolak; dengan alasan diterima dan tercatat di `resolution_trace_json`.

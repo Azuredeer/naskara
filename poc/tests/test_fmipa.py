@@ -18,7 +18,7 @@ from awpoc.generator import generate
 from awpoc.publish import publish_blockers
 from awpoc.validate import validate_document, validate_template
 
-TEMPLATE = REPO_ROOT / "template-library" / "fmipa-usk-2024" / "laporan-ta-empiris.json"
+TEMPLATE = REPO_ROOT / "template-library" / "fakultas-matematika-dan-ilmu-pengetahuan-alam" / "laporan-ta-empiris.json"
 PT_PER_CM = 72 / 2.54
 
 

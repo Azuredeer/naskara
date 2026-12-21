@@ -7,13 +7,15 @@ from sqlalchemy import func, select
 from app.cli import SEED_FILE as ORG_SEED
 from app.cli import seed_org
 from app.core.enums import RuleStatus
+from app.core.enums import ScopeType
 from app.modules.guidelines.models import Guideline, GuidelineIssue, GuidelineRule
+from app.modules.org.models import StudyProgram
 from app.modules.templates.models import Template, TemplateVersion
 from app.seed_fmipa import FKP_SEED_FILE, REPO_ROOT, seed_fkp
 from tests.conftest import csrf_headers
 
 
-def test_seed_fkp_creates_rules_issues_and_two_templates(db):
+def test_seed_fkp_creates_rules_issues_and_templates_per_prodi(db):
     seed_org(db, json.loads(ORG_SEED.read_text(encoding="utf-8")))
     log = seed_fkp(db)
     g = db.scalar(select(Guideline).where(Guideline.code == "FKP-USK"))
@@ -28,17 +30,25 @@ def test_seed_fkp_creates_rules_issues_and_two_templates(db):
     assert by_key["abstract.max_words"].candidate_value == 300
     assert all(r.status == RuleStatus.extracted and r.source_quote for r in rules)
     assert db.scalar(select(func.count()).select_from(GuidelineIssue).where(GuidelineIssue.guideline_id == g.id)) == 5
-    codes = {t.code for t in db.scalars(select(Template).where(Template.code.like("FKP-%")))}
-    assert codes == {"FKP-USK-2024-SKRIPSI", "FKP-USK-2024-PROPOSAL"}
-    assert any("template FKP-USK-2024-SKRIPSI" in x for x in log)
+    # Satu template per prodi per jenis dokumen, masing-masing di scope prodinya
+    templates = list(db.scalars(select(Template).where(Template.code.like("FKP-%"))))
+    prodi = {"BDP": "Budidaya Perairan", "IK": "Ilmu Kelautan", "PSP": "Pemanfaatan Sumberdaya Perikanan",
+             "THP": "Teknologi Industri Hasil Perikanan"}
+    assert {t.code for t in templates} == {f"FKP-USK-2024-{k}-{p}" for k in ("SKRIPSI", "PROPOSAL") for p in prodi}
+    for t in templates:
+        assert t.scope_type == ScopeType.study_program
+        assert db.get(StudyProgram, t.scope_id).name == prodi[t.code.rsplit("-", 1)[1]]
+    assert any("template FKP-USK-2024-SKRIPSI-BDP" in x for x in log)
     assert seed_fkp(db) == []  # idempoten
 
 
 def test_fkp_template_library_matches_seed():
     seed = json.loads(FKP_SEED_FILE.read_text(encoding="utf-8"))
     snaps = [json.loads((REPO_ROOT / f).read_text(encoding="utf-8")) for f in seed["template_files"]]
-    assert snaps[0]["rules"] == snaps[1]["rules"]  # Skripsi & Proposal merujuk aturan pedoman yang sama
+    assert len(snaps) == 8 and all(s["rules"] == snaps[0]["rules"] for s in snaps)  # semua merujuk aturan yang sama
     assert {s["template"]["document_type"] for s in snaps} == {"undergraduate_thesis", "undergraduate_thesis_proposal"}
+    assert all(f.startswith("template-library/fakultas-kelautan-dan-perikanan/") for f in seed["template_files"])
+    assert len({s["template"]["study_program"] for s in snaps}) == 4
 
 
 def test_guideline_list_reports_authoring_progress(admin_client, db):
@@ -51,7 +61,8 @@ def test_guideline_list_reports_authoring_progress(admin_client, db):
     p = fkp["progress"]
     assert p["required_total"] >= 70 and p["required_filled"] == p["required_total"]
     assert p["required_approved"] == 0 and p["source_count"] == 0
-    assert sorted(t["name"].split(" — ")[0] for t in p["templates"]) == ["Proposal Skripsi (S1)", "Skripsi (S1)"]
+    names = {t["name"].split(" — ")[0] for t in p["templates"]}
+    assert len(p["templates"]) == 8 and "Skripsi (S1) Ilmu Kelautan" in names and "Proposal Skripsi (S1) Budidaya Perairan" in names
     assert all(t["status"] == "draft" for t in p["templates"])
     v = db.get(TemplateVersion, p["templates"][0]["version_id"])
     assert v is not None

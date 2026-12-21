@@ -57,7 +57,28 @@
           "code": "FKP",
           "name": "Fakultas Kelautan dan Perikanan",
           "departments": [],
-          "study_programs": []
+          "study_programs": [
+            {
+              "code": "S1-BDP",
+              "name": "Budidaya Perairan",
+              "degree_level": "S1"
+            },
+            {
+              "code": "S1-IK",
+              "name": "Ilmu Kelautan",
+              "degree_level": "S1"
+            },
+            {
+              "code": "S1-PSP",
+              "name": "Pemanfaatan Sumberdaya Perikanan",
+              "degree_level": "S1"
+            },
+            {
+              "code": "S1-THP",
+              "name": "Teknologi Industri Hasil Perikanan",
+              "degree_level": "S1"
+            }
+          ]
         }
       ]
     }

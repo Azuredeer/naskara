@@ -21,7 +21,8 @@ import { ConflictDialog, RevisionsPanel, ValidationPanel, type GoTo } from "./pa
 import type { NumberEntry } from "./academic-context";
 import type { Target } from "./academic-dialogs";
 import { SectionEditor, type AcademicBase } from "./section-editor";
-import { buildOutline, groupStructure, guideFor, metaFilled, type OutlineEntry } from "@/lib/editor/section-guide";
+import { buildOutline, groupStructure, guideFor, metaFilled, type OutlineEntry, sectionTitle } from "@/lib/editor/section-guide";
+import { ChapterTitle } from "./chapter-title";
 import { CitedReferencesView, FloatsListView, GeneratedPageView, GuideLine, OutlineView, type CitedRef } from "./section-guide-views";
 import { DocumentPreview } from "./document-preview";
 import { documentProgress } from "@/lib/editor/progress";
@@ -517,7 +518,7 @@ function Workspace({ doc, template, draft }: Loaded) {
                   <div key={item.key}>
                     {secs.map((s, i) => {
                       const num = chapterLabel.get(s.id);
-                      const name = item.title_locked || item.render_as === "chapter" ? guide.label : s.title || `${guide.label} ${secs.length > 1 ? i + 1 : ""}`.trim();
+                      const name = item.render_as === "chapter" ? (s.title && s.title !== item.title ? s.title : guide.label) : item.title_locked ? guide.label : s.title || `${guide.label} ${secs.length > 1 ? i + 1 : ""}`.trim();
                       const subs = item.render_as === "chapter" ? outline.filter((e) => e.sectionId === s.id && e.level >= 1 && e.level <= 2) : [];
                       const expanded = subs.length > 0 && (openChapters.has(s.id) || (s.id === activeId && !closedChapters.has(s.id)));
                       return (
@@ -620,7 +621,14 @@ function Workspace({ doc, template, draft }: Loaded) {
                     {(numbering[active.id]?.label || chapterLabel.get(active.id)) && (
                       <p className="font-display text-sm font-semibold tracking-[0.2em] text-muted">{numbering[active.id]?.label ?? chapterLabel.get(active.id)}</p>
                     )}
-                    {activeItem.title_locked ? (
+                    {activeItem.render_as === "chapter" ? (
+                      <ChapterTitle
+                        key={active.id}
+                        value={sectionTitle(activeItem, active)}
+                        templateTitle={activeItem.title ?? ""}
+                        onChange={(title) => update((c) => ({ ...c, sections: c.sections.map((s) => (s.id === active.id ? { ...s, title } : s)) }))}
+                      />
+                    ) : activeItem.title_locked ? (
                       <h1 className="mt-1 font-display text-[1.6rem] font-semibold uppercase leading-snug tracking-wide">{activeItem.title}</h1>
                     ) : (
                       <input

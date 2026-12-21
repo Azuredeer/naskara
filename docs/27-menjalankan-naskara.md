@@ -178,12 +178,23 @@ Detail teknis alat penyusunan: `docs/23-template-from-regulations.md`.
 
 ### Template FKP (Fakultas Kelautan dan Perikanan)
 
-`python -m app.cli seed-fkp` mengisi pedoman **FKP-USK** (memakai PDF yang sudah diunggah admin bila ada) dengan
-83 aturan dari *Panduan Penulisan Tugas Akhir FKP USK 2024* (Keputusan Rektor No. 4126/UN11/KPT/2024), masing-masing
-dengan halaman dan kutipan yang langsung diperiksa ke PDF, 5 isu terbuka (FKP-I1–I5) untuk hal yang tidak diatur
-tegas, serta dua template draf: **Skripsi (S1)** dan **Proposal Skripsi (S1)**. Sumbernya satu skrip:
-`poc/scripts/build_fkp_template.py` (jalankan ulang bila nilai diubah). Semua aturan berstatus *extracted*: approver
-FKP perlu memverifikasi dan memutuskan isu sebelum template dapat diterbitkan.
+`python -m app.cli seed-org` menambahkan empat prodi FKP: Budidaya Perairan, Ilmu Kelautan, Pemanfaatan Sumberdaya
+Perikanan, dan Teknologi Industri Hasil Perikanan. `python -m app.cli seed-fkp` lalu mengisi pedoman **FKP-USK**
+(memakai PDF yang sudah diunggah admin bila ada) dengan 83 aturan dari *Panduan Penulisan Tugas Akhir FKP USK 2024*
+(Keputusan Rektor No. 4126/UN11/KPT/2024), masing-masing dengan halaman dan kutipan yang langsung diperiksa ke PDF,
+5 isu (FKP-I1–I5) untuk hal yang tidak diatur tegas, serta **satu template per prodi per jenis dokumen**: Skripsi (S1)
+dan Proposal Skripsi (S1) untuk tiap prodi, masing-masing di cakupan prodinya (8 template draf).
+
+Template disimpan per fakultas di `template-library/<nama-fakultas>/`, mis.
+`template-library/fakultas-kelautan-dan-perikanan/skripsi-ilmu-kelautan.json`. Sumber template FKP adalah satu skrip:
+`poc/scripts/build_fkp_template.py` (jalankan ulang bila nilai diubah). Semua aturan mula-mula berstatus *extracted*:
+approver FKP memverifikasi aturan dan memutuskan isu, lalu tiap template diajukan, disetujui, dan diterbitkan.
+
+### Judul bab
+
+Judul bab dari template (mis. PENDAHULUAN) adalah judul bawaan. Mahasiswa dapat menggantinya lewat ikon pensil di
+atas editor bab, dan mengembalikannya ke judul template kapan saja. Judul pilihan mahasiswa dipakai di daftar isi,
+preview, dan PDF. Bagian lain yang dikunci template (mis. ABSTRAK, KATA PENGANTAR) tetap memakai judul template.
 
 ### Template dari contoh PDF
 

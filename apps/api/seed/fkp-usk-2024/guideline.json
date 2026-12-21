@@ -15,8 +15,14 @@
     "notes": "Panduan Penulisan Tugas Akhir Mahasiswa FKP USK, ditetapkan Keputusan Rektor 1 Oktober 2024. Halaman PDF = halaman tercetak + 6."
   },
   "template_files": [
-    "template-library/fkp-usk-2024/laporan-skripsi.json",
-    "template-library/fkp-usk-2024/proposal-skripsi.json"
+    "template-library/fakultas-kelautan-dan-perikanan/skripsi-budidaya-perairan.json",
+    "template-library/fakultas-kelautan-dan-perikanan/proposal-skripsi-budidaya-perairan.json",
+    "template-library/fakultas-kelautan-dan-perikanan/skripsi-ilmu-kelautan.json",
+    "template-library/fakultas-kelautan-dan-perikanan/proposal-skripsi-ilmu-kelautan.json",
+    "template-library/fakultas-kelautan-dan-perikanan/skripsi-pemanfaatan-sumberdaya-perikanan.json",
+    "template-library/fakultas-kelautan-dan-perikanan/proposal-skripsi-pemanfaatan-sumberdaya-perikanan.json",
+    "template-library/fakultas-kelautan-dan-perikanan/skripsi-teknologi-industri-hasil-perikanan.json",
+    "template-library/fakultas-kelautan-dan-perikanan/proposal-skripsi-teknologi-industri-hasil-perikanan.json"
   ],
   "extraction_method": "ai_assisted",
   "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman FKP.",

@@ -29,7 +29,7 @@ python -m venv .venv
 .venv/Scripts/python -m awpoc render --template ../fixtures/dummy/template-a.json --out build/a-xe.pdf --engine xelatex
 
 # Template draft FMIPA USK 2024 (Laporan TA empiris) dengan dokumen contoh DUMMY
-.venv/Scripts/python -m awpoc render --template ../template-library/fmipa-usk-2024/laporan-ta-empiris.json   --document ../fixtures/dummy/document-fmipa.json --references ../fixtures/dummy/references-fmipa.json --out build/fmipa.pdf
+.venv/Scripts/python -m awpoc render --template ../template-library/fakultas-matematika-dan-ilmu-pengetahuan-alam/laporan-ta-empiris.json   --document ../fixtures/dummy/document-fmipa.json --references ../fixtures/dummy/references-fmipa.json --out build/fmipa.pdf
 
 # Bangun ulang template FMIPA / fixture-nya
 .venv/Scripts/python scripts/build_fmipa_template.py

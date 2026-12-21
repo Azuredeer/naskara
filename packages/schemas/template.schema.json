@@ -308,7 +308,7 @@
         "title_locked": {
           "type": "boolean",
           "default": false,
-          "description": "Judul dari template, tidak dapat diubah mahasiswa"
+          "description": "Judul dari template, tidak dapat diubah mahasiswa. Untuk bab (render_as chapter) judul template hanya judul bawaan: mahasiswa tetap dapat menggantinya."
         },
         "toc_title": {
           "type": [

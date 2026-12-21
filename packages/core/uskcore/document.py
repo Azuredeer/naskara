@@ -183,11 +183,14 @@ def validate_complete(document: dict, template: dict, *, asset_ids: set[str],
                        section_id=sec["id"])
         last_index = max(last_index, idx)
         counts[sec["section_key"]] = counts.get(sec["section_key"], 0) + 1
-        if item.get("title_locked"):
+        # Judul bab boleh diganti mahasiswa; bila kosong, judul template dipakai.
+        is_chapter = item.get("render_as") == "chapter"
+        if item.get("title_locked") and not is_chapter:
             if sec.get("title") and sec["title"] != item.get("title"):
                 report.warn(f"judul section '{sec['id']}' diabaikan; judul ditetapkan template: {item.get('title')}",
                             section_id=sec["id"])
-        elif item.get("render_as") in ("chapter", "appendix") and not (sec.get("title") or "").strip():
+        elif item.get("render_as") in ("chapter", "appendix") and not (
+                (sec.get("title") or "").strip() or (is_chapter and (item.get("title") or "").strip())):
             report.add(f"section '{sec['id']}' wajib memiliki judul", section_id=sec["id"])
         if _is_empty(sec["content"]["content"]):
             report.warn(f"section '{sec.get('title') or item.get('title') or sec['section_key']}' masih kosong",

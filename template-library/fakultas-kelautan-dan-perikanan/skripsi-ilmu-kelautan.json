@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0.0",
   "template": {
-    "code": "FKP-USK-2024-PROPOSAL",
-    "name": "Proposal Skripsi (S1) — Fakultas Kelautan dan Perikanan - Universitas Syiah Kuala",
+    "code": "FKP-USK-2024-SKRIPSI-IK",
+    "name": "Skripsi (S1) Ilmu Kelautan — Fakultas Kelautan dan Perikanan - Universitas Syiah Kuala",
     "university": "Universitas Syiah Kuala",
     "faculty": "Fakultas Kelautan dan Perikanan",
-    "study_program": null,
-    "document_type": "undergraduate_thesis_proposal",
+    "study_program": "Ilmu Kelautan",
+    "document_type": "undergraduate_thesis",
     "variant": null,
     "version": "0.1.0",
     "status": "draft",
@@ -1021,7 +1021,7 @@
         "year"
       ],
       "params": {
-        "doc_type": "PROPOSAL SKRIPSI",
+        "doc_type": "SKRIPSI",
         "purpose": "Diajukan untuk melengkapi tugas-tugas dan\nmemenuhi syarat-syarat guna memperoleh\ngelar {degree}",
         "by_label": "Oleh :",
         "logo_asset": "logo",
@@ -1035,8 +1035,8 @@
         ]
       },
       "source_ref": {
-        "page": 23,
-        "quote": "Lampiran 1a Cover Proposal"
+        "page": 24,
+        "quote": "Lampiran 1b Cover Skripsi"
       }
     },
     {
@@ -1051,10 +1051,11 @@
         "student_id",
         "study_program",
         "supervisors.0.name",
+        "dean.name",
         "program_coordinator.name"
       ],
       "params": {
-        "heading": "PENGESAHAN\nPROPOSAL SKRIPSI",
+        "heading": "PENGESAHAN\nSKRIPSI",
         "by_label": "Oleh",
         "identity": [
           "Nama|{author}",
@@ -1068,12 +1069,75 @@
         ],
         "acknowledge_label": "Diketahui:",
         "signatures_2": [
+          "Dekan\nFakultas Kelautan dan Perikanan\nUniversitas Syiah Kuala,|{dean.name}|NIP. {dean.nip}",
           "Koordinator Program Studi {study_program}\nFakultas Kelautan dan Perikanan\nUniversitas Syiah Kuala,|{program_coordinator.name}|NIP. {program_coordinator.nip}"
+        ],
+        "footer": [
+          "Lulus ujian skripsi pada hari {passed_date}"
         ]
       },
       "source_ref": {
-        "page": 26,
-        "quote": "Lampiran 2b Halaman Pengesahan Proposal Skripsi (setelah seminar proposal)"
+        "page": 29,
+        "quote": "Lampiran 2e Halaman pengesahan Laporan Skripsi (setelah sidang)"
+      }
+    },
+    {
+      "key": "abstract_id",
+      "kind": "editable",
+      "render_as": "abstract",
+      "title": "ABSTRAK",
+      "title_locked": true,
+      "toc_title": "ABSTRAK",
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "requires_metadata": [
+        "keywords_id"
+      ],
+      "params": {
+        "keywords_field": "keywords_id",
+        "keywords_label": "Kata kunci :"
+      },
+      "source_ref": {
+        "page": 30,
+        "quote": "Lampiran 3 Halaman abstrak"
+      }
+    },
+    {
+      "key": "abstract_en",
+      "kind": "editable",
+      "render_as": "abstract",
+      "title": "ABSTRACT",
+      "title_locked": true,
+      "toc_title": "ABSTRACT",
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "requires_metadata": [
+        "keywords_en"
+      ],
+      "params": {
+        "keywords_field": "keywords_en",
+        "keywords_label": "Keywords:"
+      },
+      "source_ref": {
+        "page": 31,
+        "quote": "Lampiran 4 Halaman Abstract"
+      }
+    },
+    {
+      "key": "foreword",
+      "kind": "editable",
+      "render_as": "unnumbered_chapter",
+      "title": "KATA PENGANTAR",
+      "title_locked": true,
+      "toc_title": "KATA PENGANTAR",
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "source_ref": {
+        "page": 32,
+        "quote": "Lampiran 5 Halaman kata pengantar"
       }
     },
     {
@@ -1164,12 +1228,47 @@
         "Alat dan Bahan Penelitian",
         "Prosedur Penelitian",
         "Parameter Penelitian",
-        "Analisa Data",
-        "Jadwal Kegiatan Penelitian"
+        "Analisa Data"
       ],
       "source_ref": {
         "page": 12,
-        "quote": "3.6 Jadwal Kegiatan Penelitian (Khusus untuk Proposal Penelitian)"
+        "quote": "3.1 Lokasi dan Waktu Penelitian 3.2 Alat dan Bahan Penelitian"
+      }
+    },
+    {
+      "key": "chapter_4",
+      "kind": "editable",
+      "render_as": "chapter",
+      "title": "HASIL DAN PEMBAHASAN",
+      "title_locked": true,
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "default_headings": [
+        "Hasil Penelitian",
+        "Pembahasan"
+      ],
+      "source_ref": {
+        "page": 33,
+        "quote": "BAB IV HASIL DAN PEMBAHASAN"
+      }
+    },
+    {
+      "key": "chapter_5",
+      "kind": "editable",
+      "render_as": "chapter",
+      "title": "PENUTUP",
+      "title_locked": true,
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "default_headings": [
+        "Kesimpulan",
+        "Saran"
+      ],
+      "source_ref": {
+        "page": 33,
+        "quote": "BAB V PENUTUP"
       }
     },
     {
@@ -1190,6 +1289,21 @@
       "source_ref": {
         "page": 16,
         "quote": "Lampiran penelitian merupakan sumber penguat atau bukti fisik"
+      }
+    },
+    {
+      "key": "biodata",
+      "kind": "editable",
+      "render_as": "unnumbered_chapter",
+      "title": "DAFTAR RIWAYAT HIDUP",
+      "title_locked": true,
+      "toc_title": null,
+      "required": false,
+      "min": 0,
+      "max": 1,
+      "source_ref": {
+        "page": 34,
+        "quote": "DAFTAR RIWAYAT HIDUP"
       }
     }
   ]

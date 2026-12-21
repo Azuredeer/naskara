@@ -11,7 +11,7 @@ from uskrender.generator import ValidationFailed, generate
 
 REPO = Path(__file__).resolve().parents[3]
 FIX = REPO / "fixtures" / "dummy"
-TPL = json.loads((REPO / "template-library/fmipa-usk-2024/laporan-ta-empiris.json").read_text(encoding="utf-8"))
+TPL = json.loads((REPO / "template-library/fakultas-matematika-dan-ilmu-pengetahuan-alam/laporan-ta-empiris.json").read_text(encoding="utf-8"))
 DOC = json.loads((FIX / "document-fmipa.json").read_text(encoding="utf-8"))
 REFS = json.loads((FIX / "references-fmipa.json").read_text(encoding="utf-8"))
 
@@ -287,7 +287,7 @@ def test_table_border_styles(style, expect, absent):
 
 
 # --- Template FKP USK 2024 (Skripsi & Proposal) ---------------------------------------------------------------
-FKP = REPO / "template-library" / "fkp-usk-2024"
+FKP = REPO / "template-library" / "fakultas-kelautan-dan-perikanan"
 
 
 def _fkp_doc(template: dict) -> dict:
@@ -301,7 +301,19 @@ def _fkp_doc(template: dict) -> dict:
     return doc
 
 
-@pytest.mark.parametrize("name", ["laporan-skripsi.json", "proposal-skripsi.json"])
+def test_chapter_title_can_be_changed_by_student():
+    """Judul bab template hanya bawaan: judul pilihan mahasiswa yang tercetak; kosong = judul template."""
+    tpl = json.loads((FKP / "skripsi-budidaya-perairan.json").read_text(encoding="utf-8"))
+    doc = _fkp_doc(tpl)
+    chapters = [s for s in doc["sections"] if s["section_key"].startswith("chapter_")]
+    chapters[0]["title"] = "LATAR BELAKANG DAN TUJUAN"
+    chapters[1]["title"] = None
+    tex = generate(doc, tpl, REFS, FIX / "assets").main_tex
+    assert r"\uskChapter{LATAR BELAKANG DAN TUJUAN}" in tex and r"\uskChapter{PENDAHULUAN}" not in tex
+    assert r"\uskChapter{TINJAUAN PUSTAKA}" in tex
+
+
+@pytest.mark.parametrize("name", ["skripsi-budidaya-perairan.json", "proposal-skripsi-ilmu-kelautan.json"])
 def test_generate_fkp(name, tmp_path):
     tpl = json.loads((FKP / name).read_text(encoding="utf-8"))
     for f in (FIX / "assets").iterdir():
@@ -311,7 +323,7 @@ def test_generate_fkp(name, tmp_path):
     # Logo berdiameter 5,0 cm (pedoman FKP hlm. 4 & 11), bukan bawaan 3,5 cm
     assert r"\includegraphics[width=5cm]{assets/logo.png}" in tex
     assert "Fakultas Kelautan dan Perikanan" in tex and r"\uskChapter{PENDAHULUAN}" in tex
-    if name == "laporan-skripsi.json":
+    if name.startswith("skripsi-"):
         assert r"\uskChapter{PENUTUP}" in tex
     else:
         assert "PROPOSAL SKRIPSI" in tex and r"\uskChapter{PENUTUP}" not in tex
@@ -327,7 +339,7 @@ def test_logo_width_param_is_bounded():
 @pytest.mark.latex
 @pytest.mark.skipif(shutil.which("lualatex") is None, reason="TeX Live tidak terpasang")
 def test_compile_fkp_skripsi(tmp_path):
-    tpl = json.loads((FKP / "laporan-skripsi.json").read_text(encoding="utf-8"))
+    tpl = json.loads((FKP / "skripsi-budidaya-perairan.json").read_text(encoding="utf-8"))
     result = compile_pdf(generate(_fkp_doc(tpl), tpl, REFS, FIX / "assets"), tmp_path / "out.pdf")
     assert result.page_count >= 15
     if os.environ.get("USK_KEEP_PDF"):

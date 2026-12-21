@@ -2,6 +2,13 @@
 // tiap halaman, dan kelengkapan data. Fungsi murni (diuji Vitest).
 import type { StructureItem } from "../types";
 
+/** Judul yang dipakai sebuah bagian. Bab selalu boleh diganti mahasiswa (judul template menjadi judul bawaan);
+ *  bagian lain yang dikunci template memakai judul template. Sama dengan renderer PDF (uskrender). */
+export function sectionTitle(item: { title?: string | null; title_locked?: unknown; render_as?: string }, sec: { title?: string | null }): string {
+  if (item.title_locked && item.render_as !== "chapter") return item.title ?? "";
+  return sec.title || item.title || "";
+}
+
 export type Group = { id: "front" | "body" | "back"; label: string; items: StructureItem[] };
 
 const isChapter = (s: StructureItem) => s.render_as === "chapter";
@@ -139,7 +146,7 @@ export function buildOutline(structure: StructureItem[], sections: OutlineSectio
       continue;
     }
     for (const sec of sections.filter((s) => s.section_key === item.key)) {
-      const title = (item.title_locked ? item.title : sec.title || item.title) ?? "";
+      const title = sectionTitle(item, sec);
       if (item.render_as === "chapter") {
         chapter += 1;
         const n = style === "arabic" ? String(chapter) : roman(chapter);

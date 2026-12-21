@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StructureItem } from "../types";
-import { buildOutline, groupStructure, guideFor, metaFilled, roman, toSentence } from "./section-guide";
+import { buildOutline, groupStructure, guideFor, metaFilled, roman, sectionTitle, toSentence } from "./section-guide";
 
 const S = (key: string, extra: Partial<StructureItem>): StructureItem => ({ key, kind: "editable", ...extra }) as StructureItem;
 const structure: StructureItem[] = [
@@ -76,5 +76,22 @@ describe("preview-style", () => {
     expect(s.fontFamily).toContain("Times New Roman");
     expect([s.fontPt, s.lineSpacing, s.indentMm, s.chapter.fontPt, s.chapter.afterLines]).toEqual([12, 1.5, 12.5, 14, 4.5]);
     expect(toMm({ amount: 1, unit: "in" }, 0)).toBeCloseTo(25.4);
+  });
+});
+
+describe("sectionTitle", () => {
+  it("bab selalu boleh diganti mahasiswa; judul template jadi bawaan", () => {
+    const bab = { render_as: "chapter", title: "PENDAHULUAN", title_locked: true };
+    expect(sectionTitle(bab, { title: "LATAR BELAKANG PENELITIAN" })).toBe("LATAR BELAKANG PENELITIAN");
+    expect(sectionTitle(bab, { title: null })).toBe("PENDAHULUAN");
+    expect(sectionTitle(bab, { title: "" })).toBe("PENDAHULUAN");
+  });
+  it("bagian lain yang dikunci tetap memakai judul template", () => {
+    expect(sectionTitle({ render_as: "abstract", title: "ABSTRAK", title_locked: true }, { title: "RINGKASAN" })).toBe("ABSTRAK");
+    expect(sectionTitle({ render_as: "appendix", title: null }, { title: "Data Mentah" })).toBe("Data Mentah");
+  });
+  it("judul bab yang diganti dipakai di daftar isi", () => {
+    const out = buildOutline(structure, [{ id: "c1", section_key: "chapter_1", title: "Latar Belakang", content: { content: [] } }], {});
+    expect(out.find((e) => e.sectionId === "c1")?.text).toBe("LATAR BELAKANG");
   });
 });

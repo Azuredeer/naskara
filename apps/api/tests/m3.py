@@ -19,7 +19,7 @@ from app.modules.templates.models import Template, TemplateVersion
 from app.seed_fmipa import REPO_ROOT, seed_fmipa
 from tests.conftest import PASSWORD
 
-FMIPA_FILE = REPO_ROOT / "template-library" / "fmipa-usk-2024" / "laporan-ta-empiris.json"
+FMIPA_FILE = REPO_ROOT / "template-library" / "fakultas-matematika-dan-ilmu-pengetahuan-alam" / "laporan-ta-empiris.json"
 DUMMY_A = REPO_ROOT / "fixtures" / "dummy" / "template-a.json"
 
 

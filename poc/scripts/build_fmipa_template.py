@@ -7,13 +7,13 @@ template ini TIDAK dapat dipublikasikan sampai diverifikasi dan disetujui.
 Keputusan sementara product owner (2026-12-04) untuk konflik K1–K13 dicatat di `source.note`.
 
 Jalankan:  python scripts/build_fmipa_template.py
-Output:    ../template-library/fmipa-usk-2024/laporan-ta-empiris.json
+Output:    ../template-library/fakultas-matematika-dan-ilmu-pengetahuan-alam/laporan-ta-empiris.json
 """
 
 import json
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[2] / "template-library" / "fmipa-usk-2024" / "laporan-ta-empiris.json"
+OUT = Path(__file__).resolve().parents[2] / "template-library" / "fakultas-matematika-dan-ilmu-pengetahuan-alam" / "laporan-ta-empiris.json"
 GUIDELINE = "FMIPA-USK-2024"
 
 

@@ -460,7 +460,9 @@ class _Body:
 
             for sec in sections_by_key.get(item["key"], []):
                 render_as = item["render_as"]
-                if item.get("title_locked"):
+                # Judul bab selalu boleh diganti mahasiswa (judul template = bawaan); bagian lain yang dikunci
+                # template memakai judul template.
+                if item.get("title_locked") and render_as != "chapter":
                     title = item.get("title") or ""
                 else:
                     title = sec.get("title") or item.get("title") or ""

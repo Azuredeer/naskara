@@ -9,7 +9,7 @@ import { type CitationStyle, formatReferenceLine, type Reference } from "@/lib/e
 import type { JSONNode } from "@/lib/editor/convert";
 import { type FlowBlock, pageBreaks } from "@/lib/editor/paginate";
 import { PX_PER_MM, type PreviewStyle } from "@/lib/editor/preview-style";
-import { type OutlineEntry, roman } from "@/lib/editor/section-guide";
+import { type OutlineEntry, roman, sectionTitle } from "@/lib/editor/section-guide";
 import type { StructureItem } from "@/lib/types";
 import type { NumberEntry } from "./academic-context";
 import { block, type Ctx, kindOf, pt } from "./live-preview";
@@ -195,7 +195,7 @@ export function DocumentPreview(props: {
           continue;
         }
         const ctx: Ctx = { s: style, numbering, refs: refsMap, cite: citation, documentId, footnotes: Array.from({ length: footnoteOffset }, () => 0) };
-        const t = (it.title_locked ? it.title : sec.title || it.title) ?? "";
+        const t = sectionTitle(it, sec);
         const blocks = (sec.content.content ?? []) as JSONNode[];
         let head: ReactNode;
         if (it.render_as === "chapter") {

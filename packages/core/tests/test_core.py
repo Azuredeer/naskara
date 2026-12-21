@@ -10,7 +10,7 @@ from uskcore.resolve import ChildRule, Parent, resolve
 from uskcore.validate import check_rule_value, registry_version, template_schema_version, validate_template
 
 REPO = Path(__file__).resolve().parents[3]
-FMIPA = REPO / "template-library" / "fmipa-usk-2024" / "laporan-ta-empiris.json"
+FMIPA = REPO / "template-library" / "fakultas-matematika-dan-ilmu-pengetahuan-alam" / "laporan-ta-empiris.json"
 DUMMY_A = REPO / "fixtures" / "dummy" / "template-a.json"
 
 
