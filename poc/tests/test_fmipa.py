@@ -12,7 +12,7 @@ import pdfplumber
 import pytest
 from pypdf import PdfReader
 
-from awpoc import FIXTURE_DIR, REPO_ROOT
+from awpoc import FIXTURE_DIR, POC_DIR, REPO_ROOT
 from awpoc.compiler import compile_pdf
 from awpoc.generator import generate
 from awpoc.publish import publish_blockers
@@ -72,8 +72,28 @@ def test_core_values_match_guideline(tpl):
     assert v["page.margin_left"] == {"amount": 3.5, "unit": "cm"}          # hlm. 50
     assert v["page.margin_top"] == v["page.margin_right"] == v["page.margin_bottom"] == {"amount": 3, "unit": "cm"}
     assert v["typography.font_size"] == {"amount": 12, "unit": "pt"}       # hlm. 50
-    assert v["typography.line_spacing"] == 1.5                             # hlm. 51
     assert v["citation.style"] == "apa"                                    # hlm. 59
+    # Pedoman hlm. 51 menyebut 1,5 spasi; template sengaja mengikuti contoh TA yang diterima dan mencatat alasannya.
+    spacing = tpl["rules"]["typography.line_spacing"]
+    assert spacing["value"] == 1.3 and "1,5 spasi" in spacing["source"]["quote"]
+    assert spacing["source"]["override_reason"]
+
+
+def test_overrides_keep_guideline_quote(tpl):
+    """Setiap nilai yang menyimpang dari pedoman wajib punya alasan; kutipan tetap teks asli pedoman."""
+    overridden = {k: r for k, r in tpl["rules"].items() if r["source"].get("override_reason")}
+    assert set(overridden) == {"typography.line_spacing", "spacing.chapter_title_after", "spacing.section_before",
+                               "bibliography.title"}
+    assert overridden["bibliography.title"]["source"]["quote"] == "DAFTAR KEPUSTAKAAN"
+
+
+def test_template_matches_build_script(tpl):
+    """JSON template dihasilkan scripts/build_fmipa_template.py; jangan disunting langsung (jalankan ulang skripnya)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_fmipa", POC_DIR / "scripts" / "build_fmipa_template.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.build() == tpl
 
 
 # --- aturan isi -------------------------------------------------------------
@@ -214,7 +234,7 @@ def test_structure_and_labels(pdf):
     full = _squash(" ".join(t for t, *_ in _pages(pdf)))
     for s in ["PENGESAHAN", "PERNYATAANBEBASPLAGIASI", "ABSTRAK", "ABSTRACT", "KATAPENGANTAR", "DAFTARISI",
               "DAFTARTABEL", "DAFTARGAMBAR", "DAFTARLAMPIRAN", "BABIPENDAHULUAN", "BABVKESIMPULANDANSARAN",
-              "DAFTARKEPUSTAKAAN", "Lampiran1.DataMentahPengamatan", "BIODATA"]:
+              "DAFTARPUSTAKA", "Lampiran1.DataMentahPengamatan", "BIODATA"]:
         assert s in full, s
     assert "2.1LANDASANTEORI" in full                     # subjudul kapital (hlm. 52)
     assert "Tabel2.1.Ringkasan" in full                    # "Tabel 2.1." (hlm. 54)

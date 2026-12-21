@@ -1,7 +1,7 @@
 # Renderer (`uskrender`)
 
 Mesin render murni: dokumen (`document.schema.json`) + snapshot template beku + referensi + file aset → LaTeX → PDF.
-Berevolusi dari `poc/awpoc` (PoC tidak diubah selain menunjuk layout pack di sini).
+Berevolusi dari `poc/awpoc` (PoC dibekukan dengan salinan layout pack sendiri di `poc/layout_packs/`; perubahan layout pack di sini tidak memengaruhi PoC).
 
 | Bagian | Isi |
 |---|---|

@@ -5,6 +5,11 @@ Status semua rule: `extracted` (belum diverifikasi reviewer manusia, ADR-004), s
 template ini TIDAK dapat dipublikasikan sampai diverifikasi dan disetujui.
 
 Keputusan sementara product owner (2026-12-04) untuk konflik K1–K13 dicatat di `source.note`.
+Nilai yang sengaja menyimpang dari pedoman agar sesuai contoh TA FMIPA yang diterima (keputusan pemilik produk
+7 Des 2026) dicatat di `source.override_reason` (elemen ke-5 tuple RULES); kutipan tetap teks pedoman.
+
+Skrip ini satu-satunya sumber template FMIPA: ubah nilai di sini lalu jalankan ulang, jangan sunting JSON-nya.
+Naikkan VERSION bila isi template berubah (dokumen lama memakai versi lama sampai di-upgrade).
 
 Jalankan:  python scripts/build_fmipa_template.py
 Output:    ../template-library/fakultas-matematika-dan-ilmu-pengetahuan-alam/laporan-ta-empiris.json
@@ -15,13 +20,15 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "template-library" / "fakultas-matematika-dan-ilmu-pengetahuan-alam" / "laporan-ta-empiris.json"
 GUIDELINE = "FMIPA-USK-2024"
+VERSION = "0.3.1"
+FULL = "Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Syiah Kuala"
 
 
 def L(a, u):
     return {"amount": a, "unit": u}
 
 
-# rule_key: (nilai, halaman, kutipan, catatan)
+# rule_key: (nilai, halaman, kutipan, catatan[, override_reason])
 # Catatan "K#" = keputusan sementara product owner atas konflik/ambiguitas pedoman.
 # Catatan "PILIHAN" = pedoman memberi rentang/tidak menyebut; nilai dipilih untuk draft.
 RULES = {
@@ -34,7 +41,8 @@ RULES = {
     "page.margin_bottom": (L(3, "cm"), 51, "Margin bawah = 3,00 cm", None),
     "typography.font_family": ("TeX Gyre Termes", 50, "Times New Roman ukuran 12 poin", "K10: Times New Roman diganti klon metrik bebas lisensi TeX Gyre Termes"),
     "typography.font_size": (L(12, "pt"), 50, "Times New Roman ukuran 12 poin", None),
-    "typography.line_spacing": (1.5, 51, "Seluruh Bagian Isi diketik dengan jarak 1,5 spasi", "K11: konversi spasi Word perlu kalibrasi golden document"),
+    "typography.line_spacing": (1.3, 51, "Seluruh Bagian Isi diketik dengan jarak 1,5 spasi", None,
+                                 "Disesuaikan dengan contoh TA FMIPA yang diterima (jarak baris ±18 pt; keputusan pemilik produk 7 Des 2026). Pedoman 2024 menyebut 1,5 spasi."),
     "paragraph.alignment": ("justify", 53, "Pengetikan dalam suatu paragraf harus rata kiri-kanan (justify)", None),
     "paragraph.first_line_indent": (L(1.25, "cm"), 53, "Paragraf baru dimulai dengan jarak 1,25 cm dari margin kiri", None),
     "paragraph.indent_after_heading": (True, 53, "Paragraf baru dimulai dengan jarak 1,25 cm dari margin kiri", "Tidak ada pengecualian paragraf pertama"),
@@ -52,8 +60,10 @@ RULES = {
     "heading.appendix.number_style": ("arabic", 47, "diberi nomor urut dengan angka Arab (Lampiran 1, Lampiran 2, dst)", None),
     "heading.appendix.alignment": ("left", 47, "Judul Lampiran ditulis di sudut kiri atas", None),
     "spacing.chapter_number_to_title": (1, 52, "Nomor bab dan judul bab berjarak satu spasi", None),
-    "spacing.chapter_title_after": (4.5, 52, "Judul bab dengan baris pertama atau subjudul berjarak 3 x 1,5 spasi", None),
-    "spacing.section_before": (3, 52, "Jarak antara baris terakhir suatu paragraf dengan subjudul baru adalah tiga spasi", None),
+    "spacing.chapter_title_after": (2.6, 52, "Judul bab dengan baris pertama atau subjudul berjarak 3 x 1,5 spasi", None,
+                                    "Disesuaikan dengan contoh TA FMIPA yang diterima: judul bab/subjudul berjarak satu baris kosong (±36 pt, = 2 x spasi 1,3; keputusan pemilik produk 7 Des 2026). Pedoman 2024 menyebut 3 x 1,5 spasi."),
+    "spacing.section_before": (2.6, 52, "Jarak antara baris terakhir suatu paragraf dengan subjudul baru adalah tiga spasi", None,
+                               "Disesuaikan dengan contoh TA FMIPA yang diterima: judul bab/subjudul berjarak satu baris kosong (±36 pt, = 2 x spasi 1,3; keputusan pemilik produk 7 Des 2026). Pedoman 2024 menyebut 3 spasi."),
     "spacing.section_after": (1.5, 52, "Jarak baris terakhir subjudul dengan paragraf di bawahnya adalah 1,5 spasi", None),
     "spacing.subsection_before": (1.5, 52, "Jarak antara baris terakhir suatu paragraf dengan subsubjudul baru adalah 1,5 spasi", None),
     "spacing.subsection_after": (1.5, 52, "Jarak baris terakhir subsubjudul dengan paragraf di bawahnya adalah 1,5 spasi", None),
@@ -94,7 +104,8 @@ RULES = {
     "citation.style": ("apa", 59, "Penulisan Daftar Kepustakaan mengacu pada APA (American Psychological Association) style", "K5: APA 7 (biblatex-apa)"),
     "citation.language": ("english", 53, "Kim and Lee (2002) ... Miller et al. (2002)", "K5: istilah sitasi mengikuti contoh (and, et al.)"),
     "citation.parenthetical_conjunction": ("and", 54, "(Kim and Lee, 2002)", "K5: 'and' di dalam kurung sesuai contoh, bukan '&' APA 7"),
-    "bibliography.title": ("DAFTAR KEPUSTAKAAN", 108, "DAFTAR KEPUSTAKAAN", None),
+    "bibliography.title": ("DAFTAR PUSTAKA", 108, "DAFTAR KEPUSTAKAAN", None,
+                           "Mengikuti contoh TA FMIPA yang diterima (keputusan pemilik produk 7 Des 2026). Pedoman 2024 menulis 'DAFTAR KEPUSTAKAAN'."),
     "bibliography.hanging_indent": (L(1.25, "cm"), 51, "dengan indentation 1,25 cm pada baris kedua dan seterusnya", None),
     "abstract.max_words": (250, 46, "maksimum 250 kata yang diketik berjarak satu spasi", None),
     "abstract.keywords_min": (4, 105, "Kata kunci terdiri dari 4-6 kata", None),
@@ -142,7 +153,7 @@ STRUCTURE = [
          "footer": ["Lulus Sidang Sarjana pada hari {passed_date}", "Tugas Akhir disahkan pada hari {approved_date}"]},
      "source_ref": {"page": 102, "quote": "Lampiran 8. Format Halaman Pengesahan"}},
     {"key": "plagiarism_statement", "kind": "generated", "source": "statement", "required": True,
-     "title": "PERNYATAAN BEBAS PLAGIASI", "toc_title": None, "hide_page_number": True,
+     "title": "PERNYATAAN BEBAS PLAGIASI", "toc_title": "Pernyataan Bebas Plagiasi",
      "requires_metadata": ["author", "birth_place_date", "student_id", "study_program", "faculty", "title"],
      "params": {
          "intro": "Saya yang bertanda tangan di bawah ini,",
@@ -152,20 +163,41 @@ STRUCTURE = [
              "Menyatakan dengan sesungguhnya bahwa Laporan Tugas Akhir saya dengan judul di atas adalah hasil karya saya sendiri bersama dosen pembimbing dan bebas plagiasi.",
              "Jika ternyata di kemudian hari terbukti bahwa Laporan Tugas Akhir merupakan hasil plagiasi, saya bersedia menerima sanksi yang berlaku di Universitas Syiah Kuala."],
          "place_date": "Banda Aceh, {signed_date}", "closing_label": "Yang menyatakan,",
-         "signer_name": "{author}", "signer_id": "NPM. {student_id}"},
+         "signer_name": "{author}", "signer_id": "NPM. {student_id}", "identity_line_spacing": "body"},
      "source_ref": {"page": 103, "quote": "Lampiran 9. Pernyataan Bebas Plagiasi"}},
+    {"key": "publication_statement", "kind": "generated", "source": "statement", "required": True,
+     "title": "PERNYATAAN PERSETUJUAN PUBLIKASI DAN EMBARGO KARYA TULIS CIVITAS AKADEMIKA USK",
+     "toc_title": "Pernyataan Persetujuan Publikasi",
+     "requires_metadata": ["author", "student_id", "title", "faculty", "department", "study_program",
+                           "supervisors.0.name", "program_coordinator.name"],
+     "params": {
+         "intro": "Saya yang bertanda tangan di bawah ini:",
+         "identity": ["Nama|{author}", "NPM|{student_id}", "Judul|{title}", "Fakultas|{faculty}",
+                      "Departemen|{department}", "Program Studi|{study_program}"],
+         "paragraphs": [
+             "menyetujui:",
+             "( ) untuk mengunggah softcopy Tugas Akhir saya di atas secara penuh atau full-text di Repository Perpustakaan USK dan diakses atau terbaca lewat mesin pencari internet secara publik;",
+             "( ) untuk mengunggah softcopy Tugas Akhir saya di atas secara parsial atau hanya bagian tertentu (misalnya Cover, Lembar Pengesahan, Abstrak, Daftar Isi, Pendahuluan dan Kesimpulan) ke Repository Perpustakaan USK dan diakses atau terbaca lewat mesin pencari internet secara publik;",
+             "( ) untuk tidak membolehkan sama sekali bagian Tugas Akhir diakses online sampai dengan .......... (tulis tanggal, bulan, tahun; atau selamanya/tidak terhingga) dengan alasan: ..........",
+             "dan setuju memberikan atau mengunggah softcopy Tugas Akhir kepada Perpustakaan USK secara penuh dalam bentuk PDF untuk disimpan secara private ke dalam Repository yang tidak bisa dijangkau oleh mesin pencari (mis. Google). Demikian pernyataan ini dibuat untuk dipergunakan sebagaimana mestinya."],
+         "place_date": "Banda Aceh, {signed_date}", "closing_label": "Yang menyatakan,",
+         "signer_name": "{author}", "signer_id": "",
+         "acknowledge_label": "Mengetahui,",
+         "signatures": ["Pembimbing|{supervisors.0.name}|NIP. {supervisors.0.nip}",
+                        "Koordinator Program Studi|{program_coordinator.name}|NIP. {program_coordinator.nip}"],
+         "note": "* Centang ( ) salah satu", "paragraph_gap": "0.3", "line_spacing": "1", "compact": "1"}},
     {"key": "declaration", "kind": "editable", "render_as": "unnumbered_chapter", "title": "DEKLARASI",
-     "title_locked": True, "toc_title": None, "hide_page_number": True, "required": False, "min": 0, "max": 1,
+     "title_locked": True, "toc_title": None, "required": False, "min": 0, "max": 1,
      "source_ref": {"page": 104, "quote": "Halaman Deklarasi dicantumkan untuk penelitian ... bagian dari hibah penelitian dosen"}},
     {"key": "abstract_id", "kind": "editable", "render_as": "abstract", "title": "ABSTRAK", "title_locked": True,
      "toc_title": "Abstrak", "required": True, "min": 1, "max": 1,
      "requires_metadata": ["keywords_id"],
-     "params": {"keywords_field": "keywords_id", "keywords_label": "Kata kunci:"},
+     "params": {"keywords_field": "keywords_id", "keywords_label": "Kata kunci:", "keywords_label_style": "bold"},
      "source_ref": {"page": 105, "quote": "Lampiran 11a. Format Abstrak"}},
     {"key": "abstract_en", "kind": "editable", "render_as": "abstract", "title": "ABSTRACT", "title_locked": True,
      "toc_title": "Abstract", "required": True, "min": 1, "max": 1,
      "requires_metadata": ["keywords_en"],
-     "params": {"keywords_field": "keywords_en", "keywords_label": "Keywords:"},
+     "params": {"keywords_field": "keywords_en", "keywords_label": "Keywords:", "keywords_label_style": "bold"},
      "source_ref": {"page": 106, "quote": "Lampiran 11b. Format Abstract (K2: halaman terpisah)"}},
     {"key": "foreword", "kind": "editable", "render_as": "unnumbered_chapter", "title": "KATA PENGANTAR",
      "title_locked": True, "toc_title": "Kata Pengantar", "required": True, "min": 1, "max": 1,
@@ -180,7 +212,7 @@ STRUCTURE = [
      "required": True, "min": 1, "max": 1,
      "default_headings": ["Latar Belakang", "Rumusan Masalah", "Tujuan Penelitian", "Hipotesis", "Manfaat Penelitian"],
      "source_ref": {"page": 41, "quote": "BAB I PENDAHULUAN 1.1 Latar Belakang ... 1.5. Manfaat Penelitian"}},
-    {"key": "chapter_2", "kind": "editable", "render_as": "chapter", "title": "TINJAUAN KEPUSTAKAAN", "title_locked": True,
+    {"key": "chapter_2", "kind": "editable", "render_as": "chapter", "title": "TINJAUAN PUSTAKA", "title_locked": True,
      "required": True, "min": 1, "max": 1, "source_ref": {"page": 41, "quote": "BAB II TINJAUAN KEPUSTAKAAN"}},
     {"key": "chapter_3", "kind": "editable", "render_as": "chapter", "title": "METODE PENELITIAN", "title_locked": True,
      "required": True, "min": 1, "max": 1,
@@ -191,7 +223,7 @@ STRUCTURE = [
     {"key": "chapter_5", "kind": "editable", "render_as": "chapter", "title": "KESIMPULAN DAN SARAN", "title_locked": True,
      "required": True, "min": 1, "max": 1, "default_headings": ["Kesimpulan", "Saran"],
      "source_ref": {"page": 41, "quote": "BAB V KESIMPULAN DAN SARAN"}},
-    {"key": "bibliography", "kind": "generated", "source": "bibliography", "required": True, "toc_title": "DAFTAR KEPUSTAKAAN"},
+    {"key": "bibliography", "kind": "generated", "source": "bibliography", "required": True, "toc_title": "DAFTAR PUSTAKA"},
     {"key": "glossary", "kind": "editable", "render_as": "unnumbered_chapter", "title": "DAFTAR ISTILAH", "title_locked": True,
      "toc_title": "DAFTAR ISTILAH", "required": False, "min": 0, "max": 1,
      "source_ref": {"page": 41, "quote": "Daftar Istilah (jika ada) (K7)"}},
@@ -205,25 +237,27 @@ STRUCTURE = [
 
 def build() -> dict:
     rules = {}
-    for i, (key, (value, page, quote, note)) in enumerate(sorted(RULES.items()), start=1):
-        rules[key] = {"value": value, "status": "extracted",
-                      "source": {"guideline_rule_id": f"{GUIDELINE}-R{i:03d}", "page": page, "quote": quote,
-                                 "inherited_from": None, "note": note}}
+    for i, (key, (value, page, quote, note, *override)) in enumerate(sorted(RULES.items()), start=1):
+        source = {"guideline_rule_id": f"{GUIDELINE}-R{i:03d}", "page": page, "quote": quote,
+                  "inherited_from": None, "note": note}
+        if override:
+            source["override_reason"] = override[0]
+        rules[key] = {"value": value, "status": "extracted", "source": source}
     return {
         "schema_version": "1.0.0",
         "template": {
             "code": "FMIPA-USK-2024-TA-EMPIRIS",
-            "name": "Laporan Tugas Akhir (S1) — Penelitian Empiris — FMIPA USK 2024 (DRAF)",
+            "name": f"Laporan Tugas Akhir (S1) — {FULL}",
             "university": "Universitas Syiah Kuala",
             "faculty": "Fakultas Matematika dan Ilmu Pengetahuan Alam",
             "study_program": None,
             "document_type": "undergraduate_thesis",
             "variant": "empirical",
-            "version": "0.1.0",
+            "version": VERSION,
             "status": "draft",
             "is_dummy": False,
             "layout_pack": {"name": "basic", "version": "0.2.0"},
-            "guideline": {"id": GUIDELINE, "title": "Panduan Tugas Akhir dan Tesis FMIPA USK 2024",
+            "guideline": {"id": GUIDELINE, "title": FULL,
                           "issued": "2024-10-31", "scope": "faculty"},
         },
         "rules": rules,
