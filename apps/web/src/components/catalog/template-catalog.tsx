@@ -1,6 +1,6 @@
 "use client";
 
-// Katalog template publik: dikelompokkan universitas → fakultas, bisa dicari & difilter. "Pakai template ini"
+// Katalog template publik: satu grid (urut universitas → fakultas; fakultas tertulis di kartu), bisa dicari & difilter. "Pakai template ini"
 // membuka dialog Dokumen baru dengan template terpilih (login dulu bila belum).
 import { ArrowRight, Building2, CalendarDays, GraduationCap, Layers, Search } from "lucide-react";
 import { AnimatePresence } from "motion/react";
@@ -93,60 +93,52 @@ export function TemplateCatalog() {
       ) : !shown.length ? (
         <Empty icon={Search}>{total ? "Tidak ada template yang cocok. Coba kata kunci lain." : "Belum ada template yang terbit."}</Empty>
       ) : (
-        <div className="space-y-10">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
-            {shown.map((g) => (
-              <m.section key={g.key} layout aria-label={`${g.faculty}, ${g.university}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <div className="mb-4 flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-xl border border-border bg-surface text-ink"><Building2 aria-hidden className="size-5" /></span>
-                  <div>
-                    <h2 className="text-lg font-semibold leading-tight">{g.faculty}</h2>
-                    <p className="text-sm text-muted">{g.university} · {g.items.length} template</p>
-                  </div>
-                </div>
-                <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {g.items.map((it, i) => (
-                    <m.li
-                      key={it.version_id}
-                      layout
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ ...softSpring, delay: Math.min(i, 8) * 0.04 }}
-                      whileHover={{ y: -4 }}
-                      className="group flex flex-col rounded-2xl border border-border bg-surface p-5 shadow-pop"
-                    >
-                      <span className="inline-flex w-fit items-center gap-1 rounded-full bg-subtle px-2.5 py-0.5 text-[11px] font-semibold text-muted">
-                        <GraduationCap aria-hidden className="size-3.5" /> {it.document_type.name}
-                      </span>
-                      <h3 className="mt-3 font-display text-[1.1rem] font-semibold leading-snug">{it.name}</h3>
-                      <p className="mt-1 text-sm text-muted">{scopeLabel(it)}</p>
-                      {!!it.programs?.length && (
-                        <ul aria-label={`Prodi yang memakai ${it.name}`} className="mt-3 flex flex-wrap gap-1.5">
-                          {it.programs.map((p) => (
-                            <li key={`${p.level}-${p.name}`} className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-medium text-foreground/80">
-                              <span className="text-muted">{p.level}</span> {p.name}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                      <p className="mt-4 flex items-center gap-3 text-xs text-muted">
-                        <span className="rounded-md bg-subtle px-1.5 py-0.5 font-mono">v{it.version}</span>
-                        {it.published_at && <span className="inline-flex items-center gap-1"><CalendarDays aria-hidden className="size-3.5" /> Terbit {formatDate(it.published_at)}</span>}
-                      </p>
-                      <Link
-                        href={`/dashboard?template=${it.version_id}`}
-                        aria-label={`Pakai template ${it.name}`}
-                        className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
-                      >
-                        Pakai template ini <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
-                      </Link>
-                    </m.li>
-                  ))}
-                </ul>
-              </m.section>
+            {shown.flatMap((g) => g.items.map((it) => ({ g, it }))).map(({ g, it }, i) => (
+              <m.li
+                key={it.version_id}
+                layout
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ ...softSpring, delay: Math.min(i, 8) * 0.04 }}
+                whileHover={{ y: -4 }}
+                className="group flex flex-col rounded-2xl border border-border bg-surface p-5 shadow-pop"
+              >
+                <p className="flex items-start gap-1.5 text-xs text-muted">
+                  <Building2 aria-hidden className="mt-px size-3.5 shrink-0" />
+                  <span><span className="font-medium text-foreground/80">{g.faculty}</span> · {g.university}</span>
+                </p>
+                <span className="mt-3 inline-flex w-fit items-center gap-1 rounded-full bg-subtle px-2.5 py-0.5 text-[11px] font-semibold text-muted">
+                  <GraduationCap aria-hidden className="size-3.5" /> {it.document_type.name}
+                </span>
+                <h3 className="mt-3 font-display text-[1.1rem] font-semibold leading-snug">{it.name}</h3>
+                <p className="mt-1 text-sm text-muted">{scopeLabel(it)}</p>
+                {!!it.programs?.length && (
+                  <ul aria-label={`Prodi yang memakai ${it.name}`} className="mt-3 flex flex-wrap gap-1.5">
+                    {it.programs.map((p) => (
+                      <li key={`${p.level}-${p.name}`} className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-medium text-foreground/80">
+                        <span className="text-muted">{p.level}</span> {p.name}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="mt-auto flex items-center gap-3 pt-4 text-xs text-muted">
+                  <span className="rounded-md bg-subtle px-1.5 py-0.5 font-mono">v{it.version}</span>
+                  {it.published_at && <span className="inline-flex items-center gap-1"><CalendarDays aria-hidden className="size-3.5" /> Terbit {formatDate(it.published_at)}</span>}
+                </p>
+                <Link
+                  href={`/dashboard?template=${it.version_id}`}
+                  aria-label={`Pakai template ${it.name}`}
+                  className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+                >
+                  Pakai template ini <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              </m.li>
             ))}
           </AnimatePresence>
-        </div>
+        </ul>
       )}
     </div>
   );
