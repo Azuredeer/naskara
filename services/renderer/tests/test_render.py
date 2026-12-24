@@ -344,3 +344,55 @@ def test_compile_fkp_skripsi(tmp_path):
     assert result.page_count >= 15
     if os.environ.get("USK_KEEP_PDF"):
         shutil.copy(result.pdf_path, os.environ["USK_KEEP_PDF"])
+
+
+# --- Template FH USK 2018-2023 (Skripsi, Memorandum Hukum, Studi Kasus, Usulan Penelitian) ------------------
+FH = REPO / "template-library" / "fakultas-hukum"
+FH_TEMPLATES = ["skripsi-ilmu-hukum.json", "memorandum-hukum-ilmu-hukum.json", "studi-kasus-ilmu-hukum.json",
+                "usulan-penelitian-skripsi-ilmu-hukum.json"]
+
+
+def _fh_doc(template: dict) -> dict:
+    doc = _fkp_doc(template)
+    # Urutan bagian mengikuti template (FH: Riwayat Hidup sebelum Lampiran, FMIPA sebaliknya)
+    order = {s["key"]: i for i, s in enumerate(template["structure"])}
+    doc["sections"].sort(key=lambda s: order[s["section_key"]])
+    doc["metadata"]["degree"] = "Sarjana Hukum"
+    doc["metadata"]["study_program"] = "Ilmu Hukum"
+    return doc
+
+
+@pytest.mark.parametrize("name", FH_TEMPLATES)
+def test_generate_fh(name):
+    tpl = json.loads((FH / name).read_text(encoding="utf-8"))
+    tex = generate(_fh_doc(tpl), tpl, REFS, FIX / "assets").main_tex
+    preamble, body = tex.split(r"\begin{document}")
+    # Pedoman FH hlm. 43-45: margin 4-4-3-3 cm, 2 spasi, alinea menjorok lima ketukan, nomor halaman kanan atas
+    assert "top=4cm" in preamble and "left=4cm" in preamble and "bottom=3cm" in preamble and "right=3cm" in preamble
+    assert r"\uskSetSpasi{2}" in preamble and r"\setlength{\parindent}{1.27cm}" in preamble
+    assert r"\fancypagestyle{uskmain}{\uskPosTopRight}" in preamble
+    assert "UNIVERSITAS SYIAH KUALA" in body and r"\uskChapter{PENDAHULUAN}" in body
+    if name.startswith("usulan-"):
+        assert "USULAN PENELITIAN" in body and "DEWAN PENGARAH" in body and r"\uskChapter{KERANGKA PENULISAN}" in body
+    else:
+        assert "PERNYATAAN KEASLIAN" in body and "DEWAN PENGUJI" in body and r"\uskChapter{PENUTUP}" in body
+        assert {"skripsi": "SKRIPSI", "memorandum": "MEMORANDUM HUKUM", "studi": "STUDI KASUS"}[name.split("-")[0]] in body
+    # Dewan Penguji/Pengarah + Dekan/Ketua Bagian dalam satu halaman: label & tanda tangan berspasi tunggal
+    page = body.split("% page:approval_page")[1].split("% page:")[0]
+    assert page.index(r"\begingroup\uskSetSpasi{1}") < page.index(r"\uskCenterLabel") < page.index(r"\endgroup")
+
+
+@pytest.mark.latex
+@pytest.mark.skipif(shutil.which("lualatex") is None, reason="TeX Live tidak terpasang")
+@pytest.mark.parametrize("name", ["skripsi-ilmu-hukum.json", "usulan-penelitian-skripsi-ilmu-hukum.json"])
+def test_compile_fh(name, tmp_path):
+    tpl = json.loads((FH / name).read_text(encoding="utf-8"))
+    result = compile_pdf(generate(_fh_doc(tpl), tpl, REFS, FIX / "assets"), tmp_path / "out.pdf")
+    assert result.page_count >= 10
+    # Halaman pengesahan muat satu halaman: halaman sesudahnya diawali judul bagian berikutnya
+    reader = PdfReader(str(result.pdf_path))
+    texts = [p.extract_text() or "" for p in reader.pages]
+    i = next(n for n, t in enumerate(texts) if "PENGESAHAN" in t)
+    assert ("ABSTRAK" if name.startswith("skripsi") else "DAFTAR ISI") in texts[i + 1]
+    if os.environ.get("USK_KEEP_PDF"):
+        shutil.copy(result.pdf_path, Path(os.environ["USK_KEEP_PDF"]) / name.replace(".json", ".pdf"))

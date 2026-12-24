@@ -24,10 +24,11 @@ docker compose up -d --build
 # 2) buat tabel database (ulangi setiap kali ada pembaruan kode)
 docker compose run --rm api alembic upgrade head
 
-# 3) isi data awal: universitas & fakultas, pedoman + template FMIPA dan FKP, logo USK
+# 3) isi data awal: universitas & fakultas, pedoman + template FMIPA, FKP, dan FH, logo USK
 docker compose run --rm api python -m app.cli seed-org
 docker compose run --rm api python -m app.cli seed-fmipa
 docker compose run --rm api python -m app.cli seed-fkp
+docker compose run --rm api python -m app.cli seed-fh
 docker compose run --rm api python -m app.cli seed-assets
 
 # 4) akun super admin pertama (password ditanya)
@@ -189,6 +190,32 @@ Template disimpan per fakultas di `template-library/<nama-fakultas>/`, mis.
 `template-library/fakultas-kelautan-dan-perikanan/skripsi-ilmu-kelautan.json`. Sumber template FKP adalah satu skrip:
 `poc/scripts/build_fkp_template.py` (jalankan ulang bila nilai diubah). Semua aturan mula-mula berstatus *extracted*:
 approver FKP memverifikasi aturan dan memutuskan isu, lalu tiap template diajukan, disetujui, dan diterbitkan.
+
+### Template FH (Fakultas Hukum)
+
+`python -m app.cli seed-org` menambahkan Fakultas Hukum dengan prodi **Ilmu Hukum** (S1, Sarjana Hukum).
+`python -m app.cli seed-fh` lalu mengisi pedoman **FH-USK** dari *Panduan Tugas Akhir Program Studi Hukum Fakultas
+Hukum USK Tahun 2018-2023* (Keputusan Dekan, Juli 2018; 93 hlm.) dengan 82 aturan, masing-masing dengan halaman PDF
+dan kutipan yang sudah dicocokkan ke PDF, 8 isu (FH-I1–I8), serta empat template draf di cakupan prodi Ilmu Hukum:
+
+| Template | Isi |
+|---|---|
+| Skripsi (S1) | BAB I Pendahuluan, II Kerangka Pemikiran, III Hasil Penelitian dan Pembahasan, IV Penutup |
+| Memorandum Hukum (S1) | Pendahuluan, Pemeriksaan Dokumen, Pendapat Hukum, Penutup |
+| Studi Kasus (S1) | Pendahuluan, Ringkasan Putusan, Pertimbangan Hukum dan Analisis Putusan, Penutup |
+| Usulan Penelitian Skripsi | Model I Yuridis Normatif: butir B–F dipetakan ke BAB I–V |
+
+Sumbernya satu skrip: `poc/scripts/build_fh_template.py`. PDF pedoman tidak disimpan di repo: unggah lewat
+**Admin → Pedoman → FH-USK** (sebelum atau sesudah seed), lalu kutipan diperiksa otomatis.
+
+Perlu diputuskan pemilik pedoman sebelum template diterbitkan:
+
+- **FH-I1**: pedoman ini untuk Tahun Akademik 2018-2023. Pastikan masih berlaku atau minta versi terbaru ke fakultas.
+- **FH-I2–I4**: tiga ketentuan FH belum dapat dibentuk layout pack `basic` 0.2.0: rujukan berupa catatan kaki
+  (Turabian, Ibid./Op.cit./Loc.cit.), penomoran sub bab A./1./a., dan nomor halaman di tengah bawah pada halaman awal
+  bab. Sementara mahasiswa menulis rujukan dengan fitur catatan kaki editor, sub bab bernomor 1.1, dan semua nomor
+  halaman di kanan atas.
+- **FH-I5–I8**: hal yang tidak diatur atau saling bertentangan di dalam pedoman (lihat catatan tiap aturan).
 
 ### Judul bab
 

@@ -1,4 +1,5 @@
-"""Seed pedoman resmi + template draf dari template-library (idempoten): FMIPA USK 2024 dan FKP USK 2024.
+"""Seed pedoman resmi + template draf dari template-library (idempoten): FMIPA USK 2024, FKP USK 2024, dan FH USK
+2018-2023.
 
 Aturan pedoman dibentuk dari template draf di template-library sehingga provenance hanya ditulis di satu tempat
 (poc/scripts/build_*_template.py). Status semua aturan: extracted (wajib diverifikasi approver sebelum terbit).
@@ -25,6 +26,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 SEED_DIR = Path(__file__).resolve().parent.parent / "seed"
 SEED_FILE = SEED_DIR / "fmipa-usk-2024" / "guideline.json"
 FKP_SEED_FILE = SEED_DIR / "fkp-usk-2024" / "guideline.json"
+FH_SEED_FILE = SEED_DIR / "fh-usk-2018" / "guideline.json"
 
 _META_FIELDS = ("issuer", "document_number", "issued_on", "effective_from", "page_count", "printed_page_offset", "notes")
 
@@ -151,4 +153,8 @@ def seed_fmipa(db: Session, seed_file: Path = SEED_FILE) -> list[str]:
 
 
 def seed_fkp(db: Session, seed_file: Path = FKP_SEED_FILE) -> list[str]:
+    return seed_guideline(db, seed_file)
+
+
+def seed_fh(db: Session, seed_file: Path = FH_SEED_FILE) -> list[str]:
     return seed_guideline(db, seed_file)

@@ -35,10 +35,11 @@ docker compose up -d --build
 # buat tabel database
 docker compose run --rm api alembic upgrade head
 
-# data awal: universitas & fakultas, pedoman + template FMIPA dan FKP, logo USK
+# data awal: universitas & fakultas, pedoman + template FMIPA, FKP, dan FH, logo USK
 docker compose run --rm api python -m app.cli seed-org
 docker compose run --rm api python -m app.cli seed-fmipa
 docker compose run --rm api python -m app.cli seed-fkp
+docker compose run --rm api python -m app.cli seed-fh
 docker compose run --rm api python -m app.cli seed-assets
 
 # akun super admin pertama (password akan ditanya)

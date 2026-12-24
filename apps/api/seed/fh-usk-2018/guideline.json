@@ -1,0 +1,125 @@
+{
+  "_note": "Dibangun oleh poc/scripts/build_fh_template.py. Aturan diambil dari template di template-library agar provenance tunggal.",
+  "university_code": "USK",
+  "faculty_code": "FH",
+  "guideline": {
+    "code": "FH-USK",
+    "title": "Fakultas Hukum - Universitas Syiah Kuala",
+    "issuer": "Dekan Fakultas Hukum Universitas Syiah Kuala",
+    "document_number": null,
+    "issued_on": "2018-07-01",
+    "effective_from": "2018-07-01",
+    "page_count": 93,
+    "printed_page_offset": 6,
+    "status": "active",
+    "notes": "Panduan Tugas Akhir Program Studi Hukum Fakultas Hukum USK Tahun Akademik 2018-2023, ditetapkan Keputusan Dekan (Juli 2018; tanggal & nomor tidak tercantum). Halaman PDF = halaman tercetak + 6."
+  },
+  "template_files": [
+    "template-library/fakultas-hukum/skripsi-ilmu-hukum.json",
+    "template-library/fakultas-hukum/memorandum-hukum-ilmu-hukum.json",
+    "template-library/fakultas-hukum/studi-kasus-ilmu-hukum.json",
+    "template-library/fakultas-hukum/usulan-penelitian-skripsi-ilmu-hukum.json"
+  ],
+  "extraction_method": "ai_assisted",
+  "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman FH.",
+  "issues": [
+    {
+      "code": "FH-I1",
+      "pages": [
+        1,
+        3
+      ],
+      "location": "sampul & Kata Pengantar (PDF 1 & 3)",
+      "description": "Pedoman berlaku untuk Tahun Akademik 2018-2023 (Keputusan Dekan Fakultas Hukum, Juli 2018); nomor keputusan tidak tercantum. Belum dipastikan apakah pedoman ini masih berlaku atau sudah ada revisi",
+      "proposed_resolution": "Pakai sementara sampai fakultas mengonfirmasi; bila ada pedoman baru, buat pedoman baru dan tandai pedoman ini superseded"
+    },
+    {
+      "code": "FH-I2",
+      "pages": [
+        55,
+        56,
+        57,
+        63,
+        66,
+        68
+      ],
+      "location": "hlm. 49-62 (PDF 55-68)",
+      "description": "Rujukan wajib berupa catatan kaki (Turabian; Ibid., Op.cit., Loc.cit.; et al. untuk lebih dari tiga penulis), bukan sitasi dalam kurung. Layout pack basic hanya punya gaya sitasi dalam kurung; daftar pustaka berjarak 2 spasi antarsumber juga belum diatur",
+      "proposed_resolution": "Sementara: mahasiswa menulis rujukan dengan fitur catatan kaki editor (Times 10 pt, 1 spasi, sesuai pedoman) dan daftar pustaka dari referensi; gaya catatan kaki otomatis (biblatex verbose-trad2) ditambahkan di versi layout pack berikutnya"
+    },
+    {
+      "code": "FH-I3",
+      "pages": [
+        51,
+        52
+      ],
+      "location": "hlm. 45-46 (PDF 51-52)",
+      "description": "Penomoran bab dan sub bab memakai BAB I. / A. / 1. / a. / 1). / a). / (a) / i. / i). Layout pack menomori sub bab 1.1 / 1.1.1 dan mencetak \"BAB I\" tanpa titik",
+      "proposed_resolution": "Sementara penomoran desimal; gaya huruf (A., 1., a.) ditambahkan di versi layout pack berikutnya"
+    },
+    {
+      "code": "FH-I4",
+      "pages": [
+        53,
+        54
+      ],
+      "location": "hlm. 47-48 (PDF 53-54)",
+      "description": "Nomor halaman di kanan atas berjarak tiga spasi dari teks, tetapi halaman bertajuk (awal bab, DAFTAR PUSTAKA sampai RIWAYAT HIDUP) di tengah bawah. Layout pack memakai satu posisi untuk semua halaman isi",
+      "proposed_resolution": "Sementara semua di kanan atas; posisi khusus halaman bertajuk ditambahkan di versi layout pack berikutnya"
+    },
+    {
+      "code": "FH-I5",
+      "pages": [
+        49,
+        50,
+        51,
+        73
+      ],
+      "location": "hlm. 43-45 & 67 (PDF 49-51 & 73)",
+      "description": "Tidak diatur tegas: perataan paragraf, perataan dan ukuran judul bab, format keterangan tabel/gambar (label, posisi, pemisah, tebal, penomoran), persamaan, spasi daftar isi, catatan tabel, judul lebih dari satu baris, jarak antarblok sampul",
+      "proposed_resolution": "Pakai usulan di catatan setiap aturan (rata kiri-kanan; judul bab 12 pt tebal di tengah; \"Tabel 3.1.\" di atas tabel, \"Gambar 3.1.\" di bawah gambar, label tebal, nomor per bab), lalu sesuaikan dengan contoh skripsi FH yang diterima"
+    },
+    {
+      "code": "FH-I6",
+      "pages": [
+        38,
+        39,
+        41,
+        49,
+        52,
+        53,
+        71,
+        86
+      ],
+      "location": "hlm. 32-35, 43, 46-47, 65 & Lampiran 7",
+      "description": "Pertentangan di dalam pedoman: (a) ukuran nama fakultas di sampul 14 pt (hlm. 43) vs 16 pt (Lampiran 7); (b) urutan Abstrak/Kata Pengantar dan letak Riwayat Hidup berbeda antara Format Skripsi (hlm. 32-35) dan daftar bagian pembuka (hlm. 65); (c) halaman judul dan persetujuan dihitung i dan ii tanpa nomor dan abstrak iii, padahal Format Skripsi menyisipkan halaman pernyataan dan pengesahan; (d) hlm. 47-48 menyebut BAB V dan \"disertasi\" padahal skripsi terdiri dari 4 bab",
+      "proposed_resolution": "Ukuran ikut teks aturan (14 pt); urutan ikut Format Skripsi (Abstrak, Kata Pengantar; Daftar Pustaka, Riwayat Hidup, Lampiran); halaman judul, pernyataan, dan pengesahan dihitung tanpa nomor tercetak; penomoran halaman berlaku sampai bab terakhir (BAB IV)"
+    },
+    {
+      "code": "FH-I7",
+      "pages": [
+        38,
+        72,
+        73,
+        86,
+        87,
+        88
+      ],
+      "location": "hlm. 32, 66-67 & Lampiran 7-9",
+      "description": "Belum dapat dibentuk atau diperiksa sistem: bagian pertama abstrak (nama, tahun, judul, jumlah halaman, pembimbing di kiri atas) dan isi 5 alinea; logo sampul di antara tujuan dan \"Oleh:\" (layout pack menaruh logo setelah nama); huruf 10 pt pada keterangan sidang; nama Ketua Bagian, Penguji II dan III (belum ada di data dokumen); meterai Rp6.000 (kini Rp10.000, UU No. 10 Tahun 2020); minimal 50 halaman tanpa lampiran dan minimal 250 kata abstrak",
+      "proposed_resolution": "Ketua Bagian diisi dari Koordinator Program Studi; nama Penguji II/III dan meterai dilengkapi saat cetak; lainnya ditampilkan sebagai panduan bagi mahasiswa"
+    },
+    {
+      "code": "FH-I8",
+      "pages": [
+        28,
+        30,
+        31,
+        32
+      ],
+      "location": "hlm. 22-26 (PDF 28-32)",
+      "description": "Usulan Penelitian (UP) disusun dengan butir A-H, bukan bab; ada empat model (Skripsi normatif, Skripsi empiris, Memorandum Hukum, Studi Kasus). Template UP memetakan butir B-F Model I ke BAB I-V; identitas mahasiswa (butir A) ada di halaman judul",
+      "proposed_resolution": "Template UP Skripsi Model I dulu; model lain dibuat setelah format UP dikonfirmasi fakultas"
+    }
+  ]
+}

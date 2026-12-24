@@ -371,10 +371,17 @@ class _Body:
                self._hide_page(item),
                self._toc_entry(item, front=True),
                self._identity(p.get("identity", []))]
+        # Halaman dengan banyak penanda tangan (mis. Dewan Penguji + Dekan, FH) memakai spasi tunggal agar muat
+        # satu halaman, sama seperti param line_spacing halaman pernyataan.
+        spacing = self._spacing_param(p.get("line_spacing"))
+        if spacing:
+            out.append(f"\\begingroup\\uskSetSpasi{{{spacing}}}")
         for label_key, sig_key in (("approve_label", "signatures_1"), ("acknowledge_label", "signatures_2")):
             if p.get(sig_key):
                 out.append(f"\\uskCenterLabel{{{self.fill(p.get(label_key, ''))}}}")
                 out.append(self._signatures(p[sig_key]))
+        if spacing:
+            out.append("\\par\\endgroup")
         out.append("\\uskFormFooter{" + r"\\".join(self.fill(x) for x in p.get("footer", [])) + "}")
         return "\n".join(x for x in out if x) + "\n\n"
 

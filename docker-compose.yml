@@ -4,6 +4,7 @@
 #   docker compose run --rm api python -m app.cli seed-org
 #   docker compose run --rm api python -m app.cli seed-fmipa     # pedoman + template draft FMIPA
 #   docker compose run --rm api python -m app.cli seed-fkp       # pedoman + template draf FKP (Skripsi & Proposal)
+#   docker compose run --rm api python -m app.cli seed-fh        # pedoman + template draf FH (Skripsi, Memorandum Hukum, Studi Kasus, UP)
 #   docker compose run --rm api python -m app.cli seed-assets    # logo USK
 #   docker compose run --rm -it api python -m app.cli create-superadmin --email admin@example.ac.id --name "Admin"
 # Web: http://localhost:3000 · API docs: http://localhost:8000/api/docs
