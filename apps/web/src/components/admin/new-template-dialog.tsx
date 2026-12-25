@@ -52,6 +52,15 @@ export function NewTemplateDialog({ open, onClose, initialGuidelineId }: { open:
   const versions = (templates.data ?? []).flatMap((t) =>
     (t.versions ?? []).filter((v) => v.status !== "archived").map((v) => ({ id: v.id, label: `${t.name} — v${v.version} (${v.status})` })));
 
+  // Alasan tombol "Buat template" belum aktif, ditampilkan di samping tombol.
+  const blocker = !guidelineId
+    ? "Pilih pedoman yang menjadi dasar di kolom paling atas."
+    : !shownName.trim()
+      ? "Isi nama template."
+      : fromPdf && !proposal
+        ? "Pilih contoh PDF dan tunggu sampai susunan bagiannya terbaca."
+        : undefined;
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -125,9 +134,10 @@ export function NewTemplateDialog({ open, onClose, initialGuidelineId }: { open:
         </p>
         {fromPdf && <PdfProposalPicker onProposal={setProposal} />}
         <ErrorBox>{error}</ErrorBox>
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {blocker && <p className="mr-auto text-sm text-amber-800" role="status">{blocker}</p>}
           <Button onClick={onClose}>Batal</Button>
-          <Button type="submit" variant="primary" disabled={busy || !guidelineId || !shownName.trim() || (fromPdf && !proposal)}>{busy ? "Membuat…" : "Buat template"}</Button>
+          <Button type="submit" variant="primary" disabled={busy || !!blocker}>{busy ? "Membuat…" : "Buat template"}</Button>
         </div>
       </form>
     </Dialog>
