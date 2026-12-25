@@ -53,7 +53,7 @@ def test_duplicate_code_conflict(admin_client):
 
 def test_department_must_belong_to_faculty(admin_client):
     o = _org(admin_client)
-    other = admin_client.post("/api/v1/admin/faculties", json={"university_id": o["uni"]["id"], "code": "FT",
+    other = admin_client.post("/api/v1/admin/faculties", json={"university_id": o["uni"]["id"], "code": "FX",
                                                                "name": "Fakultas Lain"}).json()
     r = admin_client.post("/api/v1/admin/study-programs", json={
         "faculty_id": other["id"], "department_id": o["dep"]["id"], "code": "X", "name": "X", "degree_level": "S1"})

@@ -10,6 +10,8 @@ Pedoman FH mengenal tiga bentuk Tugas Akhir (Skripsi, Memorandum Hukum, Studi Ka
 sebelum Seminar UP. Template yang dibuat (prodi Ilmu Hukum, satu-satunya prodi S1 FH):
   - Skripsi, Memorandum Hukum, Studi Kasus (document_type undergraduate_thesis; variant membedakan bentuknya)
   - Usulan Penelitian Skripsi, Model I Yuridis Normatif (undergraduate_thesis_proposal)
+Ditambah template umum FH (Tugas Akhir dan Proposal Tugas Akhir, cakupan fakultas) untuk prodi lain; template umum
+dapat dijadikan induk template prodi turunan untuk menambahkan ketentuan khusus prodi.
 
 Status semua aturan: `extracted` (belum diverifikasi approver, ADR-004): template TIDAK dapat diterbitkan sampai
 setiap aturan disetujui. Nilai yang tidak diatur tegas, bertentangan di dalam pedoman, atau belum dapat dibentuk
@@ -17,6 +19,7 @@ layout pack diberi catatan "ISU FH-I#" dan dicatat sebagai isu pedoman (apps/api
 
 Jalankan:  python poc/scripts/build_fh_template.py
 Output:    template-library/fakultas-hukum/{skripsi,memorandum-hukum,studi-kasus,usulan-penelitian-skripsi}-ilmu-hukum.json
+            dan template-library/fakultas-hukum/{tugas-akhir,proposal-tugas-akhir}.json (template umum)
 """
 
 import json
@@ -386,12 +389,13 @@ def rules() -> dict:
     return out
 
 
-def template(code: str, name: str, document_type: str, variant: str | None, structure: list[dict]) -> dict:
+def template(code: str, name: str, document_type: str, variant: str | None, structure: list[dict],
+             study_program: str | None = PRODI) -> dict:
     return {
         "schema_version": "1.0.0",
         "template": {
             "code": code, "name": name, "university": "Universitas Syiah Kuala", "faculty": FACULTY,
-            "study_program": PRODI, "document_type": document_type, "variant": variant, "version": "0.1.0",
+            "study_program": study_program, "document_type": document_type, "variant": variant, "version": "0.1.0",
             "status": "draft", "is_dummy": False, "layout_pack": {"name": "basic", "version": "0.2.0"},
             "guideline": {"id": GUIDELINE, "title": FULL, "issued": "2018-07-01", "scope": "faculty"},
         },
@@ -400,18 +404,25 @@ def template(code: str, name: str, document_type: str, variant: str | None, stru
     }
 
 
+# Template prodi Ilmu Hukum (pedoman ini panduan Prodi Hukum) + template umum FH untuk prodi lain, yang juga dapat
+# dijadikan induk template prodi turunan untuk menambahkan ketentuan khusus prodi.
 OUTPUTS = {
     "skripsi-ilmu-hukum.json": template(
-        "FH-USK-2018-SKRIPSI-HK", f"Skripsi (S1) {PRODI} — {FULL}", "undergraduate_thesis", "skripsi", SKRIPSI),
+        "FH-USK-2018-SKRIPSI-HK", f"Template Tugas Akhir - {PRODI} - {FULL}", "undergraduate_thesis", "skripsi", SKRIPSI),
     "memorandum-hukum-ilmu-hukum.json": template(
-        "FH-USK-2018-MEMORANDUM-HK", f"Memorandum Hukum (S1) {PRODI} — {FULL}", "undergraduate_thesis",
-        "memorandum_hukum", MEMORANDUM),
+        "FH-USK-2018-MEMORANDUM-HK", f"Template Tugas Akhir (Memorandum Hukum) - {PRODI} - {FULL}",
+        "undergraduate_thesis", "memorandum_hukum", MEMORANDUM),
     "studi-kasus-ilmu-hukum.json": template(
-        "FH-USK-2018-STUDIKASUS-HK", f"Studi Kasus (S1) {PRODI} — {FULL}", "undergraduate_thesis", "studi_kasus",
-        STUDI_KASUS),
+        "FH-USK-2018-STUDIKASUS-HK", f"Template Tugas Akhir (Studi Kasus) - {PRODI} - {FULL}", "undergraduate_thesis",
+        "studi_kasus", STUDI_KASUS),
     "usulan-penelitian-skripsi-ilmu-hukum.json": template(
-        "FH-USK-2018-UP-HK", f"Usulan Penelitian Skripsi (S1) {PRODI} — {FULL}", "undergraduate_thesis_proposal",
+        "FH-USK-2018-UP-HK", f"Template Proposal Tugas Akhir - {PRODI} - {FULL}", "undergraduate_thesis_proposal",
         "yuridis_normatif", USULAN),
+    "tugas-akhir.json": template(
+        "FH-USK-2018-TA", f"Template Tugas Akhir - {FULL}", "undergraduate_thesis", "skripsi", SKRIPSI, None),
+    "proposal-tugas-akhir.json": template(
+        "FH-USK-2018-PROPOSAL", f"Template Proposal Tugas Akhir - {FULL}", "undergraduate_thesis_proposal",
+        "yuridis_normatif", USULAN, None),
 }
 
 SEED = ROOT / "apps" / "api" / "seed" / "fh-usk-2018" / "guideline.json"

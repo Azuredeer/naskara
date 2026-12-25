@@ -1,0 +1,1355 @@
+{
+  "schema_version": "1.0.0",
+  "template": {
+    "code": "FT-USK-2020-SKRIPSI-TI",
+    "name": "Template Tugas Akhir - Teknik Industri - Fakultas Teknik - Universitas Syiah Kuala",
+    "university": "Universitas Syiah Kuala",
+    "faculty": "Fakultas Teknik",
+    "study_program": "Teknik Industri",
+    "document_type": "undergraduate_thesis",
+    "variant": null,
+    "version": "0.1.0",
+    "status": "draft",
+    "is_dummy": false,
+    "layout_pack": {
+      "name": "basic",
+      "version": "0.2.0"
+    },
+    "guideline": {
+      "id": "FT-USK-TI",
+      "title": "Panduan Tugas Akhir Prodi Teknik Industri v2.0 - Fakultas Teknik - Universitas Syiah Kuala",
+      "issued": "2020-04-27",
+      "scope": "study_program"
+    }
+  },
+  "rules": {
+    "abstract.keywords_min": {
+      "value": 5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R001",
+        "page": 32,
+        "quote": "Tuliskan juga minimal 5 (lima) kata kunci dari penelitian",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "approval.by_font_size": {
+      "value": {
+        "amount": 14,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R002",
+        "page": 34,
+        "quote": "14 pt, bold, Uppercase, spacing 1,5",
+        "inherited_from": null,
+        "note": "Baris \"SKRIPSI\""
+      }
+    },
+    "approval.heading_font_size": {
+      "value": {
+        "amount": 16,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R003",
+        "page": 34,
+        "quote": "16 pt, bold, Capitalize Each Word, spacing 1",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "approval.identity_indent": {
+      "value": {
+        "amount": 0,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R004",
+        "page": 33,
+        "quote": "Tugas akhir yang diajukan oleh:",
+        "inherited_from": null,
+        "note": "Gambar 3.8: Nama/NPM/Judul rata margin kiri"
+      }
+    },
+    "approval.title_font_size": {
+      "value": {
+        "amount": 14,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R005",
+        "page": 34,
+        "quote": "14 pt, bold, Uppercase, spacing 1",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "bibliography.hanging_indent": {
+      "value": {
+        "amount": 1.27,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R006",
+        "page": 44,
+        "quote": "Format Daftar Pustaka",
+        "inherited_from": null,
+        "note": "ISU TI-I5: tidak disebut; APA baku 0,5 inci (1,27 cm)"
+      }
+    },
+    "bibliography.title": {
+      "value": "Daftar Pustaka",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R007",
+        "page": 30,
+        "quote": "Bab 5 Kesimpulan dan Saran Daftar Pustaka",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "caption.figure.label": {
+      "value": "Gambar",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R008",
+        "page": 43,
+        "quote": "Nomor BAB.Nomor gambar",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "caption.figure.position": {
+      "value": "below",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R009",
+        "page": 40,
+        "quote": "Judul gambar diletakkan di bawah gambar dan tengah halaman",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "caption.label_bold": {
+      "value": true,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R010",
+        "page": 43,
+        "quote": "10 pt, regular, bold, Sentences case, spacing 1.5, after 6 pt",
+        "inherited_from": null,
+        "note": "ISU TI-I3: keterangan 10 pt (label tebal, judul biasa) belum dapat diatur; tercetak 12 pt"
+      }
+    },
+    "caption.label_separator": {
+      "value": "space",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R011",
+        "page": 43,
+        "quote": "Nomor BAB.Nomor gambar",
+        "inherited_from": null,
+        "note": "Contoh: \"Gambar 3.1 Sistem antrian\""
+      }
+    },
+    "caption.multiline_hang": {
+      "value": false,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R012",
+        "page": 40,
+        "quote": "Judul gambar diletakkan di bawah gambar dan tengah halaman",
+        "inherited_from": null,
+        "note": "Keterangan di tengah halaman tanpa indentasi gantung"
+      }
+    },
+    "caption.single_line_center": {
+      "value": true,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R013",
+        "page": 40,
+        "quote": "Judul gambar diletakkan di bawah gambar dan tengah halaman",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "caption.table.label": {
+      "value": "Tabel",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R014",
+        "page": 43,
+        "quote": "Nomor BAB.Nomor gambar",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "caption.table.position": {
+      "value": "above",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R015",
+        "page": 40,
+        "quote": "judul tabel diletakkan di atas tabel dan tengah halaman",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "citation.language": {
+      "value": "english",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R016",
+        "page": 44,
+        "quote": "(Saputra et al., 2018)",
+        "inherited_from": null,
+        "note": "Contoh memakai \"et al.\" dan \"&\" bawaan Mendeley (APA)"
+      }
+    },
+    "citation.parenthetical_conjunction": {
+      "value": "&",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R017",
+        "page": 44,
+        "quote": "Lukitosari, V., Suparno, Pujawan, I. N., & Widodo, B. (2019)",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "citation.style": {
+      "value": "apa",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R018",
+        "page": 42,
+        "quote": "Daftar pustaka ditulis menggunakan format APA",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "cover.block_gap": {
+      "value": 3.5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R019",
+        "page": 31,
+        "quote": "Spacing after 48 pt",
+        "inherited_from": null,
+        "note": "48 pt ≈ 3,5 spasi tunggal"
+      }
+    },
+    "cover.doctype_font_size": {
+      "value": {
+        "amount": 14,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R020",
+        "page": 31,
+        "quote": "14 pt, bold, Uppercase, spacing 1,5",
+        "inherited_from": null,
+        "note": "Baris \"SKRIPSI\""
+      }
+    },
+    "cover.footer_font_size": {
+      "value": {
+        "amount": 14,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R021",
+        "page": 31,
+        "quote": "14 pt, bold, Uppercase, spacing 1,5",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "cover.name_font_size": {
+      "value": {
+        "amount": 14,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R022",
+        "page": 31,
+        "quote": "14 pt, bold, Capitalize Each Word, spacing 1,5",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "cover.purpose_font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R023",
+        "page": 31,
+        "quote": "12 pt, bold, Sentence case, space 1",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "cover.title_font_size": {
+      "value": {
+        "amount": 14,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R024",
+        "page": 31,
+        "quote": "14 pt, bold, Uppercase, spacing 1,5",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "cover.title_top_space": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R025",
+        "page": 31,
+        "quote": "14 pt, bold, Uppercase, spacing 1,5",
+        "inherited_from": null,
+        "note": "Judul di baris teratas"
+      }
+    },
+    "document.language": {
+      "value": "indonesian",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R026",
+        "page": 32,
+        "quote": "bahasa Indonesia dan Inggris",
+        "inherited_from": null,
+        "note": "Naskah berbahasa Indonesia; abstrak juga dalam bahasa Inggris"
+      }
+    },
+    "equation.alignment": {
+      "value": "center",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R027",
+        "page": 40,
+        "quote": "dengan format italic dan diletakkan di tengah halaman",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "equation.indent": {
+      "value": {
+        "amount": 0,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R028",
+        "page": 40,
+        "quote": "dengan format italic dan diletakkan di tengah halaman",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "equation.numbering_required": {
+      "value": true,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R029",
+        "page": 40,
+        "quote": "Nomor rumus diletakkan pada posisi paling kanan setelah rumus",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "heading.appendix.alignment": {
+      "value": "center",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R030",
+        "page": 28,
+        "quote": "Lampirkan dokumen-dokumen penting yang berhubungan dengan penelitian",
+        "inherited_from": null,
+        "note": "ISU TI-I5: usulan di tengah seperti judul bab"
+      }
+    },
+    "heading.appendix.label_prefix": {
+      "value": "Lampiran",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R031",
+        "page": 28,
+        "quote": "Lampirkan dokumen-dokumen penting yang berhubungan dengan penelitian",
+        "inherited_from": null,
+        "note": "ISU TI-I5: format judul lampiran tidak diatur; usulan \"Lampiran 1\""
+      }
+    },
+    "heading.appendix.number_style": {
+      "value": "arabic",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R032",
+        "page": 28,
+        "quote": "Lampirkan dokumen-dokumen penting yang berhubungan dengan penelitian",
+        "inherited_from": null,
+        "note": "ISU TI-I5: usulan angka Arab"
+      }
+    },
+    "heading.chapter.alignment": {
+      "value": "center",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R033",
+        "page": 42,
+        "quote": "16 pt, Times New Roman, Bold, Uppercase, Heading 1",
+        "inherited_from": null,
+        "note": "Contoh Gambar 3.17: judul bab di tengah"
+      }
+    },
+    "heading.chapter.font_size": {
+      "value": {
+        "amount": 16,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R034",
+        "page": 42,
+        "quote": "16 pt, Times New Roman, Bold, Uppercase, Heading 1",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "heading.chapter.label_prefix": {
+      "value": "BAB",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R035",
+        "page": 42,
+        "quote": "16 pt, Times New Roman, Bold, Uppercase, Heading 1",
+        "inherited_from": null,
+        "note": "Baris penunjuk bab: \"BAB 2\""
+      }
+    },
+    "heading.chapter.number_style": {
+      "value": "arabic",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R036",
+        "page": 30,
+        "quote": "Bab 1 Pendahuluan 1.1 Latar Belakang",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "heading.chapter.uppercase": {
+      "value": false,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R037",
+        "page": 42,
+        "quote": "16 pt, Times New Roman, Bold, Capitalize Each Word, Heading 1",
+        "inherited_from": null,
+        "note": "Penunjuk \"BAB 2\" kapital, judul \"Landasan Teori\" Huruf Awal Kapital"
+      }
+    },
+    "heading.max_level": {
+      "value": 2,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R038",
+        "page": 38,
+        "quote": "heading 3 Subbab-2 (level 3)",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "heading.numbering_depth": {
+      "value": 2,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R039",
+        "page": 36,
+        "quote": "Daftar isi sebaiknya ditulis maksimal tiga (3) level saja",
+        "inherited_from": null,
+        "note": "Tiga tingkat: bab, subbab (2.1), subbab tingkat 2 (2.1.1)"
+      }
+    },
+    "heading.section.font_size": {
+      "value": {
+        "amount": 14,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R040",
+        "page": 42,
+        "quote": "14 pt, Times New Roman, Bold, Capitalize Each Word, Heading 2",
+        "inherited_from": null,
+        "note": "ISU TI-I3: subbab tingkat 2 (Heading 3) 12 pt; layout pack memakai satu ukuran (14 pt)"
+      }
+    },
+    "heading.section.uppercase": {
+      "value": false,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R041",
+        "page": 42,
+        "quote": "14 pt, Times New Roman, Bold, Capitalize Each Word, Heading 2",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "lists.lof_title": {
+      "value": "Daftar Gambar",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R042",
+        "page": 30,
+        "quote": "Daftar Isi Daftar Gambar Daftar Tabel",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "lists.lol_title": {
+      "value": "Daftar Lampiran",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R043",
+        "page": 28,
+        "quote": "Lampirkan dokumen-dokumen penting yang berhubungan dengan penelitian",
+        "inherited_from": null,
+        "note": "ISU TI-I5: daftar lampiran tidak disebut; hanya tercetak bila ada lampiran"
+      }
+    },
+    "lists.lot_title": {
+      "value": "Daftar Tabel",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R044",
+        "page": 30,
+        "quote": "Daftar Isi Daftar Gambar Daftar Tabel",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "lists.toc_chapter_page_numbers": {
+      "value": true,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R045",
+        "page": 39,
+        "quote": "Pernyataan Keaslian Tugas Akhir",
+        "inherited_from": null,
+        "note": "Contoh Gambar 3.14"
+      }
+    },
+    "lists.toc_title": {
+      "value": "Daftar Isi",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R046",
+        "page": 30,
+        "quote": "Daftar Isi Daftar Gambar Daftar Tabel",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "numbering.float_scope": {
+      "value": "per_chapter",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R047",
+        "page": 43,
+        "quote": "Nomor BAB.Nomor gambar",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "page.margin_bottom": {
+      "value": {
+        "amount": 3,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R048",
+        "page": 22,
+        "quote": "margin kiri 4 cm (3 cm untuk halaman depan) serta kanan/atas/bawah 3 cm",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "page.margin_left": {
+      "value": {
+        "amount": 4,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R049",
+        "page": 22,
+        "quote": "margin kiri 4 cm (3 cm untuk halaman depan) serta kanan/atas/bawah 3 cm",
+        "inherited_from": null,
+        "note": "ISU TI-I2: halaman depan (sampul) bermargin kiri 3 cm; layout pack memakai 4 cm untuk semua halaman"
+      }
+    },
+    "page.margin_right": {
+      "value": {
+        "amount": 3,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R050",
+        "page": 22,
+        "quote": "margin kiri 4 cm (3 cm untuk halaman depan) serta kanan/atas/bawah 3 cm",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "page.margin_top": {
+      "value": {
+        "amount": 3,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R051",
+        "page": 22,
+        "quote": "margin kiri 4 cm (3 cm untuk halaman depan) serta kanan/atas/bawah 3 cm",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "page.orientation": {
+      "value": "portrait",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R052",
+        "page": 22,
+        "quote": "ditulis pada kertas ukuran A4 80-gram dengan huruf Times New Roman, spasi 1,5",
+        "inherited_from": null,
+        "note": "A4 potret (contoh halaman Gambar 3.1)"
+      }
+    },
+    "page.paper_size": {
+      "value": "A4",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R053",
+        "page": 22,
+        "quote": "ditulis pada kertas ukuran A4 80-gram dengan huruf Times New Roman, spasi 1,5",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "pagination.footer_distance": {
+      "value": {
+        "amount": 1.25,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R054",
+        "page": 23,
+        "quote": "1,25 cm 1,25 cm Batas margin",
+        "inherited_from": null,
+        "note": "Gambar 3.1: nomor halaman 1,25 cm dari tepi bawah kertas"
+      }
+    },
+    "pagination.front_matter_position": {
+      "value": "bottom_center",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R055",
+        "page": 22,
+        "quote": "Penomoran halaman diletakkan pada bagian tengah di bawah",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "pagination.front_matter_style": {
+      "value": "roman_lower",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R056",
+        "page": 30,
+        "quote": "nomor halaman angka romawi",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "pagination.main_matter_position": {
+      "value": "bottom_center",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R057",
+        "page": 22,
+        "quote": "Penomoran halaman diletakkan pada bagian tengah di bawah",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "pagination.main_matter_style": {
+      "value": "arabic",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R058",
+        "page": 30,
+        "quote": "nomor halaman angka",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "paragraph.alignment": {
+      "value": "justify",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R059",
+        "page": 42,
+        "quote": "12 pt, Times New Roman, Regular spacing 1.5",
+        "inherited_from": null,
+        "note": "Contoh Gambar 3.17: paragraf rata kiri-kanan"
+      }
+    },
+    "paragraph.first_line_indent": {
+      "value": {
+        "amount": 1,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R060",
+        "page": 42,
+        "quote": "Indent, 1 cm",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "paragraph.indent_after_heading": {
+      "value": false,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R061",
+        "page": 42,
+        "quote": "Rapat kiri margin (khusus untuk awal paragraph setiap BAB atau SubBBAB",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "paragraph.space_after": {
+      "value": {
+        "amount": 0,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R062",
+        "page": 42,
+        "quote": "12 pt, Times New Roman, Regular spacing 1.5",
+        "inherited_from": null,
+        "note": "Contoh Gambar 3.17: tanpa ruang antarparagraf"
+      }
+    },
+    "spacing.abstract": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R063",
+        "page": 32,
+        "quote": "Format penulisan ini mengikuti format umum, namun dengan spasi single",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "spacing.bibliography": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R064",
+        "page": 44,
+        "quote": "12 pt, regular spacing 1",
+        "inherited_from": null,
+        "note": "ISU TI-I4: jarak antarsumber 12 pt belum diatur layout pack (antarsumber rapat)"
+      }
+    },
+    "spacing.caption_multiline": {
+      "value": 1.5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R065",
+        "page": 43,
+        "quote": "10 pt, regular, bold, Sentences case, spacing 1.5, after 6 pt",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "spacing.chapter_number_to_title": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R066",
+        "page": 42,
+        "quote": "16 pt, Times New Roman, Bold, Capitalize Each Word, Heading 1",
+        "inherited_from": null,
+        "note": "\"BAB 2\" dan judulnya berurutan tanpa baris kosong"
+      }
+    },
+    "spacing.chapter_title_after": {
+      "value": 5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R067",
+        "page": 42,
+        "quote": "Spacing after 48 pt",
+        "inherited_from": null,
+        "note": "1,5 spasi + 48 pt (≈ 3,5 spasi tunggal)"
+      }
+    },
+    "spacing.float_after": {
+      "value": 1.5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R068",
+        "page": 43,
+        "quote": "10 pt, regular, bold, Sentences case, spacing 1.5, after 6 pt",
+        "inherited_from": null,
+        "note": "ISU TI-I5: usulan tanpa ruang tambahan"
+      }
+    },
+    "spacing.float_before": {
+      "value": 1.5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R069",
+        "page": 43,
+        "quote": "10 pt, regular, bold, Sentences case, spacing 1.5, after 6 pt",
+        "inherited_from": null,
+        "note": "ISU TI-I5: jarak teks–gambar tidak diatur; usulan tanpa ruang tambahan"
+      }
+    },
+    "spacing.heading_multiline": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R070",
+        "page": 34,
+        "quote": "14 pt, bold, Uppercase, spacing 1",
+        "inherited_from": null,
+        "note": "ISU TI-I5: judul lebih dari satu baris tidak diatur; usulan 1 spasi seperti contoh"
+      }
+    },
+    "spacing.quote": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R071",
+        "page": 44,
+        "quote": "12 pt, regular spacing 1",
+        "inherited_from": null,
+        "note": "ISU TI-I5: kutipan panjang tidak diatur; usulan 1 spasi seperti daftar pustaka"
+      }
+    },
+    "spacing.section_after": {
+      "value": 1.5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R072",
+        "page": 42,
+        "quote": "14 pt, Times New Roman, Bold, Capitalize Each Word, Heading 2",
+        "inherited_from": null,
+        "note": "Contoh: paragraf langsung di bawah judul subbab"
+      }
+    },
+    "spacing.section_before": {
+      "value": 3.25,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R073",
+        "page": 42,
+        "quote": "Spacing after 24 pt",
+        "inherited_from": null,
+        "note": "1,5 spasi + 24 pt (≈ 1,75 spasi tunggal)"
+      }
+    },
+    "spacing.subsection_after": {
+      "value": 1.5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R074",
+        "page": 42,
+        "quote": "12 pt, Times New Roman, Bold, Capitalize Each Word, Heading 3",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "spacing.subsection_before": {
+      "value": 3.25,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R075",
+        "page": 42,
+        "quote": "Spacing after 24 pt",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "spacing.table_content": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R076",
+        "page": 43,
+        "quote": "12 pt, regular, Sentences case, spacing 1",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "spacing.toc": {
+      "value": 1.5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R077",
+        "page": 39,
+        "quote": "Times New Roman, 12 pt, regular, spacing 1.5",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "spacing.toc_chapter_gap": {
+      "value": 0,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R078",
+        "page": 39,
+        "quote": "Times New Roman, 12 pt, regular, spacing 1.5",
+        "inherited_from": null,
+        "note": "Contoh Gambar 3.14: tanpa baris kosong antarbab"
+      }
+    },
+    "table.note_font_size": {
+      "value": {
+        "amount": 10,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R079",
+        "page": 43,
+        "quote": "10 pt, regular, Sentences case, spacing 1.5, after 6 pt",
+        "inherited_from": null,
+        "note": "Baris \"Sumber:\""
+      }
+    },
+    "typography.font_family": {
+      "value": "TeX Gyre Termes",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R080",
+        "page": 22,
+        "quote": "ditulis pada kertas ukuran A4 80-gram dengan huruf Times New Roman, spasi 1,5",
+        "inherited_from": null,
+        "note": "Times New Roman diganti klon metrik bebas lisensi TeX Gyre Termes (ukuran huruf identik)"
+      }
+    },
+    "typography.font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R081",
+        "page": 23,
+        "quote": "Times New Roman,12 pt, regular",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "typography.line_spacing": {
+      "value": 1.5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R082",
+        "page": 22,
+        "quote": "ditulis pada kertas ukuran A4 80-gram dengan huruf Times New Roman, spasi 1,5",
+        "inherited_from": null,
+        "note": null
+      }
+    }
+  },
+  "structure": [
+    {
+      "key": "title_page",
+      "kind": "generated",
+      "source": "title_page",
+      "required": true,
+      "toc_title": null,
+      "hide_page_number": true,
+      "requires_metadata": [
+        "title",
+        "author",
+        "student_id",
+        "degree",
+        "month",
+        "year"
+      ],
+      "params": {
+        "doc_type": "SKRIPSI",
+        "purpose": "Karya tulis sebagai salah satu syarat\nuntuk memperoleh gelar {degree}\ndari Universitas Syiah Kuala",
+        "by_label": "Oleh",
+        "logo_asset": "logo",
+        "logo_width": "3.86cm",
+        "institution_lines": [
+          "(Program Studi Teknik Industri)",
+          "FAKULTAS TEKNIK",
+          "UNIVERSITAS SYIAH KUALA",
+          "{month} {year}"
+        ]
+      },
+      "source_ref": {
+        "page": 31,
+        "quote": "Format halaman judul laporan tugas akhir"
+      }
+    },
+    {
+      "key": "approval_page",
+      "kind": "generated",
+      "source": "approval_page",
+      "required": true,
+      "toc_title": "Halaman Pengesahan",
+      "hide_page_number": true,
+      "requires_metadata": [
+        "title",
+        "author",
+        "student_id",
+        "degree",
+        "study_program",
+        "supervisors.0.name",
+        "program_coordinator.name"
+      ],
+      "params": {
+        "heading": "Pengesahan",
+        "by_label": "SKRIPSI",
+        "identity": [
+          "Nama|{author}",
+          "NPM|{student_id}",
+          "Tanggal Sidang|{passed_date}"
+        ],
+        "approve_label": "Telah dipertahankan di hadapan dewan sidang dan diterima sebagai salah satu\nsyarat untuk memperoleh gelar {degree} dari Program Studi\n{study_program} Universitas Syiah Kuala\nDewan Sidang,",
+        "signatures_1": [
+          "Pembimbing I (Utama),|{supervisors.0.name}|NIP. {supervisors.0.nip}",
+          "Pembimbing II (Pendamping),|{supervisors.1.name}|NIP. {supervisors.1.nip}"
+        ],
+        "acknowledge_label": "",
+        "footer": [
+          "Mengetahui,",
+          "Koordinator Program Studi",
+          " ",
+          " ",
+          "{program_coordinator.name}",
+          "NIP. {program_coordinator.nip}"
+        ],
+        "line_spacing": "1",
+        "signatures_2": [
+          "Penguji I (Ketua Penguji),||NIP.",
+          "Penguji II (Anggota),||NIP."
+        ]
+      },
+      "source_ref": {
+        "page": 34,
+        "quote": "Format lembar pengesahan laporan tugas akhir(cetak)"
+      }
+    },
+    {
+      "key": "originality_statement",
+      "kind": "generated",
+      "source": "statement",
+      "required": true,
+      "title": "Pernyataan Keaslian Skripsi",
+      "toc_title": "Pernyataan Keaslian Tugas Akhir",
+      "requires_metadata": [
+        "author",
+        "student_id",
+        "title"
+      ],
+      "params": {
+        "intro": "Saya yang bertanda tangan di bawah ini:",
+        "identity": [
+          "Nama|{author}",
+          "NPM|{student_id}",
+          "Bidang|",
+          "Judul Tugas Akhir|{title}"
+        ],
+        "paragraphs": [
+          "Menyatakan bahwa laporan skripsi ini merupakan hasil karya sendiri, tidak menjiplak dan tidak menyadur hasil karya orang lain (plagiat), kecuali bagian yang sumber informasinya dicantumkan sesuai aturan yang berlaku. Bila ditemukan hal-hal yang tidak sesuai dengan isi pernyataan ini, saya bersedia menerima konsekuensi akademis yang diberikan oleh Prodi Teknik Industri, Fakultas Teknik, Universitas Syiah Kuala.",
+          "Demikian surat pernyataan ini saya buat dengan sebenar-benarnya."
+        ],
+        "place_date": "Banda Aceh, {signed_date}",
+        "closing_label": "",
+        "signer_name": "{author}",
+        "signer_id": "NIM {student_id}",
+        "identity_line_spacing": "body"
+      },
+      "source_ref": {
+        "page": 35,
+        "quote": "Halaman pernyataan keaslian skripsi (cetak)"
+      }
+    },
+    {
+      "key": "foreword",
+      "kind": "editable",
+      "render_as": "unnumbered_chapter",
+      "title": "Kata Pengantar",
+      "title_locked": true,
+      "toc_title": "Kata Pengantar",
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "source_ref": {
+        "page": 29,
+        "quote": "Kata pengantar cukup satu halaman saja dan tidak perlu ditanda tangan"
+      }
+    },
+    {
+      "key": "dedication",
+      "kind": "editable",
+      "render_as": "unnumbered_chapter",
+      "title": "Persembahan",
+      "title_locked": true,
+      "toc_title": "Persembahan",
+      "required": false,
+      "min": 0,
+      "max": 1,
+      "source_ref": {
+        "page": 30,
+        "quote": "Halaman ini sifatnya opsional (jika ada)"
+      }
+    },
+    {
+      "key": "abstract_id",
+      "kind": "editable",
+      "render_as": "abstract",
+      "title": "Abstrak",
+      "title_locked": true,
+      "toc_title": "Abstrak",
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "requires_metadata": [
+        "keywords_id"
+      ],
+      "params": {
+        "keywords_field": "keywords_id",
+        "keywords_label": "Kata kunci:",
+        "keywords_label_style": "bold"
+      },
+      "source_ref": {
+        "page": 32,
+        "quote": "Abstrak dan Abstract Bagian ini merupakan bagian"
+      }
+    },
+    {
+      "key": "abstract_en",
+      "kind": "editable",
+      "render_as": "abstract",
+      "title": "Abstract",
+      "title_locked": true,
+      "toc_title": "Abstract",
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "requires_metadata": [
+        "keywords_en"
+      ],
+      "params": {
+        "keywords_field": "keywords_en",
+        "keywords_label": "Keywords:",
+        "keywords_label_style": "bold"
+      },
+      "source_ref": {
+        "page": 32,
+        "quote": "Abstrak dan Abstract Bagian ini merupakan bagian"
+      }
+    },
+    {
+      "key": "toc",
+      "kind": "generated",
+      "source": "toc",
+      "required": true,
+      "toc_title": "Daftar Isi",
+      "source_ref": {
+        "page": 34,
+        "quote": "Penulisan daftar isi harus menggunakan Table of Content (ToC)"
+      }
+    },
+    {
+      "key": "lof",
+      "kind": "generated",
+      "source": "list_of_figures",
+      "toc_title": "Daftar Gambar",
+      "min_items": 1,
+      "source_ref": {
+        "page": 38,
+        "quote": "Daftar Gambar dan Tabel Sama halnya dengan daftar isi"
+      }
+    },
+    {
+      "key": "lot",
+      "kind": "generated",
+      "source": "list_of_tables",
+      "toc_title": "Daftar Tabel",
+      "min_items": 1,
+      "source_ref": {
+        "page": 38,
+        "quote": "Daftar Gambar dan Tabel Sama halnya dengan daftar isi"
+      }
+    },
+    {
+      "key": "loa",
+      "kind": "generated",
+      "source": "list_of_appendices",
+      "toc_title": "Daftar Lampiran",
+      "min_items": 1,
+      "source_ref": {
+        "page": 28,
+        "quote": "Lampirkan dokumen-dokumen penting yang berhubungan dengan penelitian"
+      }
+    },
+    {
+      "key": "abbreviations",
+      "kind": "editable",
+      "render_as": "unnumbered_chapter",
+      "title": "Daftar Simbol dan Singkatan",
+      "title_locked": true,
+      "toc_title": "Daftar Simbol dan Singkatan",
+      "required": false,
+      "min": 0,
+      "max": 1,
+      "source_ref": {
+        "page": 38,
+        "quote": "Simbol atau singkatan yang penting dalam laporan harus dicantumkan"
+      }
+    },
+    {
+      "key": "chapter_1",
+      "kind": "editable",
+      "render_as": "chapter",
+      "title": "Pendahuluan",
+      "title_locked": true,
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "default_headings": [
+        "Latar Belakang",
+        "Rumusan Masalah",
+        "Tujuan Penelitian",
+        "Manfaat Penelitian",
+        "Ruang Lingkup Penelitian",
+        "Sistematika Penulisan"
+      ],
+      "source_ref": {
+        "page": 30,
+        "quote": "Bab 1 Pendahuluan 1.1 Latar Belakang"
+      }
+    },
+    {
+      "key": "chapter_2",
+      "kind": "editable",
+      "render_as": "chapter",
+      "title": "Landasan Teori",
+      "title_locked": true,
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "source_ref": {
+        "page": 30,
+        "quote": "Bab 2 Landasan Teori"
+      }
+    },
+    {
+      "key": "chapter_3",
+      "kind": "editable",
+      "render_as": "chapter",
+      "title": "Metode Penelitian",
+      "title_locked": true,
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "source_ref": {
+        "page": 30,
+        "quote": "Bab 3 Metode Penelitian"
+      }
+    },
+    {
+      "key": "chapter_4",
+      "kind": "editable",
+      "render_as": "chapter",
+      "title": "Hasil dan Pembahasan",
+      "title_locked": true,
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "source_ref": {
+        "page": 30,
+        "quote": "Bab 4 Hasil dan Pembahasan"
+      }
+    },
+    {
+      "key": "chapter_5",
+      "kind": "editable",
+      "render_as": "chapter",
+      "title": "Kesimpulan dan Saran",
+      "title_locked": true,
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "default_headings": [
+        "Kesimpulan",
+        "Saran"
+      ],
+      "source_ref": {
+        "page": 30,
+        "quote": "Bab 5 Kesimpulan dan Saran"
+      }
+    },
+    {
+      "key": "bibliography",
+      "kind": "generated",
+      "source": "bibliography",
+      "required": true,
+      "toc_title": "Daftar Pustaka",
+      "source_ref": {
+        "page": 42,
+        "quote": "Daftar pustaka ditulis menggunakan format APA"
+      }
+    },
+    {
+      "key": "appendix",
+      "kind": "editable",
+      "render_as": "appendix",
+      "toc_title": "Lampiran",
+      "repeatable": true,
+      "min": 0,
+      "max": null,
+      "source_ref": {
+        "page": 28,
+        "quote": "Lampirkan dokumen-dokumen penting yang berhubungan dengan penelitian"
+      }
+    }
+  ]
+}

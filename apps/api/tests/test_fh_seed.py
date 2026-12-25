@@ -13,7 +13,7 @@ from app.modules.templates.models import Template
 from app.seed_fmipa import FH_SEED_FILE, REPO_ROOT, seed_fh
 
 
-def test_seed_fh_creates_rules_issues_and_four_templates(db):
+def test_seed_fh_creates_prodi_and_general_templates(db):
     seed_org(db, json.loads(ORG_SEED.read_text(encoding="utf-8")))
     log = seed_fh(db)
     g = db.scalar(select(Guideline).where(Guideline.code == "FH-USK"))
@@ -26,11 +26,17 @@ def test_seed_fh_creates_rules_issues_and_four_templates(db):
     assert by_key["pagination.main_matter_position"].candidate_value == "top_right"
     assert all(r.status == RuleStatus.extracted and r.source_quote for r in by_key.values())
     assert db.scalar(select(func.count()).select_from(GuidelineIssue).where(GuidelineIssue.guideline_id == g.id)) == 8
-    templates = list(db.scalars(select(Template).where(Template.code.like("FH-%"))))
-    assert {t.code for t in templates} == {"FH-USK-2018-SKRIPSI-HK", "FH-USK-2018-MEMORANDUM-HK",
-                                           "FH-USK-2018-STUDIKASUS-HK", "FH-USK-2018-UP-HK"}
-    for t in templates:
+    templates = {t.code: t for t in db.scalars(select(Template).where(Template.code.like("FH-%")))}
+    prodi = {"FH-USK-2018-SKRIPSI-HK", "FH-USK-2018-MEMORANDUM-HK", "FH-USK-2018-STUDIKASUS-HK", "FH-USK-2018-UP-HK"}
+    general = {"FH-USK-2018-TA", "FH-USK-2018-PROPOSAL"}
+    assert set(templates) == prodi | general
+    for code in prodi:
+        t = templates[code]
         assert t.scope_type == ScopeType.study_program and db.get(StudyProgram, t.scope_id).name == "Ilmu Hukum"
+        assert " - Ilmu Hukum - Fakultas Hukum - " in t.name
+    # Template umum FH (prodi tanpa panduan sendiri) di cakupan fakultas
+    assert all(templates[c].scope_type == ScopeType.faculty and templates[c].scope_id == g.scope_id for c in general)
+    assert templates["FH-USK-2018-TA"].name == "Template Tugas Akhir - Fakultas Hukum - Universitas Syiah Kuala"
     assert any("template FH-USK-2018-SKRIPSI-HK" in x for x in log)
     assert seed_fh(db) == []  # idempoten
 
@@ -38,7 +44,7 @@ def test_seed_fh_creates_rules_issues_and_four_templates(db):
 def test_fh_template_library_matches_seed():
     seed = json.loads(FH_SEED_FILE.read_text(encoding="utf-8"))
     snaps = [json.loads((REPO_ROOT / f).read_text(encoding="utf-8")) for f in seed["template_files"]]
-    assert len(snaps) == 4 and all(s["rules"] == snaps[0]["rules"] for s in snaps)  # semua merujuk aturan yang sama
+    assert len(snaps) == 6 and all(s["rules"] == snaps[0]["rules"] for s in snaps)  # semua merujuk aturan yang sama
     assert all(f.startswith("template-library/fakultas-hukum/") for f in seed["template_files"])
     assert {s["template"]["variant"] for s in snaps} == {"skripsi", "memorandum_hukum", "studi_kasus", "yuridis_normatif"}
     issue_codes = {i["code"] for i in seed["issues"]}

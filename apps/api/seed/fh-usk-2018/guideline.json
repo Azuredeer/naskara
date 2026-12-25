@@ -18,7 +18,9 @@
     "template-library/fakultas-hukum/skripsi-ilmu-hukum.json",
     "template-library/fakultas-hukum/memorandum-hukum-ilmu-hukum.json",
     "template-library/fakultas-hukum/studi-kasus-ilmu-hukum.json",
-    "template-library/fakultas-hukum/usulan-penelitian-skripsi-ilmu-hukum.json"
+    "template-library/fakultas-hukum/usulan-penelitian-skripsi-ilmu-hukum.json",
+    "template-library/fakultas-hukum/tugas-akhir.json",
+    "template-library/fakultas-hukum/proposal-tugas-akhir.json"
   ],
   "extraction_method": "ai_assisted",
   "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman FH.",

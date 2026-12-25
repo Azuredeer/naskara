@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
   "template": {
-    "code": "FKP-USK-2024-SKRIPSI-PSP",
-    "name": "Skripsi (S1) Pemanfaatan Sumberdaya Perikanan — Fakultas Kelautan dan Perikanan - Universitas Syiah Kuala",
+    "code": "FKP-USK-2024-SKRIPSI",
+    "name": "Template Tugas Akhir - Fakultas Kelautan dan Perikanan - Universitas Syiah Kuala",
     "university": "Universitas Syiah Kuala",
     "faculty": "Fakultas Kelautan dan Perikanan",
-    "study_program": "Pemanfaatan Sumberdaya Perikanan",
+    "study_program": null,
     "document_type": "undergraduate_thesis",
     "variant": null,
     "version": "0.1.0",

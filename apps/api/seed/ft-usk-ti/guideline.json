@@ -1,0 +1,89 @@
+{
+  "_note": "Dibangun oleh poc/scripts/build_ft_template.py. Aturan diambil dari template di template-library agar provenance tunggal.",
+  "university_code": "USK",
+  "faculty_code": "FT",
+  "guideline": {
+    "code": "FT-USK-TI",
+    "title": "Panduan Tugas Akhir Prodi Teknik Industri v2.0 - Fakultas Teknik - Universitas Syiah Kuala",
+    "issuer": "Koordinator Program Studi Teknik Industri, Fakultas Teknik Universitas Syiah Kuala",
+    "document_number": null,
+    "issued_on": "2020-04-27",
+    "effective_from": "2020-04-27",
+    "page_count": 70,
+    "printed_page_offset": 6,
+    "status": "active",
+    "notes": "Panduan Tugas Akhir Program Studi Teknik Industri v2.0 (Darussalam, 27 April 2020). Halaman PDF = halaman tercetak + 6."
+  },
+  "template_files": [
+    "template-library/fakultas-teknik/skripsi-teknik-industri.json",
+    "template-library/fakultas-teknik/proposal-teknik-industri.json"
+  ],
+  "extraction_method": "ai_assisted",
+  "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman Prodi Teknik Industri.",
+  "issues": [
+    {
+      "code": "TI-I1",
+      "pages": [
+        3
+      ],
+      "location": "Kata Pengantar (PDF 3)",
+      "description": "Panduan Tugas Akhir Prodi Teknik Industri v2.0 bertanggal 27 April 2020 tanpa nomor keputusan; belum dipastikan apakah sudah ada revisi",
+      "proposed_resolution": "Pakai sementara sampai prodi mengonfirmasi; bila ada versi baru, buat pedoman baru"
+    },
+    {
+      "code": "TI-I2",
+      "pages": [
+        22,
+        23
+      ],
+      "location": "3.1 Format Umum (PDF 22-23)",
+      "description": "Margin kiri 3 cm khusus halaman depan (sampul); layout pack memakai satu margin untuk semua halaman",
+      "proposed_resolution": "Sementara 4 cm untuk semua halaman; margin khusus sampul ditambahkan di versi layout pack berikutnya"
+    },
+    {
+      "code": "TI-I3",
+      "pages": [
+        42,
+        43
+      ],
+      "location": "Gambar 3.17-3.19 (PDF 42-43)",
+      "description": "Ukuran yang belum dapat dibentuk layout pack: subbab tingkat 2 (Heading 3) 12 pt padahal subbab 14 pt; keterangan gambar/tabel 10 pt (label tebal, judul biasa); jarak 6 pt setelah keterangan",
+      "proposed_resolution": "Sementara semua subjudul 14 pt dan keterangan 12 pt; ukuran terpisah ditambahkan di versi layout pack berikutnya"
+    },
+    {
+      "code": "TI-I4",
+      "pages": [
+        44
+      ],
+      "location": "Gambar 3.20 (PDF 44)",
+      "description": "Daftar pustaka berjarak 12 pt antarsumber (spacing after 12 pt); layout pack mencetak antarsumber rapat",
+      "proposed_resolution": "Sementara rapat; jarak antarsumber ditambahkan di versi layout pack berikutnya"
+    },
+    {
+      "code": "TI-I5",
+      "pages": [
+        28,
+        34,
+        40,
+        43,
+        44
+      ],
+      "location": "Bab 3 (PDF 28-44)",
+      "description": "Tidak diatur tegas: format judul dan daftar lampiran, jarak teks dengan gambar/tabel, kutipan panjang, judul lebih dari satu baris, indentasi gantung daftar pustaka",
+      "proposed_resolution": "Pakai usulan di catatan setiap aturan, lalu sesuaikan dengan contoh skripsi TI yang diterima"
+    },
+    {
+      "code": "TI-I6",
+      "pages": [
+        24,
+        25,
+        26,
+        31,
+        34
+      ],
+      "location": "Gambar 3.2-3.4, 3.6 & 3.9 (PDF 24-34)",
+      "description": "Belum dapat dibentuk sistem: proposal disusun per poin A-K (bukan bab); di sampul, logo di antara \"(Program Studi Teknik Industri)\" dan nama fakultas (layout pack menaruh logo setelah NPM); tabel Dewan Sidang lima baris (Penguji I-II, Pembimbing I-II, Ketua Sidang) dan nama penguji belum ada di data dokumen",
+      "proposed_resolution": "Proposal memetakan poin A-E ke Bab 1, F ke Bab 2, G-I ke Bab 3; tanda tangan Dewan Sidang disusun berpasangan, nama penguji dan ketua sidang dilengkapi saat cetak"
+    }
+  ]
+}

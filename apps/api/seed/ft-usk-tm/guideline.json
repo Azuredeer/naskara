@@ -1,0 +1,90 @@
+{
+  "_note": "Dibangun oleh poc/scripts/build_ft_template.py. Aturan diambil dari template di template-library agar provenance tunggal.",
+  "university_code": "USK",
+  "faculty_code": "FT",
+  "guideline": {
+    "code": "FT-USK-TM",
+    "title": "Buku Panduan Penulisan Proposal Tugas Akhir dan Tugas Akhir Prodi Teknik Mesin - Fakultas Teknik - Universitas Syiah Kuala",
+    "issuer": "Koordinator Program Studi Teknik Mesin, Fakultas Teknik Universitas Syiah Kuala",
+    "document_number": null,
+    "issued_on": "2020-09-01",
+    "effective_from": "2020-09-01",
+    "page_count": 51,
+    "printed_page_offset": 4,
+    "status": "active",
+    "notes": "Buku Panduan Penulisan Proposal Tugas Akhir dan Tugas Akhir, Program Studi Teknik Mesin (Banda Aceh, September 2020). Halaman PDF = halaman tercetak + 4."
+  },
+  "template_files": [
+    "template-library/fakultas-teknik/tugas-akhir-teknik-mesin.json",
+    "template-library/fakultas-teknik/proposal-teknik-mesin.json"
+  ],
+  "extraction_method": "ai_assisted",
+  "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman Prodi Teknik Mesin.",
+  "issues": [
+    {
+      "code": "TM-I1",
+      "pages": [
+        1,
+        3
+      ],
+      "location": "sampul & Kata Pengantar (PDF 1 & 3)",
+      "description": "Buku Panduan Penulisan Proposal Tugas Akhir dan Tugas Akhir Prodi Teknik Mesin (September 2020) tanpa nomor keputusan; sebagian teks masih dari panduan 2010 (mis. contoh \"dunia kontruksi\", \"Biaya Operasi Kendaraan\")",
+      "proposed_resolution": "Pakai sementara sampai prodi mengonfirmasi"
+    },
+    {
+      "code": "TM-I2",
+      "pages": [
+        34,
+        47
+      ],
+      "location": "4.1.1 Bagian pembukaan & Lampiran 3 (PDF 34 & 47)",
+      "description": "Lembaran Tugas (halaman ii) adalah formulir yang diterbitkan prodi dan ditandatangani; sistem belum dapat membuatnya",
+      "proposed_resolution": "Mahasiswa menyisipkan Lembaran Tugas hasil pindai saat mencetak; nomor halaman iii pada lembaran pengesahan bergeser menjadi ii"
+    },
+    {
+      "code": "TM-I3",
+      "pages": [
+        6,
+        36,
+        37
+      ],
+      "location": "3a Format proposal & 4.3.2-4.3.4 (PDF 6, 36-37)",
+      "description": "Halaman bertajuk bab bermargin atas 5 cm dan bernomor di tengah bawah, halaman lain bernomor di kanan atas; proposal bernomor di tengah bawah. Layout pack memakai satu margin dan satu posisi nomor untuk semua halaman isi, dan proposal memakai aturan yang sama dengan tugas akhir",
+      "proposed_resolution": "Sementara margin 4 cm dan nomor kanan atas untuk semua halaman isi (proposal juga); posisi khusus halaman bertajuk ditambahkan di versi layout pack berikutnya"
+    },
+    {
+      "code": "TM-I4",
+      "pages": [
+        36,
+        37,
+        41,
+        50
+      ],
+      "location": "Bab IV (PDF 34-44)",
+      "description": "Tidak diatur tegas: ukuran dan tebal judul bab/pasal, jarak nomor bab dengan judul, format keterangan tabel/gambar, spasi tabel/daftar isi/daftar kepustakaan/kutipan, indentasi gantung; subpasal hanya huruf awal kapital tidak dapat dibedakan dari pasal",
+      "proposed_resolution": "Pakai usulan di catatan setiap aturan, lalu sesuaikan dengan contoh TGA Teknik Mesin yang diterima"
+    },
+    {
+      "code": "TM-I5",
+      "pages": [
+        43
+      ],
+      "location": "4.7 Penyusunan Lampiran (PDF 43)",
+      "description": "Lampiran dikelompokkan tetap: a = Gambar/grafik, b = Tabel, c = Perhitungan; sistem menomori lampiran A, B, C berurutan",
+      "proposed_resolution": "Mahasiswa mengurutkan lampiran sesuai kelompok (gambar, tabel, perhitungan)"
+    },
+    {
+      "code": "TM-I6",
+      "pages": [
+        38,
+        39,
+        40,
+        46,
+        48
+      ],
+      "location": "4.3.8-4.4 & Lampiran 2-4 (PDF 38-48)",
+      "description": "Belum dapat dibentuk sistem: susunan entri daftar kepustakaan (nama, tahun, judul, penerbit) berbeda dari IEEE; sampul diawali logo lalu \"TUGAS AKHIR\" di atas judul (layout pack: judul, jenis dokumen, ..., logo setelah NIM); \"Bidang\" keahlian belum ada di data dokumen; bingkai gambar",
+      "proposed_resolution": "Gaya IEEE dipakai sementara (nomor urut kemunculan sama); susunan sampul ditambahkan di versi layout pack berikutnya; Bidang diisi saat cetak"
+    }
+  ]
+}

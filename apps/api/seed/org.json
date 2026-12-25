@@ -1,5 +1,5 @@
 {
-  "_note": "Fakultas & prodi FMIPA USK (8 prodi: 7 S1 + D3 Manajemen Informatika, sesuai keputusan pemilik produk). Gelar lulusan tidak tercantum di pedoman FMIPA 2024; S1 Informatika = Sarjana Komputer (dari contoh TA yang diterima), prodi lain diisi admin di menu Organisasi. FH: satu prodi S1 Ilmu Hukum (gelar Sarjana Hukum, Panduan TA FH 2018-2023).",
+  "_note": "Fakultas & prodi FMIPA USK (8 prodi: 7 S1 + D3 Manajemen Informatika, sesuai keputusan pemilik produk). Gelar lulusan tidak tercantum di pedoman FMIPA 2024; S1 Informatika = Sarjana Komputer (dari contoh TA yang diterima), prodi lain diisi admin di menu Organisasi. FH: satu prodi S1 Ilmu Hukum (gelar Sarjana Hukum, Panduan TA FH 2018-2023). FT: empat prodi yang panduan tugas akhirnya sudah diterima (Teknik Industri, Teknik Komputer, Teknik Mesin = Sarjana Teknik; D3 Teknik Listrik = Ahli Madya); prodi FT lain ditambahkan admin di menu Organisasi.",
   "universities": [
     {
       "code": "USK",
@@ -90,6 +90,37 @@
               "name": "Ilmu Hukum",
               "degree_level": "S1",
               "degree_title": "Sarjana Hukum"
+            }
+          ]
+        },
+        {
+          "code": "FT",
+          "name": "Fakultas Teknik",
+          "departments": [],
+          "study_programs": [
+            {
+              "code": "S1-TI",
+              "name": "Teknik Industri",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Teknik"
+            },
+            {
+              "code": "S1-TK",
+              "name": "Teknik Komputer",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Teknik"
+            },
+            {
+              "code": "S1-TM",
+              "name": "Teknik Mesin",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Teknik"
+            },
+            {
+              "code": "D3-TL",
+              "name": "Teknik Listrik",
+              "degree_level": "D3",
+              "degree_title": "Ahli Madya"
             }
           ]
         }

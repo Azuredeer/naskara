@@ -18,11 +18,11 @@ const DOC_TYPES: Record<string, string> = {
 };
 
 /** Template baru yang disusun dari pedoman (peraturan resmi) — bukan dari nol tanpa dasar. */
-// Nama pendek jenis dokumen untuk usulan nama template, mis. "Skripsi (S1) — Fakultas … - Universitas …"
+// Awal nama template untuk usulan nama, mis. "Template Tugas Akhir - Fakultas … - Universitas …"
 const DOC_SHORT: Record<string, string> = {
-  undergraduate_thesis: "Skripsi (S1)",
-  undergraduate_thesis_proposal: "Proposal Skripsi (S1)",
-  masters_thesis: "Tesis (S2)",
+  undergraduate_thesis: "Template Tugas Akhir",
+  undergraduate_thesis_proposal: "Template Proposal Tugas Akhir",
+  masters_thesis: "Template Tesis",
 };
 
 export function NewTemplateDialog({ open, onClose, initialGuidelineId }: { open: boolean; onClose: () => void; initialGuidelineId?: string }) {
@@ -48,7 +48,7 @@ export function NewTemplateDialog({ open, onClose, initialGuidelineId }: { open:
   const editable = (guidelines.data ?? []).filter((g) => hasRole(me, ["template_admin"], { type: g.scope_type, id: g.scope_id }, org));
   const chosen = editable.find((g) => g.id === guidelineId);
   // Nama otomatis dari jenis dokumen + judul pedoman sampai admin mengetik sendiri.
-  const shownName = nameTouched ? name : chosen ? `${DOC_SHORT[docType] ?? "Template"} — ${chosen.title}` : name;
+  const shownName = nameTouched ? name : chosen ? `${DOC_SHORT[docType] ?? "Template"} - ${chosen.title}` : name;
   const versions = (templates.data ?? []).flatMap((t) =>
     (t.versions ?? []).filter((v) => v.status !== "archived").map((v) => ({ id: v.id, label: `${t.name} — v${v.version} (${v.status})` })));
 
@@ -102,7 +102,7 @@ export function NewTemplateDialog({ open, onClose, initialGuidelineId }: { open:
           </select>
         </Field>
         {guidelines.data && !editable.length && <p className="text-sm text-amber-800">Belum ada pedoman di cakupan Anda. Buat pedoman dan unggah peraturannya terlebih dahulu.</p>}
-        <Field label="Nama template" hint="terisi otomatis, boleh diubah"><input required maxLength={200} className={inputClass} placeholder="mis. Skripsi (S1) — Fakultas Kelautan dan Perikanan" value={shownName} onChange={(e) => { setNameTouched(true); setName(e.target.value); }} /></Field>
+        <Field label="Nama template" hint="terisi otomatis, boleh diubah"><input required maxLength={200} className={inputClass} placeholder="mis. Template Tugas Akhir - Fakultas Kelautan dan Perikanan - Universitas Syiah Kuala" value={shownName} onChange={(e) => { setNameTouched(true); setName(e.target.value); }} /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Jenis dokumen">
             <select className={inputClass} value={docType} onChange={(e) => setDocType(e.target.value)}>

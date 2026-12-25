@@ -247,7 +247,7 @@ def build() -> dict:
         "schema_version": "1.0.0",
         "template": {
             "code": "FMIPA-USK-2024-TA-EMPIRIS",
-            "name": f"Laporan Tugas Akhir (S1) — {FULL}",
+            "name": f"Template Tugas Akhir - {FULL}",
             "university": "Universitas Syiah Kuala",
             "faculty": "Fakultas Matematika dan Ilmu Pengetahuan Alam",
             "study_program": None,

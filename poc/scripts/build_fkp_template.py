@@ -10,8 +10,12 @@ setiap aturan disetujui. Nilai yang tidak diatur tegas oleh pedoman diberi catat
 sebagai isu pedoman (apps/api/seed/fkp-usk-2024/guideline.json) untuk diputuskan pemilik pedoman.
 
 Jalankan:  python poc/scripts/build_fkp_template.py
-Output:    template-library/fakultas-kelautan-dan-perikanan/{skripsi,proposal-skripsi}-<prodi>.json
-            (satu template per prodi per jenis dokumen; semuanya merujuk aturan pedoman FKP-USK yang sama)
+Output:    template-library/fakultas-kelautan-dan-perikanan/{skripsi,proposal-skripsi}.json
+            (satu template fakultas per jenis dokumen: keempat prodi FKP memakai pedoman yang sama, sehingga nama
+            prodi diambil dari data dokumen)
+
+Buku Panduan Penulisan Skripsi Prodi Budidaya Perairan (Juni 2023, 25 hlm.) lebih lama dari pedoman ini dan
+berbeda di beberapa aturan; template tetap mengikuti pedoman 2024, perbedaannya dicatat sebagai isu FKP-I6.
 """
 
 import json
@@ -144,6 +148,15 @@ ISSUES = [
     {"code": "FKP-I5", "pages": [17], "location": "hlm. 11 (PDF 17)",
      "description": "Jumlah halaman maksimum 70 (termasuk lampiran), kertas sampul Buffalo biru laut dan pembatas bab kertas doorslag biru belum dapat diperiksa atau dicetak sistem",
      "proposed_resolution": "Ditampilkan sebagai panduan bagi mahasiswa; tidak diperiksa otomatis"},
+    {"code": "FKP-I6", "pages": [11, 17, 29], "location": "pembanding: Buku Panduan Penulisan Skripsi Prodi BDP Juni 2023",
+     "description": "Buku Panduan Penulisan Skripsi Prodi Budidaya Perairan FKP (Juni 2023, 25 hlm.) berbeda dari pedoman "
+                    "2024 ini: jarak baris 2 spasi (2024: 1,5), alinea baru menjorok 6-8 ketukan (2024: rata kiri), "
+                    "jarak antarparagraf tidak disebut (2024: 6 pt), abstrak 300-500 kata pada teks tetapi 250-300 kata "
+                    "pada contoh (2024: 250-300), judul ABSTRAK 16 pt, judul sampul 16-20 pt, ada halaman Ucapan "
+                    "Terimakasih, dan Bab V \"KESIMPULAN\" (2024: PENUTUP). Hal yang tidak diatur pedoman 2024 (perataan judul "
+                    "lampiran, keterangan satu spasi, tabel tanpa garis vertikal) sejalan dengan panduan 2023",
+     "proposed_resolution": "Ikuti pedoman 2024 (Keputusan Rektor, lebih baru) untuk semua prodi FKP; panduan 2023 hanya "
+                            "menguatkan usulan pada hal yang tidak diatur pedoman 2024"},
 ]
 
 INSTITUTION = ["Program Studi {study_program}", FACULTY, "Universitas Syiah Kuala", "Darussalam, Banda Aceh", "{month}, {year}"]
@@ -259,21 +272,12 @@ def rules() -> dict:
     return out
 
 
-# Prodi FKP USK (kode sama dengan apps/api/seed/org.json). Satu template per prodi per jenis dokumen.
-PRODI = [
-    ("BDP", "budidaya-perairan", "Budidaya Perairan"),
-    ("IK", "ilmu-kelautan", "Ilmu Kelautan"),
-    ("PSP", "pemanfaatan-sumberdaya-perikanan", "Pemanfaatan Sumberdaya Perikanan"),
-    ("THP", "teknologi-industri-hasil-perikanan", "Teknologi Industri Hasil Perikanan"),
-]
-
-
-def template(code: str, name: str, document_type: str, structure: list[dict], study_program: str) -> dict:
+def template(code: str, name: str, document_type: str, structure: list[dict]) -> dict:
     return {
         "schema_version": "1.0.0",
         "template": {
             "code": code, "name": name, "university": "Universitas Syiah Kuala", "faculty": FACULTY,
-            "study_program": study_program, "document_type": document_type, "variant": None, "version": "0.1.0",
+            "study_program": None, "document_type": document_type, "variant": None, "version": "0.1.0",
             "status": "draft", "is_dummy": False, "layout_pack": {"name": "basic", "version": "0.2.0"},
             "guideline": {"id": GUIDELINE, "title": FULL, "issued": "2024-10-01", "scope": "faculty"},
         },
@@ -282,13 +286,12 @@ def template(code: str, name: str, document_type: str, structure: list[dict], st
     }
 
 
-OUTPUTS: dict[str, dict] = {}
-for code, slug, prodi in PRODI:
-    OUTPUTS[f"skripsi-{slug}.json"] = template(
-        f"FKP-USK-2024-SKRIPSI-{code}", f"Skripsi (S1) {prodi} — {FULL}", "undergraduate_thesis", SKRIPSI, prodi)
-    OUTPUTS[f"proposal-skripsi-{slug}.json"] = template(
-        f"FKP-USK-2024-PROPOSAL-{code}", f"Proposal Skripsi (S1) {prodi} — {FULL}",
-        "undergraduate_thesis_proposal", PROPOSAL, prodi)
+# Satu template fakultas per jenis dokumen untuk keempat prodi FKP (pedoman sama; prodi dari data dokumen).
+OUTPUTS = {
+    "skripsi.json": template("FKP-USK-2024-SKRIPSI", f"Template Tugas Akhir - {FULL}", "undergraduate_thesis", SKRIPSI),
+    "proposal-skripsi.json": template("FKP-USK-2024-PROPOSAL", f"Template Proposal Tugas Akhir - {FULL}",
+                                      "undergraduate_thesis_proposal", PROPOSAL),
+}
 
 SEED = Path(__file__).resolve().parents[2] / "apps" / "api" / "seed" / "fkp-usk-2024" / "guideline.json"
 GUIDELINE_SEED = {
@@ -312,6 +315,9 @@ if __name__ == "__main__":
     SEED.parent.mkdir(parents=True, exist_ok=True)
     SEED.write_text(json.dumps(GUIDELINE_SEED, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     LIB.mkdir(parents=True, exist_ok=True)
+    for old in LIB.glob("*.json"):
+        if old.name not in OUTPUTS:
+            old.unlink()
     for name, snap in OUTPUTS.items():
         (LIB / name).write_text(json.dumps(snap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"{LIB / name} ({len(snap['rules'])} aturan, {len(snap['structure'])} bagian)")

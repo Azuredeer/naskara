@@ -26,6 +26,9 @@ def public_catalog(db: Session) -> list[dict[str, Any]]:
         .where(TemplateVersion.status == VersionStatus.published, Template.is_base.is_(False))
         .order_by(Template.name, TemplateVersion.published_at.desc())
     ).all()
+    # Prodi yang sudah punya template terbit sendiri per jenis dokumen: tidak dicantumkan di bawah template umum
+    # fakultas untuk jenis dokumen itu (template umum = untuk prodi yang belum punya panduan sendiri).
+    own = {(t.scope_id, t.document_type_id) for _, t, _ in rows if t.scope_type == ScopeType.study_program}
     seen: set = set()
     out = []
     for v, t, dt in rows:
@@ -42,12 +45,13 @@ def public_catalog(db: Session) -> list[dict[str, Any]]:
             university = db.get(University, faculty.university_id)
         elif t.scope_type == ScopeType.university and t.scope_id:
             university = db.get(University, t.scope_id)
-        # Prodi yang memakai template ini: satu prodi (scope prodi) atau semua prodi di fakultas.
+        # Prodi yang memakai template ini: satu prodi (scope prodi) atau prodi di fakultas tanpa template sendiri.
         if program:
             programs = [program]
         elif faculty:
-            programs = list(db.scalars(select(StudyProgram).where(StudyProgram.faculty_id == faculty.id)
-                                       .order_by(StudyProgram.degree_level.desc(), StudyProgram.name)))
+            programs = [p for p in db.scalars(select(StudyProgram).where(StudyProgram.faculty_id == faculty.id)
+                                              .order_by(StudyProgram.degree_level.desc(), StudyProgram.name))
+                        if (p.id, t.document_type_id) not in own]
         else:
             programs = []
         out.append({

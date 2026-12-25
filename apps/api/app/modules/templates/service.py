@@ -21,7 +21,7 @@ from uskcore.validate import (
     validate_template,
 )
 
-from app.core.enums import AppRole, ApprovalDecision, RuleStatus, VersionStatus
+from app.core.enums import AppRole, ApprovalDecision, RuleStatus, ScopeType, VersionStatus
 from app.core.errors import AppError, Conflict, Forbidden, NotFound
 from app.modules.access import service as access
 from app.modules.audit.service import record
@@ -317,6 +317,14 @@ def delete_rule(db: Session, v: TemplateVersion, t: Template, key: str, actor_id
            actor_id=actor_id, rule_key=key)
 
 
+def is_general_for(db: Session, parent: Template, child: Template) -> bool:
+    """Template umum (cakupan fakultas/universitas) boleh menjadi induk template di bawah cakupannya, mis. template
+    prodi yang menambahkan ketentuan khusus prodi di atas template umum fakultas. Template prodi tidak bisa jadi
+    induk."""
+    return (parent.scope_type in (ScopeType.faculty, ScopeType.university)
+            and scope_of(parent) in access.ancestors(db, scope_of(child)))
+
+
 def set_extends(db: Session, v: TemplateVersion, t: Template, items: list[schemas.ExtendsItem],
                 actor_id: uuid.UUID) -> None:
     require(db, actor_id, EDITORS, t, "mengatur induk template")
@@ -327,8 +335,9 @@ def set_extends(db: Session, v: TemplateVersion, t: Template, items: list[schema
         pv, pt = get_version(db, i.parent_version_id)
         if pt.id == t.id:
             raise AppError("Template tidak dapat mewarisi dirinya sendiri.", code="self_extends", status_code=422)
-        if not pt.is_base:
-            raise AppError(f"{pt.code} bukan base template.", code="not_base_template", status_code=422)
+        if not (pt.is_base or is_general_for(db, pt, t)):
+            raise AppError(f"{pt.code} bukan base template atau template umum fakultas/universitas di atas "
+                           "template ini.", code="not_base_template", status_code=422)
         if pv.status != VersionStatus.published:
             raise AppError(f"Induk {version_ref(pt, pv)} harus published.", code="parent_not_published",
                            status_code=422)

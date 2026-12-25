@@ -5,8 +5,10 @@
   python -m app.cli seed-org [--file seed/org.json]
   python -m app.cli seed-fmipa     (pedoman FMIPA USK 2024 + template draft; butuh seed-org)
   python -m app.cli seed-fkp       (pedoman FKP USK 2024 + template draf Skripsi & Proposal; butuh seed-org)
-  python -m app.cli seed-fh        (pedoman FH USK 2018-2023 + template draf Skripsi, Memorandum Hukum, Studi Kasus,
-                                   Usulan Penelitian; butuh seed-org)
+  python -m app.cli seed-fh        (pedoman FH USK 2018-2023 + template draf Ilmu Hukum (Skripsi, Memorandum Hukum,
+                                   Studi Kasus, Usulan Penelitian) dan template umum FH; butuh seed-org)
+  python -m app.cli seed-ft        (pedoman FT USK: template umum + template prodi Teknik Industri, Teknik
+                                   Komputer, Teknik Mesin, D3 Teknik Listrik; butuh seed-org)
   python -m app.cli seed-assets    (logo USK; butuh seed-org)
   python -m app.cli generate-keys  (kunci enkripsi dokumen & kunci tanda tangan buku besar untuk .env produksi)
   python -m app.cli security-migrate  (enkripsi data lama + catat riwayat lama ke buku besar; aman diulang)
@@ -121,6 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("seed-fmipa")
     sub.add_parser("seed-fkp")
     sub.add_parser("seed-fh")
+    sub.add_parser("seed-ft")
     sub.add_parser("seed-assets")
     sub.add_parser("cleanup", help="hapus PDF pratinjau kedaluwarsa, log render lama, sesi & token lama")
     sub.add_parser("check-config", help="periksa konfigurasi produksi (keluar 1 bila ada masalah)")
@@ -183,9 +186,9 @@ def main(argv: list[str] | None = None) -> int:
                 created = seed_assets(db)
                 print("\n".join(f"dibuat: {c}" for c in created) or "tidak ada perubahan")
             else:
-                from app.seed_fmipa import seed_fh, seed_fkp, seed_fmipa
+                from app.seed_fmipa import seed_fh, seed_fkp, seed_fmipa, seed_ft
 
-                created = {"seed-fkp": seed_fkp, "seed-fh": seed_fh}.get(args.cmd, seed_fmipa)(db)
+                created = {"seed-fkp": seed_fkp, "seed-fh": seed_fh, "seed-ft": seed_ft}.get(args.cmd, seed_fmipa)(db)
                 print("\n".join(f"dibuat: {c}" for c in created) or "tidak ada perubahan")
         except (AppError, RuntimeError) as e:
             if isinstance(e, RuntimeError):

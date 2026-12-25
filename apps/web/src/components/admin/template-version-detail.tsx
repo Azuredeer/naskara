@@ -4,7 +4,7 @@ import { Archive, ArrowLeft, Check } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { hasRole, scopeName } from "@/lib/access";
+import { hasRole, isGeneralFor, scopeName } from "@/lib/access";
 import { api } from "@/lib/api";
 import { formatDate, formatValue, RULE_STATUS, ruleGroup, SCOPE_LABEL, VERSION_STATUS } from "@/lib/format";
 import type { CheckResult, GuidelineRule, GuidelineSummary, RuleValue, Template, TemplateRuleRow, VersionDetail, VersionStatus } from "@/lib/types";
@@ -513,11 +513,14 @@ function RuleSourceDialog({
 }
 
 function ExtendsTab({ id, detail, editable, reload }: { id: string; detail: VersionDetail; editable: boolean; reload: () => void }) {
+  const { org } = useAdmin();
   const templates = useApi<Template[]>(editable ? "/admin/templates" : null);
   const [error, setError] = useState<string>();
+  const child = { type: detail.template.scope_type, id: detail.template.scope_id };
+  // Induk: base template, atau template umum fakultas/universitas di atas template ini (untuk ketentuan khusus prodi).
   const bases = (templates.data ?? [])
-    .filter((t) => t.is_base && t.id !== detail.template.id)
-    .flatMap((t) => (t.versions ?? []).filter((v) => v.status === "published").map((v) => ({ id: v.id, ref: `${t.code}@${v.version}` })));
+    .filter((t) => t.id !== detail.template.id && (t.is_base || isGeneralFor({ type: t.scope_type, id: t.scope_id }, child, org)))
+    .flatMap((t) => (t.versions ?? []).filter((v) => v.status === "published").map((v) => ({ id: v.id, ref: `${t.name} (${t.code}@${v.version})` })));
 
   async function setParents(parents: { parent_version_id: string; priority: number }[]) {
     setError(undefined);
@@ -534,7 +537,8 @@ function ExtendsTab({ id, detail, editable, reload }: { id: string; detail: Vers
     <div className="space-y-3">
       <p className="text-sm text-muted">
         Aturan induk diterapkan dari prioritas terkecil; aturan versi ini menimpa induk. Nilai yang berbeda dari induk wajib diberi alasan override.
-        Hasil resolusi dibekukan saat terbit.
+        Hasil resolusi dibekukan saat terbit. Prodi tanpa panduan sendiri dapat memakai template umum fakultas sebagai induk, lalu
+        menambahkan ketentuan khususnya di tab Aturan.
       </p>
       {!detail.extends.length ? (
         <Empty>Tidak mewarisi template lain.</Empty>
@@ -559,7 +563,7 @@ function ExtendsTab({ id, detail, editable, reload }: { id: string; detail: Vers
             setParents([...current, { parent_version_id: String(f.get("parent")), priority: Number(f.get("priority") || 0) }]);
           }}
         >
-          <Field label="Tambah induk (base template published)">
+          <Field label="Tambah induk (base template atau template umum yang sudah terbit)">
             <select name="parent" required className={inputClass}>
               <option value="">— pilih —</option>
               {bases.filter((b) => !current.some((c) => c.parent_version_id === b.id)).map((b) => <option key={b.id} value={b.id}>{b.ref}</option>)}

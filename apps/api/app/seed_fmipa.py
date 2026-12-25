@@ -1,5 +1,5 @@
-"""Seed pedoman resmi + template draf dari template-library (idempoten): FMIPA USK 2024, FKP USK 2024, dan FH USK
-2018-2023.
+"""Seed pedoman resmi + template draf dari template-library (idempoten): FMIPA USK 2024, FKP USK 2024, FH USK
+2018-2023, dan Fakultas Teknik USK (template umum + template prodi).
 
 Aturan pedoman dibentuk dari template draf di template-library sehingga provenance hanya ditulis di satu tempat
 (poc/scripts/build_*_template.py). Status semua aturan: extracted (wajib diverifikasi approver sebelum terbit).
@@ -27,6 +27,9 @@ SEED_DIR = Path(__file__).resolve().parent.parent / "seed"
 SEED_FILE = SEED_DIR / "fmipa-usk-2024" / "guideline.json"
 FKP_SEED_FILE = SEED_DIR / "fkp-usk-2024" / "guideline.json"
 FH_SEED_FILE = SEED_DIR / "fh-usk-2018" / "guideline.json"
+# Fakultas Teknik: pedoman umum (template untuk prodi tanpa panduan sendiri) + satu pedoman per prodi yang berpanduan
+FT_SEED_FILES = [SEED_DIR / d / "guideline.json"
+                 for d in ("ft-usk", "ft-usk-ti", "ft-usk-tk", "ft-usk-tm", "ft-usk-d3tl")]
 
 _META_FIELDS = ("issuer", "document_number", "issued_on", "effective_from", "page_count", "printed_page_offset", "notes")
 
@@ -132,6 +135,10 @@ def seed_guideline(db: Session, seed_file: Path) -> list[str]:
     for snapshot in snapshots:
         tmeta = snapshot["template"]
         t = db.scalar(select(Template).where(Template.code == tmeta["code"]))
+        # Nama template tidak berversi: samakan dengan template-library (mis. setelah pola nama diganti).
+        if t is not None and t.name != tmeta["name"]:
+            t.name = tmeta["name"]
+            log.append(f"nama template {t.code}: {t.name}")
         has_version = t is not None and db.scalar(select(TemplateVersion.id).where(
             TemplateVersion.template_id == t.id, TemplateVersion.version == tmeta["version"]))
         if not has_version:
@@ -158,3 +165,7 @@ def seed_fkp(db: Session, seed_file: Path = FKP_SEED_FILE) -> list[str]:
 
 def seed_fh(db: Session, seed_file: Path = FH_SEED_FILE) -> list[str]:
     return seed_guideline(db, seed_file)
+
+
+def seed_ft(db: Session, seed_files: list[Path] = FT_SEED_FILES) -> list[str]:
+    return [line for f in seed_files for line in seed_guideline(db, f)]

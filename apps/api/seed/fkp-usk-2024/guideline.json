@@ -15,14 +15,8 @@
     "notes": "Panduan Penulisan Tugas Akhir Mahasiswa FKP USK, ditetapkan Keputusan Rektor 1 Oktober 2024. Halaman PDF = halaman tercetak + 6."
   },
   "template_files": [
-    "template-library/fakultas-kelautan-dan-perikanan/skripsi-budidaya-perairan.json",
-    "template-library/fakultas-kelautan-dan-perikanan/proposal-skripsi-budidaya-perairan.json",
-    "template-library/fakultas-kelautan-dan-perikanan/skripsi-ilmu-kelautan.json",
-    "template-library/fakultas-kelautan-dan-perikanan/proposal-skripsi-ilmu-kelautan.json",
-    "template-library/fakultas-kelautan-dan-perikanan/skripsi-pemanfaatan-sumberdaya-perikanan.json",
-    "template-library/fakultas-kelautan-dan-perikanan/proposal-skripsi-pemanfaatan-sumberdaya-perikanan.json",
-    "template-library/fakultas-kelautan-dan-perikanan/skripsi-teknologi-industri-hasil-perikanan.json",
-    "template-library/fakultas-kelautan-dan-perikanan/proposal-skripsi-teknologi-industri-hasil-perikanan.json"
+    "template-library/fakultas-kelautan-dan-perikanan/skripsi.json",
+    "template-library/fakultas-kelautan-dan-perikanan/proposal-skripsi.json"
   ],
   "extraction_method": "ai_assisted",
   "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman FKP.",
@@ -75,6 +69,17 @@
       "location": "hlm. 11 (PDF 17)",
       "description": "Jumlah halaman maksimum 70 (termasuk lampiran), kertas sampul Buffalo biru laut dan pembatas bab kertas doorslag biru belum dapat diperiksa atau dicetak sistem",
       "proposed_resolution": "Ditampilkan sebagai panduan bagi mahasiswa; tidak diperiksa otomatis"
+    },
+    {
+      "code": "FKP-I6",
+      "pages": [
+        11,
+        17,
+        29
+      ],
+      "location": "pembanding: Buku Panduan Penulisan Skripsi Prodi BDP Juni 2023",
+      "description": "Buku Panduan Penulisan Skripsi Prodi Budidaya Perairan FKP (Juni 2023, 25 hlm.) berbeda dari pedoman 2024 ini: jarak baris 2 spasi (2024: 1,5), alinea baru menjorok 6-8 ketukan (2024: rata kiri), jarak antarparagraf tidak disebut (2024: 6 pt), abstrak 300-500 kata pada teks tetapi 250-300 kata pada contoh (2024: 250-300), judul ABSTRAK 16 pt, judul sampul 16-20 pt, ada halaman Ucapan Terimakasih, dan Bab V \"KESIMPULAN\" (2024: PENUTUP). Hal yang tidak diatur pedoman 2024 (perataan judul lampiran, keterangan satu spasi, tabel tanpa garis vertikal) sejalan dengan panduan 2023",
+      "proposed_resolution": "Ikuti pedoman 2024 (Keputusan Rektor, lebih baru) untuk semua prodi FKP; panduan 2023 hanya menguatkan usulan pada hal yang tidak diatur pedoman 2024"
     }
   ]
 }

@@ -24,11 +24,12 @@ docker compose up -d --build
 # 2) buat tabel database (ulangi setiap kali ada pembaruan kode)
 docker compose run --rm api alembic upgrade head
 
-# 3) isi data awal: universitas & fakultas, pedoman + template FMIPA, FKP, dan FH, logo USK
+# 3) isi data awal: universitas & fakultas, pedoman + template FMIPA, FKP, FH, dan FT, logo USK
 docker compose run --rm api python -m app.cli seed-org
 docker compose run --rm api python -m app.cli seed-fmipa
 docker compose run --rm api python -m app.cli seed-fkp
 docker compose run --rm api python -m app.cli seed-fh
+docker compose run --rm api python -m app.cli seed-ft
 docker compose run --rm api python -m app.cli seed-assets
 
 # 4) akun super admin pertama (password ditanya)
@@ -183,11 +184,15 @@ Detail teknis alat penyusunan: `docs/23-template-from-regulations.md`.
 Perikanan, dan Teknologi Industri Hasil Perikanan. `python -m app.cli seed-fkp` lalu mengisi pedoman **FKP-USK**
 (memakai PDF yang sudah diunggah admin bila ada) dengan 83 aturan dari *Panduan Penulisan Tugas Akhir FKP USK 2024*
 (Keputusan Rektor No. 4126/UN11/KPT/2024), masing-masing dengan halaman dan kutipan yang langsung diperiksa ke PDF,
-5 isu (FKP-I1–I5) untuk hal yang tidak diatur tegas, serta **satu template per prodi per jenis dokumen**: Skripsi (S1)
-dan Proposal Skripsi (S1) untuk tiap prodi, masing-masing di cakupan prodinya (8 template draf).
+6 isu (FKP-I1–I6), serta **satu template fakultas per jenis dokumen** karena keempat prodi memakai pedoman yang sama:
+*Template Tugas Akhir* dan *Template Proposal Tugas Akhir*; nama prodi diambil dari data dokumen.
+
+Buku Panduan Penulisan Skripsi Prodi Budidaya Perairan (Juni 2023) lebih lama dan berbeda di beberapa aturan (spasi
+2, alinea menjorok, abstrak 300-500 kata, halaman Ucapan Terimakasih). Template tetap mengikuti pedoman 2024;
+perbedaannya dicatat di isu FKP-I6.
 
 Template disimpan per fakultas di `template-library/<nama-fakultas>/`, mis.
-`template-library/fakultas-kelautan-dan-perikanan/skripsi-ilmu-kelautan.json`. Sumber template FKP adalah satu skrip:
+`template-library/fakultas-kelautan-dan-perikanan/skripsi.json`. Sumber template FKP adalah satu skrip:
 `poc/scripts/build_fkp_template.py` (jalankan ulang bila nilai diubah). Semua aturan mula-mula berstatus *extracted*:
 approver FKP memverifikasi aturan dan memutuskan isu, lalu tiap template diajukan, disetujui, dan diterbitkan.
 
@@ -196,14 +201,16 @@ approver FKP memverifikasi aturan dan memutuskan isu, lalu tiap template diajuka
 `python -m app.cli seed-org` menambahkan Fakultas Hukum dengan prodi **Ilmu Hukum** (S1, Sarjana Hukum).
 `python -m app.cli seed-fh` lalu mengisi pedoman **FH-USK** dari *Panduan Tugas Akhir Program Studi Hukum Fakultas
 Hukum USK Tahun 2018-2023* (Keputusan Dekan, Juli 2018; 93 hlm.) dengan 82 aturan, masing-masing dengan halaman PDF
-dan kutipan yang sudah dicocokkan ke PDF, 8 isu (FH-I1–I8), serta empat template draf di cakupan prodi Ilmu Hukum:
+dan kutipan yang sudah dicocokkan ke PDF, 8 isu (FH-I1–I8), empat template draf di cakupan prodi Ilmu Hukum, dan
+template umum FH (Tugas Akhir dan Proposal Tugas Akhir) untuk prodi lain:
 
 | Template | Isi |
 |---|---|
-| Skripsi (S1) | BAB I Pendahuluan, II Kerangka Pemikiran, III Hasil Penelitian dan Pembahasan, IV Penutup |
-| Memorandum Hukum (S1) | Pendahuluan, Pemeriksaan Dokumen, Pendapat Hukum, Penutup |
-| Studi Kasus (S1) | Pendahuluan, Ringkasan Putusan, Pertimbangan Hukum dan Analisis Putusan, Penutup |
-| Usulan Penelitian Skripsi | Model I Yuridis Normatif: butir B–F dipetakan ke BAB I–V |
+| Template Tugas Akhir - Ilmu Hukum (skripsi) | BAB I Pendahuluan, II Kerangka Pemikiran, III Hasil Penelitian dan Pembahasan, IV Penutup |
+| Template Tugas Akhir (Memorandum Hukum) - Ilmu Hukum | Pendahuluan, Pemeriksaan Dokumen, Pendapat Hukum, Penutup |
+| Template Tugas Akhir (Studi Kasus) - Ilmu Hukum | Pendahuluan, Ringkasan Putusan, Pertimbangan Hukum dan Analisis Putusan, Penutup |
+| Template Proposal Tugas Akhir - Ilmu Hukum (Usulan Penelitian Skripsi) | Model I Yuridis Normatif: butir B–F dipetakan ke BAB I–V |
+| Template Tugas Akhir / Proposal Tugas Akhir - Fakultas Hukum (umum) | sama dengan skripsi dan Usulan Penelitian, cakupan fakultas |
 
 Sumbernya satu skrip: `poc/scripts/build_fh_template.py`. PDF pedoman tidak disimpan di repo: unggah lewat
 **Admin → Pedoman → FH-USK** (sebelum atau sesudah seed), lalu kutipan diperiksa otomatis.
@@ -216,6 +223,59 @@ Perlu diputuskan pemilik pedoman sebelum template diterbitkan:
   bab. Sementara mahasiswa menulis rujukan dengan fitur catatan kaki editor, sub bab bernomor 1.1, dan semua nomor
   halaman di kanan atas.
 - **FH-I5–I8**: hal yang tidak diatur atau saling bertentangan di dalam pedoman (lihat catatan tiap aturan).
+
+### Template FT (Fakultas Teknik)
+
+Fakultas Teknik belum punya panduan tugas akhir tingkat fakultas; prodi menerbitkan panduannya sendiri.
+`python -m app.cli seed-org` menambahkan Fakultas Teknik dengan empat prodi yang panduannya sudah ada, dan
+`python -m app.cli seed-ft` mengisi lima pedoman: satu per prodi berpanduan dan satu pedoman umum.
+
+| Pedoman | Sumber | Template |
+|---|---|---|
+| FT-USK | aturan paling umum (dasar: pedoman Teknik Komputer) | Template umum Tugas Akhir & Proposal, cakupan fakultas |
+| FT-USK-TI | Panduan Tugas Akhir Prodi Teknik Industri v2.0 (April 2020) | Tugas Akhir & Proposal - Teknik Industri |
+| FT-USK-TK | Buku Pedoman Penulisan Tugas Akhir Prodi Teknik Komputer v1.0 (2018) | Tugas Akhir & Proposal - Teknik Komputer |
+| FT-USK-TM | Buku Panduan Penulisan Proposal TA dan TA Prodi Teknik Mesin (September 2020) | Tugas Akhir & Proposal - Teknik Mesin |
+| FT-USK-D3TL | Panduan Penulisan Laporan TA D3 Teknik Listrik v2 (Februari 2022) | Tugas Akhir - D3 Teknik Listrik |
+
+Perbedaan utama antarprodi:
+
+| | Teknik Industri 2020 | Teknik Komputer 2018 | Teknik Mesin 2020 | D3 Teknik Listrik 2022 |
+|---|---|---|---|---|
+| Margin atas/kiri/kanan/bawah | 3/4/3/3 cm | 3/4/3/3 cm | 4/4/3/3 cm (5 cm di halaman bab) | 3/4/3/3 cm |
+| Nomor halaman isi | tengah bawah | tidak diatur (usulan tengah bawah) | kanan atas | tidak diatur |
+| Judul bab | "BAB 2" + Huruf Awal Kapital, 16 pt | "BAB 1" kapital, 14 pt | "BAB I" kapital | "BAB 1" kapital, 14 pt |
+| Alinea | menjorok 1 cm, kecuali alinea pertama | menjorok, jarak 12 pt antaralinea | menjorok 7 ketukan | sama dengan Teknik Komputer |
+| Rujukan | APA | IEEE | nomor [1] urut kemunculan | Harvard |
+| Abstrak | Indonesia + Inggris, min. 5 kata kunci | Indonesia + Inggris, 5 kata kunci | satu alinea, maks. 300 kata | tidak ada |
+| Lampiran | tidak diatur | LAMPIRAN A, B, ... | Lampiran A/B/C per kelompok | LAMPIRAN A, B, ... |
+
+Template umum memakai aturan Teknik Komputer karena paling sering sama dengan prodi lain (teksnya dipakai ulang
+pedoman D3 Teknik Listrik 2022; margin dan spasinya sama dengan Teknik Industri). Nama prodi pada sampul,
+pengesahan, dan pernyataan diambil dari data dokumen. Sumbernya satu skrip: `poc/scripts/build_ft_template.py`.
+Unggah PDF panduan tiap prodi lewat **Admin → Pedoman → FT-USK-…** (PDF Teknik Komputer juga untuk FT-USK).
+
+### Susunan template: umum fakultas + prodi
+
+Setiap fakultas punya satu folder di `template-library/<nama-fakultas>/`, berisi:
+
+- **template umum fakultas** (cakupan fakultas), dinamai `Template Tugas Akhir - Fakultas … - Universitas Syiah
+  Kuala` dan `Template Proposal Tugas Akhir - …`, untuk prodi yang belum punya panduan sendiri;
+- **template prodi** (cakupan prodi) hanya untuk prodi yang punya panduan sendiri, dinamai
+  `Template Tugas Akhir - <Prodi> - Fakultas … - Universitas Syiah Kuala`.
+
+Saat ini: FMIPA dan FKP cukup template umum (pedomannya berlaku untuk semua prodi); FH punya template Ilmu Hukum dan
+template umum; FT punya template Teknik Industri, Teknik Komputer, Teknik Mesin, D3 Teknik Listrik, dan template
+umum. Di katalog, prodi yang sudah punya template terbit sendiri tidak dicantumkan lagi di bawah template umum.
+
+**Menambahkan ketentuan khusus prodi.** Prodi tanpa panduan lengkap tidak perlu menyusun template dari nol:
+
+1. Catat ketentuan khusus prodi (mis. gaya rujukan, margin) di **Admin → Pedoman** sebagai pedoman prodi.
+2. Buat template baru di cakupan prodi, lalu di tab **Induk** pilih template umum fakultas yang sudah terbit.
+3. Di tab **Aturan**, hapus aturan yang sama dengan induk dan tautkan hanya aturan yang berbeda ke pedoman prodi;
+   setiap nilai yang berbeda dari induk wajib diberi alasan override.
+
+Aturan lain diwarisi dari template umum, dan hasilnya dibekukan saat template prodi terbit.
 
 ### Judul bab
 

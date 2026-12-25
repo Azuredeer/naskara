@@ -303,7 +303,7 @@ def _fkp_doc(template: dict) -> dict:
 
 def test_chapter_title_can_be_changed_by_student():
     """Judul bab template hanya bawaan: judul pilihan mahasiswa yang tercetak; kosong = judul template."""
-    tpl = json.loads((FKP / "skripsi-budidaya-perairan.json").read_text(encoding="utf-8"))
+    tpl = json.loads((FKP / "skripsi.json").read_text(encoding="utf-8"))
     doc = _fkp_doc(tpl)
     chapters = [s for s in doc["sections"] if s["section_key"].startswith("chapter_")]
     chapters[0]["title"] = "LATAR BELAKANG DAN TUJUAN"
@@ -313,7 +313,7 @@ def test_chapter_title_can_be_changed_by_student():
     assert r"\uskChapter{TINJAUAN PUSTAKA}" in tex
 
 
-@pytest.mark.parametrize("name", ["skripsi-budidaya-perairan.json", "proposal-skripsi-ilmu-kelautan.json"])
+@pytest.mark.parametrize("name", ["skripsi.json", "proposal-skripsi.json"])
 def test_generate_fkp(name, tmp_path):
     tpl = json.loads((FKP / name).read_text(encoding="utf-8"))
     for f in (FIX / "assets").iterdir():
@@ -323,7 +323,7 @@ def test_generate_fkp(name, tmp_path):
     # Logo berdiameter 5,0 cm (pedoman FKP hlm. 4 & 11), bukan bawaan 3,5 cm
     assert r"\includegraphics[width=5cm]{assets/logo.png}" in tex
     assert "Fakultas Kelautan dan Perikanan" in tex and r"\uskChapter{PENDAHULUAN}" in tex
-    if name.startswith("skripsi-"):
+    if name == "skripsi.json":
         assert r"\uskChapter{PENUTUP}" in tex
     else:
         assert "PROPOSAL SKRIPSI" in tex and r"\uskChapter{PENUTUP}" not in tex
@@ -339,7 +339,7 @@ def test_logo_width_param_is_bounded():
 @pytest.mark.latex
 @pytest.mark.skipif(shutil.which("lualatex") is None, reason="TeX Live tidak terpasang")
 def test_compile_fkp_skripsi(tmp_path):
-    tpl = json.loads((FKP / "skripsi-budidaya-perairan.json").read_text(encoding="utf-8"))
+    tpl = json.loads((FKP / "skripsi.json").read_text(encoding="utf-8"))
     result = compile_pdf(generate(_fkp_doc(tpl), tpl, REFS, FIX / "assets"), tmp_path / "out.pdf")
     assert result.page_count >= 15
     if os.environ.get("USK_KEEP_PDF"):
@@ -349,7 +349,7 @@ def test_compile_fkp_skripsi(tmp_path):
 # --- Template FH USK 2018-2023 (Skripsi, Memorandum Hukum, Studi Kasus, Usulan Penelitian) ------------------
 FH = REPO / "template-library" / "fakultas-hukum"
 FH_TEMPLATES = ["skripsi-ilmu-hukum.json", "memorandum-hukum-ilmu-hukum.json", "studi-kasus-ilmu-hukum.json",
-                "usulan-penelitian-skripsi-ilmu-hukum.json"]
+                "usulan-penelitian-skripsi-ilmu-hukum.json", "tugas-akhir.json", "proposal-tugas-akhir.json"]
 
 
 def _fh_doc(template: dict) -> dict:
@@ -372,11 +372,12 @@ def test_generate_fh(name):
     assert r"\uskSetSpasi{2}" in preamble and r"\setlength{\parindent}{1.27cm}" in preamble
     assert r"\fancypagestyle{uskmain}{\uskPosTopRight}" in preamble
     assert "UNIVERSITAS SYIAH KUALA" in body and r"\uskChapter{PENDAHULUAN}" in body
-    if name.startswith("usulan-"):
+    if name.startswith(("usulan-", "proposal-")):
         assert "USULAN PENELITIAN" in body and "DEWAN PENGARAH" in body and r"\uskChapter{KERANGKA PENULISAN}" in body
     else:
         assert "PERNYATAAN KEASLIAN" in body and "DEWAN PENGUJI" in body and r"\uskChapter{PENUTUP}" in body
-        assert {"skripsi": "SKRIPSI", "memorandum": "MEMORANDUM HUKUM", "studi": "STUDI KASUS"}[name.split("-")[0]] in body
+        assert {"skripsi": "SKRIPSI", "tugas": "SKRIPSI", "memorandum": "MEMORANDUM HUKUM",
+                "studi": "STUDI KASUS"}[name.split("-")[0]] in body
     # Dewan Penguji/Pengarah + Dekan/Ketua Bagian dalam satu halaman: label & tanda tangan berspasi tunggal
     page = body.split("% page:approval_page")[1].split("% page:")[0]
     assert page.index(r"\begingroup\uskSetSpasi{1}") < page.index(r"\uskCenterLabel") < page.index(r"\endgroup")
@@ -394,5 +395,64 @@ def test_compile_fh(name, tmp_path):
     texts = [p.extract_text() or "" for p in reader.pages]
     i = next(n for n, t in enumerate(texts) if "PENGESAHAN" in t)
     assert ("ABSTRAK" if name.startswith("skripsi") else "DAFTAR ISI") in texts[i + 1]
+    if os.environ.get("USK_KEEP_PDF"):
+        shutil.copy(result.pdf_path, Path(os.environ["USK_KEEP_PDF"]) / name.replace(".json", ".pdf"))
+
+
+# --- Template Fakultas Teknik USK: template umum + template prodi yang punya panduan sendiri -----------------------
+FT = REPO / "template-library" / "fakultas-teknik"
+FT_TEMPLATES = sorted(p.name for p in FT.glob("*.json"))
+FT_GENERAL = ["proposal-tugas-akhir.json", "tugas-akhir.json"]
+
+
+def _ft_doc(template: dict) -> dict:
+    doc = _fh_doc(template)
+    doc["metadata"]["degree"] = "Ahli Madya" if "d3" in template["template"]["code"].lower() else "Sarjana Teknik"
+    # Template umum dipakai prodi tanpa panduan sendiri, mis. Teknik Sipil
+    doc["metadata"]["study_program"] = template["template"]["study_program"] or "Teknik Sipil"
+    doc["metadata"]["month"] = "Januari"
+    return doc
+
+
+def test_ft_library_has_general_and_prodi_templates():
+    assert len(FT_TEMPLATES) == 9 and set(FT_GENERAL) <= set(FT_TEMPLATES)
+
+
+@pytest.mark.parametrize("name", FT_TEMPLATES)
+def test_generate_ft(name):
+    tpl = json.loads((FT / name).read_text(encoding="utf-8"))
+    tex = generate(_ft_doc(tpl), tpl, REFS, FIX / "assets").main_tex
+    preamble, body = tex.split(r"\begin{document}")
+    # Semua template FT: A4, Times 12 pt, 1,5 spasi, margin kiri 4 cm dan kanan 3 cm
+    assert r"\uskSetSpasi{1.5}" in preamble and "left=4cm" in preamble and "right=3cm" in preamble
+    if "mesin" in name:
+        # Teknik Mesin: margin atas 4 cm, nomor halaman isi kanan atas, alinea 7 ketukan
+        assert "top=4cm" in preamble and r"\fancypagestyle{uskmain}{\uskPosTopRight}" in preamble
+        assert r"\setlength{\parindent}{1.78cm}" in preamble and "LEMBARAN PENGESAHAN" in body
+    else:
+        assert "top=3cm" in preamble and r"\fancypagestyle{uskmain}{\uskPosTopRight}" not in preamble
+    style = {"industri": "apa", "komputer": "ieee", "mesin": "ieee", "listrik": "authoryear", "tugas-akhir": "ieee"}
+    expected = next(v for k, v in style.items() if k in name)
+    assert f"style={expected}" in preamble
+    assert "UNIVERSITAS SYIAH KUALA" in body
+    if name in FT_GENERAL:
+        # Template umum: prodi dari data dokumen, bukan teks Teknik Komputer/Teknik Elektro
+        assert "Teknik Sipil" in body and "Elektro" not in body
+    page = body.split("% page:approval_page")[1].split("% page:")[0]
+    assert page.index(r"\begingroup\uskSetSpasi{1}") < page.index(r"\uskCenterLabel") < page.index(r"\endgroup")
+
+
+@pytest.mark.latex
+@pytest.mark.skipif(shutil.which("lualatex") is None, reason="TeX Live tidak terpasang")
+@pytest.mark.parametrize("name", FT_TEMPLATES)
+def test_compile_ft(name, tmp_path):
+    tpl = json.loads((FT / name).read_text(encoding="utf-8"))
+    result = compile_pdf(generate(_ft_doc(tpl), tpl, REFS, FIX / "assets"), tmp_path / "out.pdf")
+    assert result.page_count >= 6
+    # Halaman pengesahan muat satu halaman: NIP penanda tangan tidak terlempar ke halaman sesudahnya
+    reader = PdfReader(str(result.pdf_path))
+    texts = [p.extract_text() or "" for p in reader.pages]
+    i = next(n for n, t in enumerate(texts) if "ENGESAHAN" in t.upper())
+    assert "NIP" not in texts[i + 1]
     if os.environ.get("USK_KEEP_PDF"):
         shutil.copy(result.pdf_path, Path(os.environ["USK_KEEP_PDF"]) / name.replace(".json", ".pdf"))

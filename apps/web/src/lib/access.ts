@@ -19,6 +19,13 @@ function ancestors(scope: Scope, org: OrgTree | undefined): Scope[] {
   return chain;
 }
 
+/** Template umum (cakupan fakultas/universitas) boleh menjadi induk template di bawah cakupannya
+ *  (sama dengan is_general_for di app/modules/templates/service.py). */
+export function isGeneralFor(parent: Scope, child: Scope, org?: OrgTree): boolean {
+  return (parent.type === "faculty" || parent.type === "university")
+    && ancestors(child, org).some((s) => s.type === parent.type && s.id === parent.id);
+}
+
 export function hasRole(me: Me | undefined, roles: Role["role"][], scope: Scope, org?: OrgTree): boolean {
   if (!me) return false;
   if (me.roles.some((r) => r.role === "super_admin" && r.scope_type === "global")) return true;

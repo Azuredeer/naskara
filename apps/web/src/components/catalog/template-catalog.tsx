@@ -42,7 +42,11 @@ export function groupCatalog(items: CatalogItem[]): FacultyGroup[] {
 }
 
 const scopeLabel = (it: CatalogItem) =>
-  it.study_program ? `Prodi ${it.study_program.name}` : it.faculty ? `Dipakai ${it.programs?.length ? `${it.programs.length} prodi` : "semua prodi"} di fakultas ini` : it.university ? "Semua fakultas" : "Umum";
+  it.study_program
+    ? `Prodi ${it.study_program.name}`
+    : it.faculty
+      ? `Template umum fakultas: ${it.programs?.length ? `dipakai ${it.programs.length} prodi tanpa template sendiri` : "untuk prodi yang belum punya template sendiri"}`
+      : it.university ? "Semua fakultas" : "Umum";
 
 export function TemplateCatalog() {
   const data = useApi<CatalogItem[]>("/catalog/templates");

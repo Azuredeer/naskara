@@ -55,7 +55,7 @@ def build_world(db: Session) -> World:
     seed_fmipa(db)
     uni = db.scalar(select(University).where(University.code == "USK"))
     fac = db.scalar(select(Faculty).where(Faculty.code == "FMIPA"))
-    other = Faculty(university_id=uni.id, code="FT", name="Fakultas Lain (uji)")
+    other = Faculty(university_id=uni.id, code="FX", name="Fakultas Lain (uji)")
     db.add(other)
     db.flush()
     fs = access.Scope(ScopeType.faculty, fac.id)

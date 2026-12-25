@@ -360,6 +360,41 @@ def test_extends_requires_published_base(client, w, db):
     assert r.status_code == 422 and r.json()["error"]["code"] == "parent_not_published"
 
 
+def test_general_faculty_template_can_be_parent_and_hides_prodi_with_own_template(client, w, db):
+    """Template umum fakultas boleh jadi induk (ketentuan khusus prodi); template prodi tidak. Di katalog, prodi yang
+    punya template sendiri tidak dicantumkan di bawah template umum untuk jenis dokumen yang sama."""
+    from app.modules.org.models import StudyProgram
+
+    approve_all_rules(db, w.guideline, w.approver)
+    informatika = db.scalar(select(StudyProgram).where(StudyProgram.faculty_id == w.fac.id,
+                                                       StudyProgram.name == "Informatika"))
+    login(client, w.admin)
+    published = {}
+    for code, scope in (("FMIPA-UMUM", {"scope_type": "faculty", "scope_id": str(w.fac.id)}),
+                        ("FMIPA-INF", {"scope_type": "study_program", "scope_id": str(informatika.id)})):
+        snap = load(FMIPA_FILE)
+        snap["template"]["code"] = code
+        login(client, w.admin)
+        r = client.post(f"{API}/templates/import", json={**scope, "snapshot": snap})
+        assert r.status_code == 201, r.text
+        published[code] = r.json()["version"]["id"]
+        assert _submit_review_publish(client, w, published[code]).status_code == 200
+
+    login(client, w.admin)
+    r = client.put(f"{V(w)}/extends", json={"parents": [{"parent_version_id": published["FMIPA-UMUM"]}]})
+    assert r.status_code == 200, r.text
+    r = client.put(f"{V(w)}/extends", json={"parents": [{"parent_version_id": published["FMIPA-INF"]}]})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "not_base_template"
+
+    client.cookies.clear()
+    items = client.get("/api/v1/catalog/templates").json()
+    umum = next(i for i in items if i["version_id"] == published["FMIPA-UMUM"])
+    names = {p["name"] for p in umum["programs"]}
+    assert "Informatika" not in names and "Biologi" in names
+    inf = next(i for i in items if i["version_id"] == published["FMIPA-INF"])
+    assert [p["name"] for p in inf["programs"]] == ["Informatika"]
+
+
 def test_archive_published(client, w, db):
     _published(client, w, db)
     login(client, w.approver)
