@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Metadata, Person } from "@/lib/doc-types";
+import { chosenFormat, type FormatOption } from "@/lib/format-options";
 import { Button, Dialog, Field, inputClass } from "../ui";
 
 type TextKey = Exclude<keyof Metadata, "supervisors" | "dean" | "program_coordinator" | "keywords_id" | "keywords_en" | "year">;
@@ -23,12 +24,14 @@ export function MetadataDialog({
   open,
   metadata,
   required,
+  options,
   onClose,
   onSave,
 }: {
   open: boolean;
   metadata: Metadata;
   required: Set<string>;
+  options?: FormatOption[];
   onClose: () => void;
   onSave: (m: Metadata) => void;
 }) {
@@ -71,6 +74,31 @@ export function MetadataDialog({
     <Dialog open={open} onClose={onClose} title="Data dokumen" wide>
       <div className="space-y-5">
         <p className="text-sm text-muted">Dipakai untuk halaman judul, pengesahan, pernyataan, dan abstrak. Tanda * = wajib menurut template.</p>
+        {!!options?.length && (
+          <fieldset className="space-y-3">
+            <legend className="mb-1 text-sm font-semibold">Format</legend>
+            <p className="text-sm text-muted">Pilihan yang disediakan template. Aturan setiap pilihan berasal dari pedoman yang dirujuknya.</p>
+            <div className="grid grid-cols-2 gap-3">
+              {options.map((o) => {
+                const value = chosenFormat(options, m.format_options)[o.key];
+                const help = o.choices.find((c) => c.value === value)?.help ?? o.help;
+                return (
+                  <Field key={o.key} label={o.label} hint={help ?? undefined}>
+                    <select
+                      className={inputClass}
+                      value={value}
+                      onChange={(e) => setM((cur) => ({ ...cur, format_options: { ...(cur.format_options ?? {}), [o.key]: e.target.value } }))}
+                    >
+                      {o.choices.map((c) => (
+                        <option key={c.value} value={c.value}>{c.label}</option>
+                      ))}
+                    </select>
+                  </Field>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
         {GROUPS.map((g) => (
           <fieldset key={g.title} className="space-y-3">
             <legend className="mb-1 text-sm font-semibold">{g.title}</legend>

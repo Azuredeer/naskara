@@ -28,9 +28,11 @@ SEED_FILE = SEED_DIR / "fmipa-usk-2024" / "guideline.json"
 FKP_SEED_FILE = SEED_DIR / "fkp-usk-2024" / "guideline.json"
 FH_SEED_FILE = SEED_DIR / "fh-usk-2018" / "guideline.json"
 FKG_SEED_FILE = SEED_DIR / "fkg-usk-2026" / "guideline.json"
+FP_SEED_FILE = SEED_DIR / "fp-usk-2021" / "guideline.json"
 # Fakultas Teknik: pedoman umum (template untuk prodi tanpa panduan sendiri) + satu pedoman per prodi yang berpanduan
+# Pedoman prodi lebih dulu: pilihan format template umum FT merujuk aturan pedoman prodi.
 FT_SEED_FILES = [SEED_DIR / d / "guideline.json"
-                 for d in ("ft-usk", "ft-usk-ti", "ft-usk-tk", "ft-usk-tm", "ft-usk-d3tl")]
+                 for d in ("ft-usk-ti", "ft-usk-tk", "ft-usk-tm", "ft-usk-d3tl", "ft-usk")]
 
 _META_FIELDS = ("issuer", "document_number", "issued_on", "effective_from", "page_count", "printed_page_offset", "notes")
 
@@ -92,14 +94,17 @@ def seed_guideline(db: Session, seed_file: Path) -> list[str]:
         raise RuntimeError("Fakultas belum ada. Jalankan `python -m app.cli seed-org` terlebih dahulu.")
 
     g = _guideline(db, fac, data["guideline"], log)
-    files = data.get("template_files") or [data["template_file"]]
+    files = data["template_files"] if "template_files" in data else [data["template_file"]]
     snapshots = [json.loads((REPO_ROOT / f).read_text(encoding="utf-8")) for f in files]
+    # Pedoman tanpa template sendiri (mis. pedoman prodi yang dipakai sebagai pilihan format template fakultas)
+    # membawa aturannya di berkas seed.
+    guideline_rules = data.get("rules") or snapshots[0]["rules"]
     method = ExtractionMethod(data.get("extraction_method", "ai_assisted"))
 
     existing = set(db.scalars(select(GuidelineRule.code).where(GuidelineRule.guideline_id == g.id)))
     new_rules = 0
     # Semua template satu pedoman merujuk aturan yang sama; aturan diambil dari template pertama.
-    for key, rule in sorted(snapshots[0]["rules"].items(), key=lambda kv: kv[1]["source"]["guideline_rule_id"]):
+    for key, rule in sorted(guideline_rules.items(), key=lambda kv: kv[1]["source"]["guideline_rule_id"]):
         src = rule["source"]
         if src["guideline_rule_id"] in existing:
             continue
@@ -169,6 +174,10 @@ def seed_fh(db: Session, seed_file: Path = FH_SEED_FILE) -> list[str]:
 
 
 def seed_fkg(db: Session, seed_file: Path = FKG_SEED_FILE) -> list[str]:
+    return seed_guideline(db, seed_file)
+
+
+def seed_fp(db: Session, seed_file: Path = FP_SEED_FILE) -> list[str]:
     return seed_guideline(db, seed_file)
 
 

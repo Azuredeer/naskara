@@ -65,6 +65,8 @@ class TemplateVersion(CreatedAt, Base):
     layout_pack_name: Mapped[str] = mapped_column(Text)
     layout_pack_version: Mapped[str] = mapped_column(Text)
     structure_json: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
+    # Pilihan format dokumen (template.schema.json `options`); aturannya merujuk aturan pedoman seperti rule biasa.
+    format_options_json: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
     resolved_config_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     resolution_trace_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     content_hash: Mapped[str | None] = mapped_column(Text)

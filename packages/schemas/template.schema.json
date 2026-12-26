@@ -148,6 +148,14 @@
       "items": {
         "$ref": "#/$defs/structure_item"
       }
+    },
+    "options": {
+      "type": "array",
+      "maxItems": 12,
+      "description": "Pilihan format yang ditentukan mahasiswa di dokumen (metadata.format_options). Setiap pilihan hanya menimpa aturan/bagian yang ditetapkan di sini, sehingga ikut ditinjau dan disetujui bersama template.",
+      "items": {
+        "$ref": "#/$defs/format_option"
+      }
     }
   },
   "$defs": {
@@ -435,6 +443,101 @@
           }
         }
       ]
+    },
+    "format_option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "label",
+        "default",
+        "choices"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,40}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "help": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        },
+        "default": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,40}$"
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "label"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]{1,40}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "help": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 500
+              },
+              "rules": {
+                "type": "object",
+                "description": "Aturan yang ditimpa bila pilihan ini dipakai.",
+                "additionalProperties": {
+                  "$ref": "#/$defs/rule_value"
+                }
+              },
+              "structure": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/structure_item"
+                },
+                "description": "Susunan bagian pengganti (mis. format prodi). Key bagian yang sama memakai isi dokumen yang sama."
+              },
+              "omit": {
+                "type": "array",
+                "maxItems": 40,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "description": "Key structure yang tidak dipakai bila pilihan ini dipakai."
+              },
+              "params": {
+                "type": "object",
+                "description": "Parameter structure yang ditimpa: {key structure: {param: nilai}}.",
+                "additionalProperties": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -16,7 +16,8 @@
   },
   "template_files": [
     "template-library/fakultas-kedokteran-gigi/tugas-akhir.json",
-    "template-library/fakultas-kedokteran-gigi/proposal-tugas-akhir.json"
+    "template-library/fakultas-kedokteran-gigi/proposal-tugas-akhir.json",
+    "template-library/fakultas-kedokteran-gigi/tesis.json"
   ],
   "extraction_method": "ai_assisted",
   "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman FKG.",
@@ -85,6 +86,15 @@
       "location": "hlm. 18, 20, 29, 52 & 54 (PDF 26, 28, 37, 60 & 62)",
       "description": "Urutan bagian awal di 5.1 (Persetujuan, Pengesahan, Orisinalitas, Kata Pengantar, Publikasi, Abstrak) berbeda dari contoh Daftar Isi (Sampul, Judul, Orisinalitas, Persetujuan, Pengesahan, ...). Identitas Nama, Program Studi, dan Judul di atas abstrak, teks orisinalitas rata tengah 2 spasi, Daftar Persamaan/Notasi, serta kertas pembatas bab doorslag hijau belum didukung",
       "proposed_resolution": "Ikuti urutan teks 5.1; identitas abstrak ditulis mahasiswa di awal isi abstrak; Daftar Istilah disediakan sebagai bagian opsional"
+    },
+    {
+      "code": "FKG-I7",
+      "pages": [
+        1
+      ],
+      "location": "template Magister (Tesis)",
+      "description": "Pedoman hanya mengatur Tugas Akhir D3/S1; belum ada panduan tesis program Magister. Template Magister memakai aturan S1 yang sama, dengan teks sampul, pengesahan, dan pernyataan disesuaikan (SKRIPSI/TUGAS AKHIR -> TESIS, Sarjana -> Magister)",
+      "proposed_resolution": "Pakai sementara sampai prodi magister memberikan panduan tesis; bila panduan tersedia, buat pedoman dan template Magister sendiri"
     }
   ]
 }

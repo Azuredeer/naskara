@@ -1,22 +1,18 @@
-"""Bangun template draf Tugas Akhir Fakultas Teknik USK: template prodi + template umum fakultas.
+"""Bangun template draf Tugas Akhir Fakultas Teknik USK: SATU template umum (D3/S1) dengan pilihan format dokumen.
 
-Fakultas Teknik belum punya panduan tugas akhir tingkat fakultas; prodi menerbitkan panduannya sendiri. Susunannya:
-- prodi yang punya panduan mendapat template sendiri (satu pedoman per prodi, template dibatasi ke prodinya);
-- prodi lain memakai template umum FT-USK (cakupan fakultas), yang juga dapat dijadikan induk template prodi
-  turunan untuk menambahkan ketentuan khusus prodi (aturan yang berbeda ditimpa dengan alasan override).
+Fakultas Teknik belum punya panduan tugas akhir tingkat fakultas; prodi menerbitkan panduannya sendiri. Panduan prodi
+berbeda (gaya rujukan, margin, nomor halaman, judul bab, halaman awal), tetapi tidak dibuat template terpisah: template
+umum memuat pilihan format yang dipilih mahasiswa di data dokumen (template.schema.json `options`):
+- "Format prodi": Umum/Teknik Komputer (bawaan), Teknik Industri, Teknik Mesin, D3 Teknik Listrik. Setiap format
+  membawa aturan yang berbeda (bersumber dari pedoman prodinya) dan susunan bagiannya; key bagian sama, jadi isi
+  dokumen tetap dipakai bila format diganti.
+- "Gaya rujukan": ikuti format prodi, APA, IEEE, atau Harvard.
 
-  FT-USK       Template umum: aturan yang paling umum di panduan prodi = pedoman Teknik Komputer v1.0
-               -> Tugas Akhir + Proposal Tugas Akhir (cakupan Fakultas Teknik; perbedaan prodi lain: isu FT-I7)
-
-  FT-USK-TI    Panduan Tugas Akhir Prodi Teknik Industri v2.0 (April 2020; 70 hlm.)
-               -> Skripsi + Proposal Tugas Akhir
-  FT-USK-TK    Buku Pedoman Penulisan Tugas Akhir Prodi Teknik Komputer v1.0 (2018; 56 hlm.)
-               -> Skripsi + Proposal Tugas Akhir
-  FT-USK-TM    Buku Panduan Penulisan Proposal Tugas Akhir dan Tugas Akhir Prodi Teknik Mesin (September 2020; 51 hlm.)
-               -> Tugas Akhir + Proposal Tugas Akhir
-  FT-USK-D3TL  Panduan Penulisan Laporan Tugas Akhir Diploma III Teknik Listrik v2 (Februari 2022; 32 hlm.)
-               -> Laporan Tugas Akhir D3 (revisi dari pedoman Teknik Komputer v1.0: tanpa abstrak dan pernyataan
-                  keaslian, daftar pustaka gaya Harvard)
+  FT-USK       Template umum: pedoman Teknik Komputer v1.0 -> Tugas Akhir + Proposal (cakupan Fakultas Teknik)
+  FT-USK-TI    Panduan Tugas Akhir Prodi Teknik Industri v2.0 (April 2020; 70 hlm.)        -> pilihan format
+  FT-USK-TK    Buku Pedoman Penulisan Tugas Akhir Prodi Teknik Komputer v1.0 (2018; 56 hlm.) -> format umum
+  FT-USK-TM    Buku Panduan Penulisan Proposal TA dan TA Prodi Teknik Mesin (September 2020; 51 hlm.) -> pilihan format
+  FT-USK-D3TL  Panduan Penulisan Laporan TA Diploma III Teknik Listrik v2 (Februari 2022; 32 hlm.) -> pilihan format
 
 Nomor halaman = halaman FISIK PDF, sehingga penampil PDF di menu Pedoman langsung membuka halaman yang benar.
 Kutipan disalin dari lapisan teks PDF (termasuk salah ketik aslinya) agar lulus pemeriksaan kutipan otomatis.
@@ -33,6 +29,8 @@ Output:    template-library/fakultas-teknik/*.json, apps/api/seed/ft-usk{,-ti,-t
 
 import json
 from pathlib import Path
+
+from magister import add_magister
 
 ROOT = Path(__file__).resolve().parents[2]
 LIB = ROOT / "template-library" / "fakultas-teknik"
@@ -962,10 +960,10 @@ FT_ISSUES = [
                     "(5 cm di halaman bab), nomor halaman isi kanan atas, \"BAB I\" Romawi, alinea 7 ketukan, rujukan nomor "
                     "urut, abstrak maksimal 300 kata, lampiran per kelompok A/B/C; D3 Teknik Listrik v2 (2022) tanpa abstrak "
                     "dan pernyataan keaslian, rujukan Harvard",
-     "proposed_resolution": "Prodi yang punya panduan (Teknik Industri, Teknik Komputer, Teknik Mesin, D3 Teknik Listrik) "
-                            "memakai template prodinya. Template umum ini memakai aturan yang paling umum (pedoman Teknik "
-                            "Komputer) untuk prodi FT lain, dan dapat dijadikan induk template prodi turunan untuk "
-                            "menambahkan ketentuan khusus prodi"},
+     "proposed_resolution": "Satu template umum (D3/S1) dengan pilihan format di data dokumen: \"Format prodi\" (Umum/Teknik "
+                            "Komputer, Teknik Industri, Teknik Mesin, D3 Teknik Listrik; aturan dan susunan bagian diambil "
+                            "dari pedoman prodinya) dan \"Gaya rujukan\" (APA, IEEE, Harvard). Prodi tanpa panduan memakai "
+                            "format umum"},
 ]
 
 # Pedoman TK menulis "JURUSAN TEKNIK ELEKTRO DAN KOMPUTER"; data jurusan belum ada (ISU FT-I6), jadi baris itu dilewati
@@ -1072,7 +1070,7 @@ GUIDELINES = {
                       "Halaman PDF = halaman tercetak + 6.",
              "offset": 6, "rules": FT_RULES, "issues": FT_ISSUES,
              "templates": [("tugas-akhir.json", "FT-USK-2018-TA", "Tugas Akhir", "undergraduate_thesis", None, FT_SKRIPSI),
-                           ("proposal-tugas-akhir.json", "FT-USK-2018-PROPOSAL", "Proposal Tugas Akhir",
+                           ("proposal-tugas-akhir.json", "FT-USK-2018-PROPOSAL", "Tugas Akhir",
                             "undergraduate_thesis_proposal", None, FT_PROPOSAL)]},
     "ti": {"code": "FT-USK-TI", "prodi": "Teknik Industri", "short": "TI", "issued": "2020-04-27", "page_count": 70,
            "title": "Panduan Tugas Akhir Prodi Teknik Industri v2.0 - Fakultas Teknik - Universitas Syiah Kuala",
@@ -1081,7 +1079,7 @@ GUIDELINES = {
                     "tercetak + 6.", "offset": 6, "rules": TI_RULES, "issues": TI_ISSUES,
            "templates": [("skripsi-teknik-industri.json", "FT-USK-2020-SKRIPSI-TI", "Tugas Akhir", "undergraduate_thesis",
                           None, TI_SKRIPSI),
-                         ("proposal-teknik-industri.json", "FT-USK-2020-PROPOSAL-TI", "Proposal Tugas Akhir",
+                         ("proposal-teknik-industri.json", "FT-USK-2020-PROPOSAL-TI", "Tugas Akhir",
                           "undergraduate_thesis_proposal", None, TI_PROPOSAL)]},
     "tk": {"code": "FT-USK-TK", "prodi": "Teknik Komputer", "short": "TK", "issued": "2018-01-01", "page_count": 56,
            "title": "Buku Pedoman Penulisan Tugas Akhir Prodi Teknik Komputer v1.0 - Fakultas Teknik - Universitas Syiah Kuala",
@@ -1091,7 +1089,7 @@ GUIDELINES = {
            "offset": 6, "rules": TK_RULES, "issues": TK_ISSUES,
            "templates": [("skripsi-teknik-komputer.json", "FT-USK-2018-SKRIPSI-TK", "Tugas Akhir", "undergraduate_thesis",
                           None, TK_SKRIPSI),
-                         ("proposal-teknik-komputer.json", "FT-USK-2018-PROPOSAL-TK", "Proposal Tugas Akhir",
+                         ("proposal-teknik-komputer.json", "FT-USK-2018-PROPOSAL-TK", "Tugas Akhir",
                           "undergraduate_thesis_proposal", None, TK_PROPOSAL)]},
     "tm": {"code": "FT-USK-TM", "prodi": "Teknik Mesin", "short": "TM", "issued": "2020-09-01", "page_count": 51,
            "title": "Buku Panduan Penulisan Proposal Tugas Akhir dan Tugas Akhir Prodi Teknik Mesin - Fakultas Teknik - "
@@ -1102,7 +1100,7 @@ GUIDELINES = {
            "issues": TM_ISSUES,
            "templates": [("tugas-akhir-teknik-mesin.json", "FT-USK-2020-TGA-TM", "Tugas Akhir", "undergraduate_thesis",
                           None, TM_TA),
-                         ("proposal-teknik-mesin.json", "FT-USK-2020-PROPOSAL-TM", "Proposal Tugas Akhir",
+                         ("proposal-teknik-mesin.json", "FT-USK-2020-PROPOSAL-TM", "Tugas Akhir",
                           "undergraduate_thesis_proposal", None, TM_PROPOSAL)]},
     "d3tl": {"code": "FT-USK-D3TL", "prodi": "Teknik Listrik", "label": "D3 Teknik Listrik", "short": "D3TL", "issued": "2022-02-01", "page_count": 32,
              "title": "Panduan Penulisan Laporan Tugas Akhir D3 Teknik Listrik v2 - Fakultas Teknik - Universitas Syiah Kuala",
@@ -1112,6 +1110,53 @@ GUIDELINES = {
              "templates": [("laporan-ta-d3-teknik-listrik.json", "FT-USK-2022-LAPORAN-D3TL", "Tugas Akhir",
                             "undergraduate_thesis", "laporan_ta_d3", D3_LAPORAN)]},
 }
+
+
+# Template umum memuat pilihan format "Format prodi": aturan dan susunan bagian setiap prodi yang punya panduan diambil
+# dari pedoman prodinya (aturan tetap bersumber dan baru dapat terbit setelah disetujui). Teknik Komputer = format umum.
+FORMAT_PRODI = {  # file template umum -> [(gkey, value, label, file template prodi)]
+    "tugas-akhir.json": [("ti", "teknik_industri", "Teknik Industri", "skripsi-teknik-industri.json"),
+                         ("tm", "teknik_mesin", "Teknik Mesin", "tugas-akhir-teknik-mesin.json"),
+                         ("d3tl", "d3_teknik_listrik", "D3 Teknik Listrik", "laporan-ta-d3-teknik-listrik.json")],
+    "proposal-tugas-akhir.json": [("ti", "teknik_industri", "Teknik Industri", "proposal-teknik-industri.json"),
+                                  ("tm", "teknik_mesin", "Teknik Mesin", "proposal-teknik-mesin.json")],
+}
+# Gaya rujukan: setiap gaya merujuk aturan pedoman prodi yang memakainya.
+CITATION_CHOICES = [("apa", "APA", "ti", ("citation.style", "citation.language", "citation.parenthetical_conjunction"),
+                     "Seperti panduan Teknik Industri"),
+                    ("ieee", "IEEE (nomor urut)", "umum", ("citation.style",), "Seperti panduan Teknik Komputer"),
+                    ("harvard", "Harvard (nama, tahun)", "d3tl", ("citation.style",),
+                     "Seperti panduan D3 Teknik Listrik")]
+FT_VERSION = "0.2.0"   # 0.2.0: template prodi digabung sebagai pilihan format dokumen
+
+
+def _format_options(fname: str, general: dict, prodi: dict[str, dict]) -> list[dict]:
+    g_rules = general["rules"]
+    choices = [{"value": "umum", "label": "Umum / Teknik Komputer",
+                "help": "Format pedoman Teknik Komputer v1.0; dipakai prodi yang belum punya panduan sendiri"}]
+    for gkey, value, label, pfile in FORMAT_PRODI[fname]:
+        snap = prodi[pfile]
+        p_rules = snap["rules"]
+        changed = {}
+        for key in sorted(set(g_rules) | set(p_rules)):
+            gv = g_rules.get(key, {}).get("value")
+            pv = p_rules.get(key, {}).get("value")
+            if gv != pv:
+                changed[key] = p_rules[key] if key in p_rules else {"value": None, "status": "unknown", "source": None}
+        choice = {"value": value, "label": label, "help": f"Format {GUIDELINES[gkey]['title'].split(' - ')[0]}",
+                  "rules": changed}
+        if snap["structure"] != general["structure"]:
+            choice["structure"] = snap["structure"]
+        choices.append(choice)
+    cite = [{"value": "ikuti_format", "label": "Ikuti format prodi"}]
+    for value, label, gkey, keys, help_ in CITATION_CHOICES:
+        src = rules(GUIDELINES[gkey]["code"], GUIDELINES[gkey]["rules"])
+        cite.append({"value": value, "label": label, "help": help_, "rules": {k: src[k] for k in keys}})
+    return [{"key": "format_prodi", "label": "Format prodi", "default": "umum",
+             "help": "Pilih format panduan tugas akhir prodi Anda. Prodi yang belum punya panduan memakai format umum.",
+             "choices": choices},
+            {"key": "gaya_rujukan", "label": "Gaya rujukan", "default": "ikuti_format",
+             "help": "Ganti hanya bila pembimbing atau prodi meminta gaya rujukan lain.", "choices": cite}]
 
 
 def build(gkey: str) -> tuple[dict, dict]:
@@ -1126,7 +1171,8 @@ def build(gkey: str) -> tuple[dict, dict]:
             "schema_version": "1.0.0",
             "template": {
                 "code": code, "name": name, "university": UNIV, "faculty": FACULTY,
-                "study_program": g["prodi"], "document_type": doc_type, "variant": variant, "version": "0.1.0",
+                "study_program": g["prodi"], "document_type": doc_type, "variant": variant,
+                "version": FT_VERSION if gkey == "umum" else "0.1.0",
                 "status": "draft", "is_dummy": False, "layout_pack": {"name": "basic", "version": "0.3.0"},
                 "guideline": {"id": g["code"], "title": g["title"], "issued": g["issued"],
                               "scope": "study_program" if g["prodi"] else "faculty"},
@@ -1143,7 +1189,9 @@ def build(gkey: str) -> tuple[dict, dict]:
             "issued_on": g["issued"], "effective_from": g["issued"], "page_count": g["page_count"],
             "printed_page_offset": g["offset"], "status": "active", "notes": g["notes"],
         },
-        "template_files": [f"template-library/{LIB.name}/{name}" for name in outputs],
+        # Pedoman prodi tidak punya template sendiri lagi: aturannya dibawa seed dan dipakai pilihan format template umum.
+        "template_files": [f"template-library/{LIB.name}/{name}" for name in outputs] if gkey == "umum" else [],
+        **({} if gkey == "umum" else {"rules": rule_set}),
         "extraction_method": "ai_assisted",
         "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman "
                            + (f"Prodi {prodi_label}." if g["prodi"] else "Fakultas Teknik."),
@@ -1156,11 +1204,24 @@ SEED_DIRS = {k: ROOT / "apps" / "api" / "seed" / ("ft-usk" if k == "umum" else f
 
 if __name__ == "__main__":
     LIB.mkdir(parents=True, exist_ok=True)
-    for gkey in GUIDELINES:
-        outputs, seed = build(gkey)
+    built = {gkey: build(gkey) for gkey in GUIDELINES}
+    prodi_snaps = {name: snap for gkey, (outs, _) in built.items() if gkey != "umum" for name, snap in outs.items()}
+    general, _ = built["umum"]
+    for name, snap in general.items():
+        snap["options"] = _format_options(name, snap, prodi_snaps)
+    for name in prodi_snaps:   # template prodi lama digantikan pilihan format
+        (LIB / name).unlink(missing_ok=True)
+    for gkey, (outputs, seed) in built.items():
         SEED_DIRS[gkey].mkdir(parents=True, exist_ok=True)
         (SEED_DIRS[gkey] / "guideline.json").write_text(json.dumps(seed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        if gkey != "umum":
+            print(f"{SEED_DIRS[gkey] / 'guideline.json'} ({len(seed['rules'])} aturan, {len(seed['issues'])} isu)")
+            continue
         for name, snap in outputs.items():
             (LIB / name).write_text(json.dumps(snap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            print(f"{LIB / name} ({len(snap['rules'])} aturan, {len(snap['structure'])} bagian)")
+            print(f"{LIB / name} ({len(snap['rules'])} aturan, {len(snap['structure'])} bagian, "
+                  f"{sum(len(o['choices']) for o in snap['options'])} pilihan format)")
         print(f"{SEED_DIRS[gkey] / 'guideline.json'} ({len(seed['issues'])} isu)")
+
+    # Template Magister (Tesis) di folder yang sama
+    add_magister(LIB / "tugas-akhir.json", SEED_DIRS["umum"] / "guideline.json", issue_code="FT-I8", official=False, pages=None)

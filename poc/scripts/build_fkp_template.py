@@ -21,6 +21,8 @@ berbeda di beberapa aturan; template tetap mengikuti pedoman 2024, perbedaannya 
 import json
 from pathlib import Path
 
+from magister import add_magister
+
 LIB = Path(__file__).resolve().parents[2] / "template-library" / "fakultas-kelautan-dan-perikanan"
 GUIDELINE = "FKP-USK"
 FACULTY = "Fakultas Kelautan dan Perikanan"
@@ -289,7 +291,7 @@ def template(code: str, name: str, document_type: str, structure: list[dict]) ->
 # Satu template fakultas per jenis dokumen untuk keempat prodi FKP (pedoman sama; prodi dari data dokumen).
 OUTPUTS = {
     "skripsi.json": template("FKP-USK-2024-SKRIPSI", f"Template Tugas Akhir - {FULL}", "undergraduate_thesis", SKRIPSI),
-    "proposal-skripsi.json": template("FKP-USK-2024-PROPOSAL", f"Template Proposal Tugas Akhir - {FULL}",
+    "proposal-skripsi.json": template("FKP-USK-2024-PROPOSAL", f"Template Tugas Akhir - {FULL}",
                                       "undergraduate_thesis_proposal", PROPOSAL),
 }
 
@@ -322,3 +324,6 @@ if __name__ == "__main__":
         (LIB / name).write_text(json.dumps(snap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"{LIB / name} ({len(snap['rules'])} aturan, {len(snap['structure'])} bagian)")
     print(f"{SEED} ({len(ISSUES)} isu)")
+
+    # Template Magister (Tesis) di folder yang sama
+    add_magister(LIB / "skripsi.json", SEED, issue_code="FKP-I7", official=False, pages=None)

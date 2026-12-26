@@ -18,6 +18,10 @@ Output:    ../template-library/fakultas-matematika-dan-ilmu-pengetahuan-alam/lap
 import json
 from pathlib import Path
 
+from magister import add_magister
+
+ROOT_SEED = Path(__file__).resolve().parents[2] / "apps" / "api" / "seed" / "fmipa-usk-2024" / "guideline.json"
+
 OUT = Path(__file__).resolve().parents[2] / "template-library" / "fakultas-matematika-dan-ilmu-pengetahuan-alam" / "laporan-ta-empiris.json"
 GUIDELINE = "FMIPA-USK-2024"
 VERSION = "0.3.1"
@@ -269,3 +273,6 @@ if __name__ == "__main__":
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(build(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{OUT} ({len(RULES)} rules, {len(STRUCTURE)} structure items)")
+
+    # Template Magister (Tesis) di folder yang sama
+    add_magister(OUT, ROOT_SEED, issue_code="K14", official=True, pages=[55], official_note='Lihat 5.1.1: "Laporan TA/Tesis melalui penelitian empiris memiliki sistematika penulisan".')

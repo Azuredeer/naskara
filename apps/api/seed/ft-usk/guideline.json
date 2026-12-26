@@ -16,7 +16,8 @@
   },
   "template_files": [
     "template-library/fakultas-teknik/tugas-akhir.json",
-    "template-library/fakultas-teknik/proposal-tugas-akhir.json"
+    "template-library/fakultas-teknik/proposal-tugas-akhir.json",
+    "template-library/fakultas-teknik/tesis.json"
   ],
   "extraction_method": "ai_assisted",
   "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman Fakultas Teknik.",
@@ -95,7 +96,16 @@
       ],
       "location": "seluruh pedoman (perbandingan dengan pedoman prodi lain)",
       "description": "Template umum ini dipakai prodi FT tanpa panduan sendiri; tiga panduan prodi lain berbeda darinya: Teknik Industri v2.0 (2020) memakai rujukan APA, judul bab \"BAB 2 / Landasan Teori\" 16 pt Huruf Awal Kapital, subjudul 14 pt, alinea menjorok 1 cm, abstrak minimal 5 kata kunci; Teknik Mesin (2020) memakai margin atas 4 cm (5 cm di halaman bab), nomor halaman isi kanan atas, \"BAB I\" Romawi, alinea 7 ketukan, rujukan nomor urut, abstrak maksimal 300 kata, lampiran per kelompok A/B/C; D3 Teknik Listrik v2 (2022) tanpa abstrak dan pernyataan keaslian, rujukan Harvard",
-      "proposed_resolution": "Prodi yang punya panduan (Teknik Industri, Teknik Komputer, Teknik Mesin, D3 Teknik Listrik) memakai template prodinya. Template umum ini memakai aturan yang paling umum (pedoman Teknik Komputer) untuk prodi FT lain, dan dapat dijadikan induk template prodi turunan untuk menambahkan ketentuan khusus prodi"
+      "proposed_resolution": "Satu template umum (D3/S1) dengan pilihan format di data dokumen: \"Format prodi\" (Umum/Teknik Komputer, Teknik Industri, Teknik Mesin, D3 Teknik Listrik; aturan dan susunan bagian diambil dari pedoman prodinya) dan \"Gaya rujukan\" (APA, IEEE, Harvard). Prodi tanpa panduan memakai format umum"
+    },
+    {
+      "code": "FT-I8",
+      "pages": [
+        1
+      ],
+      "location": "template Magister (Tesis)",
+      "description": "Pedoman hanya mengatur Tugas Akhir D3/S1; belum ada panduan tesis program Magister. Template Magister memakai aturan S1 yang sama, dengan teks sampul, pengesahan, dan pernyataan disesuaikan (SKRIPSI/TUGAS AKHIR -> TESIS, Sarjana -> Magister)",
+      "proposed_resolution": "Pakai sementara sampai prodi magister memberikan panduan tesis; bila panduan tersedia, buat pedoman dan template Magister sendiri"
     }
   ]
 }

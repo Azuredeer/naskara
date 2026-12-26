@@ -16,7 +16,8 @@
   },
   "template_files": [
     "template-library/fakultas-kelautan-dan-perikanan/skripsi.json",
-    "template-library/fakultas-kelautan-dan-perikanan/proposal-skripsi.json"
+    "template-library/fakultas-kelautan-dan-perikanan/proposal-skripsi.json",
+    "template-library/fakultas-kelautan-dan-perikanan/tesis.json"
   ],
   "extraction_method": "ai_assisted",
   "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman FKP.",
@@ -80,6 +81,15 @@
       "location": "pembanding: Buku Panduan Penulisan Skripsi Prodi BDP Juni 2023",
       "description": "Buku Panduan Penulisan Skripsi Prodi Budidaya Perairan FKP (Juni 2023, 25 hlm.) berbeda dari pedoman 2024 ini: jarak baris 2 spasi (2024: 1,5), alinea baru menjorok 6-8 ketukan (2024: rata kiri), jarak antarparagraf tidak disebut (2024: 6 pt), abstrak 300-500 kata pada teks tetapi 250-300 kata pada contoh (2024: 250-300), judul ABSTRAK 16 pt, judul sampul 16-20 pt, ada halaman Ucapan Terimakasih, dan Bab V \"KESIMPULAN\" (2024: PENUTUP). Hal yang tidak diatur pedoman 2024 (perataan judul lampiran, keterangan satu spasi, tabel tanpa garis vertikal) sejalan dengan panduan 2023",
       "proposed_resolution": "Ikuti pedoman 2024 (Keputusan Rektor, lebih baru) untuk semua prodi FKP; panduan 2023 hanya menguatkan usulan pada hal yang tidak diatur pedoman 2024"
+    },
+    {
+      "code": "FKP-I7",
+      "pages": [
+        1
+      ],
+      "location": "template Magister (Tesis)",
+      "description": "Pedoman hanya mengatur Tugas Akhir D3/S1; belum ada panduan tesis program Magister. Template Magister memakai aturan S1 yang sama, dengan teks sampul, pengesahan, dan pernyataan disesuaikan (SKRIPSI/TUGAS AKHIR -> TESIS, Sarjana -> Magister)",
+      "proposed_resolution": "Pakai sementara sampai prodi magister memberikan panduan tesis; bila panduan tersedia, buat pedoman dan template Magister sendiri"
     }
   ]
 }

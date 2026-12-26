@@ -46,6 +46,8 @@ class RenderOutput(CreatedAt, Base):
     log_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("stored_files.id", ondelete="RESTRICT"))
     # Teks yang melewati margin: [{"width_pt", "section_id", "node_id", "page_key"}] (kosong = semua dalam batas)
     warnings: Mapped[list | None] = mapped_column(JSONB)
+    # Ekspor sebagian: [{"id", "label", "pages": [halaman PDF, ...]}] urut cetak (kosong = tidak tersedia)
+    parts: Mapped[list | None] = mapped_column(JSONB)
     cache_key: Mapped[str] = mapped_column(Text)
     page_count: Mapped[int] = mapped_column(Integer)
     renderer_version: Mapped[str] = mapped_column(Text)

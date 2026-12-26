@@ -99,8 +99,56 @@
           "departments": [],
           "study_programs": [
             {
+              "code": "S1-TS",
+              "name": "Teknik Sipil",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Teknik"
+            },
+            {
+              "code": "S1-TSDA",
+              "name": "Teknik Sumber Daya Air",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Teknik"
+            },
+            {
+              "code": "S1-TM",
+              "name": "Teknik Mesin",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Teknik"
+            },
+            {
               "code": "S1-TI",
               "name": "Teknik Industri",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Teknik"
+            },
+            {
+              "code": "S1-TKI",
+              "name": "Teknik Kimia",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Teknik"
+            },
+            {
+              "code": "S1-TLI",
+              "name": "Teknik Lingkungan",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Teknik"
+            },
+            {
+              "code": "S1-ARS",
+              "name": "Arsitektur",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Arsitektur"
+            },
+            {
+              "code": "S1-PWK",
+              "name": "Perencanaan Wilayah dan Kota",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Perencanaan Wilayah dan Kota"
+            },
+            {
+              "code": "S1-TE",
+              "name": "Teknik Elektro",
               "degree_level": "S1",
               "degree_title": "Sarjana Teknik"
             },
@@ -111,10 +159,40 @@
               "degree_title": "Sarjana Teknik"
             },
             {
-              "code": "S1-TM",
-              "name": "Teknik Mesin",
+              "code": "S1-TG",
+              "name": "Teknik Geologi",
               "degree_level": "S1",
               "degree_title": "Sarjana Teknik"
+            },
+            {
+              "code": "S1-TP",
+              "name": "Teknik Pertambangan",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Teknik"
+            },
+            {
+              "code": "S1-TGF",
+              "name": "Teknik Geofisika",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Teknik"
+            },
+            {
+              "code": "S1-TPM",
+              "name": "Teknik Perminyakan",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Teknik"
+            },
+            {
+              "code": "D3-TS",
+              "name": "Teknik Sipil",
+              "degree_level": "D3",
+              "degree_title": "Ahli Madya"
+            },
+            {
+              "code": "D3-TM",
+              "name": "Teknik Mesin",
+              "degree_level": "D3",
+              "degree_title": "Ahli Madya"
             },
             {
               "code": "D3-TL",
@@ -136,6 +214,12 @@
               "degree_title": "Sarjana Kedokteran Gigi"
             }
           ]
+        },
+        {
+          "code": "FP",
+          "name": "Fakultas Pertanian",
+          "departments": [],
+          "study_programs": []
         }
       ]
     }

@@ -14,7 +14,6 @@
     "status": "active",
     "notes": "Menggantikan Keputusan Dekan FMIPA No. 8 Tahun 2019 (hlm. viii). Selisih halaman PDF terhadap halaman tercetak tidak konstan (Bab V: PDF = hlm. + 14). Tanggal terbit = tanggal sambutan Dekan."
   },
-  "template_file": "template-library/fakultas-matematika-dan-ilmu-pengetahuan-alam/laporan-ta-empiris.json",
   "issues_decision": "Keputusan sementara product owner (2026-12-04): usulan sementara disetujui. Belum diverifikasi pemilik pedoman.",
   "issues": [
     {
@@ -149,6 +148,15 @@
       "location": "hlm. 2",
       "description": "Aturan tingkat prodi: \"disesuaikan dengan ketentuan yang berlaku di masing-masing prodi\"",
       "proposed_resolution": "Perlu dicek apakah prodi pilot punya aturan tambahan"
+    },
+    {
+      "code": "K14",
+      "pages": [
+        55
+      ],
+      "location": "template Magister (Tesis)",
+      "description": "Pedoman berlaku untuk Tugas Akhir dan Tesis; template Magister memakai aturan yang sama. Teks sampul, pengesahan, dan pernyataan disesuaikan dari contoh Tugas Akhir (SKRIPSI/TUGAS AKHIR -> TESIS, Sarjana -> Magister). Lihat 5.1.1: \"Laporan TA/Tesis melalui penelitian empiris memiliki sistematika penulisan\".",
+      "proposed_resolution": "Cocokkan teks sampul dan pengesahan dengan contoh tesis yang diterima prodi magister"
     }
   ],
   "official_values": {
@@ -157,5 +165,9 @@
     "spacing.chapter_title_after": 4.5,
     "spacing.section_before": 3
   },
-  "_official_values_note": "Nilai resmi pedoman untuk aturan yang di template dimodifikasi dengan override_reason (template-library)."
+  "_official_values_note": "Nilai resmi pedoman untuk aturan yang di template dimodifikasi dengan override_reason (template-library).",
+  "template_files": [
+    "template-library/fakultas-matematika-dan-ilmu-pengetahuan-alam/laporan-ta-empiris.json",
+    "template-library/fakultas-matematika-dan-ilmu-pengetahuan-alam/tesis.json"
+  ]
 }

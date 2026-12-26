@@ -168,6 +168,13 @@
   \clearpage\pagenumbering{<< rule["pagination.main_matter_style"] >>}%
   \pagestyle{uskmain}\fancypagestyle{plain}{\uskPos<< posmacro[rule.get("pagination.chapter_page_position") or rule["pagination.main_matter_position"]] >>}}
 \newcommand{\uskBackMatter}{\clearpage}
+% Ekspor sebagian: setiap bagian dimulai di halaman baru; nomor bagian tiap halaman ditulis ke main.parts (satu baris
+% per halaman, urut cetak) agar halaman bagian yang dipilih dapat dipotong dari PDF utuh.
+\newwrite\uskPartsOut
+\immediate\openout\uskPartsOut=\jobname.parts
+\def\uskCurrentPart{-}
+\newcommand{\uskPart}[1]{\clearpage\gdef\uskCurrentPart{#1}}
+\AddToHook{shipout/before}{\immediate\write\uskPartsOut{\uskCurrentPart}}
 \newcommand{\uskHidePageNumber}{\thispagestyle{empty}}
 
 % --- Daftar isi -------------------------------------------------------------

@@ -411,8 +411,9 @@ def test_template_list_scoped(client, w):
     login(client, w.outsider)
     assert client.get(f"{API}/templates").json() == []
     login(client, w.approver2)
-    [t] = client.get(f"{API}/templates").json()
-    assert t["code"] == "FMIPA-USK-2024-TA-EMPIRIS" and t["versions"][0]["status"] == "draft"
+    listed = {t["code"]: t for t in client.get(f"{API}/templates").json()}
+    assert set(listed) == {"FMIPA-USK-2024-TA-EMPIRIS", "FMIPA-USK-2024-TESIS"}   # Tugas Akhir + Magister
+    assert all(t["versions"][0]["status"] == "draft" for t in listed.values())
 
 
 def test_workflow_audited(client, w, db):

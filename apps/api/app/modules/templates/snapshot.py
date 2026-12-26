@@ -4,6 +4,7 @@
 - build_snapshot: snapshot hasil resolusi inheritance (dipakai check, export, dan publish).
 """
 
+import copy
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
@@ -100,8 +101,46 @@ def build_snapshot(db: Session, v: TemplateVersion) -> Built:
             "template": template_meta(db, t, v, _guideline_info(db, rows)),
             "rules": res.rules,
             "structure": res.structure or []}
+    if v.format_options_json:
+        snap["options"], option_errors = options_json(db, v.format_options_json, is_dummy=v.is_dummy)
+        errors += option_errors
     return Built(snap, {"parents": [p.ref for p in sorted(parents, key=lambda p: p.priority)], "rules": res.trace},
                  errors + res.errors)
+
+
+def options_json(db: Session, options: list[dict[str, Any]], *,
+                 is_dummy: bool) -> tuple[list[dict[str, Any]], list[str]]:
+    """Pilihan format dengan status, halaman, dan kutipan setiap aturannya diambil dari aturan pedoman terkini,
+    sama seperti rule biasa: pilihan baru dapat terbit setelah aturan yang dirujuknya disetujui."""
+    out, errors = copy.deepcopy(options), []
+    for opt in out:
+        for c in opt["choices"]:
+            for key, rule in (c.get("rules") or {}).items():
+                where = f"pilihan {opt['key']}={c['value']}, rule {key}"
+                src = rule.get("source") or {}
+                code = src.get("guideline_rule_id")
+                if not code:
+                    if rule["value"] is None:
+                        rule["status"] = "unknown"
+                    elif is_dummy:
+                        rule["status"] = "dummy"
+                    else:
+                        errors.append(f"{where}: nilai tanpa sumber pedoman hanya diizinkan pada template DUMMY")
+                    continue
+                gr = find_guideline_rule(db, code)
+                if gr is None:
+                    errors.append(f"{where}: aturan pedoman {code} tidak ditemukan")
+                    continue
+                if gr.rule_key != key:
+                    errors.append(f"{where}: aturan pedoman {code} adalah untuk '{gr.rule_key}'")
+                    continue
+                if gr.candidate_value != rule["value"] and not (src.get("override_reason") or "").strip():
+                    errors.append(f"{where}: nilai {rule['value']!r} berbeda dari aturan pedoman {code} "
+                                  f"({gr.candidate_value!r}); sertakan override_reason bila disengaja")
+                    continue
+                rule["status"] = gr.status.value
+                rule["source"] = {**src, "page": gr.source_page, "quote": gr.source_quote}
+    return out, errors
 
 
 def find_guideline_rule(db: Session, code: str) -> GuidelineRule | None:

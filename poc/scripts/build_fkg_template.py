@@ -20,6 +20,8 @@ Output:    template-library/fakultas-kedokteran-gigi/{tugas-akhir,proposal-tugas
 import json
 from pathlib import Path
 
+from magister import add_magister
+
 LIB = Path(__file__).resolve().parents[2] / "template-library" / "fakultas-kedokteran-gigi"
 GUIDELINE = "FKG-USK"
 FACULTY = "Fakultas Kedokteran Gigi"
@@ -365,7 +367,7 @@ def template(code: str, name: str, document_type: str, structure: list[dict]) ->
 OUTPUTS = {
     "tugas-akhir.json": template("FKG-USK-2026-SKRIPSI", f"Template Tugas Akhir - {FULL}", "undergraduate_thesis",
                                  TUGAS_AKHIR),
-    "proposal-tugas-akhir.json": template("FKG-USK-2026-PROPOSAL", f"Template Proposal Tugas Akhir - {FULL}",
+    "proposal-tugas-akhir.json": template("FKG-USK-2026-PROPOSAL", f"Template Tugas Akhir - {FULL}",
                                           "undergraduate_thesis_proposal", PROPOSAL),
 }
 
@@ -395,3 +397,6 @@ if __name__ == "__main__":
         (LIB / name).write_text(json.dumps(snap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"{LIB / name} ({len(snap['rules'])} aturan, {len(snap['structure'])} bagian)")
     print(f"{SEED} ({len(ISSUES)} isu)")
+
+    # Template Magister (Tesis) di folder yang sama
+    add_magister(LIB / "tugas-akhir.json", SEED, issue_code="FKG-I7", official=False, pages=None)

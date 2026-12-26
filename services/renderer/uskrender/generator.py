@@ -11,7 +11,7 @@ ATURAN DESAIN (ADR-006):
 import hashlib
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -20,6 +20,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from uskcore.document import validate_complete, validate_draft
 from uskcore.mathguard import check_math
+from uskcore.options import for_document
 from uskcore.paths import layout_pack_dir
 from uskcore.validate import layout_pack_manifest, registry, to_unit, validate_template
 
@@ -111,9 +112,16 @@ class GeneratedSource:
     main_tex: str
     bib: str
     assets: dict[str, Path]  # nama file di workdir -> path sumber (aset pengguna + support file pack)
+    # Bagian dokumen sesuai urutan cetak, untuk ekspor sebagian: [{"id", "label"}]; indeks = nomor penanda
+    # \uskPart{n} di main.tex (renderer menulis bagian tiap halaman ke main.parts).
+    parts: list[dict] = field(default_factory=list)
 
 
 LABEL_PREFIX = {"figure": "fig", "table": "tab", "equation": "eq", "heading": "sec"}
+
+PART_LABEL = {"title_page": "Halaman sampul", "cover": "Halaman sampul", "approval_page": "Halaman pengesahan",
+              "statement": "Halaman pernyataan", "toc": "Daftar isi", "list_of_figures": "Daftar gambar",
+              "list_of_tables": "Daftar tabel", "list_of_appendices": "Daftar lampiran", "bibliography": "Daftar pustaka"}
 
 GENERATED_MACROS = {
     "toc": r"\uskTableOfContents",
@@ -151,6 +159,7 @@ class _Body:
         self.required_meta = required_meta
         self.assets: dict[str, Path] = {}
         self.target_types: dict[str, str] = {}
+        self.parts: list[dict] = []
         for sec in document["sections"]:
             self._index_targets(sec["content"]["content"])
 
@@ -418,6 +427,11 @@ class _Body:
         out.append("\\clearpage")
         return "\n".join(x for x in out if x) + "\n\n"
 
+    def _part(self, part_id: str, label: str, chapter: bool = False) -> str:
+        """Penanda awal bagian (halaman baru) untuk ekspor sebagian; nomor = indeks di self.parts."""
+        self.parts.append({"id": part_id, "label": label, **({"chapter": True} if chapter else {})})
+        return f"\\uskPart{{{len(self.parts) - 1}}}\n"
+
     def _toc_entry(self, item: dict, front: bool) -> str:
         t = item.get("toc_title")
         if not t:
@@ -449,7 +463,11 @@ class _Body:
         for item in template["structure"]:
             src = item.get("source")
             if item["kind"] == "generated":
+                if src in list_titles and counts.get(src, 1) < item.get("min_items", 0):
+                    continue
                 out.append(f"% page:{item['key']}\n")      # penanda lokasi (peringatan teks keluar batas)
+                out.append(self._part(item["key"], item.get("toc_title") or item.get("title")
+                                      or PART_LABEL.get(src or "", item["key"].replace("_", " "))))
                 if src in ("cover", "title_page"):
                     out.append(self._title_page(item))
                 elif src == "approval_page":
@@ -457,8 +475,6 @@ class _Body:
                 elif src == "statement":
                     out.append(self._statement(item))
                 elif src in list_titles:
-                    if counts.get(src, 1) < item.get("min_items", 0):
-                        continue
                     out.append(f"{GENERATED_MACROS[src]}{{{escape_tex(rules[list_titles[src]])}}}"
                                f"{{{escape_tex(item.get('toc_title') or '')}}}\n\n")
                 elif src == "bibliography":
@@ -478,6 +494,12 @@ class _Body:
                 t = escape_tex(title)
                 toc = escape_tex(item.get("toc_title") or "")
                 out.append(f"% section:{sec['id']}\n")
+                label = title or item.get("toc_title") or item["key"].replace("_", " ")
+                if render_as == "chapter":
+                    label = f"Bab {sum(1 for p in self.parts if p.get('chapter')) + 1}: {label}"
+                elif render_as == "appendix":
+                    label = f"Lampiran: {label}"
+                out.append(self._part(sec["id"], label, chapter=render_as == "chapter"))
                 if render_as == "chapter":
                     if not main_started:
                         out.append("\\uskMainMatter\n\n")
@@ -580,6 +602,8 @@ def generate(
     asset_dir: Path | None,
     draft: bool = False,
 ) -> GeneratedSource:
+    # Pilihan format dokumen (mis. format prodi, gaya rujukan) diterapkan sebelum apa pun dibaca dari template.
+    template, document, _ = for_document(template, document)
     require_valid(document, template, references, asset_dir, draft=draft)
     pack = template["template"]["layout_pack"]["name"]
     required = frozenset(p for s in template["structure"] for p in s.get("requires_metadata", []))
@@ -617,7 +641,8 @@ def generate(
     files = dict(body.assets)
     for name in manifest.get("support_files", []):
         files[name] = layout_pack_dir() / pack / name
-    return GeneratedSource(main_tex=main_tex, bib=bib, assets=dict(sorted(files.items())))
+    parts = [{"id": p["id"], "label": p["label"]} for p in body.parts]
+    return GeneratedSource(main_tex=main_tex, bib=bib, assets=dict(sorted(files.items())), parts=parts)
 
 
 def _cited_ids(nodes: Any):

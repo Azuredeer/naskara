@@ -35,7 +35,14 @@ from app.modules.templates.models import (
     TemplateVersionExtends,
     TemplateVersionRule,
 )
-from app.modules.templates.snapshot import build_snapshot, parents_of, rows_from_snapshot_rules, rule_rows, version_ref
+from app.modules.templates.snapshot import (
+    build_snapshot,
+    options_json,
+    parents_of,
+    rows_from_snapshot_rules,
+    rule_rows,
+    version_ref,
+)
 
 EDITORS = {AppRole.template_admin}
 REVIEWERS = {AppRole.template_approver}
@@ -170,9 +177,11 @@ def import_snapshot(db: Session, body: schemas.ImportIn,
 
     v = _new_version_row(t, version=meta["version"], layout_pack=schemas.LayoutPackIn(**meta["layout_pack"]),
                          is_dummy=meta["is_dummy"], structure=snap["structure"], actor_id=actor_id)
+    v.format_options_json = snap.get("options") or None
     db.add(v)
     db.flush()
     rows, errors = rows_from_snapshot_rules(db, v.id, snap["rules"], is_dummy=v.is_dummy)
+    errors += option_rule_errors(db, t, v)
     errors += _foreign_guideline_errors(db, t, [r.guideline_rule_id for r in rows if r.guideline_rule_id])
     _raise_if(errors, "Aturan pada snapshot tidak dapat ditautkan ke pedoman.", "rule_link_failed")
     db.add_all(rows)
@@ -180,6 +189,25 @@ def import_snapshot(db: Session, body: schemas.ImportIn,
     record(db, action="template.imported", entity_type="template_version", entity_id=v.id, actor_id=actor_id,
            code=t.code, version=v.version, rules=len(rows))
     return t, v
+
+
+def option_rule_errors(db: Session, t: Template, v: TemplateVersion) -> list[str]:
+    """Aturan pilihan format harus merujuk aturan pedoman yang sah. Pedomannya boleh pedoman scope template, scope di
+    atasnya, atau scope di bawahnya (mis. pedoman prodi sebagai pilihan "format prodi" pada template fakultas)."""
+    if not v.format_options_json:
+        return []
+    _, errors = options_json(db, v.format_options_json, is_dummy=v.is_dummy)
+    codes = {(r.get("source") or {}).get("guideline_rule_id") for o in v.format_options_json for c in o["choices"]
+             for r in (c.get("rules") or {}).values()} - {None}
+    if codes:
+        mine = scope_of(t)
+        stmt = (select(GuidelineRule.code, Guideline.scope_type, Guideline.scope_id, Guideline.code)
+                .join(Guideline, Guideline.id == GuidelineRule.guideline_id).where(GuidelineRule.code.in_(codes)))
+        for code, stype, sid, gcode in db.execute(stmt):
+            theirs = access.Scope(stype, sid)
+            if theirs not in access.ancestors(db, mine) and mine not in access.ancestors(db, theirs):
+                errors.append(f"pilihan format: aturan {code}: pedoman {gcode} tidak berlaku untuk scope template ini")
+    return errors
 
 
 def _foreign_guideline_errors(db: Session, t: Template, rule_ids: list[uuid.UUID]) -> list[str]:
@@ -209,6 +237,7 @@ def new_version(db: Session, t: Template, body: schemas.NewVersionIn, actor_id: 
     v = _new_version_row(t, version=body.version, actor_id=actor_id, is_dummy=base.is_dummy,
                          layout_pack=schemas.LayoutPackIn(name=base.layout_pack_name, version=base.layout_pack_version),
                          structure=base.structure_json, based_on=base.id)
+    v.format_options_json = base.format_options_json
     db.add(v)
     db.flush()
     for row, _ in rule_rows(db, base):
@@ -471,6 +500,7 @@ def version_detail(db: Session, v: TemplateVersion, t: Template) -> schemas.Vers
     return schemas.VersionDetail(
         template=schemas.TemplateOut.model_validate(t), version=schemas.VersionOut.model_validate(v), rules=rules,
         structure=v.structure_json,
+        options=v.format_options_json,
         extends=[schemas.ExtendsOut(parent_version_id=pv.id, parent_ref=version_ref(pt, pv), priority=e.priority)
                  for e, pv, pt in parents_of(db, v)],
         approvals=[schemas.ApprovalOut.model_validate(a) for a in approvals])

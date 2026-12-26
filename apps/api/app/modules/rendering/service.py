@@ -144,6 +144,7 @@ def request_render(db: Session, doc: Document, user: User, kind: RenderKind,
     cached = db.execute(
         select(RenderOutput, RenderJob).join(RenderJob, RenderJob.id == RenderOutput.render_job_id)
         .where(RenderOutput.cache_key == key, RenderJob.document_id == doc.id,
+               RenderOutput.parts.is_not(None),   # hasil lama tanpa peta halaman bagian dibuat ulang sekali
                or_(RenderOutput.expires_at.is_(None), RenderOutput.expires_at > now))
         .order_by(RenderOutput.created_at.desc()).limit(1)).first()
     if cached:
@@ -367,6 +368,7 @@ def run_render(db: Session, job_id: uuid.UUID, storage: Storage, settings: Setti
                    if job.kind in (RenderKind.preview, RenderKind.draft) else None)
         output = RenderOutput(render_job_id=job.id, pdf_file_id=pdf_file.id,
                               warnings=locate_overflows(src.main_tex, result.overflows),
+                              parts=page_parts(src.parts, result.page_parts),
                               log_file_id=log_file.id if log_file else None,
                               cache_key=job.cache_key, page_count=result.page_count,
                               renderer_version=renderer_version(), engine=result.engine, expires_at=expires)
@@ -406,7 +408,38 @@ def job_out(db: Session, job: RenderJob) -> dict[str, Any]:
             "page_count": out.page_count if out else None,
             "expires_at": out.expires_at if out else None,
             "pdf_available": bool(out and (out.expires_at is None or out.expires_at > datetime.now(UTC))),
-            "warnings": (out.warnings or []) if out else []}
+            "warnings": (out.warnings or []) if out else [],
+            "parts": [{"id": p["id"], "label": p["label"], "pages": len(p["pages"])} for p in (out.parts or [])]
+            if out else []}
+
+
+def page_parts(parts: list[dict], per_page: list[str]) -> list[dict]:
+    """Halaman PDF (mulai 1) tiap bagian dokumen; bagian tanpa halaman (mis. daftar kosong) tidak dicantumkan."""
+    pages: dict[int, list[int]] = {}
+    for page_no, mark in enumerate(per_page, start=1):
+        if mark.isdigit() and int(mark) < len(parts):
+            pages.setdefault(int(mark), []).append(page_no)
+    return [{**parts[i], "pages": pages[i]} for i in sorted(pages)]
+
+
+def excerpt_pdf(data: bytes, parts: list[dict], wanted: list[str]) -> bytes:
+    """PDF berisi hanya halaman bagian yang dipilih (nomor halaman & daftar isi tetap seperti dokumen utuh)."""
+    import io
+
+    from pypdf import PdfReader, PdfWriter
+
+    chosen = set(wanted)
+    pages = sorted({n for p in parts if p["id"] in chosen for n in p["pages"]})
+    if not pages:
+        raise AppError("Pilih minimal satu bagian yang ada di PDF ini.", code="no_parts")
+    reader, writer = PdfReader(io.BytesIO(data)), PdfWriter()
+    for n in pages:
+        writer.add_page(reader.pages[n - 1])
+    if reader.metadata:
+        writer.add_metadata({k: v for k, v in reader.metadata.items() if isinstance(v, str)})
+    buf = io.BytesIO()
+    writer.write(buf)
+    return buf.getvalue()
 
 
 def list_jobs(db: Session, doc: Document, limit: int = 20) -> list[RenderJob]:

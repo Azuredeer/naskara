@@ -1,0 +1,1674 @@
+{
+  "schema_version": "1.0.0",
+  "template": {
+    "code": "FP-USK-2021-TA",
+    "name": "Template Tugas Akhir - Fakultas Pertanian - Universitas Syiah Kuala",
+    "university": "Universitas Syiah Kuala",
+    "faculty": "Fakultas Pertanian",
+    "study_program": null,
+    "document_type": "undergraduate_thesis",
+    "variant": null,
+    "version": "0.1.0",
+    "status": "draft",
+    "is_dummy": false,
+    "layout_pack": {
+      "name": "basic",
+      "version": "0.3.0"
+    },
+    "guideline": {
+      "id": "FP-USK",
+      "title": "Fakultas Pertanian - Universitas Syiah Kuala",
+      "issued": "2021-01-01",
+      "scope": "faculty"
+    }
+  },
+  "rules": {
+    "approval.by_font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R001",
+        "page": 15,
+        "quote": "Ukuran semua tulisan pada cover luar dan dalam, lembar pengesahan, serta judul BAB",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "approval.heading_font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R002",
+        "page": 15,
+        "quote": "Ukuran semua tulisan pada cover luar dan dalam, lembar pengesahan, serta judul BAB",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "approval.identity_indent": {
+      "value": {
+        "amount": 0,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R003",
+        "page": 29,
+        "quote": "LEMBAR PENGESAHAN",
+        "inherited_from": null,
+        "note": "Contoh: identitas mulai dari margin kiri"
+      }
+    },
+    "approval.title_font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R004",
+        "page": 15,
+        "quote": "Ukuran semua tulisan pada cover luar dan dalam, lembar pengesahan, serta judul BAB",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "bibliography.hanging_indent": {
+      "value": {
+        "amount": 1.25,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R005",
+        "page": 21,
+        "quote": "Penulisan daftar pustaka menggunakan Style Harvard Anglia.",
+        "inherited_from": null,
+        "note": "ISU FP-I4: indentasi gantung tidak disebut; usulan 1,25 cm (= 1 tab)"
+      }
+    },
+    "bibliography.title": {
+      "value": "DAFTAR PUSTAKA",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R006",
+        "page": 39,
+        "quote": "Daftar Pustaka diletakkan setelah Simpulan dan Saran. Nomor halaman pada Daftar",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "caption.figure.label": {
+      "value": "Gambar",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R007",
+        "page": 19,
+        "quote": "Judul gambar diletakkan di bawah gambar dengan posisi yang seimbang.",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "caption.figure.position": {
+      "value": "below",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R008",
+        "page": 19,
+        "quote": "Judul gambar diletakkan di bawah gambar dengan posisi yang seimbang.",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "caption.font_size": {
+      "value": {
+        "amount": 10,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R009",
+        "page": 15,
+        "quote": "kecuali keterangan tabel dan keterangan gambar menggunakan ukuran huruf (font",
+        "inherited_from": null,
+        "note": "Keterangan tabel dan gambar 10 pt"
+      }
+    },
+    "caption.label_bold": {
+      "value": false,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R010",
+        "page": 18,
+        "quote": "Tabel 2. Judul tabel menggambarkan isi tabel",
+        "inherited_from": null,
+        "note": "ISU FP-I3: huruf tebal label tidak disebut; contoh tidak tebal"
+      }
+    },
+    "caption.label_separator": {
+      "value": "period",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R011",
+        "page": 18,
+        "quote": "Tabel 2. Judul tabel menggambarkan isi tabel",
+        "inherited_from": null,
+        "note": "Contoh \"Tabel 2. Judul …\""
+      }
+    },
+    "caption.multiline_hang": {
+      "value": true,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R012",
+        "page": 19,
+        "quote": "Gambar 1. Pengaruh Sumbu X terhadap Sumbu Y pada uji lanjut DNMRT0,01 (nilai yang",
+        "inherited_from": null,
+        "note": "Contoh: baris kedua judul menjorok sejajar teks judul"
+      }
+    },
+    "caption.single_line_center": {
+      "value": false,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R013",
+        "page": 19,
+        "quote": "Judul gambar diletakkan di bawah gambar dengan posisi yang seimbang.",
+        "inherited_from": null,
+        "note": "ISU FP-I3: judul gambar di tengah (\"seimbang\"), judul tabel rata kiri; layout pack memakai satu aturan untuk keduanya, sementara rata kiri"
+      }
+    },
+    "caption.table.label": {
+      "value": "Tabel",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R014",
+        "page": 17,
+        "quote": "Nomor dan judul tabel diletakkan di atas tabel, sedangkan keterangan diletakkkan di",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "caption.table.position": {
+      "value": "above",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R015",
+        "page": 17,
+        "quote": "Nomor dan judul tabel diletakkan di atas tabel, sedangkan keterangan diletakkkan di",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "citation.language": {
+      "value": "english",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R016",
+        "page": 20,
+        "quote": "menggunakan and untuk nama penulis lebih dari satu.",
+        "inherited_from": null,
+        "note": "\"and\" dan \"et al.\" juga untuk artikel berbahasa selain Inggris"
+      }
+    },
+    "citation.parenthetical_conjunction": {
+      "value": "and",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R017",
+        "page": 20,
+        "quote": "untuk dua nama penulis (Jalma and Zachreini, 2016) dan untuk lebih dari dua nama",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "citation.style": {
+      "value": "authoryear",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R018",
+        "page": 20,
+        "quote": "Penulisan sitasi mengikuti Style Harvard Anglia. Contoh penulisan sitasi di akhir kalimat:",
+        "inherited_from": null,
+        "note": "ISU FP-I4: Harvard Anglia didekati dengan gaya nama-tahun"
+      }
+    },
+    "cover.block_gap": {
+      "value": 2,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R019",
+        "page": 27,
+        "quote": "JUDUL SKRIPSI DITULIS DENGAN FONT 12 TIMES NEW ROMAN: LOGO",
+        "inherited_from": null,
+        "note": "ISU FP-I1: jarak antarblok sampul tidak disebut; usulan dari contoh"
+      }
+    },
+    "cover.doctype_font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R020",
+        "page": 15,
+        "quote": "Ukuran semua tulisan pada cover luar dan dalam, lembar pengesahan, serta judul BAB",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "cover.footer_font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R021",
+        "page": 15,
+        "quote": "Ukuran semua tulisan pada cover luar dan dalam, lembar pengesahan, serta judul BAB",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "cover.name_font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R022",
+        "page": 15,
+        "quote": "Ukuran semua tulisan pada cover luar dan dalam, lembar pengesahan, serta judul BAB",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "cover.purpose_font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R023",
+        "page": 15,
+        "quote": "Ukuran semua tulisan pada cover luar dan dalam, lembar pengesahan, serta judul BAB",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "cover.title_font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R024",
+        "page": 15,
+        "quote": "Ukuran semua tulisan pada cover luar dan dalam, lembar pengesahan, serta judul BAB",
+        "inherited_from": null,
+        "note": "size 12 bold"
+      }
+    },
+    "cover.title_top_space": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R025",
+        "page": 27,
+        "quote": "JUDUL SKRIPSI DITULIS DENGAN FONT 12 TIMES NEW ROMAN: LOGO",
+        "inherited_from": null,
+        "note": "ISU FP-I1: jarak tidak disebut; usulan dari contoh"
+      }
+    },
+    "document.language": {
+      "value": "indonesian",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R026",
+        "page": 16,
+        "quote": "Bahasa yang dipakai skripsi adalah bahasa Indonesia baku dengan gaya bahasa keilmuan",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "equation.alignment": {
+      "value": "center",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R027",
+        "page": 15,
+        "quote": "Spasi yang digunakan dalam pengetikan skripsi adalah 1,5 kecuali pada judul dan",
+        "inherited_from": null,
+        "note": "ISU FP-I3: penulisan persamaan tidak diatur; usulan di tengah"
+      }
+    },
+    "equation.indent": {
+      "value": {
+        "amount": 0,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R028",
+        "page": 15,
+        "quote": "Spasi yang digunakan dalam pengetikan skripsi adalah 1,5 kecuali pada judul dan",
+        "inherited_from": null,
+        "note": "ISU FP-I3: penulisan persamaan tidak diatur"
+      }
+    },
+    "equation.numbering_required": {
+      "value": true,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R029",
+        "page": 15,
+        "quote": "Spasi yang digunakan dalam pengetikan skripsi adalah 1,5 kecuali pada judul dan",
+        "inherited_from": null,
+        "note": "ISU FP-I3: penulisan persamaan tidak diatur; usulan bernomor"
+      }
+    },
+    "heading.appendix.alignment": {
+      "value": "left",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R030",
+        "page": 40,
+        "quote": "Lampiran 1. Judul Lampiran 1",
+        "inherited_from": null,
+        "note": "ISU FP-I3: perataan judul lampiran tidak disebut; contoh rata kiri"
+      }
+    },
+    "heading.appendix.label_prefix": {
+      "value": "Lampiran",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R031",
+        "page": 40,
+        "quote": "Lampiran 1. Judul Lampiran 1",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "heading.appendix.number_style": {
+      "value": "arabic",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R032",
+        "page": 40,
+        "quote": "Lampiran 1. Judul Lampiran 1",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "heading.chapter.alignment": {
+      "value": "center",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R033",
+        "page": 34,
+        "quote": "BAB I. PENDAHULUAN",
+        "inherited_from": null,
+        "note": "ISU FP-I2: perataan judul bab tidak disebut; usulan di tengah"
+      }
+    },
+    "heading.chapter.font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R034",
+        "page": 15,
+        "quote": "Ukuran semua tulisan pada cover luar dan dalam, lembar pengesahan, serta judul BAB",
+        "inherited_from": null,
+        "note": "size 12 bold"
+      }
+    },
+    "heading.chapter.label_prefix": {
+      "value": "BAB",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R035",
+        "page": 15,
+        "quote": "Penomoran bab menggunakan angka romawi besar  BAB I, BAB II dan seterusnya yang",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "heading.chapter.number_style": {
+      "value": "roman_upper",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R036",
+        "page": 15,
+        "quote": "Penomoran bab menggunakan angka romawi besar  BAB I, BAB II dan seterusnya yang",
+        "inherited_from": null,
+        "note": "Contoh: BAB I. PENDAHULUAN"
+      }
+    },
+    "heading.chapter.uppercase": {
+      "value": true,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R037",
+        "page": 34,
+        "quote": "BAB I. PENDAHULUAN",
+        "inherited_from": null,
+        "note": "Contoh judul bab ditulis kapital"
+      }
+    },
+    "heading.max_level": {
+      "value": 3,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R038",
+        "page": 16,
+        "quote": "dengan huruf a, b, c, dan seterusnya.",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "heading.numbering_depth": {
+      "value": 2,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R039",
+        "page": 15,
+        "quote": "Penomoran sub bab dan sub sub bab menggunakan angka 1, 2 dan seterusnya, mengikuti",
+        "inherited_from": null,
+        "note": "ISU FP-I2: sub bab tingkat ketiga ditulis a, b, c (belum didukung; sementara tidak bernomor)"
+      }
+    },
+    "heading.section.font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R040",
+        "page": 15,
+        "quote": "Jenis huruf yang digunakan adalah Times New Roman dengan ukuran huruf (font size)",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "heading.section.number_format": {
+      "value": "decimal",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R041",
+        "page": 15,
+        "quote": "Penomoran sub bab dan sub sub bab menggunakan angka 1, 2 dan seterusnya, mengikuti",
+        "inherited_from": null,
+        "note": "Contoh: 1.1, 1.1.1"
+      }
+    },
+    "heading.section.uppercase": {
+      "value": false,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R042",
+        "page": 16,
+        "quote": "Penulisan judul sub bab di awal setiap kata menggunakan huruf kapital. Sedangkan",
+        "inherited_from": null,
+        "note": "Sub bab Huruf Awal Kapital, sub sub bab huruf kapital di awal"
+      }
+    },
+    "lists.lof_title": {
+      "value": "DAFTAR GAMBAR",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R043",
+        "page": 23,
+        "quote": "DAFTAR GAMBAR",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "lists.lol_title": {
+      "value": "DAFTAR LAMPIRAN",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R044",
+        "page": 23,
+        "quote": "DAFTAR LAMPIRAN",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "lists.lot_title": {
+      "value": "DAFTAR TABEL",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R045",
+        "page": 23,
+        "quote": "DAFTAR TABEL",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "lists.toc_chapter_page_numbers": {
+      "value": true,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R046",
+        "page": 9,
+        "quote": "BAB I. PENDAHULUAN",
+        "inherited_from": null,
+        "note": "Dari daftar isi pedoman: baris BAB diberi nomor halaman"
+      }
+    },
+    "lists.toc_title": {
+      "value": "DAFTAR ISI",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R047",
+        "page": 33,
+        "quote": "Daftar isi ditampilkan secara otomatis hingga level Heading 3.",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "numbering.float_scope": {
+      "value": "continuous",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R048",
+        "page": 17,
+        "quote": "Nomor tabel tidak mengikuti penomoran bab namun bersifat berkelanjutan antar bab",
+        "inherited_from": null,
+        "note": "Tabel 1, Tabel 2, … (tidak memakai nomor bab)"
+      }
+    },
+    "page.margin_bottom": {
+      "value": {
+        "amount": 2.5,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R049",
+        "page": 15,
+        "quote": "Batas bawah (bottom margin)",
+        "inherited_from": null,
+        "note": "= 2,5 cm"
+      }
+    },
+    "page.margin_left": {
+      "value": {
+        "amount": 3,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R050",
+        "page": 15,
+        "quote": "Batas kiri (left margin)",
+        "inherited_from": null,
+        "note": "= 3,0 cm"
+      }
+    },
+    "page.margin_right": {
+      "value": {
+        "amount": 2.5,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R051",
+        "page": 15,
+        "quote": "Batas kanan (right margin)",
+        "inherited_from": null,
+        "note": "= 2,5 cm"
+      }
+    },
+    "page.margin_top": {
+      "value": {
+        "amount": 3,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R052",
+        "page": 15,
+        "quote": "Batas atas (top margin)",
+        "inherited_from": null,
+        "note": "= 3,0 cm"
+      }
+    },
+    "page.orientation": {
+      "value": "portrait",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R053",
+        "page": 15,
+        "quote": "berwarna putih dengan berat 80 g dan ukuran A4 (210 mm x 297 mm).",
+        "inherited_from": null,
+        "note": "Lebar 210 mm × tinggi 297 mm = potret"
+      }
+    },
+    "page.paper_size": {
+      "value": "A4",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R054",
+        "page": 15,
+        "quote": "berwarna putih dengan berat 80 g dan ukuran A4 (210 mm x 297 mm).",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "pagination.chapter_page_position": {
+      "value": "bottom_center",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R055",
+        "page": 15,
+        "quote": "kanan. Namun, pada halaman pertama setiap bab, penomoran diletakkan pada bagian",
+        "inherited_from": null,
+        "note": "Halaman pertama setiap bab: tengah bawah"
+      }
+    },
+    "pagination.footer_distance": {
+      "value": {
+        "amount": 1.5,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R056",
+        "page": 15,
+        "quote": "Penomoran halaman sampul dalam menggunakan angka romawi kecil (i, ii, iii, iv, v, dan",
+        "inherited_from": null,
+        "note": "ISU FP-I3: jarak nomor halaman tidak disebut; usulan 1,5 cm"
+      }
+    },
+    "pagination.front_matter_position": {
+      "value": "bottom_center",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R057",
+        "page": 15,
+        "quote": "diletakkan pada bagian tengah bawah halaman.",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "pagination.front_matter_style": {
+      "value": "roman_lower",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R058",
+        "page": 15,
+        "quote": "Penomoran halaman sampul dalam menggunakan angka romawi kecil (i, ii, iii, iv, v, dan",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "pagination.main_matter_position": {
+      "value": "top_right",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R059",
+        "page": 15,
+        "quote": "angka 1, 2, 3 dan seterusnya. Penomoran halaman ditulis pada bagian atas di sebelah",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "pagination.main_matter_style": {
+      "value": "arabic",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R060",
+        "page": 15,
+        "quote": "Penomoran dari halaman pertama bab pendahuluan hingga bab penutup menggunakan",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "paragraph.alignment": {
+      "value": "justify",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R061",
+        "page": 15,
+        "quote": "Paragraf ditulis dalam bentuk rata kiri-kanan (justify alignment).",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "paragraph.first_line_indent": {
+      "value": {
+        "amount": 1.25,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R062",
+        "page": 15,
+        "quote": "Baris kalimat pertama pada suatu paragraf dimulai pada jarak 1,25 cm dari batas kiri (1",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "paragraph.indent_after_heading": {
+      "value": true,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R063",
+        "page": 15,
+        "quote": "Baris kalimat pertama pada suatu paragraf dimulai pada jarak 1,25 cm dari batas kiri (1",
+        "inherited_from": null,
+        "note": "ISU FP-I3: paragraf pertama setelah judul tidak disebut khusus; usulan tetap menjorok"
+      }
+    },
+    "paragraph.space_after": {
+      "value": {
+        "amount": 0,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R064",
+        "page": 15,
+        "quote": "tab atau 7 ketukan) dan antar paragraf tidak terdapat spasi pemisah tambahan.",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "spacing.abstract": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R065",
+        "page": 31,
+        "quote": "halaman A4, dengan spasi tunggal (1 spasi).",
+        "inherited_from": null,
+        "note": "Ringkasan maksimal 1 halaman A4"
+      }
+    },
+    "spacing.bibliography": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R066",
+        "page": 21,
+        "quote": "Menggunakan spasi tunggal (1 spasi).",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "spacing.caption_multiline": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R067",
+        "page": 15,
+        "quote": "keterangan tabel, keterangan gambar, isi tabel, dan daftar pustaka menggunakan 1 spasi.",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "spacing.chapter_number_to_title": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R068",
+        "page": 15,
+        "quote": "Penomoran bab menggunakan angka romawi besar  BAB I, BAB II dan seterusnya yang",
+        "inherited_from": null,
+        "note": "ISU FP-I2: \"BAB I.\" disambung dengan judul pada satu baris; belum didukung, sementara judul di baris berikutnya berjarak 1 spasi"
+      }
+    },
+    "spacing.chapter_title_after": {
+      "value": 2,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R069",
+        "page": 17,
+        "quote": "Jarak keseluruhan bagian tabel dari paragraf di atas dan di bawahnya adalah 2 spasi.",
+        "inherited_from": null,
+        "note": "ISU FP-I3: jarak judul bab ke isi tidak disebut; usulan 2 spasi"
+      }
+    },
+    "spacing.float_after": {
+      "value": 2,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R070",
+        "page": 18,
+        "quote": "Keseluruhan bagian gambar diletakkan dengan jarak 2 spasi dari paragraf di atas dan di",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "spacing.float_before": {
+      "value": 2,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R071",
+        "page": 17,
+        "quote": "Jarak keseluruhan bagian tabel dari paragraf di atas dan di bawahnya adalah 2 spasi.",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "spacing.heading_multiline": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R072",
+        "page": 15,
+        "quote": "Spasi yang digunakan dalam pengetikan skripsi adalah 1,5 kecuali pada judul dan",
+        "inherited_from": null,
+        "note": "Judul memakai 1 spasi"
+      }
+    },
+    "spacing.quote": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R073",
+        "page": 20,
+        "quote": "dituliskan diantara 2 tanda petik ganda dengan 1 spasi, serta dipisahkan dari paragraf",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "spacing.section_after": {
+      "value": 1.5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R074",
+        "page": 15,
+        "quote": "Spasi yang digunakan dalam pengetikan skripsi adalah 1,5 kecuali pada judul dan",
+        "inherited_from": null,
+        "note": "ISU FP-I3: jarak setelah sub bab tidak disebut; usulan = jarak baris isi"
+      }
+    },
+    "spacing.section_before": {
+      "value": 1.5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R075",
+        "page": 15,
+        "quote": "Spasi yang digunakan dalam pengetikan skripsi adalah 1,5 kecuali pada judul dan",
+        "inherited_from": null,
+        "note": "ISU FP-I3: jarak sebelum sub bab tidak disebut; usulan = jarak baris isi"
+      }
+    },
+    "spacing.subsection_after": {
+      "value": 1.5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R076",
+        "page": 15,
+        "quote": "Spasi yang digunakan dalam pengetikan skripsi adalah 1,5 kecuali pada judul dan",
+        "inherited_from": null,
+        "note": "ISU FP-I3: tidak disebut; usulan = jarak baris isi"
+      }
+    },
+    "spacing.subsection_before": {
+      "value": 1.5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R077",
+        "page": 15,
+        "quote": "Spasi yang digunakan dalam pengetikan skripsi adalah 1,5 kecuali pada judul dan",
+        "inherited_from": null,
+        "note": "ISU FP-I3: tidak disebut; usulan = jarak baris isi"
+      }
+    },
+    "spacing.table_content": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R078",
+        "page": 17,
+        "quote": "Keseluruhan bagian tabel dibuat dengan jarak 1 spasi dan diletakkan rata kiri dan kanan",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "spacing.toc": {
+      "value": 1,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R079",
+        "page": 15,
+        "quote": "Spasi yang digunakan dalam pengetikan skripsi adalah 1,5 kecuali pada judul dan",
+        "inherited_from": null,
+        "note": "ISU FP-I3: spasi daftar isi tidak disebut; usulan 1 spasi seperti judul"
+      }
+    },
+    "spacing.toc_chapter_gap": {
+      "value": 0,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R080",
+        "page": 9,
+        "quote": "BAB I. PENDAHULUAN",
+        "inherited_from": null,
+        "note": "ISU FP-I3: dari daftar isi pedoman; tanpa baris kosong antarbab"
+      }
+    },
+    "table.note_font_size": {
+      "value": {
+        "amount": 10,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R081",
+        "page": 15,
+        "quote": "kecuali keterangan tabel dan keterangan gambar menggunakan ukuran huruf (font",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "typography.font_family": {
+      "value": "TeX Gyre Termes",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R082",
+        "page": 15,
+        "quote": "Jenis huruf yang digunakan adalah Times New Roman dengan ukuran huruf (font size)",
+        "inherited_from": null,
+        "note": "Times New Roman diganti klon metrik bebas lisensi TeX Gyre Termes (ukuran huruf identik)"
+      }
+    },
+    "typography.font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R083",
+        "page": 15,
+        "quote": "Jenis huruf yang digunakan adalah Times New Roman dengan ukuran huruf (font size)",
+        "inherited_from": null,
+        "note": "Ukuran 12"
+      }
+    },
+    "typography.line_spacing": {
+      "value": 1.5,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FP-USK-R084",
+        "page": 15,
+        "quote": "Spasi yang digunakan dalam pengetikan skripsi adalah 1,5 kecuali pada judul dan",
+        "inherited_from": null,
+        "note": null
+      }
+    }
+  },
+  "structure": [
+    {
+      "key": "title_page",
+      "kind": "generated",
+      "source": "title_page",
+      "required": true,
+      "toc_title": null,
+      "hide_page_number": true,
+      "requires_metadata": [
+        "title",
+        "author",
+        "student_id",
+        "degree",
+        "study_program",
+        "year"
+      ],
+      "params": {
+        "doc_type": "SKRIPSI",
+        "purpose": "Sebagai salah satu syarat untuk memperoleh\nGelar {degree}\nPada Program Studi {study_program}\nFakultas Pertanian – Universitas Syiah Kuala",
+        "by_label": "OLEH",
+        "logo_asset": "logo",
+        "logo_width": "4.49cm",
+        "institution_lines": [
+          "PROGRAM STUDI {study_program}",
+          "FAKULTAS PERTANIAN UNIVERSITAS SYIAH KUALA",
+          "DARUSSALAM – BANDA ACEH",
+          "{year}"
+        ]
+      },
+      "source_ref": {
+        "page": 28,
+        "quote": "Sebagai salah satu syarat untuk memperoleh"
+      }
+    },
+    {
+      "key": "approval_page",
+      "kind": "generated",
+      "source": "approval_page",
+      "required": true,
+      "toc_title": "LEMBAR PENGESAHAN",
+      "requires_metadata": [
+        "title",
+        "title_en",
+        "author",
+        "student_id",
+        "study_program",
+        "supervisors.0.name",
+        "program_coordinator.name"
+      ],
+      "params": {
+        "heading": "LEMBAR PENGESAHAN",
+        "by_label": "",
+        "identity": [
+          "Nama Mahasiswa|{author}",
+          "Nomor Pokok Mahasiswa|{student_id}",
+          "Program Studi|{study_program}",
+          "Judul Penelitian|{title}",
+          "Research title|{title_en}"
+        ],
+        "approve_label": "Menyetujui,\nKomisi Pembimbing",
+        "signatures_1": [
+          "Pembimbing Utama,|{supervisors.0.name}|NIP. {supervisors.0.nip}",
+          "Pembimbing Anggota,|{supervisors.1.name}|NIP. {supervisors.1.nip}"
+        ],
+        "acknowledge_label": "Mengetahui,",
+        "signatures_2": [
+          "Koordinator Program Studi,|{program_coordinator.name}|NIP. {program_coordinator.nip}"
+        ],
+        "footer": [
+          "Tanggal lulus : {passed_date}"
+        ],
+        "line_spacing": "1"
+      },
+      "source_ref": {
+        "page": 29,
+        "quote": "LEMBAR PENGESAHAN"
+      }
+    },
+    {
+      "key": "plagiarism_statement",
+      "kind": "generated",
+      "source": "statement",
+      "required": true,
+      "title": "LEMBAR PERNYATAAN BEBAS PLAGIAT",
+      "toc_title": "LEMBAR PERNYATAAN BEBAS PLAGIAT",
+      "requires_metadata": [
+        "author",
+        "birth_place_date",
+        "student_id",
+        "study_program",
+        "title"
+      ],
+      "params": {
+        "intro": "Saya yang bertanda tangan dibawah ini :",
+        "identity": [
+          "Nama|{author}",
+          "Tempat/Tanggal Lahir|{birth_place_date}",
+          "Nomor Pokok Mahasiswa|{student_id}",
+          "Program Studi|{study_program}",
+          "Judul Penelitian|{title}"
+        ],
+        "identity_line_spacing": "1",
+        "paragraphs": [
+          "Dengan penuh kesadaran saya telah memahami sebaik baiknya dan menyatakan bahwa karya ilmiah skripsi ini bebas plagiat. Apabila dikemudian hari terbukti adanya indikasi plagiat dalam karya ilmiah ini, maka saya bersedia menerima sanksi sesuai peraturan Menteri Pendidikan Nasional Indonesia Nomor 17 Tahun 2010 dan Peraturan Perundang-undangan yang berlaku."
+        ],
+        "place_date": "Banda Aceh, {signed_date}",
+        "closing_label": "Yang membuat pernyataan",
+        "signer_name": "({author})",
+        "signer_id": ""
+      },
+      "source_ref": {
+        "page": 30,
+        "quote": "LEMBAR PERNYATAAN BEBAS PLAGIAT"
+      }
+    },
+    {
+      "key": "abstract_id",
+      "kind": "editable",
+      "render_as": "abstract",
+      "title": "RINGKASAN",
+      "title_locked": true,
+      "toc_title": "RINGKASAN",
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "source_ref": {
+        "page": 31,
+        "quote": "Ringkasan berisi uraian lengkap tetapi ringkas, tentang latar belakang, tujuan penelitian,"
+      }
+    },
+    {
+      "key": "foreword",
+      "kind": "editable",
+      "render_as": "unnumbered_chapter",
+      "title": "PRAKATA",
+      "title_locked": true,
+      "toc_title": "PRAKATA",
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "source_ref": {
+        "page": 32,
+        "quote": "Prakata terdiri atas tigra paragraf."
+      }
+    },
+    {
+      "key": "toc",
+      "kind": "generated",
+      "source": "toc",
+      "required": true,
+      "toc_title": "DAFTAR ISI"
+    },
+    {
+      "key": "lot",
+      "kind": "generated",
+      "source": "list_of_tables",
+      "toc_title": "DAFTAR TABEL",
+      "min_items": 1
+    },
+    {
+      "key": "lof",
+      "kind": "generated",
+      "source": "list_of_figures",
+      "toc_title": "DAFTAR GAMBAR",
+      "min_items": 1
+    },
+    {
+      "key": "loa",
+      "kind": "generated",
+      "source": "list_of_appendices",
+      "toc_title": "DAFTAR LAMPIRAN",
+      "min_items": 1
+    },
+    {
+      "key": "chapter_1",
+      "kind": "editable",
+      "render_as": "chapter",
+      "title": "PENDAHULUAN",
+      "title_locked": true,
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "default_headings": [
+        "Latar Belakang",
+        "Perumusan Masalah",
+        "Tujuan Penelitian",
+        "Kegunaan Penelitian",
+        "Hipotesis Penelitian"
+      ],
+      "source_ref": {
+        "page": 49,
+        "quote": "BAB I. PENDAHULUAN"
+      }
+    },
+    {
+      "key": "chapter_2",
+      "kind": "editable",
+      "render_as": "chapter",
+      "title": "TINJAUAN PUSTAKA",
+      "title_locked": true,
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "source_ref": {
+        "page": 50,
+        "quote": "BAB II. TINJAUAN PUSTAKA"
+      }
+    },
+    {
+      "key": "chapter_3",
+      "kind": "editable",
+      "render_as": "chapter",
+      "title": "METODE PENELITIAN",
+      "title_locked": true,
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "default_headings": [
+        "Tempat dan Waktu Penelitian",
+        "Alat dan Bahan",
+        "Rancangan Penelitian",
+        "Prosedur Penelitian",
+        "Analisis Data"
+      ],
+      "source_ref": {
+        "page": 51,
+        "quote": "BAB III. METODE PENELITIAN"
+      }
+    },
+    {
+      "key": "chapter_4",
+      "kind": "editable",
+      "render_as": "chapter",
+      "title": "HASIL DAN PEMBAHASAN",
+      "title_locked": true,
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "source_ref": {
+        "page": 52,
+        "quote": "BAB IV. HASIL DAN PEMBAHASAN"
+      }
+    },
+    {
+      "key": "chapter_5",
+      "kind": "editable",
+      "render_as": "chapter",
+      "title": "SIMPULAN DAN SARAN",
+      "title_locked": true,
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "default_headings": [
+        "Simpulan",
+        "Saran"
+      ],
+      "source_ref": {
+        "page": 53,
+        "quote": "BAB V. SIMPULAN DAN SARAN"
+      }
+    },
+    {
+      "key": "bibliography",
+      "kind": "generated",
+      "source": "bibliography",
+      "required": true,
+      "toc_title": "DAFTAR PUSTAKA",
+      "source_ref": {
+        "page": 39,
+        "quote": "mengikuti format cara penulisan yang"
+      }
+    },
+    {
+      "key": "appendix",
+      "kind": "editable",
+      "render_as": "appendix",
+      "toc_title": "LAMPIRAN",
+      "repeatable": true,
+      "min": 0,
+      "max": null,
+      "source_ref": {
+        "page": 40,
+        "quote": "Lampiran-lampiran diletakkan setelah daftar pustaka."
+      }
+    },
+    {
+      "key": "biodata",
+      "kind": "editable",
+      "render_as": "unnumbered_chapter",
+      "title": "BIODATA",
+      "title_locked": true,
+      "toc_title": "BIODATA",
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "source_ref": {
+        "page": 41,
+        "quote": "Biodata diletakkan setelah lampiran-lampiran yang berisikan identitas"
+      }
+    }
+  ],
+  "options": [
+    {
+      "key": "bidang_penelitian",
+      "label": "Bidang penelitian",
+      "default": "eksakta",
+      "help": "Menentukan subjudul bawaan Bab I-V (pedoman Lampiran 1 dan 2).",
+      "choices": [
+        {
+          "value": "eksakta",
+          "label": "Eksakta",
+          "help": "Sistematika Lampiran 2 pedoman"
+        },
+        {
+          "value": "non_eksakta",
+          "label": "Non eksakta",
+          "help": "Sistematika Lampiran 1 pedoman",
+          "structure": [
+            {
+              "key": "title_page",
+              "kind": "generated",
+              "source": "title_page",
+              "required": true,
+              "toc_title": null,
+              "hide_page_number": true,
+              "requires_metadata": [
+                "title",
+                "author",
+                "student_id",
+                "degree",
+                "study_program",
+                "year"
+              ],
+              "params": {
+                "doc_type": "SKRIPSI",
+                "purpose": "Sebagai salah satu syarat untuk memperoleh\nGelar {degree}\nPada Program Studi {study_program}\nFakultas Pertanian – Universitas Syiah Kuala",
+                "by_label": "OLEH",
+                "logo_asset": "logo",
+                "logo_width": "4.49cm",
+                "institution_lines": [
+                  "PROGRAM STUDI {study_program}",
+                  "FAKULTAS PERTANIAN UNIVERSITAS SYIAH KUALA",
+                  "DARUSSALAM – BANDA ACEH",
+                  "{year}"
+                ]
+              },
+              "source_ref": {
+                "page": 28,
+                "quote": "Sebagai salah satu syarat untuk memperoleh"
+              }
+            },
+            {
+              "key": "approval_page",
+              "kind": "generated",
+              "source": "approval_page",
+              "required": true,
+              "toc_title": "LEMBAR PENGESAHAN",
+              "requires_metadata": [
+                "title",
+                "title_en",
+                "author",
+                "student_id",
+                "study_program",
+                "supervisors.0.name",
+                "program_coordinator.name"
+              ],
+              "params": {
+                "heading": "LEMBAR PENGESAHAN",
+                "by_label": "",
+                "identity": [
+                  "Nama Mahasiswa|{author}",
+                  "Nomor Pokok Mahasiswa|{student_id}",
+                  "Program Studi|{study_program}",
+                  "Judul Penelitian|{title}",
+                  "Research title|{title_en}"
+                ],
+                "approve_label": "Menyetujui,\nKomisi Pembimbing",
+                "signatures_1": [
+                  "Pembimbing Utama,|{supervisors.0.name}|NIP. {supervisors.0.nip}",
+                  "Pembimbing Anggota,|{supervisors.1.name}|NIP. {supervisors.1.nip}"
+                ],
+                "acknowledge_label": "Mengetahui,",
+                "signatures_2": [
+                  "Koordinator Program Studi,|{program_coordinator.name}|NIP. {program_coordinator.nip}"
+                ],
+                "footer": [
+                  "Tanggal lulus : {passed_date}"
+                ],
+                "line_spacing": "1"
+              },
+              "source_ref": {
+                "page": 29,
+                "quote": "LEMBAR PENGESAHAN"
+              }
+            },
+            {
+              "key": "plagiarism_statement",
+              "kind": "generated",
+              "source": "statement",
+              "required": true,
+              "title": "LEMBAR PERNYATAAN BEBAS PLAGIAT",
+              "toc_title": "LEMBAR PERNYATAAN BEBAS PLAGIAT",
+              "requires_metadata": [
+                "author",
+                "birth_place_date",
+                "student_id",
+                "study_program",
+                "title"
+              ],
+              "params": {
+                "intro": "Saya yang bertanda tangan dibawah ini :",
+                "identity": [
+                  "Nama|{author}",
+                  "Tempat/Tanggal Lahir|{birth_place_date}",
+                  "Nomor Pokok Mahasiswa|{student_id}",
+                  "Program Studi|{study_program}",
+                  "Judul Penelitian|{title}"
+                ],
+                "identity_line_spacing": "1",
+                "paragraphs": [
+                  "Dengan penuh kesadaran saya telah memahami sebaik baiknya dan menyatakan bahwa karya ilmiah skripsi ini bebas plagiat. Apabila dikemudian hari terbukti adanya indikasi plagiat dalam karya ilmiah ini, maka saya bersedia menerima sanksi sesuai peraturan Menteri Pendidikan Nasional Indonesia Nomor 17 Tahun 2010 dan Peraturan Perundang-undangan yang berlaku."
+                ],
+                "place_date": "Banda Aceh, {signed_date}",
+                "closing_label": "Yang membuat pernyataan",
+                "signer_name": "({author})",
+                "signer_id": ""
+              },
+              "source_ref": {
+                "page": 30,
+                "quote": "LEMBAR PERNYATAAN BEBAS PLAGIAT"
+              }
+            },
+            {
+              "key": "abstract_id",
+              "kind": "editable",
+              "render_as": "abstract",
+              "title": "RINGKASAN",
+              "title_locked": true,
+              "toc_title": "RINGKASAN",
+              "required": true,
+              "min": 1,
+              "max": 1,
+              "source_ref": {
+                "page": 31,
+                "quote": "Ringkasan berisi uraian lengkap tetapi ringkas, tentang latar belakang, tujuan penelitian,"
+              }
+            },
+            {
+              "key": "foreword",
+              "kind": "editable",
+              "render_as": "unnumbered_chapter",
+              "title": "PRAKATA",
+              "title_locked": true,
+              "toc_title": "PRAKATA",
+              "required": true,
+              "min": 1,
+              "max": 1,
+              "source_ref": {
+                "page": 32,
+                "quote": "Prakata terdiri atas tigra paragraf."
+              }
+            },
+            {
+              "key": "toc",
+              "kind": "generated",
+              "source": "toc",
+              "required": true,
+              "toc_title": "DAFTAR ISI"
+            },
+            {
+              "key": "lot",
+              "kind": "generated",
+              "source": "list_of_tables",
+              "toc_title": "DAFTAR TABEL",
+              "min_items": 1
+            },
+            {
+              "key": "lof",
+              "kind": "generated",
+              "source": "list_of_figures",
+              "toc_title": "DAFTAR GAMBAR",
+              "min_items": 1
+            },
+            {
+              "key": "loa",
+              "kind": "generated",
+              "source": "list_of_appendices",
+              "toc_title": "DAFTAR LAMPIRAN",
+              "min_items": 1
+            },
+            {
+              "key": "chapter_1",
+              "kind": "editable",
+              "render_as": "chapter",
+              "title": "PENDAHULUAN",
+              "title_locked": true,
+              "required": true,
+              "min": 1,
+              "max": 1,
+              "default_headings": [
+                "Latar Belakang",
+                "Perumusan Masalah",
+                "Tujuan Penelitian",
+                "Kegunaan Penelitian"
+              ],
+              "source_ref": {
+                "page": 34,
+                "quote": "BAB I. PENDAHULUAN"
+              }
+            },
+            {
+              "key": "chapter_2",
+              "kind": "editable",
+              "render_as": "chapter",
+              "title": "TINJAUAN PUSTAKA",
+              "title_locked": true,
+              "required": true,
+              "min": 1,
+              "max": 1,
+              "default_headings": [
+                "Landasan Teori",
+                "Penelitian Terdahulu",
+                "Kerangka Pemikiran",
+                "Hipotesis Penelitian"
+              ],
+              "source_ref": {
+                "page": 35,
+                "quote": "BAB II. TINJAUAN PUSTAKA"
+              }
+            },
+            {
+              "key": "chapter_3",
+              "kind": "editable",
+              "render_as": "chapter",
+              "title": "METODE PENELITIAN",
+              "title_locked": true,
+              "required": true,
+              "min": 1,
+              "max": 1,
+              "default_headings": [
+                "Tempat dan Waktu Penelitian",
+                "Objek dan Ruang Lingkup Penelitian",
+                "Populasi dan Sampel",
+                "Metode dan Pengumpulan Data",
+                "Konsep dan Batasan Variabel",
+                "Metode Analisis Data"
+              ],
+              "source_ref": {
+                "page": 36,
+                "quote": "BAB III. METODE PENELITIAN"
+              }
+            },
+            {
+              "key": "chapter_4",
+              "kind": "editable",
+              "render_as": "chapter",
+              "title": "HASIL DAN PEMBAHASAN",
+              "title_locked": true,
+              "required": true,
+              "min": 1,
+              "max": 1,
+              "source_ref": {
+                "page": 37,
+                "quote": "BAB IV. HASIL DAN PEMBAHASAN"
+              }
+            },
+            {
+              "key": "chapter_5",
+              "kind": "editable",
+              "render_as": "chapter",
+              "title": "SIMPULAN DAN SARAN",
+              "title_locked": true,
+              "required": true,
+              "min": 1,
+              "max": 1,
+              "default_headings": [
+                "Simpulan",
+                "Saran"
+              ],
+              "source_ref": {
+                "page": 38,
+                "quote": "BAB V. SIMPULAN DAN SARAN"
+              }
+            },
+            {
+              "key": "bibliography",
+              "kind": "generated",
+              "source": "bibliography",
+              "required": true,
+              "toc_title": "DAFTAR PUSTAKA",
+              "source_ref": {
+                "page": 39,
+                "quote": "mengikuti format cara penulisan yang"
+              }
+            },
+            {
+              "key": "appendix",
+              "kind": "editable",
+              "render_as": "appendix",
+              "toc_title": "LAMPIRAN",
+              "repeatable": true,
+              "min": 0,
+              "max": null,
+              "source_ref": {
+                "page": 40,
+                "quote": "Lampiran-lampiran diletakkan setelah daftar pustaka."
+              }
+            },
+            {
+              "key": "biodata",
+              "kind": "editable",
+              "render_as": "unnumbered_chapter",
+              "title": "BIODATA",
+              "title_locked": true,
+              "toc_title": "BIODATA",
+              "required": true,
+              "min": 1,
+              "max": 1,
+              "source_ref": {
+                "page": 41,
+                "quote": "Biodata diletakkan setelah lampiran-lampiran yang berisikan identitas"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "jenjang",
+      "label": "Jenjang",
+      "default": "sarjana",
+      "help": "Sebutan karya pada sampul dan pernyataan: Skripsi (S1) atau Tugas Akhir (D3).",
+      "choices": [
+        {
+          "value": "sarjana",
+          "label": "Sarjana (S1) - Skripsi"
+        },
+        {
+          "value": "diploma",
+          "label": "Diploma (D3) - Tugas Akhir",
+          "params": {
+            "title_page": {
+              "doc_type": "TUGAS AKHIR"
+            },
+            "plagiarism_statement": {
+              "paragraphs": [
+                "Dengan penuh kesadaran saya telah memahami sebaik baiknya dan menyatakan bahwa karya ilmiah tugas akhir ini bebas plagiat. Apabila dikemudian hari terbukti adanya indikasi plagiat dalam karya ilmiah ini, maka saya bersedia menerima sanksi sesuai peraturan Menteri Pendidikan Nasional Indonesia Nomor 17 Tahun 2010 dan Peraturan Perundang-undangan yang berlaku."
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

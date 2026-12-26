@@ -1,4 +1,5 @@
 import type { SchemaDoc } from "./editor/convert";
+import type { FormatOption } from "./format-options";
 import type { StructureItem } from "./types";
 
 export type Person = { name: string; nip?: string | null };
@@ -25,6 +26,8 @@ export type Metadata = {
   signed_date?: string | null;
   keywords_id?: string[];
   keywords_en?: string[];
+  /** Pilihan format dokumen: {key pilihan template: value}. */
+  format_options?: Record<string, string>;
 };
 
 export type Section = { id: string; section_key: string; title?: string | null; content: SchemaDoc };
@@ -52,6 +55,7 @@ export type TemplateSnapshot = {
   template: { code: string; name: string; version: string; is_dummy: boolean };
   rules: Record<string, { value: unknown; status: string }>;
   structure: StructureItem[];
+  options?: FormatOption[];
 };
 
 export type Revision = {
@@ -93,4 +97,6 @@ export type RenderJob = {
   pdf_available: boolean;
   /** Teks yang melewati margin (kosong = semua dalam batas kertas). */
   warnings?: { width_pt: number; section_id: string | null; node_id: string | null; page_key: string | null }[];
+  /** Bagian yang dapat diunduh terpisah (ekspor sebagian), urut cetak; pages = jumlah halaman. */
+  parts?: { id: string; label: string; pages: number }[];
 };

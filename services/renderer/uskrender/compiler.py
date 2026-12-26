@@ -56,6 +56,8 @@ class RenderResult:
     aux_files: dict[str, bytes] = field(default_factory=dict)
     # Baris sumber LaTeX yang teksnya melewati margin: (lebar berlebih dalam pt, nomor baris main.tex)
     overflows: list[tuple[float, int]] = field(default_factory=list)
+    # Nomor bagian (GeneratedSource.parts) tiap halaman PDF, urut halaman; "-" = sebelum bagian pertama
+    page_parts: list[str] = field(default_factory=list)
 
 
 # Variabel lingkungan yang diteruskan ke LaTeX/biber. SELAIN INI TIDAK DITERUSKAN: rahasia worker (DATABASE_URL,
@@ -112,7 +114,7 @@ def _limits(cpu_seconds: float, memory_mb: int) -> Callable[[], None] | None:
 
 # Berkas bantu yang dibawa ke render berikutnya (warm start) dan yang menentukan perlu-tidaknya putaran ulang.
 # Berkas bantu = semua main.* hasil LaTeX selain berikut (termasuk daftar khusus, mis. main.loa untuk lampiran).
-NOT_STATE = {".tex", ".log", ".pdf", ".blg", ".bbl", ".bcf", ".xml", ".out", ".synctex", ".fls", ".fdb_latexmk"}
+NOT_STATE = {".tex", ".log", ".pdf", ".blg", ".bbl", ".bcf", ".xml", ".out", ".synctex", ".fls", ".fdb_latexmk", ".parts"}
 MAX_TEX_RUNS = 4
 MAX_WARM_BYTES = 5 * 1024 * 1024
 
@@ -301,6 +303,10 @@ def compile_pdf(
             overflows = overflows_from_log((workdir / "main.log").read_text(encoding="utf-8", errors="replace"))
             pdf = workdir / "main.pdf"
             pages = len(PdfReader(str(pdf)).pages)
+            parts_file = workdir / "main.parts"
+            page_parts = parts_file.read_text(encoding="utf-8").split() if parts_file.exists() else []
+            if len(page_parts) != pages:  # tidak cocok (mis. halaman tanpa shipout biasa): ekspor sebagian dimatikan
+                page_parts = []
             if pages > max_pages:
                 raise RenderError("DOCUMENT_TOO_LARGE", f"Dokumen melebihi batas {max_pages} halaman.")
             out_pdf.parent.mkdir(parents=True, exist_ok=True)
@@ -313,4 +319,5 @@ def compile_pdf(
                     shutil.rmtree(keep_dir)
                 shutil.copytree(workdir, keep_dir)
 
-    return RenderResult(out_pdf, pages, engine, round(time.perf_counter() - started, 2), steps, aux_files, overflows)
+    return RenderResult(out_pdf, pages, engine, round(time.perf_counter() - started, 2), steps, aux_files, overflows,
+                        page_parts)

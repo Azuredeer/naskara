@@ -25,10 +25,10 @@ def test_seed_fh_creates_prodi_and_general_templates(db):
     assert by_key["typography.line_spacing"].candidate_value == 2
     assert by_key["pagination.main_matter_position"].candidate_value == "top_right"
     assert all(r.status == RuleStatus.extracted and r.source_quote for r in by_key.values())
-    assert db.scalar(select(func.count()).select_from(GuidelineIssue).where(GuidelineIssue.guideline_id == g.id)) == 8
+    assert db.scalar(select(func.count()).select_from(GuidelineIssue).where(GuidelineIssue.guideline_id == g.id)) == 9
     templates = {t.code: t for t in db.scalars(select(Template).where(Template.code.like("FH-%")))}
     prodi = {"FH-USK-2018-SKRIPSI-HK", "FH-USK-2018-MEMORANDUM-HK", "FH-USK-2018-STUDIKASUS-HK", "FH-USK-2018-UP-HK"}
-    general = {"FH-USK-2018-TA", "FH-USK-2018-PROPOSAL"}
+    general = {"FH-USK-2018-TA", "FH-USK-2018-PROPOSAL", "FH-USK-2018-TESIS"}
     assert set(templates) == prodi | general
     for code in prodi:
         t = templates[code]
@@ -44,7 +44,7 @@ def test_seed_fh_creates_prodi_and_general_templates(db):
 def test_fh_template_library_matches_seed():
     seed = json.loads(FH_SEED_FILE.read_text(encoding="utf-8"))
     snaps = [json.loads((REPO_ROOT / f).read_text(encoding="utf-8")) for f in seed["template_files"]]
-    assert len(snaps) == 6 and all(s["rules"] == snaps[0]["rules"] for s in snaps)  # semua merujuk aturan yang sama
+    assert len(snaps) == 7 and all(s["rules"] == snaps[0]["rules"] for s in snaps)  # semua merujuk aturan yang sama
     assert all(f.startswith("template-library/fakultas-hukum/") for f in seed["template_files"])
     assert {s["template"]["variant"] for s in snaps} == {"skripsi", "memorandum_hukum", "studi_kasus", "yuridis_normatif"}
     issue_codes = {i["code"] for i in seed["issues"]}

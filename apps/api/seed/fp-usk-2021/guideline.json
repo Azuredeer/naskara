@@ -1,0 +1,95 @@
+{
+  "_note": "Dibangun oleh poc/scripts/build_fp_template.py. Aturan diambil dari template di template-library agar provenance tunggal.",
+  "university_code": "USK",
+  "faculty_code": "FP",
+  "guideline": {
+    "code": "FP-USK",
+    "title": "Fakultas Pertanian - Universitas Syiah Kuala",
+    "issuer": "Fakultas Pertanian Universitas Syiah Kuala (Syiah Kuala University Press)",
+    "document_number": null,
+    "issued_on": "2021-01-01",
+    "effective_from": "2021-01-01",
+    "page_count": 56,
+    "printed_page_offset": 10,
+    "status": "active",
+    "notes": "Panduan Penulisan Tugas Akhir Program Diploma, Sarjana, dan Magister Fakultas Pertanian Universitas Syiah Kuala (2021; tanggal tidak tercantum, issued_on memakai 1 Januari 2021). Halaman PDF = halaman tercetak + 10."
+  },
+  "template_files": [
+    "template-library/fakultas-pertanian/tugas-akhir.json",
+    "template-library/fakultas-pertanian/tesis.json"
+  ],
+  "extraction_method": "ai_assisted",
+  "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman Fakultas Pertanian.",
+  "issues": [
+    {
+      "code": "FP-I1",
+      "pages": [
+        1,
+        2,
+        27,
+        28
+      ],
+      "location": "sampul & Lampiran 1 (PDF 1, 2, 27, 28)",
+      "description": "Pedoman terbit 2021; belum dipastikan masih berlaku. Contoh sampul: logo USK tinggi 4,31 cm × lebar 4,49 cm di bawah judul, sampul luar tanpa kalimat tujuan sedangkan sampul dalam memuatnya; urutan sampul layout pack (judul, jenis, tujuan, oleh, nama, logo, institusi) berbeda dari contoh, dan jarak antarblok tidak disebut",
+      "proposed_resolution": "Pakai sementara; satu halaman judul (= sampul dalam) dengan logo lebar 4,49 cm. Sampul luar dicetak dari halaman judul tanpa kalimat tujuan"
+    },
+    {
+      "code": "FP-I2",
+      "pages": [
+        15,
+        16,
+        34
+      ],
+      "location": "hlm. 5-6 & 24 (PDF 15, 16 & 34)",
+      "description": "Belum dapat dibentuk layout pack: \"BAB I.\" disambung dengan judul bab pada satu baris (\"BAB I. PENDAHULUAN\"), sub bab tingkat ketiga bernomor huruf a, b, c; perataan judul bab tidak disebut",
+      "proposed_resolution": "Sementara nomor bab dan judul di dua baris di tengah, sub bab bernomor sampai 1.1.1, tingkat ketiga tanpa nomor. Butuh fitur layout pack baru"
+    },
+    {
+      "code": "FP-I3",
+      "pages": [
+        15,
+        17,
+        18,
+        19
+      ],
+      "location": "hlm. 5-9 (PDF 15-19)",
+      "description": "Tidak diatur tegas: jarak sebelum/sesudah judul bab dan sub bab, spasi daftar isi, jarak nomor halaman, huruf tebal label keterangan, penulisan persamaan. Judul gambar di tengah sedangkan judul tabel rata kiri (layout pack memakai satu aturan perataan)",
+      "proposed_resolution": "Jarak = jarak baris isi (1,5 spasi), judul bab ke isi 2 spasi, daftar isi 1 spasi, label tidak tebal, judul tabel dan gambar rata kiri; cocokkan dengan contoh tugas akhir yang diterima"
+    },
+    {
+      "code": "FP-I4",
+      "pages": [
+        20,
+        21,
+        22
+      ],
+      "location": "hlm. 10-12 (PDF 20-22)",
+      "description": "Gaya Harvard Anglia (mis. \"pp.\", \"[online] Available at: <URL> [Accessed …]\", tahun setelah nama dipisah koma) didekati gaya nama-tahun bawaan; indentasi gantung daftar pustaka tidak disebut. Pustaka minimal: D3 10 sumber (30% primer), S1 20 (50%), S2 30 (70%), mutakhir 10 tahun terakhir; similarity maksimal 30%",
+      "proposed_resolution": "Sementara gaya nama-tahun dengan \"and\" dan \"et al.\", indentasi 1,25 cm; jumlah pustaka dan similarity diperiksa pembimbing"
+    },
+    {
+      "code": "FP-I5",
+      "pages": [
+        30,
+        31,
+        32,
+        41
+      ],
+      "location": "Lampiran 1 (PDF 30-32 & 41)",
+      "description": "Halaman yang belum didukung penuh: meterai Rp 10.000 pada pernyataan bebas plagiat, paragraf identitas di awal Ringkasan (\"Nama Mahasiswa. NPM. Judul …, dibimbing oleh …\"), tanda tangan penulis pada Prakata, foto diri pada Biodata",
+      "proposed_resolution": "Meterai ditempel saat cetak; paragraf identitas ditulis mahasiswa di awal Ringkasan; nama penulis di akhir Prakata ditulis mahasiswa; foto disisipkan sebagai gambar di Biodata"
+    },
+    {
+      "code": "FP-I6",
+      "pages": [
+        11,
+        23,
+        25,
+        28
+      ],
+      "location": "hlm. 1, 13, 15 & Lampiran 1 (PDF 11, 23, 25 & 28)",
+      "description": "Satu pedoman untuk D3 (Tugas Akhir), S1 (Skripsi), dan S2 (Tesis); contoh hanya untuk skripsi. Sebutan \"TUGAS AKHIR\" (D3) dan \"TESIS\" (S2) serta \"Gelar Ahli Madya/Magister\" pada sampul disesuaikan dari contoh skripsi. Sistematika bab dibedakan untuk penelitian non eksakta (Lampiran 1) dan eksakta (Lampiran 2)",
+      "proposed_resolution": "Template Diploma/Sarjana dengan pilihan Jenjang (Sarjana/Diploma) dan Bidang penelitian (eksakta/non eksakta); template Magister dengan pilihan Bidang penelitian"
+    }
+  ]
+}

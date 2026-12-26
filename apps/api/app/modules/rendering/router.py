@@ -39,6 +39,7 @@ class RenderJobOut(BaseModel):
     expires_at: datetime | None
     pdf_available: bool
     warnings: list[dict] = []
+    parts: list[dict] = []   # bagian yang dapat diunduh terpisah: {"id", "label", "pages" (jumlah halaman)}
 
 
 @router.post("/documents/{document_id}/renders", response_model=RenderJobOut, status_code=status.HTTP_202_ACCEPTED)
@@ -89,12 +90,20 @@ def get_render(job_id: uuid.UUID, p: Principal = Depends(current_principal), db:
 
 
 @router.get("/renders/{job_id}/pdf")
-def render_pdf(job_id: uuid.UUID, download: bool = False, p: Principal = Depends(current_principal),
-               db: Session = DbSession, storage: Storage = Depends(get_storage)) -> Response:
+def render_pdf(job_id: uuid.UUID, download: bool = False, parts: str | None = None,
+               p: Principal = Depends(current_principal), db: Session = DbSession,
+               storage: Storage = Depends(get_storage)) -> Response:
+    """`parts`: id bagian dipisah koma (lihat RenderJobOut.parts) untuk mengunduh sebagian dokumen saja."""
     job, doc = service.get_owned_job(db, job_id, p.user)
     f = service.pdf_file(db, job)
     filename = "".join(c if c.isalnum() or c in " -_" else "_" for c in doc.title)[:80].strip() or "dokumen"
+    data = storage.get(f.storage_key)
+    if parts:
+        out = service.output_of(db, job)
+        wanted = [x for x in parts.split(",") if x][:200]
+        data = service.excerpt_pdf(data, (out.parts or []) if out else [], wanted)
+        filename = f"{filename[:68]} (sebagian)"
     disposition = "attachment" if download else "inline"
-    return Response(storage.get(f.storage_key), media_type="application/pdf", headers={
+    return Response(data, media_type="application/pdf", headers={
         "Content-Disposition": f'{disposition}; filename="{filename}.pdf"',
         "Cache-Control": "private, max-age=300", "X-Content-Type-Options": "nosniff"})

@@ -16,13 +16,13 @@ def w(db):
 def test_seed_counts_visible_to_scoped_roles(client, w):
     login(client, w.admin)
     [g] = client.get(f"{API}/guidelines").json()
-    assert g["code"] == "FMIPA-USK-2024" and g["rule_counts"] == {"extracted": 85} and g["open_issues"] == 13
+    assert g["code"] == "FMIPA-USK-2024" and g["rule_counts"] == {"extracted": 85} and g["open_issues"] == 14
     rules = client.get(f"{API}/guidelines/{g['id']}/rules").json()
     r = next(x for x in rules if x["rule_key"] == "page.margin_left")
     assert r["code"].startswith("FMIPA-USK-2024-R") and r["source_page"] == 50
     assert r["candidate_value"] == {"amount": 3.5, "unit": "cm"} and r["extraction_method"] == "ai_assisted"
     issues = client.get(f"{API}/guidelines/{g['id']}/issues").json()
-    assert [i["code"] for i in issues][:3] == ["K1", "K2", "K3"] and issues[-1]["code"] == "K13"
+    assert [i["code"] for i in issues][:3] == ["K1", "K2", "K3"] and issues[-1]["code"] == "K14"  # K14: template Magister
     assert all(i["status"] == "provisional" for i in issues)
 
 
@@ -146,7 +146,7 @@ def test_issue_decision(client, w):
                     json={"decision": "Koordinator TA setuju TeX Gyre Termes", "status": "resolved"}).json()
     assert r["status"] == "resolved" and r["decided_by"] == str(w.approver.id)
     [g] = client.get(f"{API}/guidelines").json()
-    assert g["open_issues"] == 12
+    assert g["open_issues"] == 13
 
 
 def test_rule_registry_endpoint(client, w):

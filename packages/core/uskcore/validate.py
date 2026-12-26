@@ -8,6 +8,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator, FormatChecker
 
+from uskcore.options import each_variant, option_problems
 from uskcore.paths import layout_pack_dir, schema_dir
 
 
@@ -123,20 +124,37 @@ def validate_template(snapshot: dict) -> ValidationReport:
         report.add(f"template: {e}")
     if not report.ok:
         return report
+    _validate_core(snapshot, report, "template")
 
+    # Pilihan format: definisinya, lalu setiap template hasil pilihan harus tetap dapat dirender.
+    for problem in option_problems(snapshot):
+        report.add(f"template: {problem}")
+    if report.ok:
+        for label, variant in each_variant(snapshot):
+            sub = ValidationReport()
+            for e in schema_errors(variant):
+                sub.add(f"template (pilihan {label}): {e}")
+            _validate_core(variant, sub, f"template (pilihan {label})")
+            for e in sub.errors:
+                if e not in report.errors:
+                    report.add(e)
+    return report
+
+
+def _validate_core(snapshot: dict, report: ValidationReport, where: str) -> None:
     for key, rule in snapshot["rules"].items():
         problem = check_rule_value(key, rule["value"])
         if problem:
-            report.add(f"template: rule '{key}': {problem}")
+            report.add(f"{where}: rule '{key}': {problem}")
 
     lp = snapshot["template"]["layout_pack"]
     pack = layout_pack_manifest(lp["name"])
     if pack is None:
-        report.add(f"template: layout pack '{lp['name']}' tidak ditemukan")
+        report.add(f"{where}: layout pack '{lp['name']}' tidak ditemukan")
     else:
         # Versi lama yang dijamin keluarannya sama (compatible_versions) tetap sah: template terbit tidak berubah.
         if lp["version"] != pack["version"] and lp["version"] not in pack.get("compatible_versions", []):
-            report.add(f"template: versi layout pack {lp['version']} tidak cocok (tersedia {pack['version']})")
+            report.add(f"{where}: versi layout pack {lp['version']} tidak cocok (tersedia {pack['version']})")
         needed = list(pack["required_rules"])
         sources = {s.get("source") for s in snapshot["structure"]}
         for source, keys in pack.get("conditional_rules", {}).items():
@@ -145,11 +163,10 @@ def validate_template(snapshot: dict) -> ValidationReport:
         for key in needed:
             rule = snapshot["rules"].get(key)
             if rule is None or rule["value"] is None:
-                report.add(f"template: rule '{key}' wajib diisi untuk layout pack '{lp['name']}' "
+                report.add(f"{where}: rule '{key}' wajib diisi untuk layout pack '{lp['name']}' "
                            "(nilai belum diketahui)")
 
     keys = [s["key"] for s in snapshot["structure"]]
     dupes = sorted({k for k in keys if keys.count(k) > 1})
     if dupes:
-        report.add(f"template: key structure duplikat: {', '.join(dupes)}")
-    return report
+        report.add(f"{where}: key structure duplikat: {', '.join(dupes)}")

@@ -27,10 +27,10 @@ def test_seed_fkp_creates_rules_issues_and_faculty_templates(db):
     assert by_key["paragraph.first_line_indent"].candidate_value == {"amount": 0, "unit": "cm"}
     assert by_key["abstract.max_words"].candidate_value == 300
     assert all(r.status == RuleStatus.extracted and r.source_quote for r in rules)
-    assert db.scalar(select(func.count()).select_from(GuidelineIssue).where(GuidelineIssue.guideline_id == g.id)) == 6
+    assert db.scalar(select(func.count()).select_from(GuidelineIssue).where(GuidelineIssue.guideline_id == g.id)) == 7
     # Keempat prodi memakai pedoman yang sama: satu template fakultas per jenis dokumen
     templates = {t.code: t for t in db.scalars(select(Template).where(Template.code.like("FKP-%")))}
-    assert set(templates) == {"FKP-USK-2024-SKRIPSI", "FKP-USK-2024-PROPOSAL"}
+    assert set(templates) == {"FKP-USK-2024-SKRIPSI", "FKP-USK-2024-PROPOSAL", "FKP-USK-2024-TESIS"}
     assert all(t.scope_type == ScopeType.faculty and t.scope_id == g.scope_id for t in templates.values())
     assert templates["FKP-USK-2024-SKRIPSI"].name == "Template Tugas Akhir - Fakultas Kelautan dan Perikanan - Universitas Syiah Kuala"
     assert any("template FKP-USK-2024-SKRIPSI" in x for x in log)
@@ -43,15 +43,16 @@ def test_seed_syncs_template_name(db):
     t = db.scalar(select(Template).where(Template.code == "FKP-USK-2024-PROPOSAL"))
     t.name = "Proposal Skripsi (S1) — nama lama"
     db.flush()
-    assert seed_fkp(db) == [f"nama template {t.code}: Template Proposal Tugas Akhir - Fakultas Kelautan dan Perikanan - "
+    assert seed_fkp(db) == [f"nama template {t.code}: Template Tugas Akhir - Fakultas Kelautan dan Perikanan - "
                             "Universitas Syiah Kuala"]
 
 
 def test_fkp_template_library_matches_seed():
     seed = json.loads(FKP_SEED_FILE.read_text(encoding="utf-8"))
     snaps = [json.loads((REPO_ROOT / f).read_text(encoding="utf-8")) for f in seed["template_files"]]
-    assert len(snaps) == 2 and all(s["rules"] == snaps[0]["rules"] for s in snaps)  # semua merujuk aturan yang sama
-    assert {s["template"]["document_type"] for s in snaps} == {"undergraduate_thesis", "undergraduate_thesis_proposal"}
+    assert len(snaps) == 3 and all(s["rules"] == snaps[0]["rules"] for s in snaps)  # semua merujuk aturan yang sama
+    assert {s["template"]["document_type"] for s in snaps} == {"undergraduate_thesis", "undergraduate_thesis_proposal",
+                                                                "masters_thesis"}
     assert all(f.startswith("template-library/fakultas-kelautan-dan-perikanan/") for f in seed["template_files"])
     assert all(s["template"]["study_program"] is None and s["template"]["name"].startswith("Template ") for s in snaps)
 
@@ -67,7 +68,7 @@ def test_guideline_list_reports_authoring_progress(admin_client, db):
     assert p["required_total"] >= 70 and p["required_filled"] == p["required_total"]
     assert p["required_approved"] == 0 and p["source_count"] == 0
     names = {t["name"].split(" - ")[0] for t in p["templates"]}
-    assert names == {"Template Tugas Akhir", "Template Proposal Tugas Akhir"}
+    assert names == {"Template Tugas Akhir", "Template Tugas Akhir Magister"}
     assert all(t["status"] == "draft" for t in p["templates"])
     v = db.get(TemplateVersion, p["templates"][0]["version_id"])
     assert v is not None

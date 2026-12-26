@@ -13,7 +13,7 @@ import { type PdfProposal, PdfProposalPicker } from "./pdf-structure";
 
 const DOC_TYPES: Record<string, string> = {
   undergraduate_thesis: "Laporan Tugas Akhir / Skripsi (S1)",
-  undergraduate_thesis_proposal: "Proposal Tugas Akhir (S1)",
+  undergraduate_thesis_proposal: "Tugas Akhir (S1) – tahap usulan",
   masters_thesis: "Tesis (S2)",
 };
 
@@ -21,7 +21,7 @@ const DOC_TYPES: Record<string, string> = {
 // Awal nama template untuk usulan nama, mis. "Template Tugas Akhir - Fakultas … - Universitas …"
 const DOC_SHORT: Record<string, string> = {
   undergraduate_thesis: "Template Tugas Akhir",
-  undergraduate_thesis_proposal: "Template Proposal Tugas Akhir",
+  undergraduate_thesis_proposal: "Template Tugas Akhir",
   masters_thesis: "Template Tesis",
 };
 

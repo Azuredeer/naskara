@@ -21,7 +21,64 @@ const STATUS: Record<RenderJob["status"], { label: string; tone: "gray" | "amber
 
 const KIND_LABEL: Record<RenderJob["kind"], string> = { draft: "Draf", preview: "Preview", export: "Ekspor" };
 
-export const pdfUrl = (job: RenderJob, download = false) => `/api/v1/renders/${job.id}/pdf${download ? "?download=1" : ""}`;
+export const pdfUrl = (job: RenderJob, download = false, parts?: string[]) => {
+  const q = new URLSearchParams();
+  if (download) q.set("download", "1");
+  if (parts?.length) q.set("parts", parts.join(","));
+  const s = q.toString();
+  return `/api/v1/renders/${job.id}/pdf${s ? `?${s}` : ""}`;
+};
+
+/** Ekspor sebagian: pilih bagian dokumen yang diunduh. Halaman dipotong dari PDF utuh, jadi nomor halaman,
+ *  daftar isi, dan rujukan tetap sama seperti dokumen lengkap. */
+function PartsDialog({ job, onClose }: { job: RenderJob | undefined; onClose: () => void }) {
+  const parts = job?.parts ?? [];
+  const [chosen, setChosen] = useState<Set<string>>(new Set());
+  const pages = parts.filter((p) => chosen.has(p.id)).reduce((n, p) => n + p.pages, 0);
+  const toggle = (id: string) => setChosen((s) => {
+    const n = new Set(s);
+    if (n.has(id)) n.delete(id);
+    else n.add(id);
+    return n;
+  });
+  return (
+    <Dialog open={!!job} onClose={onClose} title="Unduh sebagian dokumen">
+      {job && (
+        <div className="space-y-3 text-sm">
+          <p className="text-xs text-muted">
+            Pilih bagian yang ingin diunduh, mis. Bab 2 untuk dikirim ke pembimbing. Nomor halaman dan daftar isi tetap seperti dokumen lengkap.
+          </p>
+          <div className="flex gap-3 text-xs">
+            <button type="button" className="text-accent underline" onClick={() => setChosen(new Set(parts.map((p) => p.id)))}>Pilih semua</button>
+            <button type="button" className="text-accent underline" onClick={() => setChosen(new Set())}>Kosongkan</button>
+          </div>
+          <ul className="max-h-[50vh] space-y-1 overflow-y-auto rounded-md border border-border p-2" aria-label="Bagian dokumen">
+            {parts.map((p) => (
+              <li key={p.id}>
+                <label className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 hover:bg-subtle">
+                  <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />
+                  <span className="min-w-0 flex-1 truncate">{p.label}</span>
+                  <span className="shrink-0 text-xs tabular-nums text-muted">{p.pages} hlm.</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-muted">{chosen.size ? `${chosen.size} bagian · ${pages} halaman` : "Belum ada bagian dipilih"}</span>
+            {chosen.size ? (
+              <a className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white"
+                href={pdfUrl(job, true, parts.filter((p) => chosen.has(p.id)).map((p) => p.id))} onClick={onClose}>
+                <FileDown aria-hidden className="size-4" strokeWidth={1.75} /> Unduh bagian terpilih
+              </a>
+            ) : (
+              <Button size="sm" variant="primary" icon={FileDown} disabled>Unduh bagian terpilih</Button>
+            )}
+          </div>
+        </div>
+      )}
+    </Dialog>
+  );
+}
 
 export function RenderPanel({
   documentId,
@@ -40,6 +97,7 @@ export function RenderPanel({
   const [error, setError] = useState<string>();
   const [incomplete, setIncomplete] = useState<string[]>();
   const [viewing, setViewing] = useState<RenderJob>();
+  const [picking, setPicking] = useState<RenderJob>();
   const [nodeGone, setNodeGone] = useState(false);
   const autoOpen = useRef<string | undefined>(undefined);   // job yang baru diminta → buka otomatis saat selesai
   const [elapsed, setElapsed] = useState(0);
@@ -193,7 +251,10 @@ export function RenderPanel({
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-muted">{current.page_count} halaman</span>
               <Button size="sm" variant="primary" onClick={() => setViewing(current)}>Buka PDF</Button>
-              <a className="text-accent underline" href={pdfUrl(current, true)}>Unduh</a>
+              <a className="text-accent underline" href={pdfUrl(current, true)}>Unduh semua</a>
+              {!!current.parts?.length && (
+                <button type="button" className="text-accent underline" onClick={() => setPicking(current)}>Unduh sebagian…</button>
+              )}
             </div>
           )}
         </div>
@@ -216,6 +277,9 @@ export function RenderPanel({
                   <span className="flex gap-2 text-xs">
                     <button type="button" className="text-accent underline" onClick={() => setViewing(j)}>Buka</button>
                     <a className="text-accent underline" href={pdfUrl(j, true)}>Unduh</a>
+                    {!!j.parts?.length && (
+                      <button type="button" className="text-accent underline" onClick={() => setPicking(j)}>Sebagian</button>
+                    )}
                   </span>
                 )}
               </li>
@@ -223,6 +287,8 @@ export function RenderPanel({
           </ul>
         )}
       </div>
+
+      <PartsDialog key={picking?.id ?? "none"} job={picking} onClose={() => setPicking(undefined)} />
 
       <Dialog open={!!viewing} onClose={() => setViewing(undefined)} title={`PDF · revisi #${viewing?.revision_no ?? ""}`} full>
         {viewing && <iframe title="Preview PDF" src={pdfUrl(viewing)} className="h-[80vh] w-full rounded border border-border" />}

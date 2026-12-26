@@ -25,6 +25,8 @@ Output:    template-library/fakultas-hukum/{skripsi,memorandum-hukum,studi-kasus
 import json
 from pathlib import Path
 
+from magister import add_magister
+
 ROOT = Path(__file__).resolve().parents[2]
 LIB = ROOT / "template-library" / "fakultas-hukum"
 GUIDELINE = "FH-USK"
@@ -433,12 +435,12 @@ OUTPUTS = {
         "FH-USK-2018-STUDIKASUS-HK", f"Template Tugas Akhir (Studi Kasus) - {PRODI} - {FULL}", "undergraduate_thesis",
         "studi_kasus", STUDI_KASUS),
     "usulan-penelitian-skripsi-ilmu-hukum.json": template(
-        "FH-USK-2018-UP-HK", f"Template Proposal Tugas Akhir - {PRODI} - {FULL}", "undergraduate_thesis_proposal",
+        "FH-USK-2018-UP-HK", f"Template Tugas Akhir - {PRODI} - {FULL}", "undergraduate_thesis_proposal",
         "yuridis_normatif", USULAN),
     "tugas-akhir.json": template(
         "FH-USK-2018-TA", f"Template Tugas Akhir - {FULL}", "undergraduate_thesis", "skripsi", SKRIPSI, None),
     "proposal-tugas-akhir.json": template(
-        "FH-USK-2018-PROPOSAL", f"Template Proposal Tugas Akhir - {FULL}", "undergraduate_thesis_proposal",
+        "FH-USK-2018-PROPOSAL", f"Template Tugas Akhir - {FULL}", "undergraduate_thesis_proposal",
         "yuridis_normatif", USULAN, None),
 }
 
@@ -468,3 +470,6 @@ if __name__ == "__main__":
         (LIB / name).write_text(json.dumps(snap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"{LIB / name} ({len(snap['rules'])} aturan, {len(snap['structure'])} bagian)")
     print(f"{SEED} ({len(ISSUES)} isu)")
+
+    # Template Magister (Tesis) di folder yang sama
+    add_magister(LIB / "tugas-akhir.json", SEED, issue_code="FH-I9", official=False, pages=None)

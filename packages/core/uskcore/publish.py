@@ -31,4 +31,15 @@ def publish_blockers(snapshot: dict, environment: str = "production") -> list[st
             problems.append(f"Rule opsional '{key}' berstatus '{rule['status']}', harus 'approved' atau dikosongkan")
         elif not (src.get("guideline_rule_id") or src.get("inherited_from")):
             problems.append(f"Rule opsional '{key}' tidak memiliki sumber pedoman (provenance)")
+
+    # Aturan pada pilihan format diperlakukan sama: setiap nilai yang dapat dipilih mahasiswa harus berdasar.
+    for opt in snapshot.get("options") or []:
+        for c in opt["choices"]:
+            for key, rule in sorted((c.get("rules") or {}).items()):
+                where = f"Pilihan format '{opt['key']}={c['value']}': rule '{key}'"
+                src = rule.get("source") or {}
+                if rule["value"] is not None and rule["status"] != "approved":
+                    problems.append(f"{where} berstatus '{rule['status']}', harus 'approved'")
+                elif not (src.get("guideline_rule_id") or src.get("inherited_from")):
+                    problems.append(f"{where} tidak memiliki sumber pedoman (provenance)")
     return problems

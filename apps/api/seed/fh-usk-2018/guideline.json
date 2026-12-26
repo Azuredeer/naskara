@@ -20,7 +20,8 @@
     "template-library/fakultas-hukum/studi-kasus-ilmu-hukum.json",
     "template-library/fakultas-hukum/usulan-penelitian-skripsi-ilmu-hukum.json",
     "template-library/fakultas-hukum/tugas-akhir.json",
-    "template-library/fakultas-hukum/proposal-tugas-akhir.json"
+    "template-library/fakultas-hukum/proposal-tugas-akhir.json",
+    "template-library/fakultas-hukum/tesis.json"
   ],
   "extraction_method": "ai_assisted",
   "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman FH.",
@@ -122,6 +123,15 @@
       "location": "hlm. 22-26 (PDF 28-32)",
       "description": "Usulan Penelitian (UP) disusun dengan butir A-H, bukan bab; ada empat model (Skripsi normatif, Skripsi empiris, Memorandum Hukum, Studi Kasus). Template UP memetakan butir B-F Model I ke BAB I-V; identitas mahasiswa (butir A) ada di halaman judul",
       "proposed_resolution": "Template UP Skripsi Model I dulu; model lain dibuat setelah format UP dikonfirmasi fakultas"
+    },
+    {
+      "code": "FH-I9",
+      "pages": [
+        1
+      ],
+      "location": "template Magister (Tesis)",
+      "description": "Pedoman hanya mengatur Tugas Akhir D3/S1; belum ada panduan tesis program Magister. Template Magister memakai aturan S1 yang sama, dengan teks sampul, pengesahan, dan pernyataan disesuaikan (SKRIPSI/TUGAS AKHIR -> TESIS, Sarjana -> Magister)",
+      "proposed_resolution": "Pakai sementara sampai prodi magister memberikan panduan tesis; bila panduan tersedia, buat pedoman dan template Magister sendiri"
     }
   ]
 }

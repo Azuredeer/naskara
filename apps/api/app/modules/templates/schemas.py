@@ -142,6 +142,7 @@ class VersionDetail(BaseModel):
     version: VersionOut
     rules: list[RuleRowOut]
     structure: list[dict[str, Any]] | None
+    options: list[dict[str, Any]] | None = None
     extends: list[ExtendsOut]
     approvals: list[ApprovalOut]
 

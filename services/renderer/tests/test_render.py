@@ -405,33 +405,43 @@ def test_compile_fh(name, tmp_path):
         shutil.copy(result.pdf_path, Path(os.environ["USK_KEEP_PDF"]) / name.replace(".json", ".pdf"))
 
 
-# --- Template Fakultas Teknik USK: template umum + template prodi yang punya panduan sendiri -----------------------
+# --- Template Fakultas Teknik USK: satu template umum; format prodi dipilih di data dokumen --------------------------
 FT = REPO / "template-library" / "fakultas-teknik"
-FT_TEMPLATES = sorted(p.name for p in FT.glob("*.json"))
-FT_GENERAL = ["proposal-tugas-akhir.json", "tugas-akhir.json"]
+FT_PRODI = {"teknik_industri": "Teknik Industri", "teknik_mesin": "Teknik Mesin", "d3_teknik_listrik": "Teknik Listrik"}
+# (berkas template, pilihan format prodi): setiap panduan prodi lama tetap teruji lewat pilihan formatnya
+FT_CASES = [("tugas-akhir.json", "umum"), ("tugas-akhir.json", "teknik_industri"), ("tugas-akhir.json", "teknik_mesin"),
+            ("tugas-akhir.json", "d3_teknik_listrik"), ("proposal-tugas-akhir.json", "umum"),
+            ("proposal-tugas-akhir.json", "teknik_industri"), ("proposal-tugas-akhir.json", "teknik_mesin"),
+            ("tesis.json", "umum")]
 
 
-def _ft_doc(template: dict) -> dict:
-    doc = _fh_doc(template)
-    doc["metadata"]["degree"] = "Ahli Madya" if "d3" in template["template"]["code"].lower() else "Sarjana Teknik"
-    # Template umum dipakai prodi tanpa panduan sendiri, mis. Teknik Sipil
-    doc["metadata"]["study_program"] = template["template"]["study_program"] or "Teknik Sipil"
-    doc["metadata"]["month"] = "Januari"
-    return doc
+def _ft_case(name: str, fmt: str) -> tuple[dict, dict]:
+    from uskcore.options import apply_options
 
-
-def test_ft_library_has_general_and_prodi_templates():
-    assert len(FT_TEMPLATES) == 9 and set(FT_GENERAL) <= set(FT_TEMPLATES)
-
-
-@pytest.mark.parametrize("name", FT_TEMPLATES)
-def test_generate_ft(name):
     tpl = json.loads((FT / name).read_text(encoding="utf-8"))
-    tex = generate(_ft_doc(tpl), tpl, REFS, FIX / "assets").main_tex
+    pick = {"metadata": {"format_options": {"format_prodi": fmt}}}
+    doc = _fh_doc(apply_options(tpl, pick))   # bagian dokumen mengikuti susunan format terpilih
+    doc["metadata"]["format_options"] = {"format_prodi": fmt}
+    doc["metadata"]["degree"] = {"d3_teknik_listrik": "Ahli Madya"}.get(fmt, "Magister Teknik" if name == "tesis.json"
+                                                                      else "Sarjana Teknik")
+    # Format umum dipakai prodi tanpa panduan sendiri, mis. Teknik Sipil
+    doc["metadata"]["study_program"] = FT_PRODI.get(fmt, "Teknik Sipil")
+    doc["metadata"]["month"] = "Januari"
+    return tpl, doc
+
+
+def test_ft_library_has_one_general_template_per_document_type():
+    assert sorted(p.name for p in FT.glob("*.json")) == ["proposal-tugas-akhir.json", "tesis.json", "tugas-akhir.json"]
+
+
+@pytest.mark.parametrize(("name", "fmt"), FT_CASES)
+def test_generate_ft(name, fmt):
+    tpl, doc = _ft_case(name, fmt)
+    tex = generate(doc, tpl, REFS, FIX / "assets").main_tex
     preamble, body = tex.split(r"\begin{document}")
-    # Semua template FT: A4, Times 12 pt, 1,5 spasi, margin kiri 4 cm dan kanan 3 cm
+    # Semua format FT: A4, Times 12 pt, 1,5 spasi, margin kiri 4 cm dan kanan 3 cm
     assert r"\uskSetSpasi{1.5}" in preamble and "left=4cm" in preamble and "right=3cm" in preamble
-    if "mesin" in name:
+    if fmt == "teknik_mesin":
         # Teknik Mesin: margin atas 4 cm (5 cm di halaman bab), nomor halaman isi kanan atas (bab: tengah bawah),
         # alinea 7 ketukan
         assert "top=4cm" in preamble and r"\fancypagestyle{uskmain}{\uskPosTopRight}" in preamble
@@ -440,30 +450,47 @@ def test_generate_ft(name):
         assert r"\setlength{\parindent}{1.78cm}" in preamble and "LEMBARAN PENGESAHAN" in body
     else:
         assert "top=3cm" in preamble and r"\fancypagestyle{uskmain}{\uskPosTopRight}" not in preamble
-    if "industri" in name:
+    if fmt == "teknik_industri":
         # Teknik Industri: subbab tingkat 2 12 pt (tingkat 1 14 pt), keterangan 10 pt, 12 pt antarsumber
         assert r"\fontsize{14pt}" in preamble and r"\titleformat{\subsection}[hang]{\normalfont\bfseries\fontsize{12pt}" in preamble
         assert r"\DeclareCaptionFont{usksize}{\fontsize{10pt}" in preamble and "usksize}" in preamble
         assert r"\setlength{\bibitemsep}{0.87\uskSpasi}" in preamble
     else:
         assert "usksize" not in preamble
-    style = {"industri": "apa", "komputer": "ieee", "mesin": "ieee", "listrik": "authoryear", "tugas-akhir": "ieee"}
-    expected = next(v for k, v in style.items() if k in name)
+    expected = {"teknik_industri": "apa", "d3_teknik_listrik": "authoryear"}.get(fmt, "ieee")
     assert f"style={expected}" in preamble
     assert "UNIVERSITAS SYIAH KUALA" in body
-    if name in FT_GENERAL:
-        # Template umum: prodi dari data dokumen, bukan teks Teknik Komputer/Teknik Elektro
+    if fmt == "umum":
+        # Format umum: prodi dari data dokumen, bukan teks Teknik Komputer/Teknik Elektro
         assert "Teknik Sipil" in body and "Elektro" not in body
+    if name == "tesis.json":
+        assert "TESIS" in body and "SKRIPSI" not in body
     page = body.split("% page:approval_page")[1].split("% page:")[0]
     assert page.index(r"\begingroup\uskSetSpasi{1}") < page.index(r"\uskCenterLabel") < page.index(r"\endgroup")
 
 
+def test_ft_citation_choice_overrides_prodi_format():
+    tpl, doc = _ft_case("tugas-akhir.json", "teknik_mesin")
+    doc["metadata"]["format_options"]["gaya_rujukan"] = "apa"
+    preamble = generate(doc, tpl, REFS, FIX / "assets").main_tex.split(r"\begin{document}")[0]
+    assert "style=apa" in preamble and "top=4cm" in preamble
+
+
+def test_ft_section_not_used_by_chosen_format_is_skipped():
+    """Bagian yang tidak dipakai format terpilih (Teknik Mesin: tanpa pernyataan keaslian) tetap tersimpan, tidak dicetak."""
+    tpl, doc = _ft_case("tugas-akhir.json", "umum")
+    doc["metadata"]["format_options"] = {"format_prodi": "teknik_mesin"}
+    assert any(s["section_key"] == "abstract_en" for s in doc["sections"])
+    tex = generate(doc, tpl, REFS, FIX / "assets", draft=True).main_tex
+    assert "% section:" + next(s["id"] for s in doc["sections"] if s["section_key"] == "abstract_en") not in tex
+
+
 @pytest.mark.latex
 @pytest.mark.skipif(shutil.which("lualatex") is None, reason="TeX Live tidak terpasang")
-@pytest.mark.parametrize("name", FT_TEMPLATES)
-def test_compile_ft(name, tmp_path):
-    tpl = json.loads((FT / name).read_text(encoding="utf-8"))
-    result = compile_pdf(generate(_ft_doc(tpl), tpl, REFS, FIX / "assets"), tmp_path / "out.pdf")
+@pytest.mark.parametrize(("name", "fmt"), FT_CASES)
+def test_compile_ft(name, fmt, tmp_path):
+    tpl, doc = _ft_case(name, fmt)
+    result = compile_pdf(generate(doc, tpl, REFS, FIX / "assets"), tmp_path / "out.pdf")
     assert result.page_count >= 6
     # Halaman pengesahan muat satu halaman: NIP penanda tangan tidak terlempar ke halaman sesudahnya
     reader = PdfReader(str(result.pdf_path))
@@ -471,7 +498,7 @@ def test_compile_ft(name, tmp_path):
     i = next(n for n, t in enumerate(texts) if "ENGESAHAN" in t.upper())
     assert "NIP" not in texts[i + 1]
     if os.environ.get("USK_KEEP_PDF"):
-        shutil.copy(result.pdf_path, Path(os.environ["USK_KEEP_PDF"]) / name.replace(".json", ".pdf"))
+        shutil.copy(result.pdf_path, Path(os.environ["USK_KEEP_PDF"]) / f"ft-{name.replace('.json', '')}-{fmt}.pdf")
 
 
 # --- Template FKG USK 2026 (Tugas Akhir & Proposal) -----------------------------------------------------------
@@ -532,7 +559,65 @@ def test_generate_fkg(name, tmp_path):
 @pytest.mark.parametrize("name", ["tugas-akhir.json", "proposal-tugas-akhir.json"])
 def test_compile_fkg(name, tmp_path):
     tpl = json.loads((FKG / name).read_text(encoding="utf-8"))
-    result = compile_pdf(generate(_fkg_doc(tpl), tpl, REFS, FIX / "assets"), tmp_path / "out.pdf")
+    src = generate(_fkg_doc(tpl), tpl, REFS, FIX / "assets")
+    result = compile_pdf(src, tmp_path / "out.pdf")
     assert result.page_count >= 10
+    # Peta halaman → bagian untuk ekspor sebagian: satu entri per halaman, halaman 1 = sampul, urut tidak mundur
+    assert len(result.page_parts) == result.page_count and result.page_parts[0] == "0"
+    marks = [int(x) for x in result.page_parts]
+    assert marks == sorted(marks) and max(marks) == len(src.parts) - 1
     if os.environ.get("USK_KEEP_PDF"):
         shutil.copy(result.pdf_path, Path(os.environ["USK_KEEP_PDF"]) / f"fkg-{name.replace('.json', '')}.pdf")
+
+
+def test_generate_lists_parts_in_print_order():
+    """Ekspor sebagian: setiap bagian diberi penanda \\uskPart{n} sesuai urutan cetak."""
+    tpl = json.loads((FKG / "tugas-akhir.json").read_text(encoding="utf-8"))
+    src = generate(_fkg_doc(tpl), tpl, REFS, FIX / "assets")
+    labels = [p["label"] for p in src.parts]
+    assert labels[0] == "Halaman sampul" and "Bab 1: PENDAHULUAN" in labels and "DAFTAR PUSTAKA" in labels
+    assert labels.index("Bab 1: PENDAHULUAN") < labels.index("Bab 7: KESIMPULAN DAN SARAN") < labels.index("DAFTAR PUSTAKA")
+    assert all(f"\\uskPart{{{i}}}" in src.main_tex for i in range(len(src.parts)))
+    assert len({p["id"] for p in src.parts}) == len(src.parts)
+
+
+# --- Template Fakultas Pertanian USK 2021 (Diploma/Sarjana & Magister) -------------------------------------------
+FP = REPO / "template-library" / "fakultas-pertanian"
+FP_CASES = [("tugas-akhir.json", {}), ("tugas-akhir.json", {"jenjang": "diploma", "bidang_penelitian": "non_eksakta"}),
+            ("tesis.json", {})]
+
+
+def _fp_case(name: str, options: dict) -> tuple[dict, dict]:
+    from uskcore.options import apply_options
+
+    tpl = json.loads((FP / name).read_text(encoding="utf-8"))
+    doc = _fh_doc(apply_options(tpl, {"metadata": {"format_options": options}}))
+    doc["metadata"].update(format_options=options, study_program="Agroteknologi", birth_place_date="Banda Aceh, 1 Januari 2000",
+                           title_en="Example title",
+                           degree={"diploma": "Ahli Madya"}.get(options.get("jenjang", ""),
+                                                               "Magister Pertanian" if name == "tesis.json" else "Sarjana Pertanian"))
+    return tpl, doc
+
+
+@pytest.mark.parametrize(("name", "options"), FP_CASES)
+def test_generate_fp(name, options):
+    tpl, doc = _fp_case(name, options)
+    tex = generate(doc, tpl, REFS, FIX / "assets").main_tex
+    preamble, body = tex.split(r"\begin{document}")
+    assert "top=3cm" in preamble and "bottom=2.5cm" in preamble and "left=3cm" in preamble and "right=2.5cm" in preamble
+    assert r"\fancypagestyle{uskmain}{\uskPosTopRight}" in preamble and r"\fancypagestyle{plain}{\uskPosBottomCenter}" in preamble
+    assert "style=authoryear" in preamble and r"\setlength{\parindent}{1.25cm}" in preamble
+    assert "LEMBAR PENGESAHAN" in body and "LEMBAR PERNYATAAN BEBAS PLAGIAT" in body and "RINGKASAN" in body
+    doc_type = {"tesis.json": "TESIS"}.get(name, "TUGAS AKHIR" if options.get("jenjang") == "diploma" else "SKRIPSI")
+    assert doc_type in body
+
+
+@pytest.mark.latex
+@pytest.mark.skipif(shutil.which("lualatex") is None, reason="TeX Live tidak terpasang")
+@pytest.mark.parametrize(("name", "options"), FP_CASES[:1] + FP_CASES[2:])
+def test_compile_fp(name, options, tmp_path):
+    tpl, doc = _fp_case(name, options)
+    result = compile_pdf(generate(doc, tpl, REFS, FIX / "assets"), tmp_path / "out.pdf")
+    assert result.page_count >= 8
+    if os.environ.get("USK_KEEP_PDF"):
+        shutil.copy(result.pdf_path, Path(os.environ["USK_KEEP_PDF"]) / f"fp-{name}".replace(".json", ".pdf"))

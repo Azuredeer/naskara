@@ -17,6 +17,7 @@ from typing import Any
 from jsonschema import Draft202012Validator, FormatChecker
 
 from uskcore.mathguard import MathError, check_math
+from uskcore.options import for_document, unknown_choices
 from uskcore.paths import schema_dir
 from uskcore.validate import ValidationReport
 
@@ -128,6 +129,12 @@ def validate_draft(document: dict, template: dict, *, asset_ids: set[str],
         report.add(f"document: {e}")
     if not report.ok:
         return report
+    for choice in unknown_choices(template, document):
+        report.warn(f"pilihan format '{choice}' tidak dikenal template; pilihan bawaan dipakai")
+    template, document, dropped = for_document(template, document)
+    for sec in dropped:
+        report.warn(f"bagian '{sec.get('title') or sec['section_key']}' tidak dipakai pada pilihan format ini dan "
+                    "tidak dicetak", section_id=sec["id"])
 
     structure = {s["key"]: s for s in template["structure"]}
     seen: set[str] = set()
@@ -168,6 +175,7 @@ def validate_complete(document: dict, template: dict, *, asset_ids: set[str],
     report = validate_draft(document, template, asset_ids=asset_ids, reference_ids=reference_ids)
     if any(e.startswith("document:") for e in report.errors):
         return report
+    template, document, _ = for_document(template, document)
 
     structure = {s["key"]: s for s in template["structure"]}
     order = [s["key"] for s in template["structure"]]
@@ -291,6 +299,7 @@ def document_progress(document: dict, template: dict) -> dict:
     - Bagian: setiap bagian yang dapat diedit di dokumen + bagian wajib yang belum ditambahkan; selesai bila berisi tulisan.
     - Data: isian metadata yang dibutuhkan halaman otomatis dan bagian yang ada; selesai bila terisi.
     """
+    template, document, _ = for_document(template, document)
     structure = {s["key"]: s for s in template["structure"]}
     sections = [s for s in document["sections"] if structure.get(s["section_key"], {}).get("kind") == "editable"]
     present = {s["section_key"] for s in sections}

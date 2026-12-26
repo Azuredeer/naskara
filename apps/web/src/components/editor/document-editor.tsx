@@ -32,6 +32,7 @@ import { Collapsible, spring } from "../motion";
 import { CommandPalette, type Command } from "./command-palette";
 import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Maximize2, Minimize2, PanelLeft, Eye, FileCog, FileDown, History, IdCard, ListChecks, Plus, Search, X } from "lucide-react";
 import { previewStyle } from "@/lib/editor/preview-style";
+import { applyFormatOptions } from "@/lib/format-options";
 import { EditorTour } from "../tour/tours";
 
 type Loaded = { doc: DocumentOut; template: TemplateSnapshot; draft: LocalDraft | undefined };
@@ -112,8 +113,11 @@ function sameJson(a: unknown, b: unknown) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-function Workspace({ doc, template, draft }: Loaded) {
+function Workspace({ doc, template: baseTemplate, draft }: Loaded) {
   const [content, setContent] = useState<DocContent>(doc.content);
+  // Pilihan format dokumen (mis. format prodi, gaya rujukan) diterapkan seperti di renderer, agar editor dan preview sama.
+  const formatOptions = content.metadata.format_options;
+  const template = useMemo(() => applyFormatOptions(baseTemplate, formatOptions), [baseTemplate, formatOptions]);
   const contentRef = useRef(content);
   const [activeId, setActiveId] = useState<string | undefined>(doc.content.sections[0]?.id);
   const [epoch, setEpoch] = useState(0); // naikkan untuk me-mount ulang editor setelah konten diganti dari luar
@@ -703,6 +707,7 @@ function Workspace({ doc, template, draft }: Loaded) {
         open={metaOpen}
         metadata={content.metadata}
         required={requiredMeta}
+        options={baseTemplate.options}
         onClose={() => setMetaOpen(false)}
         onSave={(m: Metadata) => {
           update((c) => ({ ...c, metadata: m }));
