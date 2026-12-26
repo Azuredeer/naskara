@@ -91,8 +91,9 @@ TI_RULES = {
     "heading.chapter.font_size": (L(16, "pt"), 42, TI_P42_BAB, None),
     "heading.chapter.uppercase": (False, 42, TI_P42_JUDUL,
                                   "Penunjuk \"BAB 2\" kapital, judul \"Landasan Teori\" Huruf Awal Kapital"),
-    "heading.section.font_size": (L(14, "pt"), 42, TI_P42_SUB,
-                                  "ISU TI-I3: subbab tingkat 2 (Heading 3) 12 pt; layout pack memakai satu ukuran (14 pt)"),
+    "heading.section.font_size": (L(14, "pt"), 42, TI_P42_SUB, "Subbab tingkat 1 (Heading 2)"),
+    "heading.subsection.font_size": (L(12, "pt"), 42, "12 pt, Times New Roman, Bold, Capitalize Each Word, Heading 3",
+                                     "Subbab tingkat 2 (Heading 3)"),
     "heading.section.uppercase": (False, 42, TI_P42_SUB, None),
     "heading.numbering_depth": (2, 36, "Daftar isi sebaiknya ditulis maksimal tiga (3) level saja",
                                 "Tiga tingkat: bab, subbab (2.1), subbab tingkat 2 (2.1.1)"),
@@ -121,8 +122,9 @@ TI_RULES = {
                                 "Contoh Gambar 3.14: tanpa baris kosong antarbab"),
     "spacing.quote": (1, 44, "12 pt, regular spacing 1",
                       "ISU TI-I5: kutipan panjang tidak diatur; usulan 1 spasi seperti daftar pustaka"),
-    "spacing.bibliography": (1, 44, "12 pt, regular spacing 1",
-                             "ISU TI-I4: jarak antarsumber 12 pt belum diatur layout pack (antarsumber rapat)"),
+    "spacing.bibliography": (1, 44, "12 pt, regular spacing 1", None),
+    "spacing.bibliography_entry_gap": (1.87, 44, "Spacing after 12 pt",
+                                       "1 spasi + 12 pt setelah tiap sumber (12 pt ≈ 0,87 spasi tunggal Times 12 pt)"),
     "pagination.front_matter_style": ("roman_lower", 30, "nomor halaman angka romawi", None),
     "pagination.front_matter_position": ("bottom_center", 22, TI_P22_HAL, None),
     "pagination.main_matter_style": ("arabic", 30, "nomor halaman angka", None),
@@ -134,8 +136,8 @@ TI_RULES = {
     "caption.table.label": ("Tabel", 43, "Nomor BAB.Nomor gambar", None),
     "caption.table.position": ("above", 40, "judul tabel diletakkan di atas tabel dan tengah halaman", None),
     "caption.label_separator": ("space", 43, "Nomor BAB.Nomor gambar", "Contoh: \"Gambar 3.1 Sistem antrian\""),
-    "caption.label_bold": (True, 43, TI_P43_CAP,
-                           "ISU TI-I3: keterangan 10 pt (label tebal, judul biasa) belum dapat diatur; tercetak 12 pt"),
+    "caption.label_bold": (True, 43, TI_P43_CAP, "Label tebal, judul biasa"),
+    "caption.font_size": (L(10, "pt"), 43, TI_P43_CAP, None),
     "caption.single_line_center": (True, 40, TI_P40_CAP, None),
     "caption.multiline_hang": (False, 40, TI_P40_CAP, "Keterangan di tengah halaman tanpa indentasi gantung"),
     "table.note_font_size": (L(10, "pt"), 43, "10 pt, regular, Sentences case, spacing 1.5, after 6 pt", "Baris \"Sumber:\""),
@@ -180,13 +182,13 @@ TI_ISSUES = [
      "description": "Margin kiri 3 cm khusus halaman depan (sampul); layout pack memakai satu margin untuk semua halaman",
      "proposed_resolution": "Sementara 4 cm untuk semua halaman; margin khusus sampul ditambahkan di versi layout pack berikutnya"},
     {"code": "TI-I3", "pages": [42, 43], "location": "Gambar 3.17-3.19 (PDF 42-43)",
-     "description": "Ukuran yang belum dapat dibentuk layout pack: subbab tingkat 2 (Heading 3) 12 pt padahal subbab "
-                    "14 pt; keterangan gambar/tabel 10 pt (label tebal, judul biasa); jarak 6 pt setelah keterangan",
-     "proposed_resolution": "Sementara semua subjudul 14 pt dan keterangan 12 pt; ukuran terpisah ditambahkan di versi "
-                            "layout pack berikutnya"},
+     "description": "Subbab tingkat 2 (Heading 3) 12 pt dan keterangan gambar/tabel 10 pt sudah dibentuk layout pack "
+                    "0.3.0. Yang belum: jarak 6 pt setelah keterangan (mengikuti jarak sesudah gambar/tabel)",
+     "proposed_resolution": "Terima jarak sesudah gambar/tabel yang ada; cocokkan dengan skripsi TI yang diterima"},
     {"code": "TI-I4", "pages": [44], "location": "Gambar 3.20 (PDF 44)",
-     "description": "Daftar pustaka berjarak 12 pt antarsumber (spacing after 12 pt); layout pack mencetak antarsumber rapat",
-     "proposed_resolution": "Sementara rapat; jarak antarsumber ditambahkan di versi layout pack berikutnya"},
+     "description": "Daftar pustaka berjarak 12 pt antarsumber (spacing after 12 pt). Layout pack 0.3.0 membentuknya "
+                    "lewat jarak antarsumber 1,87 spasi (1 spasi + 12 pt)",
+     "proposed_resolution": "Pakai; periksa hasil cetak terhadap Gambar 3.20"},
     {"code": "TI-I5", "pages": [28, 34, 40, 43, 44], "location": "Bab 3 (PDF 28-44)",
      "description": "Tidak diatur tegas: format judul dan daftar lampiran, jarak teks dengan gambar/tabel, kutipan "
                     "panjang, judul lebih dari satu baris, indentasi gantung daftar pustaka",
@@ -456,8 +458,9 @@ TM_RULES = {
     "document.language": ("indonesian", 35, "Penggunaan bahasa Indonesia dalam menulis laporan", None),
     "page.paper_size": ("A4", 36, "Buku laporan Final, setelah dicetak berukuran A4", None),
     "page.orientation": ("portrait", 36, "Buku laporan Final, setelah dicetak berukuran A4", "A4 potret"),
-    "page.margin_top": (L(4, "cm"), 36, "Margin atas = 4 cm (bila ada judul bab, 5 cm)",
-                        "ISU TM-I3: halaman bertajuk bab bermargin atas 5 cm; layout pack memakai 4 cm untuk semua halaman"),
+    "page.margin_top": (L(4, "cm"), 36, "Margin atas = 4 cm (bila ada judul bab, 5 cm)", None),
+    "page.chapter_margin_top": (L(5, "cm"), 36, "Margin atas = 4 cm (bila ada judul bab, 5 cm)",
+                                "Halaman bertajuk (judul bab dan lembaran pembukaan/penutup) 5 cm"),
     "page.margin_bottom": (L(3, "cm"), 36, "Margin bawah = 3 cm", None),
     "page.margin_left": (L(4, "cm"), 36, "Margin kiri = 4 cm", None),
     "page.margin_right": (L(3, "cm"), 36, "Margin kanan = 3 cm", None),
@@ -512,8 +515,9 @@ TM_RULES = {
     "pagination.front_matter_position": ("bottom_center", 36, "terletak pada bagian bawah ditengah-tengah halaman", None),
     "pagination.main_matter_style": ("arabic", 37, "Seluruh bagian pokok dan penutup laporan diberi nomor halaman", None),
     "pagination.main_matter_position": ("top_right", 37, TM_P37_HAL,
-                                        "ISU TM-I3: halaman bertajuk bab di tengah bawah belum dapat dibentuk; "
-                                        "proposal (hlm. 6) di tengah bawah"),
+                                        "ISU TM-I3: proposal (hlm. 6) bernomor di tengah bawah"),
+    "pagination.chapter_page_position": ("bottom_center", 37, "halaman pembukaan/bab ditempatkan ditengah-tengah bawah",
+                                         "Halaman bertajuk bab bernomor di tengah bawah"),
     "pagination.footer_distance": (L(1.5, "cm"), 37, "3 spasi dibawah margin bawah",
                                    "3 spasi (≈1,5 cm) di bawah margin; dihitung dari tepi bawah kertas = 1,5 cm"),
     "caption.figure.label": ("Gambar", 42, TM_P42_GBR, None),
@@ -570,10 +574,10 @@ TM_ISSUES = [
                             "pengesahan bergeser menjadi ii"},
     {"code": "TM-I3", "pages": [6, 36, 37], "location": "3a Format proposal & 4.3.2-4.3.4 (PDF 6, 36-37)",
      "description": "Halaman bertajuk bab bermargin atas 5 cm dan bernomor di tengah bawah, halaman lain bernomor di kanan "
-                    "atas; proposal bernomor di tengah bawah. Layout pack memakai satu margin dan satu posisi nomor untuk "
-                    "semua halaman isi, dan proposal memakai aturan yang sama dengan tugas akhir",
-     "proposed_resolution": "Sementara margin 4 cm dan nomor kanan atas untuk semua halaman isi (proposal juga); posisi "
-                            "khusus halaman bertajuk ditambahkan di versi layout pack berikutnya"},
+                    "atas; keduanya dibentuk layout pack 0.3.0. Proposal (hlm. 6) bernomor di tengah bawah, tetapi satu "
+                    "pedoman memakai satu set aturan, sehingga proposal ikut aturan tugas akhir",
+     "proposed_resolution": "Terima proposal mengikuti aturan tugas akhir, atau catat ketentuan proposal sebagai pedoman "
+                            "terpisah"},
     {"code": "TM-I4", "pages": [36, 37, 41, 50], "location": "Bab IV (PDF 34-44)",
      "description": "Tidak diatur tegas: ukuran dan tebal judul bab/pasal, jarak nomor bab dengan judul, format keterangan "
                     "tabel/gambar, spasi tabel/daftar isi/daftar kepustakaan/kutipan, indentasi gantung; subpasal hanya "
@@ -1038,9 +1042,19 @@ FT_PROPOSAL = [
 # =================================================================================================================
 
 
+# Aturan layout pack 0.3.0: diberi kode SETELAH aturan lama agar kode aturan yang sudah disetujui tidak bergeser.
+LAYOUT_030 = ["heading.section.number_format", "heading.subsection.font_size", "page.chapter_margin_top",
+              "pagination.chapter_page_position", "caption.font_size", "spacing.bibliography_entry_gap"]
+
+
+def _ordered(table: dict) -> list:
+    return sorted(k for k in table if k not in LAYOUT_030) + [k for k in LAYOUT_030 if k in table]
+
+
 def rules(guideline: str, table: dict) -> dict:
     out = {}
-    for i, (key, (value, page, quote, note)) in enumerate(sorted(table.items()), start=1):
+    for i, key in enumerate(_ordered(table), start=1):
+        value, page, quote, note = table[key]
         out[key] = {"value": value, "status": "extracted",
                     "source": {"guideline_rule_id": f"{guideline}-R{i:03d}", "page": page, "quote": quote,
                                "inherited_from": None, "note": note}}
@@ -1113,7 +1127,7 @@ def build(gkey: str) -> tuple[dict, dict]:
             "template": {
                 "code": code, "name": name, "university": UNIV, "faculty": FACULTY,
                 "study_program": g["prodi"], "document_type": doc_type, "variant": variant, "version": "0.1.0",
-                "status": "draft", "is_dummy": False, "layout_pack": {"name": "basic", "version": "0.2.0"},
+                "status": "draft", "is_dummy": False, "layout_pack": {"name": "basic", "version": "0.3.0"},
                 "guideline": {"id": g["code"], "title": g["title"], "issued": g["issued"],
                               "scope": "study_program" if g["prodi"] else "faculty"},
             },

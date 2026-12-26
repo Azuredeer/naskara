@@ -46,8 +46,8 @@
         68
       ],
       "location": "hlm. 49-62 (PDF 55-68)",
-      "description": "Rujukan wajib berupa catatan kaki (Turabian; Ibid., Op.cit., Loc.cit.; et al. untuk lebih dari tiga penulis), bukan sitasi dalam kurung. Layout pack basic hanya punya gaya sitasi dalam kurung; daftar pustaka berjarak 2 spasi antarsumber juga belum diatur",
-      "proposed_resolution": "Sementara: mahasiswa menulis rujukan dengan fitur catatan kaki editor (Times 10 pt, 1 spasi, sesuai pedoman) dan daftar pustaka dari referensi; gaya catatan kaki otomatis (biblatex verbose-trad2) ditambahkan di versi layout pack berikutnya"
+      "description": "Rujukan wajib berupa catatan kaki (Turabian; Ibid., Op.cit., Loc.cit.; et al. untuk lebih dari tiga penulis), bukan sitasi dalam kurung. Layout pack basic 0.3.0 mencetak sitasi sebagai catatan kaki (biblatex verbose-trad2) dan daftar pustaka berjarak 2 spasi antarsumber; urutan unsur dan tanda baca entri mengikuti gaya bawaan biblatex, belum dicocokkan butir per butir dengan contoh hlm. 50-62",
+      "proposed_resolution": "Pakai catatan kaki otomatis; cocokkan hasil cetak dengan contoh rujukan pedoman dan skripsi FH yang diterima, lalu sesuaikan string/urutan bila perlu"
     },
     {
       "code": "FH-I3",
@@ -56,8 +56,8 @@
         52
       ],
       "location": "hlm. 45-46 (PDF 51-52)",
-      "description": "Penomoran bab dan sub bab memakai BAB I. / A. / 1. / a. / 1). / a). / (a) / i. / i). Layout pack menomori sub bab 1.1 / 1.1.1 dan mencetak \"BAB I\" tanpa titik",
-      "proposed_resolution": "Sementara penomoran desimal; gaya huruf (A., 1., a.) ditambahkan di versi layout pack berikutnya"
+      "description": "Penomoran bab dan sub bab memakai BAB I. / A. / 1. / a. / 1). / a). / (a) / i. / i). Layout pack 0.3.0 menomori sub bab A. / 1. / a.; tingkat berikutnya ditulis sebagai daftar bernomor; \"BAB I\" masih tercetak tanpa titik",
+      "proposed_resolution": "Terima \"BAB I\" tanpa titik (sama dengan contoh Daftar Isi pedoman) atau tambahkan akhiran titik di versi layout pack berikutnya"
     },
     {
       "code": "FH-I4",
@@ -66,8 +66,8 @@
         54
       ],
       "location": "hlm. 47-48 (PDF 53-54)",
-      "description": "Nomor halaman di kanan atas berjarak tiga spasi dari teks, tetapi halaman bertajuk (awal bab, DAFTAR PUSTAKA sampai RIWAYAT HIDUP) di tengah bawah. Layout pack memakai satu posisi untuk semua halaman isi",
-      "proposed_resolution": "Sementara semua di kanan atas; posisi khusus halaman bertajuk ditambahkan di versi layout pack berikutnya"
+      "description": "Nomor halaman di kanan atas berjarak tiga spasi dari teks, tetapi halaman bertajuk (awal bab, DAFTAR PUSTAKA sampai RIWAYAT HIDUP) di tengah bawah. Layout pack 0.3.0 membentuk keduanya; halaman bertajuk bagian awal (Kata Pengantar, Daftar Isi) mengikuti posisi bagian awal (kanan atas)",
+      "proposed_resolution": "Pakai: kanan atas untuk halaman biasa, tengah bawah untuk halaman bertajuk bagian inti dan akhir"
     },
     {
       "code": "FH-I5",

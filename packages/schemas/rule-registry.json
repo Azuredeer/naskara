@@ -1,5 +1,5 @@
 {
-  "registry_version": "0.2.0",
+  "registry_version": "0.3.0",
   "description": "Daftar parameter format yang DAPAT diatur oleh template. Bukan nilai aturan USK. Nilai berasal dari pedoman resmi melalui template version. Tipe 'spasi' = kelipatan satu spasi tunggal (konsep Word), dikonversi oleh layout pack.",
   "catalog": {
     "paper_sizes": {
@@ -12,7 +12,7 @@
       "TeX Gyre Pagella": { "file": "texgyrepagella", "math_file": "texgyrepagella-math", "note": "Klon metrik Palatino (lisensi bebas)" },
       "TeX Gyre Heros": { "file": "texgyreheros", "math_file": "texgyredejavu-math", "note": "Klon metrik Helvetica/Arial (lisensi bebas)" }
     },
-    "citation_styles": ["authoryear", "numeric", "apa", "ieee"],
+    "citation_styles": ["authoryear", "numeric", "apa", "ieee", "footnote"],
     "languages": ["indonesian", "english"]
   },
   "rules": {
@@ -24,6 +24,7 @@
     "page.margin_bottom":                { "type": "length", "units": ["cm", "mm"], "range_unit": "cm", "min": 0.5, "max": 8, "required": true },
     "page.margin_left":                  { "type": "length", "units": ["cm", "mm"], "range_unit": "cm", "min": 0.5, "max": 8, "required": true },
     "page.margin_right":                 { "type": "length", "units": ["cm", "mm"], "range_unit": "cm", "min": 0.5, "max": 8, "required": true },
+    "page.chapter_margin_top":           { "type": "length", "units": ["cm", "mm"], "range_unit": "cm", "min": 0.5, "max": 10, "required": false },
 
     "typography.font_family":            { "type": "enum", "catalog": "fonts", "required": true },
     "typography.font_size":              { "type": "length", "units": ["pt"], "range_unit": "pt", "min": 8, "max": 16, "required": true },
@@ -41,7 +42,9 @@
     "heading.chapter.uppercase":         { "type": "boolean", "required": true },
     "heading.section.font_size":         { "type": "length", "units": ["pt"], "range_unit": "pt", "min": 8, "max": 20, "required": true },
     "heading.section.uppercase":         { "type": "boolean", "required": true },
+    "heading.subsection.font_size":      { "type": "length", "units": ["pt"], "range_unit": "pt", "min": 8, "max": 20, "required": false },
     "heading.numbering_depth":           { "type": "integer", "min": 0, "max": 3, "required": true },
+    "heading.section.number_format":     { "type": "enum", "values": ["decimal", "alpha_outline"], "required": false },
     "heading.max_level":                 { "type": "integer", "min": 1, "max": 3, "required": true, "note": "Tingkat judul terdalam di dalam bab (1 = subjudul, 2 = subsubjudul, 3)" },
     "heading.appendix.label_prefix":     { "type": "string", "max_length": 20, "required": true },
     "heading.appendix.number_style":     { "type": "enum", "values": ["arabic", "alpha_upper"], "required": true },
@@ -63,11 +66,13 @@
     "spacing.toc_chapter_gap":           { "type": "spasi", "min": 0, "max": 5, "required": true },
     "spacing.quote":                     { "type": "spasi", "min": 1, "max": 3, "required": true },
     "spacing.bibliography":              { "type": "spasi", "min": 1, "max": 3, "required": true },
+    "spacing.bibliography_entry_gap":    { "type": "spasi", "min": 0, "max": 5, "required": false },
 
     "pagination.front_matter_style":     { "type": "enum", "values": ["roman_lower", "arabic", "none"], "required": true },
     "pagination.front_matter_position":  { "type": "enum", "values": ["bottom_center", "bottom_right", "top_right"], "required": true },
     "pagination.main_matter_style":      { "type": "enum", "values": ["arabic"], "required": true },
     "pagination.main_matter_position":   { "type": "enum", "values": ["bottom_center", "bottom_right", "top_right"], "required": true },
+    "pagination.chapter_page_position":  { "type": "enum", "values": ["bottom_center", "bottom_right", "top_right"], "required": false },
     "pagination.footer_distance":        { "type": "length", "units": ["cm", "mm"], "range_unit": "cm", "min": 0.5, "max": 5, "required": true, "note": "Jarak tepi bawah kertas ke baris nomor halaman" },
 
     "caption.figure.label":              { "type": "string", "max_length": 20, "required": true },
@@ -78,6 +83,7 @@
     "caption.label_bold":                { "type": "boolean", "required": true },
     "caption.single_line_center":        { "type": "boolean", "required": true },
     "caption.multiline_hang":            { "type": "boolean", "required": true },
+    "caption.font_size":                 { "type": "length", "units": ["pt"], "range_unit": "pt", "min": 6, "max": 14, "required": false },
     "table.note_font_size":              { "type": "length", "units": ["pt"], "range_unit": "pt", "min": 6, "max": 14, "required": true },
     "numbering.float_scope":             { "type": "enum", "values": ["per_chapter", "continuous"], "required": true },
 

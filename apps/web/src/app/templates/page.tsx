@@ -15,7 +15,10 @@ export default function TemplatesPage() {
         <PublicHeader />
       </Suspense>
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
-        <TemplateCatalog />
+        {/* useSearchParams (?fakultas=) membaca URL di klien */}
+        <Suspense fallback={null}>
+          <TemplateCatalog />
+        </Suspense>
       </main>
     </div>
   );

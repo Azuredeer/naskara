@@ -25,6 +25,8 @@ DESCRIPTIONS: dict[str, str] = {
     "page.margin_bottom": "Margin bawah.",
     "page.margin_left": "Margin kiri (sisi jilid).",
     "page.margin_right": "Margin kanan.",
+    "page.chapter_margin_top": ("Opsional: margin atas khusus halaman awal bab (mis. 5 cm), "
+                                "bila berbeda dari margin atas."),
     "typography.font_family": "Jenis huruf isi. Times New Roman → TeX Gyre Termes; Arial/Helvetica → TeX Gyre Heros; "
                               "Palatino/Book Antiqua → TeX Gyre Pagella (klon metrik berlisensi bebas).",
     "typography.font_size": "Ukuran huruf isi naskah.",
@@ -40,6 +42,10 @@ DESCRIPTIONS: dict[str, str] = {
     "heading.chapter.uppercase": "Judul bab ditulis huruf kapital semua.",
     "heading.section.font_size": "Ukuran huruf subjudul tingkat 1 (mis. 1.1).",
     "heading.section.uppercase": "Subjudul tingkat 1 ditulis kapital semua.",
+    "heading.section.number_format": ("Opsional: penomoran subjudul. decimal = 1.1 / 1.1.1; "
+                                      "alpha_outline = A. / 1. / a. (nomor bab tidak ikut)."),
+    "heading.subsection.font_size": "Opsional: ukuran huruf subjudul tingkat 2 (mis. 1.1.1); bila kosong sama dengan "
+                                    "ukuran huruf isi.",
     "heading.numbering_depth": "Berapa tingkat subjudul yang bernomor (1.1 = 1, 1.1.1 = 2, 1.1.1.1 = 3; 0 = tanpa).",
     "heading.max_level": "Tingkat subjudul terdalam yang diizinkan (1–3).",
     "heading.appendix.label_prefix": "Kata sebelum nomor lampiran, mis. 'Lampiran'.",
@@ -61,11 +67,15 @@ DESCRIPTIONS: dict[str, str] = {
     "spacing.toc_chapter_gap": "Jarak tambahan antarbab di daftar isi.",
     "spacing.quote": "Jarak baris kutipan langsung panjang (blok).",
     "spacing.bibliography": "Jarak baris di dalam satu entri daftar pustaka.",
+    "spacing.bibliography_entry_gap": "Opsional: jarak antarsumber daftar pustaka (baris terakhir satu sumber ke baris "
+                                      "pertama sumber berikutnya); bila kosong sama dengan jarak baris di dalam entri.",
     "pagination.front_matter_style": "Gaya nomor halaman bagian awal (sebelum Bab I): romawi kecil (i, ii), angka, "
                                      "atau tanpa nomor.",
     "pagination.front_matter_position": "Letak nomor halaman bagian awal.",
     "pagination.main_matter_style": "Gaya nomor halaman isi (Bab I dst.).",
     "pagination.main_matter_position": "Letak nomor halaman isi.",
+    "pagination.chapter_page_position": "Opsional: letak nomor halaman khusus halaman awal bab dan halaman bertajuk "
+                                        "(mis. tengah bawah), bila berbeda dari halaman isi lainnya.",
     "pagination.footer_distance": "Jarak nomor halaman dari tepi kertas.",
     "caption.figure.label": "Kata label gambar, mis. 'Gambar'.",
     "caption.figure.position": "Keterangan gambar di atas atau di bawah gambar.",
@@ -76,6 +86,7 @@ DESCRIPTIONS: dict[str, str] = {
     "caption.single_line_center": "Keterangan satu baris dirata-tengahkan.",
     "caption.multiline_hang": "Baris lanjutan keterangan menjorok sejajar teks setelah nomor.",
     "table.note_font_size": "Ukuran huruf catatan/sumber di bawah tabel.",
+    "caption.font_size": "Opsional: ukuran huruf keterangan gambar/tabel; bila kosong sama dengan ukuran huruf isi.",
     "numbering.float_scope": "Penomoran tabel/gambar per bab (2.1, 2.2) atau berurutan di seluruh naskah.",
     "equation.alignment": "Perataan persamaan matematika.",
     "equation.indent": "Indentasi persamaan bila rata kiri.",
@@ -86,7 +97,8 @@ DESCRIPTIONS: dict[str, str] = {
     "lists.lol_title": "Judul daftar lampiran.",
     "lists.page_column_header": "Tulisan di atas kolom nomor halaman pada daftar isi, mis. 'Halaman'.",
     "lists.toc_chapter_page_numbers": "Apakah baris judul bab di daftar isi diberi nomor halaman.",
-    "citation.style": "Gaya sitasi: nama-tahun (authoryear), APA, angka ([1]), atau IEEE.",
+    "citation.style": "Gaya sitasi: nama-tahun (authoryear), APA, angka ([1]), IEEE, atau catatan kaki (footnote: "
+                      "rujukan lengkap pertama kali, berikutnya Ibid./Op. cit./Loc. cit.).",
     "citation.language": "Bahasa istilah sitasi (dkk. vs et al.).",
     "citation.parenthetical_conjunction": "Kata penghubung dua penulis di dalam kurung: and, &, atau bawaan.",
     "bibliography.title": "Judul daftar pustaka persis seperti di pedoman, mis. 'DAFTAR PUSTAKA'.",

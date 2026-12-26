@@ -403,8 +403,10 @@ class _Body:
             out.append(self._identity(p["identity"], indent_tex, self._spacing_param(p.get("identity_line_spacing"))))
         gap = format(float(p.get("paragraph_gap", 1)), "g")
         out += [f"\\par\\vspace{{{gap}\\uskSpasi}}\\noindent {self.fill(par)}\\par\n" for par in p.get("paragraphs", [])]
-        out.append(f"\\uskSignatureBlock{{{self.fill(p.get('place_date', ''))}}}{{{self.fill(p.get('closing_label', ''))}}}"
-                   f"{{{self.fill(p.get('signer_name', ''))}}}{{{self.fill(p.get('signer_id', ''))}}}")
+        # Tanpa blok tanda tangan bila semua isiannya kosong (mis. orisinalitas FKG: tanda tangan di baris identitas)
+        if any(p.get(k) for k in ("place_date", "closing_label", "signer_name", "signer_id")):
+            out.append(f"\\uskSignatureBlock{{{self.fill(p.get('place_date', ''))}}}{{{self.fill(p.get('closing_label', ''))}}}"
+                       f"{{{self.fill(p.get('signer_name', ''))}}}{{{self.fill(p.get('signer_id', ''))}}}")
         # "Mengetahui": tanda tangan pembimbing/koordinator (mis. pernyataan publikasi & embargo, Lampiran 16)
         if p.get("signatures"):
             out.append(f"\\uskCenterLabel{{{self.fill(p.get('acknowledge_label', ''))}}}")

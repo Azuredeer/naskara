@@ -13,7 +13,7 @@
     "is_dummy": false,
     "layout_pack": {
       "name": "basic",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     "guideline": {
       "id": "FH-USK",
@@ -226,14 +226,14 @@
       }
     },
     "citation.style": {
-      "value": "authoryear",
+      "value": "footnote",
       "status": "extracted",
       "source": {
         "guideline_rule_id": "FH-USK-R018",
         "page": 56,
         "quote": "Penulisan Tugas Akhir menggunakan model footnote",
         "inherited_from": null,
-        "note": "ISU FH-I2: pedoman mewajibkan catatan kaki (Turabian); gaya catatan kaki otomatis belum ada di layout pack"
+        "note": "Catatan kaki Turabian: rujukan lengkap pertama kali, berikutnya Ibid./Op. cit./Loc. cit."
       }
     },
     "cover.block_gap": {
@@ -485,7 +485,7 @@
         "page": 51,
         "quote": "Penomoran Bab dan sub-sub bab dapat dilakukan dengan mengacu pada ketentuan sebagai berikut",
         "inherited_from": null,
-        "note": "ISU FH-I3: pedoman memakai A. / 1. / a. ; layout pack menomori 1.1 / 1.1.1 / 1.1.1.1"
+        "note": "Sub bab bernomor A. / 1. / a. (tiga tingkat)"
       }
     },
     "heading.section.font_size": {
@@ -701,7 +701,7 @@
         "page": 53,
         "quote": "diletakkan pada pias (marjin) atas sebelah kanan",
         "inherited_from": null,
-        "note": "ISU FH-I4: halaman bertajuk (awal bab, DAFTAR PUSTAKA) di tengah bawah belum dapat dibentuk"
+        "note": null
       }
     },
     "pagination.main_matter_style": {
@@ -784,7 +784,7 @@
         "page": 68,
         "quote": "dengan jarak 1 (satu) spasi/ single",
         "inherited_from": null,
-        "note": "ISU FH-I2: jarak antarsumber 2 spasi belum diatur layout pack (antarsumber rapat)"
+        "note": null
       }
     },
     "spacing.caption_multiline": {
@@ -989,6 +989,39 @@
         "quote": "Jarak penulisan antar baris isi Tugas Akhir menggunakan ukuran 2 (dua) spasi",
         "inherited_from": null,
         "note": null
+      }
+    },
+    "heading.section.number_format": {
+      "value": "alpha_outline",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FH-USK-R083",
+        "page": 51,
+        "quote": "Penomoran Bab dan sub-sub bab dapat dilakukan dengan mengacu pada ketentuan sebagai berikut",
+        "inherited_from": null,
+        "note": "A. / 1. / a.; tingkat 1). / a). / (a) ditulis sebagai daftar bernomor"
+      }
+    },
+    "pagination.chapter_page_position": {
+      "value": "bottom_center",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FH-USK-R084",
+        "page": 53,
+        "quote": "diketik pada pias (marjin) bawah persis di tengah",
+        "inherited_from": null,
+        "note": "Halaman bertajuk BAB I sampai BAB V, juga DAFTAR PUSTAKA sampai RIWAYAT HIDUP (hlm. 48 = PDF 54)"
+      }
+    },
+    "spacing.bibliography_entry_gap": {
+      "value": 2,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FH-USK-R085",
+        "page": 68,
+        "quote": "dengan baris yang berikutnya diketik dua spasi",
+        "inherited_from": null,
+        "note": "Jarak baris akhir satu sumber ke baris berikutnya dua spasi"
       }
     }
   },

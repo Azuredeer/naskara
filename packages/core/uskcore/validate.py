@@ -134,7 +134,8 @@ def validate_template(snapshot: dict) -> ValidationReport:
     if pack is None:
         report.add(f"template: layout pack '{lp['name']}' tidak ditemukan")
     else:
-        if pack["version"] != lp["version"]:
+        # Versi lama yang dijamin keluarannya sama (compatible_versions) tetap sah: template terbit tidak berubah.
+        if lp["version"] != pack["version"] and lp["version"] not in pack.get("compatible_versions", []):
             report.add(f"template: versi layout pack {lp['version']} tidak cocok (tersedia {pack['version']})")
         needed = list(pack["required_rules"])
         sources = {s.get("source") for s in snapshot["structure"]}

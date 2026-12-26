@@ -239,6 +239,36 @@ def decide_rule(db: Session, r: GuidelineRule, g: Guideline, body: schemas.RuleD
     return r
 
 
+# Kutipan yang tidak ditemukan di PDF tidak ikut diproses massal: periksa satu per satu.
+BULK_BLOCKING_QUOTE = {"not_found": "kutipan tidak ditemukan di PDF pedoman"}
+
+
+def decide_rules_bulk(db: Session, g: Guideline, body: schemas.BulkDecisionIn,
+                      actor_id: uuid.UUID) -> schemas.BulkDecisionOut:
+    """Verifikasi/setujui semua aturan yang dapat diproses dalam satu transaksi. Setiap aturan tetap tercatat
+    sendiri di log audit (lewat decide_rule), ditambah satu catatan ringkasan."""
+    access.require_scope_role(db, actor_id, REVIEWERS, scope_of(g), "memverifikasi aturan pedoman")
+    q = select(GuidelineRule).where(GuidelineRule.guideline_id == g.id).order_by(GuidelineRule.code)
+    if body.rule_ids is not None:
+        q = q.where(GuidelineRule.id.in_(body.rule_ids))
+    wanted = {RuleStatus.extracted} if body.action == "verify" else {RuleStatus.extracted, RuleStatus.verified}
+    processed, skipped = 0, []
+    for r in db.scalars(q):
+        if r.status not in wanted:
+            continue  # sudah diproses, ditolak, atau deprecated: bukan target
+        if r.candidate_value is None:
+            skipped.append(schemas.BulkSkipped(code=r.code, reason="aturan belum punya nilai"))
+        elif r.quote_check in BULK_BLOCKING_QUOTE:
+            skipped.append(schemas.BulkSkipped(code=r.code, reason=BULK_BLOCKING_QUOTE[r.quote_check]))
+        else:
+            decide_rule(db, r, g, schemas.RuleDecisionIn(action=body.action, note=body.note), actor_id)
+            processed += 1
+    record(db, action=f"guideline.rules_bulk_{body.action}", entity_type="guideline", entity_id=g.id,
+           actor_id=actor_id, processed=processed, skipped=[s.code for s in skipped],
+           selected=None if body.rule_ids is None else len(body.rule_ids))
+    return schemas.BulkDecisionOut(processed=processed, skipped=skipped)
+
+
 def sync_draft_template_rules(db: Session, r: GuidelineRule) -> int:
     """Nilai & status baris template di versi DRAFT mengikuti aturan pedoman yang ditautnya.
     Versi in_review/published tidak disentuh (beku); publish memeriksa ulang kesesuaiannya."""

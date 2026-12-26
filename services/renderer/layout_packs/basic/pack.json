@@ -1,6 +1,12 @@
 {
   "name": "basic",
-  "version": "0.2.0",
+  "version": "0.3.0",
+  "compatible_versions": [
+    "0.2.0"
+  ],
+  "changelog": {
+    "0.3.0": "Aturan opsional page.chapter_margin_top, heading.section.number_format, heading.subsection.font_size, pagination.chapter_page_position, caption.font_size, spacing.bibliography_entry_gap; gaya sitasi footnote (verbose-trad2: Ibid./Op. cit./Loc. cit.). Template tanpa aturan baru menghasilkan LaTeX yang sama dengan 0.2.0, sehingga template 0.2.0 yang sudah terbit tetap sah."
+  },
   "description": "Layout pack PoC. Menerjemahkan resolved template config menjadi LaTeX. Tidak berisi nilai aturan USK; tata letak halaman judul/pengesahan adalah DEFAULT PACK dengan ukuran dari rule cover.*/approval.*.",
   "engines": [
     "lualatex",

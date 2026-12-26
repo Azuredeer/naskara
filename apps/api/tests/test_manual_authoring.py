@@ -133,7 +133,7 @@ def test_rule_help_and_section_catalog(client, wa):
     h = client.get(f"{A}/rule-help").json()
     groups = {g["id"]: g for g in h["groups"]}
     assert "page.margin_left" in groups["page"]["keys"] and groups["page"]["label"] == "Halaman & margin"
-    assert sum(len(g["keys"]) for g in h["groups"]) == len(h["descriptions"]) == 85
+    assert sum(len(g["keys"]) for g in h["groups"]) == len(h["descriptions"]) == 91
     assert h["descriptions"]["typography.line_spacing"].startswith("Jarak baris")
     assert "supervisors.0.name" in h["metadata_fields"]
     cat = {c["type"]: c for c in client.get("/api/v1/templates/section-catalog").json()}

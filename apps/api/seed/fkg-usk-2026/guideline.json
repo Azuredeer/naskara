@@ -1,0 +1,90 @@
+{
+  "_note": "Dibangun oleh poc/scripts/build_fkg_template.py. Aturan diambil dari template di template-library agar provenance tunggal.",
+  "university_code": "USK",
+  "faculty_code": "FKG",
+  "guideline": {
+    "code": "FKG-USK",
+    "title": "Fakultas Kedokteran Gigi - Universitas Syiah Kuala",
+    "issuer": "Dekan Fakultas Kedokteran Gigi Universitas Syiah Kuala",
+    "document_number": null,
+    "issued_on": "2026-01-01",
+    "effective_from": "2026-01-01",
+    "page_count": 89,
+    "printed_page_offset": 8,
+    "status": "active",
+    "notes": "Buku Panduan Penulisan Karya Ilmiah Program Studi Pendidikan Dokter Gigi FKG USK, revisi Januari 2026 (Tahun Akademik 2026-2027). Halaman PDF = halaman tercetak + 8."
+  },
+  "template_files": [
+    "template-library/fakultas-kedokteran-gigi/tugas-akhir.json",
+    "template-library/fakultas-kedokteran-gigi/proposal-tugas-akhir.json"
+  ],
+  "extraction_method": "ai_assisted",
+  "issues_decision": "Usulan sementara, belum diputuskan pemilik pedoman FKG.",
+  "issues": [
+    {
+      "code": "FKG-I1",
+      "pages": [
+        34,
+        40
+      ],
+      "location": "hlm. 26 & 32 (PDF 34 & 40)",
+      "description": "Beberapa jarak dan gaya tidak diatur tegas: besar jarak antarparagraf (\"diberi spasi 1,5\"), jarak setelah sub bab dan sub-sub bab, huruf tebal label keterangan tabel/gambar",
+      "proposed_resolution": "Antarparagraf satu baris kosong (12 pt), jarak setelah sub bab = jarak baris isi 1,5 spasi, label keterangan tidak tebal; sesuaikan dengan contoh skripsi FKG yang diterima"
+    },
+    {
+      "code": "FKG-I2",
+      "pages": [
+        33,
+        49,
+        52
+      ],
+      "location": "hlm. 25, 41 & 44 (PDF 33, 49 & 52)",
+      "description": "Belum dapat dibentuk layout pack: teks kaki \"Universitas Syiah Kuala\" (Arial 10 pt tebal, rata kanan) dari Abstrak sampai Daftar Pustaka; nomor & judul lampiran di sudut kanan bawah halaman dan keterangan \"(lanjutan)\" di kanan atas; nomor halaman inti 1,5 cm dari tepi atas",
+      "proposed_resolution": "Sementara lampiran berjudul rata kiri di atas, tanpa teks kaki; nomor halaman inti kanan atas pada posisi bawaan. Butuh fitur layout pack baru"
+    },
+    {
+      "code": "FKG-I3",
+      "pages": [
+        42,
+        46
+      ],
+      "location": "hlm. 34 & 38 (PDF 42 & 46)",
+      "description": "Vancouver: nomor rujukan ditulis setelah titik di akhir kalimat dan daftar pustaka diurutkan menurut nomor kemunculan; jarak baris dan indentasi daftar pustaka tidak disebut. Gaya numeric bawaan mencetak nomor dalam kurung siku sebelum titik",
+      "proposed_resolution": "Sementara gaya numeric (urut kemunculan), daftar pustaka 1 spasi dengan indentasi 1 cm; gaya Vancouver khusus menyusul bila disetujui"
+    },
+    {
+      "code": "FKG-I4",
+      "pages": [
+        40
+      ],
+      "location": "hlm. 32 (PDF 40)",
+      "description": "Judul tabel rata kiri, judul gambar di tengah, dan judul dua baris rata kiri kanan (justify); layout pack memakai satu aturan perataan untuk keduanya dan baris lanjutan rata kiri",
+      "proposed_resolution": "Sementara judul satu baris di tengah untuk tabel dan gambar"
+    },
+    {
+      "code": "FKG-I5",
+      "pages": [
+        26,
+        35,
+        53,
+        54
+      ],
+      "location": "hlm. 18, 27, 45 & 46 (PDF 26, 35, 53 & 54)",
+      "description": "Halaman sampul: diameter logo 5,0 cm (5.1.1) tetapi 2,5 cm (5.4.4, sampul tebal); \"UNIVERSITAS SYIAH KUALA\" di baris teratas dan logo di bawahnya belum dapat disusun (urutan sampul layout pack: judul, jenis, tujuan, nama, logo, institusi); ukuran nama, NPM, dan institusi tidak disebut",
+      "proposed_resolution": "Logo 5 cm pada halaman judul; urutan sampul bawaan; ukuran 12 pt. Sampul karton linen hijau tua dengan tinta emas dicetak di luar sistem"
+    },
+    {
+      "code": "FKG-I6",
+      "pages": [
+        26,
+        28,
+        37,
+        60,
+        62
+      ],
+      "location": "hlm. 18, 20, 29, 52 & 54 (PDF 26, 28, 37, 60 & 62)",
+      "description": "Urutan bagian awal di 5.1 (Persetujuan, Pengesahan, Orisinalitas, Kata Pengantar, Publikasi, Abstrak) berbeda dari contoh Daftar Isi (Sampul, Judul, Orisinalitas, Persetujuan, Pengesahan, ...). Identitas Nama, Program Studi, dan Judul di atas abstrak, teks orisinalitas rata tengah 2 spasi, Daftar Persamaan/Notasi, serta kertas pembatas bab doorslag hijau belum didukung",
+      "proposed_resolution": "Ikuti urutan teks 5.1; identitas abstrak ditulis mahasiswa di awal isi abstrak; Daftar Istilah disediakan sebagai bagian opsional"
+    }
+  ]
+}

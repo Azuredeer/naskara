@@ -83,8 +83,9 @@ RULES = {
     "heading.chapter.uppercase": (True, 50, P50_BAB, None),
     "heading.section.font_size": (L(12, "pt"), 49, P49_ISI, None),
     "heading.section.uppercase": (False, 50, P50_SUBBAB, "Sub bab ditulis Huruf Awal Kapital (Title Case), tebal"),
-    "heading.numbering_depth": (3, 51, P51_NOMOR,
-                                "ISU FH-I3: pedoman memakai A. / 1. / a. ; layout pack menomori 1.1 / 1.1.1 / 1.1.1.1"),
+    "heading.numbering_depth": (3, 51, P51_NOMOR, "Sub bab bernomor A. / 1. / a. (tiga tingkat)"),
+    "heading.section.number_format": ("alpha_outline", 51, P51_NOMOR,
+                                      "A. / 1. / a.; tingkat 1). / a). / (a) ditulis sebagai daftar bernomor"),
     "heading.max_level": (3, 51, P51_NOMOR, "Tingkat A., 1., a. menjadi judul; 1)., a)., (a) ditulis sebagai daftar bernomor"),
     "heading.appendix.label_prefix": ("Lampiran", 73, "setiap lampiran diberi nomor urut dengan angka Arab", None),
     "heading.appendix.number_style": ("arabic", 73, "setiap lampiran diberi nomor urut dengan angka Arab", None),
@@ -104,13 +105,16 @@ RULES = {
     "spacing.toc": (1, 5, "DAFTAR ISI", "ISU FH-I5: spasi daftar isi tidak diatur; usulan 1 spasi"),
     "spacing.toc_chapter_gap": (0, 5, "DAFTAR ISI", "ISU FH-I5: tidak diatur; usulan tanpa baris kosong antarbab"),
     "spacing.quote": (1, 54, "Kutipan yang panjangnya 5 (lima) baris atau lebih diketik dengan satu jarak satuan baris", None),
-    "spacing.bibliography": (1, 68, "dengan jarak 1 (satu) spasi/ single",
-                             "ISU FH-I2: jarak antarsumber 2 spasi belum diatur layout pack (antarsumber rapat)"),
+    "spacing.bibliography": (1, 68, "dengan jarak 1 (satu) spasi/ single", None),
+    "spacing.bibliography_entry_gap": (2, 68, "dengan baris yang berikutnya diketik dua spasi",
+                                       "Jarak baris akhir satu sumber ke baris berikutnya dua spasi"),
     "pagination.front_matter_style": ("roman_lower", 52, "menggunakan angka Romawi kecil (misalnya i, ii, dst)", None),
     "pagination.front_matter_position": ("top_right", 53, P53_HAL, None),
     "pagination.main_matter_style": ("arabic", 53, "menggunakan angka Arab (1,2 dst)", None),
-    "pagination.main_matter_position": ("top_right", 53, "diletakkan pada pias (marjin) atas sebelah kanan",
-                                        "ISU FH-I4: halaman bertajuk (awal bab, DAFTAR PUSTAKA) di tengah bawah belum dapat dibentuk"),
+    "pagination.main_matter_position": ("top_right", 53, "diletakkan pada pias (marjin) atas sebelah kanan", None),
+    "pagination.chapter_page_position": ("bottom_center", 53, "diketik pada pias (marjin) bawah persis di tengah",
+                                         "Halaman bertajuk BAB I sampai BAB V, juga DAFTAR PUSTAKA sampai RIWAYAT HIDUP "
+                                         "(hlm. 48 = PDF 54)"),
     "pagination.footer_distance": (L(1.5, "cm"), 53, "persis di tengah- tengah dengan jarak tiga spasi dari pias",
                                    "Tiga spasi (±1,5 cm) di bawah teks; dihitung dari tepi bawah kertas = 1,5 cm"),
     "caption.figure.label": ("Gambar", 73, "Gambar juga merupakan jenis penyajian",
@@ -134,8 +138,8 @@ RULES = {
     "lists.lot_title": ("DAFTAR TABEL", 39, "DAFTAR TABEL/GRAFIK (jika ada)", None),
     "lists.lol_title": ("DAFTAR LAMPIRAN", 52, "sampai dengan halaman Daftar Lampiran", None),
     "lists.toc_chapter_page_numbers": (True, 5, "Bentuk Penulisan Tugas Akhir", "Contoh Daftar Isi buku panduan: setiap baris bernomor halaman"),
-    "citation.style": ("authoryear", 56, "Penulisan Tugas Akhir menggunakan model footnote",
-                       "ISU FH-I2: pedoman mewajibkan catatan kaki (Turabian); gaya catatan kaki otomatis belum ada di layout pack"),
+    "citation.style": ("footnote", 56, "Penulisan Tugas Akhir menggunakan model footnote",
+                       "Catatan kaki Turabian: rujukan lengkap pertama kali, berikutnya Ibid./Op. cit./Loc. cit."),
     "citation.language": ("indonesian", 57, "hanya nama penulis pertama saja disebutkan",
                           "ISU FH-I2: pedoman memakai \"et al.\" untuk lebih dari tiga penulis"),
     "citation.parenthetical_conjunction": ("default", 58, "Mochtar Kusumaatmadja dan Arief Sidharta", None),
@@ -166,19 +170,22 @@ ISSUES = [
                             "tandai pedoman ini superseded"},
     {"code": "FH-I2", "pages": [55, 56, 57, 63, 66, 68], "location": "hlm. 49-62 (PDF 55-68)",
      "description": "Rujukan wajib berupa catatan kaki (Turabian; Ibid., Op.cit., Loc.cit.; et al. untuk lebih dari tiga "
-                    "penulis), bukan sitasi dalam kurung. Layout pack basic hanya punya gaya sitasi dalam kurung; daftar "
-                    "pustaka berjarak 2 spasi antarsumber juga belum diatur",
-     "proposed_resolution": "Sementara: mahasiswa menulis rujukan dengan fitur catatan kaki editor (Times 10 pt, 1 spasi, "
-                            "sesuai pedoman) dan daftar pustaka dari referensi; gaya catatan kaki otomatis "
-                            "(biblatex verbose-trad2) ditambahkan di versi layout pack berikutnya"},
+                    "penulis), bukan sitasi dalam kurung. Layout pack basic 0.3.0 mencetak sitasi sebagai catatan kaki "
+                    "(biblatex verbose-trad2) dan daftar pustaka berjarak 2 spasi antarsumber; urutan unsur dan tanda "
+                    "baca entri mengikuti gaya bawaan biblatex, belum dicocokkan butir per butir dengan contoh hlm. 50-62",
+     "proposed_resolution": "Pakai catatan kaki otomatis; cocokkan hasil cetak dengan contoh rujukan pedoman dan skripsi FH "
+                            "yang diterima, lalu sesuaikan string/urutan bila perlu"},
     {"code": "FH-I3", "pages": [51, 52], "location": "hlm. 45-46 (PDF 51-52)",
      "description": "Penomoran bab dan sub bab memakai BAB I. / A. / 1. / a. / 1). / a). / (a) / i. / i). Layout pack "
-                    "menomori sub bab 1.1 / 1.1.1 dan mencetak \"BAB I\" tanpa titik",
-     "proposed_resolution": "Sementara penomoran desimal; gaya huruf (A., 1., a.) ditambahkan di versi layout pack berikutnya"},
+                    "0.3.0 menomori sub bab A. / 1. / a.; tingkat berikutnya ditulis sebagai daftar bernomor; \"BAB I\" "
+                    "masih tercetak tanpa titik",
+     "proposed_resolution": "Terima \"BAB I\" tanpa titik (sama dengan contoh Daftar Isi pedoman) atau tambahkan akhiran "
+                            "titik di versi layout pack berikutnya"},
     {"code": "FH-I4", "pages": [53, 54], "location": "hlm. 47-48 (PDF 53-54)",
      "description": "Nomor halaman di kanan atas berjarak tiga spasi dari teks, tetapi halaman bertajuk (awal bab, DAFTAR "
-                    "PUSTAKA sampai RIWAYAT HIDUP) di tengah bawah. Layout pack memakai satu posisi untuk semua halaman isi",
-     "proposed_resolution": "Sementara semua di kanan atas; posisi khusus halaman bertajuk ditambahkan di versi layout pack berikutnya"},
+                    "PUSTAKA sampai RIWAYAT HIDUP) di tengah bawah. Layout pack 0.3.0 membentuk keduanya; halaman "
+                    "bertajuk bagian awal (Kata Pengantar, Daftar Isi) mengikuti posisi bagian awal (kanan atas)",
+     "proposed_resolution": "Pakai: kanan atas untuk halaman biasa, tengah bawah untuk halaman bertajuk bagian inti dan akhir"},
     {"code": "FH-I5", "pages": [49, 50, 51, 73], "location": "hlm. 43-45 & 67 (PDF 49-51 & 73)",
      "description": "Tidak diatur tegas: perataan paragraf, perataan dan ukuran judul bab, format keterangan tabel/gambar "
                     "(label, posisi, pemisah, tebal, penomoran), persamaan, spasi daftar isi, catatan tabel, judul lebih "
@@ -380,9 +387,19 @@ USULAN = [
 ]
 
 
+# Aturan layout pack 0.3.0: diberi kode SETELAH aturan lama agar kode aturan yang sudah disetujui tidak bergeser.
+LAYOUT_030 = ["heading.section.number_format", "heading.subsection.font_size", "page.chapter_margin_top",
+              "pagination.chapter_page_position", "caption.font_size", "spacing.bibliography_entry_gap"]
+
+
+def _ordered(table: dict) -> list:
+    return sorted(k for k in table if k not in LAYOUT_030) + [k for k in LAYOUT_030 if k in table]
+
+
 def rules() -> dict:
     out = {}
-    for i, (key, (value, page, quote, note)) in enumerate(sorted(RULES.items()), start=1):
+    for i, key in enumerate(_ordered(RULES), start=1):
+        value, page, quote, note = RULES[key]
         out[key] = {"value": value, "status": "extracted",
                     "source": {"guideline_rule_id": f"{GUIDELINE}-R{i:03d}", "page": page, "quote": quote,
                                "inherited_from": None, "note": note}}
@@ -396,7 +413,7 @@ def template(code: str, name: str, document_type: str, variant: str | None, stru
         "template": {
             "code": code, "name": name, "university": "Universitas Syiah Kuala", "faculty": FACULTY,
             "study_program": study_program, "document_type": document_type, "variant": variant, "version": "0.1.0",
-            "status": "draft", "is_dummy": False, "layout_pack": {"name": "basic", "version": "0.2.0"},
+            "status": "draft", "is_dummy": False, "layout_pack": {"name": "basic", "version": "0.3.0"},
             "guideline": {"id": GUIDELINE, "title": FULL, "issued": "2018-07-01", "scope": "faculty"},
         },
         "rules": rules(),

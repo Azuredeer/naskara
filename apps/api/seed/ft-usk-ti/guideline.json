@@ -47,8 +47,8 @@
         43
       ],
       "location": "Gambar 3.17-3.19 (PDF 42-43)",
-      "description": "Ukuran yang belum dapat dibentuk layout pack: subbab tingkat 2 (Heading 3) 12 pt padahal subbab 14 pt; keterangan gambar/tabel 10 pt (label tebal, judul biasa); jarak 6 pt setelah keterangan",
-      "proposed_resolution": "Sementara semua subjudul 14 pt dan keterangan 12 pt; ukuran terpisah ditambahkan di versi layout pack berikutnya"
+      "description": "Subbab tingkat 2 (Heading 3) 12 pt dan keterangan gambar/tabel 10 pt sudah dibentuk layout pack 0.3.0. Yang belum: jarak 6 pt setelah keterangan (mengikuti jarak sesudah gambar/tabel)",
+      "proposed_resolution": "Terima jarak sesudah gambar/tabel yang ada; cocokkan dengan skripsi TI yang diterima"
     },
     {
       "code": "TI-I4",
@@ -56,8 +56,8 @@
         44
       ],
       "location": "Gambar 3.20 (PDF 44)",
-      "description": "Daftar pustaka berjarak 12 pt antarsumber (spacing after 12 pt); layout pack mencetak antarsumber rapat",
-      "proposed_resolution": "Sementara rapat; jarak antarsumber ditambahkan di versi layout pack berikutnya"
+      "description": "Daftar pustaka berjarak 12 pt antarsumber (spacing after 12 pt). Layout pack 0.3.0 membentuknya lewat jarak antarsumber 1,87 spasi (1 spasi + 12 pt)",
+      "proposed_resolution": "Pakai; periksa hasil cetak terhadap Gambar 3.20"
     },
     {
       "code": "TI-I5",

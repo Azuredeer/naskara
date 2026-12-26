@@ -27,6 +27,7 @@ SEED_DIR = Path(__file__).resolve().parent.parent / "seed"
 SEED_FILE = SEED_DIR / "fmipa-usk-2024" / "guideline.json"
 FKP_SEED_FILE = SEED_DIR / "fkp-usk-2024" / "guideline.json"
 FH_SEED_FILE = SEED_DIR / "fh-usk-2018" / "guideline.json"
+FKG_SEED_FILE = SEED_DIR / "fkg-usk-2026" / "guideline.json"
 # Fakultas Teknik: pedoman umum (template untuk prodi tanpa panduan sendiri) + satu pedoman per prodi yang berpanduan
 FT_SEED_FILES = [SEED_DIR / d / "guideline.json"
                  for d in ("ft-usk", "ft-usk-ti", "ft-usk-tk", "ft-usk-tm", "ft-usk-d3tl")]
@@ -164,6 +165,10 @@ def seed_fkp(db: Session, seed_file: Path = FKP_SEED_FILE) -> list[str]:
 
 
 def seed_fh(db: Session, seed_file: Path = FH_SEED_FILE) -> list[str]:
+    return seed_guideline(db, seed_file)
+
+
+def seed_fkg(db: Session, seed_file: Path = FKG_SEED_FILE) -> list[str]:
     return seed_guideline(db, seed_file)
 
 

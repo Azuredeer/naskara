@@ -30,6 +30,7 @@ docker compose run --rm api python -m app.cli seed-fmipa
 docker compose run --rm api python -m app.cli seed-fkp
 docker compose run --rm api python -m app.cli seed-fh
 docker compose run --rm api python -m app.cli seed-ft
+docker compose run --rm api python -m app.cli seed-fkg
 docker compose run --rm api python -m app.cli seed-assets
 
 # 4) akun super admin pertama (password ditanya)
@@ -174,7 +175,12 @@ Alur untuk fakultas baru:
    menunjukkan lima langkah beserta progresnya dan satu tombol biru menuju langkah berikutnya:
    1. Unggah peraturan (PDF) · 2. Catat aturan format (x/70 aturan wajib) · 3. Buat template ·
    4. Verifikasi aturan oleh approver · 5. Tinjau & terbitkan.
-4. Setelah terbit, template muncul di katalog mahasiswa.
+   Di tab **Aturan** pedoman, approver dapat menekan **Setujui semua** untuk menyetujui semua aturan yang belum
+   disetujui dalam satu langkah. Aturan yang kutipannya tidak ditemukan di PDF dilewati dan harus diperiksa satu per
+   satu; setiap aturan tetap tercatat sendiri di log audit.
+4. Setelah terbit, template muncul di katalog mahasiswa: halaman katalog menampilkan folder per fakultas, dan folder
+   berisi semua prodi fakultas itu beserta template Tugas Akhirnya (template prodi bila ada, selain itu template umum
+   fakultas).
 
 Detail teknis alat penyusunan: `docs/23-template-from-regulations.md`.
 
@@ -218,10 +224,10 @@ Sumbernya satu skrip: `poc/scripts/build_fh_template.py`. PDF pedoman tidak disi
 Perlu diputuskan pemilik pedoman sebelum template diterbitkan:
 
 - **FH-I1**: pedoman ini untuk Tahun Akademik 2018-2023. Pastikan masih berlaku atau minta versi terbaru ke fakultas.
-- **FH-I2–I4**: tiga ketentuan FH belum dapat dibentuk layout pack `basic` 0.2.0: rujukan berupa catatan kaki
-  (Turabian, Ibid./Op.cit./Loc.cit.), penomoran sub bab A./1./a., dan nomor halaman di tengah bawah pada halaman awal
-  bab. Sementara mahasiswa menulis rujukan dengan fitur catatan kaki editor, sub bab bernomor 1.1, dan semua nomor
-  halaman di kanan atas.
+- **FH-I2–I4**: sejak layout pack `basic` 0.3.0 rujukan tercetak sebagai catatan kaki (Turabian, Ibid./Op.cit./
+  Loc.cit.), sub bab bernomor A./1./a., nomor halaman awal bab dan halaman bertajuk bagian akhir di tengah bawah, dan
+  daftar pustaka berjarak dua spasi antarsumber. Yang tersisa: "BAB I" tanpa titik dan urutan unsur entri rujukan
+  yang perlu dicocokkan dengan contoh pedoman.
 - **FH-I5–I8**: hal yang tidak diatur atau saling bertentangan di dalam pedoman (lihat catatan tiap aturan).
 
 ### Template FT (Fakultas Teknik)
@@ -255,6 +261,32 @@ pedoman D3 Teknik Listrik 2022; margin dan spasinya sama dengan Teknik Industri)
 pengesahan, dan pernyataan diambil dari data dokumen. Sumbernya satu skrip: `poc/scripts/build_ft_template.py`.
 Unggah PDF panduan tiap prodi lewat **Admin → Pedoman → FT-USK-…** (PDF Teknik Komputer juga untuk FT-USK).
 
+### Template FKG (Fakultas Kedokteran Gigi)
+
+Sumber: Buku Panduan Penulisan Karya Ilmiah Program Studi Pendidikan Dokter Gigi FKG USK, revisi Januari 2026
+(Tahun Akademik 2026-2027, 89 halaman; halaman PDF = halaman tercetak + 8). `python -m app.cli seed-org` menambahkan
+Fakultas Kedokteran Gigi dengan prodi Pendidikan Dokter Gigi, dan `python -m app.cli seed-fkg` mengisi pedoman
+FKG-USK (86 aturan, 6 isu) serta dua template umum fakultas: Template Tugas Akhir dan Template Proposal Tugas Akhir.
+Naskah Seminar Hasil memakai Template Tugas Akhir karena formatnya sama.
+
+Ringkasan aturan: A4, margin 3/4/3/3 cm, Times New Roman 12 pt, 1,5 spasi, alinea tanpa indentasi, "BAB 1" kapital
+tebal 12 pt di tengah, sub bab sampai tiga derajat (1.1.2.1), nomor halaman awal Romawi kecil di tengah bawah,
+halaman isi kanan atas, halaman pertama tiap bab tengah bawah, rujukan Vancouver (bernomor), abstrak maksimal 250
+kata dengan maksimal 5 kata kunci. Bagian awal: Persetujuan (Pembimbing I/II, diketahui Dekan), Pengesahan (Dewan
+Penguji), Pernyataan Orisinalitas, Kata Pengantar, Pernyataan Persetujuan Publikasi, Abstrak/Abstract.
+
+Isu yang perlu diputuskan pemilik pedoman:
+
+- **FKG-I1**: jarak yang tidak diatur tegas (antarparagraf, setelah sub bab, label keterangan).
+- **FKG-I2**: belum dapat dibentuk layout pack: teks kaki "Universitas Syiah Kuala" (Arial 10 pt tebal) dari Abstrak
+  sampai Daftar Pustaka, judul lampiran di sudut kanan bawah, nomor halaman isi 1,5 cm dari tepi atas.
+- **FKG-I3**: Vancouver dicetak sebagai sitasi bernomor bawaan (nomor dalam kurung siku); pedoman menaruh nomor
+  setelah titik.
+- **FKG-I4**: judul tabel rata kiri dan judul gambar di tengah; layout pack memakai satu aturan untuk keduanya.
+- **FKG-I5**: halaman sampul (diameter logo 5 cm vs 2,5 cm, urutan logo dan nama universitas, ukuran huruf).
+- **FKG-I6**: urutan bagian awal di teks berbeda dari contoh Daftar Isi; identitas di atas abstrak, Daftar Persamaan,
+  dan kertas pembatas bab belum didukung.
+
 ### Susunan template: umum fakultas + prodi
 
 Setiap fakultas punya satu folder di `template-library/<nama-fakultas>/`, berisi:
@@ -276,6 +308,26 @@ umum. Di katalog, prodi yang sudah punya template terbit sendiri tidak dicantumk
    setiap nilai yang berbeda dari induk wajib diberi alasan override.
 
 Aturan lain diwarisi dari template umum, dan hasilnya dibekukan saat template prodi terbit.
+
+### Layout pack `basic` 0.3.0
+
+Aturan opsional baru (hanya berlaku bila diisi di template; template lama tidak berubah):
+
+| Aturan | Isi | Dipakai |
+|---|---|---|
+| `page.chapter_margin_top` | margin atas khusus halaman awal bab | Teknik Mesin (5 cm) |
+| `pagination.chapter_page_position` | letak nomor halaman awal bab/halaman bertajuk | FH, Teknik Mesin (tengah bawah) |
+| `heading.section.number_format` | `alpha_outline` = sub bab A. / 1. / a. | FH |
+| `heading.subsection.font_size` | ukuran subjudul tingkat 2 | Teknik Industri (12 pt) |
+| `caption.font_size` | ukuran keterangan gambar/tabel | Teknik Industri (10 pt) |
+| `spacing.bibliography_entry_gap` | jarak antarsumber daftar pustaka | FH (2 spasi), Teknik Industri (1 spasi + 12 pt) |
+| `citation.style` = `footnote` | sitasi catatan kaki (biblatex verbose-trad2) | FH |
+
+`pack.json` mencantumkan `compatible_versions: ["0.2.0"]`: template yang terbit dengan 0.2.0 tetap sah dan
+menghasilkan LaTeX yang sama persis. Aturan baru di skrip pembuat template diberi kode setelah aturan lama
+(`LAYOUT_030`), sehingga kode aturan yang sudah disetujui tidak bergeser. Template yang sudah terbit (mis. FH
+Memorandum Hukum) mendapat fitur baru lewat **Versi baru**: tambahkan aturan barunya di tab Aturan dan ganti layout
+pack ke 0.3.0.
 
 ### Judul bab
 

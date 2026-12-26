@@ -371,6 +371,12 @@ def test_generate_fh(name):
     assert "top=4cm" in preamble and "left=4cm" in preamble and "bottom=3cm" in preamble and "right=3cm" in preamble
     assert r"\uskSetSpasi{2}" in preamble and r"\setlength{\parindent}{1.27cm}" in preamble
     assert r"\fancypagestyle{uskmain}{\uskPosTopRight}" in preamble
+    # Layout pack 0.3.0: halaman bertajuk bab di tengah bawah, sub bab A./1./a., catatan kaki Turabian,
+    # jarak antarsumber 2 spasi (1 spasi di dalam entri -> tambahan 1 spasi)
+    assert r"\pagestyle{uskmain}\fancypagestyle{plain}{\uskPosBottomCenter}" in preamble
+    assert r"\renewcommand{\thesection}{\Alph{section}}" in preamble and r"{\thesection.}{1em}" in preamble
+    assert "style=verbose-trad2" in preamble and r"\footcite" in preamble
+    assert r"\setlength{\bibitemsep}{1\uskSpasi}" in preamble
     assert "UNIVERSITAS SYIAH KUALA" in body and r"\uskChapter{PENDAHULUAN}" in body
     if name.startswith(("usulan-", "proposal-")):
         assert "USULAN PENELITIAN" in body and "DEWAN PENGARAH" in body and r"\uskChapter{KERANGKA PENULISAN}" in body
@@ -426,11 +432,21 @@ def test_generate_ft(name):
     # Semua template FT: A4, Times 12 pt, 1,5 spasi, margin kiri 4 cm dan kanan 3 cm
     assert r"\uskSetSpasi{1.5}" in preamble and "left=4cm" in preamble and "right=3cm" in preamble
     if "mesin" in name:
-        # Teknik Mesin: margin atas 4 cm, nomor halaman isi kanan atas, alinea 7 ketukan
+        # Teknik Mesin: margin atas 4 cm (5 cm di halaman bab), nomor halaman isi kanan atas (bab: tengah bawah),
+        # alinea 7 ketukan
         assert "top=4cm" in preamble and r"\fancypagestyle{uskmain}{\uskPosTopRight}" in preamble
+        assert r"\titlespacing*{\chapter}{0pt}{1cm}" in preamble
+        assert r"\fancypagestyle{plain}{\uskPosBottomCenter}" in preamble
         assert r"\setlength{\parindent}{1.78cm}" in preamble and "LEMBARAN PENGESAHAN" in body
     else:
         assert "top=3cm" in preamble and r"\fancypagestyle{uskmain}{\uskPosTopRight}" not in preamble
+    if "industri" in name:
+        # Teknik Industri: subbab tingkat 2 12 pt (tingkat 1 14 pt), keterangan 10 pt, 12 pt antarsumber
+        assert r"\fontsize{14pt}" in preamble and r"\titleformat{\subsection}[hang]{\normalfont\bfseries\fontsize{12pt}" in preamble
+        assert r"\DeclareCaptionFont{usksize}{\fontsize{10pt}" in preamble and "usksize}" in preamble
+        assert r"\setlength{\bibitemsep}{0.87\uskSpasi}" in preamble
+    else:
+        assert "usksize" not in preamble
     style = {"industri": "apa", "komputer": "ieee", "mesin": "ieee", "listrik": "authoryear", "tugas-akhir": "ieee"}
     expected = next(v for k, v in style.items() if k in name)
     assert f"style={expected}" in preamble
@@ -456,3 +472,67 @@ def test_compile_ft(name, tmp_path):
     assert "NIP" not in texts[i + 1]
     if os.environ.get("USK_KEEP_PDF"):
         shutil.copy(result.pdf_path, Path(os.environ["USK_KEEP_PDF"]) / name.replace(".json", ".pdf"))
+
+
+# --- Template FKG USK 2026 (Tugas Akhir & Proposal) -----------------------------------------------------------
+FKG = REPO / "template-library" / "fakultas-kedokteran-gigi"
+
+
+def _suffix_ids(node, suffix: str) -> None:
+    if isinstance(node, dict):
+        attrs = node.get("attrs")
+        if isinstance(attrs, dict) and attrs.get("id"):
+            attrs["id"] = f"{attrs['id']}{suffix}"
+        for v in node.values():
+            _suffix_ids(v, suffix)
+    elif isinstance(node, list):
+        for v in node:
+            _suffix_ids(v, suffix)
+
+
+def _fkg_doc(template: dict) -> dict:
+    """Dokumen contoh FMIPA (5 bab) dilengkapi Bab 6-7 dan diurutkan mengikuti template FKG."""
+    import copy
+
+    doc = copy.deepcopy(DOC)
+    keys = [s["key"] for s in template["structure"]]
+    secs = list(doc["sections"])
+    last = next(s for s in secs if s["section_key"] == "chapter_5")
+    for n in (6, 7):
+        if f"chapter_{n}" in keys:
+            extra = copy.deepcopy(last)
+            extra.update(id=f"sec-chapter_{n}", section_key=f"chapter_{n}", title=None)
+            _suffix_ids(extra["content"], f"-{n}")
+            secs.append(extra)
+    secs = [s for s in secs if s["section_key"] in keys]
+    secs.sort(key=lambda s: keys.index(s["section_key"]))
+    doc["sections"] = secs
+    doc["metadata"]["degree"] = "Sarjana Kedokteran Gigi"
+    return doc
+
+
+@pytest.mark.parametrize("name", ["tugas-akhir.json", "proposal-tugas-akhir.json"])
+def test_generate_fkg(name, tmp_path):
+    tpl = json.loads((FKG / name).read_text(encoding="utf-8"))
+    tex = generate(_fkg_doc(tpl), tpl, REFS, FIX / "assets").main_tex
+    assert "Fakultas Kedokteran Gigi" in tex and r"\uskChapter{PENDAHULUAN}" in tex
+    # Halaman isi kanan atas, halaman pertama bab tengah bawah; bab "BAB 1" angka Arab; sitasi bernomor (Vancouver)
+    assert r"\fancypagestyle{plain}{\uskPosBottomCenter}" in tex
+    assert "style=numeric" in tex
+    assert "HALAMAN PERSETUJUAN" in tex
+    if name == "tugas-akhir.json":
+        assert r"\uskChapter{KESIMPULAN DAN SARAN}" in tex and "HALAMAN PENGESAHAN" in tex
+        assert "HALAMAN PERNYATAAN ORISINALITAS" in tex
+    else:
+        assert "PROPOSAL PENELITIAN" in tex and r"\uskChapter{PEMBAHASAN}" not in tex
+
+
+@pytest.mark.latex
+@pytest.mark.skipif(shutil.which("lualatex") is None, reason="TeX Live tidak terpasang")
+@pytest.mark.parametrize("name", ["tugas-akhir.json", "proposal-tugas-akhir.json"])
+def test_compile_fkg(name, tmp_path):
+    tpl = json.loads((FKG / name).read_text(encoding="utf-8"))
+    result = compile_pdf(generate(_fkg_doc(tpl), tpl, REFS, FIX / "assets"), tmp_path / "out.pdf")
+    assert result.page_count >= 10
+    if os.environ.get("USK_KEEP_PDF"):
+        shutil.copy(result.pdf_path, Path(os.environ["USK_KEEP_PDF"]) / f"fkg-{name.replace('.json', '')}.pdf")

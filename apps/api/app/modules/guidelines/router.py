@@ -67,6 +67,12 @@ def decide_rule(rule_id: uuid.UUID, body: schemas.RuleDecisionIn, p: Principal =
     return service.decide_rule(db, r, g, body, p.user.id)
 
 
+@router.post("/guidelines/{guideline_id}/rules/decision", response_model=schemas.BulkDecisionOut)
+def decide_rules_bulk(guideline_id: uuid.UUID, body: schemas.BulkDecisionIn,
+                      p: Principal = Depends(current_principal), db: Session = DbSession):
+    return service.decide_rules_bulk(db, service.get_guideline(db, guideline_id), body, p.user.id)
+
+
 @router.get("/guidelines/{guideline_id}/issues", response_model=list[schemas.IssueOut])
 def list_issues(guideline_id: uuid.UUID, p: Principal = Depends(current_principal), db: Session = DbSession):
     return service.list_issues(db, service.get_guideline(db, guideline_id), p.user.id)

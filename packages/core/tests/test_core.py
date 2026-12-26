@@ -26,7 +26,16 @@ def approved(snapshot):
 
 
 def test_versions():
-    assert registry_version() == "0.2.0" and template_schema_version() == "1.0.0"
+    assert registry_version() == "0.3.0" and template_schema_version() == "1.0.0"
+
+
+def test_layout_pack_accepts_compatible_version_only():
+    """Template terbit pada basic 0.2.0 tetap sah di pack 0.3.0 (compatible_versions); versi lain ditolak."""
+    snap = load(FMIPA)
+    for version, ok in (("0.2.0", True), ("0.3.0", True), ("0.1.0", False)):
+        snap["template"]["layout_pack"]["version"] = version
+        errors = validate_template(snap).errors
+        assert (not any("versi layout pack" in e for e in errors)) is ok, (version, errors)
 
 
 @pytest.mark.parametrize("path", [FMIPA, DUMMY_A])

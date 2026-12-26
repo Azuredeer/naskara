@@ -1,11 +1,14 @@
 "use client";
 
-// Katalog template publik: satu grid (urut universitas → fakultas; fakultas tertulis di kartu), bisa dicari & difilter. "Pakai template ini"
-// membuka dialog Dokumen baru dengan template terpilih (login dulu bila belum).
-import { ArrowRight, Building2, CalendarDays, GraduationCap, Layers, Search } from "lucide-react";
+// Katalog template publik: folder per fakultas → klik → semua prodi fakultas itu beserta template Tugas Akhirnya
+// (template prodi bila ada, selain itu template umum fakultas). Pencarian dari halaman depan langsung menampilkan prodi
+// yang cocok di semua fakultas. Folder yang terbuka disimpan di URL (?fakultas=) agar tombol kembali browser berfungsi.
+// "Pakai template ini" membuka dialog Dokumen baru dengan template terpilih (login dulu bila belum).
+import { ArrowLeft, ArrowRight, Building2, CalendarDays, ChevronRight, Folder, GraduationCap, Layers, Search } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { formatDate } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
@@ -28,122 +31,273 @@ export type CatalogItem = {
 };
 
 type FacultyGroup = { key: string; university: string; faculty: string; items: CatalogItem[] };
+type ProdiRow = { key: string; name: string; level: string; faculty: FacultyGroup; items: CatalogItem[] };
 
 export function groupCatalog(items: CatalogItem[]): FacultyGroup[] {
   const map = new Map<string, FacultyGroup>();
   for (const it of items) {
     const university = it.university?.name ?? "Umum";
     const faculty = it.faculty?.name ?? (it.scope_type === "university" ? "Semua fakultas" : "Semua kampus");
-    const key = `${university}|${faculty}`;
+    const key = it.faculty?.code ? `${it.university?.code ?? "umum"}-${it.faculty.code}`.toLowerCase() : `${university}|${faculty}`;
     if (!map.has(key)) map.set(key, { key, university, faculty, items: [] });
     map.get(key)!.items.push(it);
   }
   return [...map.values()].sort((a, b) => a.university.localeCompare(b.university, "id") || a.faculty.localeCompare(b.faculty, "id"));
 }
 
-const scopeLabel = (it: CatalogItem) =>
-  it.study_program
-    ? `Prodi ${it.study_program.name}`
-    : it.faculty
-      ? `Template umum fakultas: ${it.programs?.length ? `dipakai ${it.programs.length} prodi tanpa template sendiri` : "untuk prodi yang belum punya template sendiri"}`
-      : it.university ? "Semua fakultas" : "Umum";
+const LEVEL_ORDER = ["D3", "D4", "S1", "Profesi", "S2", "S3"];
+const levelRank = (l: string) => LEVEL_ORDER.indexOf(l) + 1 || LEVEL_ORDER.length + 1;
+
+/** Prodi di satu fakultas beserta template yang berlaku: template prodi sendiri, selain itu template umum fakultas.
+ *  `general` = template tanpa prodi (cakupan universitas/umum, atau template fakultas yang tidak dipakai prodi mana pun). */
+export function prodiRows(g: FacultyGroup): { rows: ProdiRow[]; general: CatalogItem[] } {
+  const level = new Map<string, string>();
+  for (const it of g.items) for (const p of it.programs ?? []) level.set(p.name, p.level);
+  const rows = new Map<string, ProdiRow>();
+  const row = (name: string) => {
+    if (!rows.has(name)) rows.set(name, { key: `${g.key}|${name}`, name, level: level.get(name) ?? "", faculty: g, items: [] });
+    return rows.get(name)!;
+  };
+  const general: CatalogItem[] = [];
+  for (const it of g.items) {
+    if (it.study_program) row(it.study_program.name).items.push(it);
+    else if (it.programs?.length) for (const p of it.programs) row(p.name).items.push(it);
+    else general.push(it);
+  }
+  for (const r of rows.values()) {
+    r.items.sort(
+      (a, b) =>
+        Number(!a.study_program) - Number(!b.study_program) ||
+        a.document_type.name.localeCompare(b.document_type.name, "id") ||
+        a.name.localeCompare(b.name, "id"),
+    );
+  }
+  return {
+    rows: [...rows.values()].sort((a, b) => levelRank(a.level) - levelRank(b.level) || a.name.localeCompare(b.name, "id")),
+    general,
+  };
+}
+
+const matches = (needle: string, ...xs: (string | undefined | null)[]) => xs.some((x) => x?.toLowerCase().includes(needle));
+
+function withGeneral(g: FacultyGroup, rows: ProdiRow[], general: CatalogItem[]): ProdiRow[] {
+  return general.length ? [...rows, { key: `${g.key}|*`, name: "Semua prodi", level: "", faculty: g, items: general }] : rows;
+}
 
 export function TemplateCatalog() {
   const data = useApi<CatalogItem[]>("/catalog/templates");
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const [q, setQ] = useState("");
-  const [faculty, setFaculty] = useState<string>("all");
 
   const groups = useMemo(() => groupCatalog(data.data ?? []), [data.data]);
-  const shown = useMemo(() => {
-    const n = q.trim().toLowerCase();
-    return groups
-      .filter((g) => faculty === "all" || g.key === faculty)
-      .map((g) => ({
-        ...g,
-        items: g.items.filter((it) => !n || [it.name, it.document_type.name, it.study_program?.name, g.faculty, g.university, ...(it.programs ?? []).map((p) => `${p.level} ${p.name}`)].some((x) => x?.toLowerCase().includes(n))),
-      }))
-      .filter((g) => g.items.length);
-  }, [groups, q, faculty]);
+  const open = groups.find((g) => g.key === params.get("fakultas")) ?? null;
   const total = data.data?.length ?? 0;
+  const needle = q.trim().toLowerCase();
+
+  function openFaculty(key: string | null) {
+    setQ("");
+    router.push(key ? `${pathname}?fakultas=${encodeURIComponent(key)}` : pathname, { scroll: false });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Pencarian: di halaman depan mencari prodi di semua fakultas; di dalam folder hanya prodi fakultas itu.
+  const found = useMemo(() => {
+    if (!needle) return [];
+    return (open ? [open] : groups).flatMap((g) => {
+      const { rows, general } = prodiRows(g);
+      const hit = rows.filter((r) =>
+        matches(needle, r.name, `${r.level} ${r.name}`, g.faculty, g.university, ...r.items.flatMap((it) => [it.name, it.document_type.name])),
+      );
+      return withGeneral(g, hit, general.filter((it) => matches(needle, it.name, it.document_type.name, g.faculty, g.university)));
+    });
+  }, [needle, open, groups]);
 
   return (
     <div className="space-y-8">
-      <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={softSpring} className="max-w-2xl">
-        <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted">
-          <Layers aria-hidden className="size-3.5" /> {total} template tersedia
-        </p>
-        <h1 className="mt-3 font-display text-4xl font-semibold leading-tight sm:text-5xl">Katalog template</h1>
-        <p className="mt-3 text-muted">
-          Setiap template disusun dari pedoman resmi prodi, fakultas, atau universitas. Pilih milik prodi Anda, lalu mulai menulis — format mengikuti otomatis.
-        </p>
-      </m.div>
+      {open ? (
+        <m.div key="head-open" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={softSpring} className="max-w-3xl">
+          <button
+            type="button"
+            onClick={() => openFaculty(null)}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-foreground"
+          >
+            <ArrowLeft aria-hidden className="size-4" /> Semua fakultas
+          </button>
+          <h1 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">{open.faculty}</h1>
+          <p className="mt-3 flex items-center gap-1.5 text-muted">
+            <Building2 aria-hidden className="size-4" /> {open.university}
+          </p>
+        </m.div>
+      ) : (
+        <m.div key="head-root" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={softSpring} className="max-w-2xl">
+          <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted">
+            <Layers aria-hidden className="size-3.5" /> {total} template · {groups.length} fakultas
+          </p>
+          <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">Katalog template</h1>
+          <p className="mt-3 text-muted">
+            Pilih fakultas Anda, lalu temukan template Tugas Akhir prodi Anda. Setiap template disusun dari pedoman resmi prodi, fakultas, atau
+            universitas — format mengikuti otomatis.
+          </p>
+        </m.div>
+      )}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex-1">
-          <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
-          <input aria-label="Cari template" className={`${inputClass} h-12 rounded-full pl-11 text-[0.95rem]`} placeholder="Cari prodi, fakultas, atau jenis dokumen…" value={q} onChange={(e) => setQ(e.target.value)} />
-        </div>
-        <select aria-label="Filter fakultas" className={`${inputClass} h-12 rounded-full px-4 sm:w-72`} value={faculty} onChange={(e) => setFaculty(e.target.value)}>
-          <option value="all">Semua fakultas</option>
-          {groups.map((g) => <option key={g.key} value={g.key}>{g.faculty} — {g.university}</option>)}
-        </select>
+      <div className="relative max-w-2xl">
+        <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
+        <input
+          aria-label="Cari template"
+          className={`${inputClass} h-12 rounded-full pl-11 text-[0.95rem]`}
+          placeholder={open ? `Cari prodi di ${open.faculty}…` : "Cari prodi, fakultas, atau jenis dokumen…"}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
       </div>
 
       <ErrorBox>{data.error ? "Katalog tidak dapat dimuat. Coba muat ulang halaman." : null}</ErrorBox>
       {data.loading && !data.data ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
-          {[0, 1, 2].map((i) => <div key={i} className="skeleton h-48 rounded-2xl" />)}
+          {[0, 1, 2].map((i) => <div key={i} className="skeleton h-44 rounded-2xl" />)}
         </div>
-      ) : !shown.length ? (
-        <Empty icon={Search}>{total ? "Tidak ada template yang cocok. Coba kata kunci lain." : "Belum ada template yang terbit."}</Empty>
+      ) : !total ? (
+        <Empty icon={Search}>Belum ada template yang terbit.</Empty>
+      ) : needle ? (
+        found.length ? (
+          <ProdiGrid rows={found} showFaculty={!open} />
+        ) : (
+          <Empty icon={Search}>Tidak ada template yang cocok. Coba kata kunci lain.</Empty>
+        )
+      ) : open ? (
+        <FacultyView group={open} />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <AnimatePresence mode="popLayout">
-            {shown.flatMap((g) => g.items.map((it) => ({ g, it }))).map(({ g, it }, i) => (
-              <m.li
-                key={it.version_id}
-                layout
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ ...softSpring, delay: Math.min(i, 8) * 0.04 }}
-                whileHover={{ y: -4 }}
-                className="group flex flex-col rounded-2xl border border-border bg-surface p-5 shadow-pop"
-              >
-                <p className="flex items-start gap-1.5 text-xs text-muted">
-                  <Building2 aria-hidden className="mt-px size-3.5 shrink-0" />
-                  <span><span className="font-medium text-foreground/80">{g.faculty}</span> · {g.university}</span>
-                </p>
-                <span className="mt-3 inline-flex w-fit items-center gap-1 rounded-full bg-subtle px-2.5 py-0.5 text-[11px] font-semibold text-muted">
-                  <GraduationCap aria-hidden className="size-3.5" /> {it.document_type.name}
-                </span>
-                <h3 className="mt-3 font-display text-[1.1rem] font-semibold leading-snug">{it.name}</h3>
-                <p className="mt-1 text-sm text-muted">{scopeLabel(it)}</p>
-                {!!it.programs?.length && (
-                  <ul aria-label={`Prodi yang memakai ${it.name}`} className="mt-3 flex flex-wrap gap-1.5">
-                    {it.programs.map((p) => (
-                      <li key={`${p.level}-${p.name}`} className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-medium text-foreground/80">
-                        <span className="text-muted">{p.level}</span> {p.name}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <p className="mt-auto flex items-center gap-3 pt-4 text-xs text-muted">
-                  <span className="rounded-md bg-subtle px-1.5 py-0.5 font-mono">v{it.version}</span>
-                  {it.published_at && <span className="inline-flex items-center gap-1"><CalendarDays aria-hidden className="size-3.5" /> Terbit {formatDate(it.published_at)}</span>}
-                </p>
-                <Link
-                  href={`/dashboard?template=${it.version_id}`}
-                  aria-label={`Pakai template ${it.name}`}
-                  className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
-                >
-                  Pakai template ini <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </m.li>
-            ))}
-          </AnimatePresence>
-        </ul>
+        <FolderGrid groups={groups} onOpen={openFaculty} />
       )}
     </div>
+  );
+}
+
+function FolderGrid({ groups, onOpen }: { groups: FacultyGroup[]; onOpen: (key: string) => void }) {
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {groups.map((g, i) => {
+        const { rows } = prodiRows(g);
+        return (
+          <m.li key={g.key} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...softSpring, delay: Math.min(i, 8) * 0.04 }}>
+            <button
+              type="button"
+              onClick={() => onOpen(g.key)}
+              aria-label={`Buka folder ${g.faculty}`}
+              className="group flex h-full w-full flex-col rounded-2xl border border-border bg-surface p-5 text-left shadow-pop transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-accent/40 focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <span className="flex items-start justify-between gap-3">
+                <span className="grid size-11 place-items-center rounded-xl bg-accent/10 text-accent">
+                  <Folder aria-hidden className="size-5" />
+                </span>
+                <ChevronRight aria-hidden className="mt-2 size-4 text-muted transition-transform group-hover:translate-x-0.5" />
+              </span>
+              <span className="mt-4 font-display text-[1.2rem] leading-snug">{g.faculty}</span>
+              <span className="mt-1 text-sm text-muted">{g.university}</span>
+              {!!rows.length && (
+                <span className="mt-4 flex flex-wrap gap-1.5">
+                  {rows.slice(0, 4).map((r) => (
+                    <span key={r.key} className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-medium text-foreground/80">
+                      {r.level && <span className="text-muted">{r.level} </span>}
+                      {r.name}
+                    </span>
+                  ))}
+                  {rows.length > 4 && <span className="px-1 py-0.5 text-[11px] text-muted">+{rows.length - 4} prodi</span>}
+                </span>
+              )}
+              <span className="mt-auto pt-5 text-xs text-muted">
+                {rows.length ? `${rows.length} prodi · ` : ""}
+                {g.items.length} template
+              </span>
+            </button>
+          </m.li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function FacultyView({ group }: { group: FacultyGroup }) {
+  const { rows, general } = useMemo(() => prodiRows(group), [group]);
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted">{rows.length} prodi. Prodi yang belum punya template sendiri memakai template umum fakultas.</p>
+      <ProdiGrid rows={withGeneral(group, rows, general)} showFaculty={false} />
+    </div>
+  );
+}
+
+function ProdiGrid({ rows, showFaculty }: { rows: ProdiRow[]; showFaculty: boolean }) {
+  return (
+    <ul className="grid gap-4 lg:grid-cols-2">
+      <AnimatePresence mode="popLayout">
+        {rows.map((r, i) => (
+          <m.li
+            key={r.key}
+            layout
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ ...softSpring, delay: Math.min(i, 8) * 0.03 }}
+            className="rounded-2xl border border-border bg-surface p-5 shadow-pop"
+          >
+            <div className="flex items-start gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-subtle text-muted">
+                <GraduationCap aria-hidden className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-display text-[1.15rem] leading-snug">
+                  {r.level && <span className="text-muted">{r.level} </span>}
+                  {r.name}
+                </h2>
+                <p className="mt-0.5 text-xs text-muted">
+                  {showFaculty ? `${r.faculty.faculty} · ${r.faculty.university}` : `${r.items.length} template`}
+                </p>
+              </div>
+            </div>
+            <ul className="mt-4 divide-y divide-border border-t border-border">
+              {r.items.map((it) => (
+                <TemplateRow key={it.version_id} it={it} />
+              ))}
+            </ul>
+          </m.li>
+        ))}
+      </AnimatePresence>
+    </ul>
+  );
+}
+
+function TemplateRow({ it }: { it: CatalogItem }) {
+  const own = !!it.study_program;
+  return (
+    <li className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-muted">
+          <span className="rounded-full bg-subtle px-2 py-0.5">{it.document_type.name}</span>
+          <span className={`rounded-full px-2 py-0.5 ${own ? "bg-accent/10 text-accent" : "bg-subtle"}`}>
+            {own ? "Template prodi" : it.faculty ? "Template umum fakultas" : "Template umum"}
+          </span>
+        </p>
+        <p className="mt-1.5 text-sm font-medium leading-snug">{it.name}</p>
+        <p className="mt-1 flex items-center gap-2 text-xs text-muted">
+          <span className="font-mono">v{it.version}</span>
+          {it.published_at && (
+            <span className="inline-flex items-center gap-1">
+              <CalendarDays aria-hidden className="size-3.5" /> Terbit {formatDate(it.published_at)}
+            </span>
+          )}
+        </p>
+      </div>
+      <Link
+        href={`/dashboard?template=${it.version_id}`}
+        aria-label={`Pakai template ${it.name}`}
+        className="group inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+      >
+        Pakai <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
+      </Link>
+    </li>
   );
 }

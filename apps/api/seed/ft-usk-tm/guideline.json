@@ -49,8 +49,8 @@
         37
       ],
       "location": "3a Format proposal & 4.3.2-4.3.4 (PDF 6, 36-37)",
-      "description": "Halaman bertajuk bab bermargin atas 5 cm dan bernomor di tengah bawah, halaman lain bernomor di kanan atas; proposal bernomor di tengah bawah. Layout pack memakai satu margin dan satu posisi nomor untuk semua halaman isi, dan proposal memakai aturan yang sama dengan tugas akhir",
-      "proposed_resolution": "Sementara margin 4 cm dan nomor kanan atas untuk semua halaman isi (proposal juga); posisi khusus halaman bertajuk ditambahkan di versi layout pack berikutnya"
+      "description": "Halaman bertajuk bab bermargin atas 5 cm dan bernomor di tengah bawah, halaman lain bernomor di kanan atas; keduanya dibentuk layout pack 0.3.0. Proposal (hlm. 6) bernomor di tengah bawah, tetapi satu pedoman memakai satu set aturan, sehingga proposal ikut aturan tugas akhir",
+      "proposed_resolution": "Terima proposal mengikuti aturan tugas akhir, atau catat ketentuan proposal sebagai pedoman terpisah"
     },
     {
       "code": "TM-I4",

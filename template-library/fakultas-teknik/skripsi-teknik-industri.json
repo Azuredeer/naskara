@@ -13,7 +13,7 @@
     "is_dummy": false,
     "layout_pack": {
       "name": "basic",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     "guideline": {
       "id": "FT-USK-TI",
@@ -145,7 +145,7 @@
         "page": 43,
         "quote": "10 pt, regular, bold, Sentences case, spacing 1.5, after 6 pt",
         "inherited_from": null,
-        "note": "ISU TI-I3: keterangan 10 pt (label tebal, judul biasa) belum dapat diatur; tercetak 12 pt"
+        "note": "Label tebal, judul biasa"
       }
     },
     "caption.label_separator": {
@@ -499,7 +499,7 @@
         "page": 42,
         "quote": "14 pt, Times New Roman, Bold, Capitalize Each Word, Heading 2",
         "inherited_from": null,
-        "note": "ISU TI-I3: subbab tingkat 2 (Heading 3) 12 pt; layout pack memakai satu ukuran (14 pt)"
+        "note": "Subbab tingkat 1 (Heading 2)"
       }
     },
     "heading.section.uppercase": {
@@ -784,7 +784,7 @@
         "page": 44,
         "quote": "12 pt, regular spacing 1",
         "inherited_from": null,
-        "note": "ISU TI-I4: jarak antarsumber 12 pt belum diatur layout pack (antarsumber rapat)"
+        "note": null
       }
     },
     "spacing.caption_multiline": {
@@ -989,6 +989,45 @@
         "quote": "ditulis pada kertas ukuran A4 80-gram dengan huruf Times New Roman, spasi 1,5",
         "inherited_from": null,
         "note": null
+      }
+    },
+    "heading.subsection.font_size": {
+      "value": {
+        "amount": 12,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R083",
+        "page": 42,
+        "quote": "12 pt, Times New Roman, Bold, Capitalize Each Word, Heading 3",
+        "inherited_from": null,
+        "note": "Subbab tingkat 2 (Heading 3)"
+      }
+    },
+    "caption.font_size": {
+      "value": {
+        "amount": 10,
+        "unit": "pt"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R084",
+        "page": 43,
+        "quote": "10 pt, regular, bold, Sentences case, spacing 1.5, after 6 pt",
+        "inherited_from": null,
+        "note": null
+      }
+    },
+    "spacing.bibliography_entry_gap": {
+      "value": 1.87,
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TI-R085",
+        "page": 44,
+        "quote": "Spacing after 12 pt",
+        "inherited_from": null,
+        "note": "1 spasi + 12 pt setelah tiap sumber (12 pt ≈ 0,87 spasi tunggal Times 12 pt)"
       }
     }
   },

@@ -1,5 +1,5 @@
 <#
-  Layout pack "basic" v0.2.0
+  Layout pack "basic" v0.3.0 (kompatibel 0.2.0: aturan opsional baru hanya aktif bila diisi)
   ---------------------------------------------------------------------------
   Menerjemahkan resolved template config (variabel `rule`) menjadi LaTeX.
   - Semua nilai yang diatur pedoman berasal dari `rule[...]`.
@@ -104,7 +104,15 @@
 <% if rule["heading.chapter.number_style"] == "roman_upper" %>
 \renewcommand{\thechapter}{\Roman{chapter}}
 <% endif %>
+<% set alpha = rule.get("heading.section.number_format") == "alpha_outline" %>
+<% if alpha %>
+% Subjudul A. / 1. / a. (nomor bab tidak ikut); titik ditambahkan di judul & daftar isi
+\renewcommand{\thesection}{\Alph{section}}
+\renewcommand{\thesubsection}{\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\alph{subsubsection}}
+<% else %>
 \renewcommand{\thesection}{\uskChapNum.\arabic{section}}
+<% endif %>
 <% if rule["numbering.float_scope"] == "per_chapter" %>
 \renewcommand{\thefigure}{\uskChapNum.\arabic{figure}}
 \renewcommand{\thetable}{\uskChapNum.\arabic{table}}
@@ -121,16 +129,23 @@
 % --- Judul bab & subbab -----------------------------------------------------
 <% set chs = rule["heading.chapter.font_size"].amount %>
 <% set ses = rule["heading.section.font_size"].amount %>
+<% set sss = (rule.get("heading.subsection.font_size") or {"amount": fs}).amount %>
+<% set dot = "." if alpha else "" %>
 \newcommand{\uskChapterFont}{\normalfont\bfseries\fontsize{<< chs >>pt}{<< (chs * cal.single_line_em * rule["spacing.chapter_number_to_title"])|round(2) >>pt}\selectfont<% if rule["heading.chapter.alignment"] == "center" %>\centering<% else %>\raggedright<% endif %>}
 \newcommand{\uskChapterCase}[1]{<% if rule["heading.chapter.uppercase"] %>\MakeUppercase{#1}<% else %>#1<% endif %>}
 \titleformat{\chapter}[display]{\uskChapterFont}{\uskChapterPrefix~\thechapter}{0pt}{\uskChapterCase}
 \titleformat{name=\chapter,numberless}[block]{\uskChapterFont}{}{0pt}{\uskChapterCase}
+<% if rule.get("page.chapter_margin_top") %>
+% Halaman awal bab: margin atas khusus = margin atas halaman + ruang tambahan sebelum judul bab
+\titlespacing*{\chapter}{0pt}{<< [rule["page.chapter_margin_top"]|cm - rule["page.margin_top"]|cm, 0]|max|round(3) >>cm}{<< (rule["spacing.chapter_title_after"] - ls)|spasi >>}
+<% else %>
 \titlespacing*{\chapter}{0pt}{0pt}{<< (rule["spacing.chapter_title_after"] - ls)|spasi >>}
-\titleformat{\section}[hang]{\normalfont\bfseries\fontsize{<< ses >>pt}{<< (ses * cal.single_line_em * rule["spacing.heading_multiline"])|round(2) >>pt}\selectfont\raggedright}{\thesection}{1em}{<% if rule["heading.section.uppercase"] %>\MakeUppercase<% endif %>}
+<% endif %>
+\titleformat{\section}[hang]{\normalfont\bfseries\fontsize{<< ses >>pt}{<< (ses * cal.single_line_em * rule["spacing.heading_multiline"])|round(2) >>pt}\selectfont\raggedright}{\thesection<< dot >>}{1em}{<% if rule["heading.section.uppercase"] %>\MakeUppercase<% endif %>}
 \titlespacing*{\section}{0pt}{<< (rule["spacing.section_before"] - ls)|spasi >>}{<< (rule["spacing.section_after"] - ls)|spasi >>}
-\titleformat{\subsection}[hang]{\normalfont\bfseries\fontsize{<< fs >>pt}{<< (fs * cal.single_line_em * rule["spacing.heading_multiline"])|round(2) >>pt}\selectfont\raggedright}{\thesubsection}{1em}{}
+\titleformat{\subsection}[hang]{\normalfont\bfseries\fontsize{<< sss >>pt}{<< (sss * cal.single_line_em * rule["spacing.heading_multiline"])|round(2) >>pt}\selectfont\raggedright}{\thesubsection<< dot >>}{1em}{}
 \titlespacing*{\subsection}{0pt}{<< (rule["spacing.subsection_before"] - ls)|spasi >>}{<< (rule["spacing.subsection_after"] - ls)|spasi >>}
-\titleformat{\subsubsection}[hang]{\normalfont\bfseries\itshape\raggedright}{\thesubsubsection}{1em}{}
+\titleformat{\subsubsection}[hang]{\normalfont\bfseries\itshape\raggedright}{\thesubsubsection<< dot >>}{1em}{}
 \titlespacing*{\subsubsection}{0pt}{<< (rule["spacing.subsection_before"] - ls)|spasi >>}{<< (rule["spacing.subsection_after"] - ls)|spasi >>}
 
 % --- Nomor halaman ----------------------------------------------------------
@@ -151,7 +166,7 @@
   \pagestyle{uskfront}\fancypagestyle{plain}{\uskPos<< posmacro[rule["pagination.front_matter_position"]] >>}}
 \newcommand{\uskMainMatter}{%
   \clearpage\pagenumbering{<< rule["pagination.main_matter_style"] >>}%
-  \pagestyle{uskmain}\fancypagestyle{plain}{\uskPos<< posmacro[rule["pagination.main_matter_position"]] >>}}
+  \pagestyle{uskmain}\fancypagestyle{plain}{\uskPos<< posmacro[rule.get("pagination.chapter_page_position") or rule["pagination.main_matter_position"]] >>}}
 \newcommand{\uskBackMatter}{\clearpage}
 \newcommand{\uskHidePageNumber}{\thispagestyle{empty}}
 
@@ -273,6 +288,10 @@
   \par\vspace{2\uskSpasi}\hfill\begin{minipage}{0.45\linewidth}\uskSetSpasi{1}#1\\#2\\[3\uskSpasi]\uline{#3}\\#4\end{minipage}\par}
 
 % --- Gambar & tabel ---------------------------------------------------------
+<% if rule.get("caption.font_size") %>
+<% set cps = rule["caption.font_size"].amount %>
+\DeclareCaptionFont{usksize}{\fontsize{<< cps >>pt}{<< (cps * cal.single_line_em)|round(2) >>pt}\selectfont}
+<% endif %>
 \edef\uskCaptionStretch{\uskStretch{<< rule["spacing.caption_multiline"] >>}}
 \captionsetup{
   labelsep=<< rule["caption.label_separator"] >>,
@@ -280,7 +299,11 @@
   singlelinecheck=<% if rule["caption.single_line_center"] %>true<% else %>false<% endif %>,
   format=<% if rule["caption.multiline_hang"] %>hang<% else %>plain<% endif %>,
   justification=raggedright,
+<% if rule.get("caption.font_size") %>
+  font={stretch=\uskCaptionStretch,usksize}}
+<% else %>
   font={stretch=\uskCaptionStretch}}
+<% endif %>
 \captionsetup[figure]{name={<< rule["caption.figure.label"] >>}, position=<< rule["caption.figure.position"] >>}
 \captionsetup[table]{name={<< rule["caption.table.label"] >>}, position=<< rule["caption.table.position"] >>}
 \setlength{\intextsep}{<< (rule["spacing.float_before"] - ls)|spasi >>}
@@ -348,7 +371,13 @@
 
 <% if has_bibliography %>
 % --- Sitasi & daftar pustaka ------------------------------------------------
+<% set footcite = rule["citation.style"] == "footnote" %>
+<% if footcite %>
+% Catatan kaki (Turabian): rujukan lengkap pertama kali, berikutnya Ibid. / Op. cit. / Loc. cit.
+\usepackage[backend=biber, style=verbose-trad2, autolang=none]{biblatex}
+<% else %>
 \usepackage[backend=biber, style=<< rule["citation.style"] >>, autolang=none]{biblatex}
+<% endif %>
 \addbibresource{refs.bib}
 <% if rule["citation.language"] != rule["document.language"] %>
 % Istilah sitasi memakai bahasa lain dari bahasa dokumen (mis. "and", "et al." pada naskah berbahasa Indonesia)
@@ -360,10 +389,19 @@
 \DeclareDelimFormat[parencite]{finalnamedelim}{\ifnum\value{liststop}>2 \finalandcomma\fi\addspace\&\space}
 <% endif %>
 \setlength{\bibhang}{<< rule["bibliography.hanging_indent"]|len >>}
+<% if rule.get("spacing.bibliography_entry_gap") is not none %>
+\setlength{\bibitemsep}{<< (rule["spacing.bibliography_entry_gap"] - rule["spacing.bibliography"])|spasi >>}
+<% else %>
 \setlength{\bibitemsep}{0pt}
+<% endif %>
 \AtBeginBibliography{\uskSetSpasi{<< rule["spacing.bibliography"] >>}}
+<% if footcite %>
+\newcommand{\uskCite}[2]{\ifblank{#1}{\footcite{#2}}{\footcite[#1]{#2}}}
+\newcommand{\uskCiteNarrative}[2]{\citeauthor{#2}\ifblank{#1}{\footcite{#2}}{\footcite[#1]{#2}}}
+<% else %>
 \newcommand{\uskCite}[2]{\ifblank{#1}{\parencite{#2}}{\parencite[#1]{#2}}}
 \newcommand{\uskCiteNarrative}[2]{\ifblank{#1}{\textcite{#2}}{\textcite[#1]{#2}}}
+<% endif %>
 \newcommand{\uskBibliography}[2]{\uskBackChapter{#1}{#2}\printbibliography[heading=none]}
 <% endif %>
 

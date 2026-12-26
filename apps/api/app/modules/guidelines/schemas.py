@@ -107,6 +107,23 @@ class RuleDecisionIn(BaseModel):
     note: str | None = Field(default=None, max_length=1000)
 
 
+class BulkDecisionIn(BaseModel):
+    """Verifikasi/setujui banyak aturan sekaligus. rule_ids kosong = semua aturan pedoman yang dapat diproses."""
+    action: Literal["verify", "approve"]
+    rule_ids: list[uuid.UUID] | None = Field(default=None, max_length=1000)
+    note: str | None = Field(default=None, max_length=1000)
+
+
+class BulkSkipped(BaseModel):
+    code: str
+    reason: str
+
+
+class BulkDecisionOut(BaseModel):
+    processed: int
+    skipped: list[BulkSkipped]
+
+
 class RuleOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: uuid.UUID

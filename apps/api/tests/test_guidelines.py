@@ -1,5 +1,5 @@
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.modules.audit.models import AuditLog
 from app.modules.templates.models import TemplateVersionRule
@@ -67,6 +67,41 @@ def test_role_based_verification_allows_same_person(client, w, db):
     assert ok.status_code == 200 and ok.json()["status"] == "approved"
 
 
+def test_bulk_approve_all_skips_unfound_quotes(client, w, db):
+    """Setujui semua: satu permintaan, hanya approver; aturan berkutipan tak ditemukan dilewati; audit per aturan."""
+    url = f"{API}/guidelines/{w.guideline.id}/rules/decision"
+    login(client, w.admin)
+    assert client.post(url, json={"action": "approve"}).status_code == 403
+    bad = rule_by_key(db, "page.margin_top")
+    bad.quote_check = "not_found"
+    verified = rule_by_key(db, "page.margin_left")
+    db.flush()
+    login(client, w.approver)
+    client.post(f"{API}/guideline-rules/{verified.id}/decision", json={"action": "verify"})
+    r = client.post(url, json={"action": "approve"})
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["processed"] == 84 and [x["code"] for x in out["skipped"]] == [bad.code]
+    counts = client.get(f"{API}/guidelines").json()[0]["rule_counts"]
+    assert counts == {"approved": 84, "extracted": 1}
+    assert db.scalar(select(func.count()).select_from(AuditLog).where(AuditLog.action == "guideline_rule.approve")) == 84
+    assert db.scalar(select(AuditLog).where(AuditLog.action == "guideline.rules_bulk_approve")) is not None
+    # Rule yang terverifikasi oleh orang lain tetap mencatat verifikator aslinya; sekali lagi = tidak ada yang diproses
+    again = client.post(url, json={"action": "approve"}).json()
+    assert again["processed"] == 0 and len(again["skipped"]) == 1
+
+
+def test_bulk_verify_selected_only(client, w, db):
+    a, b = rule_by_key(db, "page.margin_top"), rule_by_key(db, "page.margin_left")
+    login(client, w.approver)
+    out = client.post(f"{API}/guidelines/{w.guideline.id}/rules/decision",
+                      json={"action": "verify", "rule_ids": [str(a.id), str(b.id)]}).json()
+    assert out == {"processed": 2, "skipped": []}
+    db.refresh(a)
+    assert a.status.value == "verified"
+    assert client.get(f"{API}/guidelines").json()[0]["rule_counts"] == {"verified": 2, "extracted": 83}
+
+
 def test_edit_value_resets_review_and_syncs_draft(client, w, db):
     gr = rule_by_key(db, "page.margin_left")
     login(client, w.approver)
@@ -117,7 +152,7 @@ def test_issue_decision(client, w):
 def test_rule_registry_endpoint(client, w):
     login(client, w.student)
     reg = client.get("/api/v1/templates/rule-registry").json()
-    assert reg["registry_version"] == "0.2.0" and reg["rules"]["page.margin_left"]["type"] == "length"
+    assert reg["registry_version"] == "0.3.0" and reg["rules"]["page.margin_left"]["type"] == "length"
 
 
 def test_people_lookup_staff_only(client, w):

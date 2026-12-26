@@ -157,17 +157,43 @@ function RulesTab({
     }
   }
 
-  async function bulk(action: "verify" | "approve") {
-    const targets = (rules ?? []).filter(
-      (r) => selected.has(r.id) && (action === "approve" ? r.status !== "approved" : r.status === "extracted"),
-    );
+  const pending = (rules ?? []).filter((r) => r.candidate_value !== null && (r.status === "extracted" || r.status === "verified"));
+  const notFound = pending.filter((r) => r.quote_check === "not_found").length;
+
+  // Satu permintaan, satu transaksi. Aturan yang kutipannya tidak ditemukan di PDF dilewati server.
+  async function bulk(action: "verify" | "approve", all = false) {
+    const targets = all
+      ? pending
+      : (rules ?? []).filter((r) => selected.has(r.id) && (action === "approve" ? r.status !== "approved" : r.status === "extracted"));
     if (!targets.length) return;
     const verb = action === "approve" ? "menyetujui" : "memverifikasi";
-    if (!confirm(`Anda akan ${verb} ${targets.length} aturan. Pastikan setiap nilai sudah dicocokkan dengan halaman pedomannya. Lanjutkan?`)) return;
-    await run(`${targets.length} aturan diproses.`, async () => {
-      for (const r of targets) await decide(r, action);
+    const skip = targets.filter((r) => r.quote_check === "not_found").length;
+    const lines = [
+      `Anda akan ${verb} ${targets.length - skip} aturan${all ? " (semua yang belum disetujui)" : ""}.`,
+      skip ? `${skip} aturan yang kutipannya tidak ditemukan di PDF dilewati; periksa satu per satu.` : "",
+      "Pastikan setiap nilai sudah dicocokkan dengan halaman pedomannya. Lanjutkan?",
+    ];
+    if (!confirm(lines.filter(Boolean).join("\n\n"))) return;
+    setBusy(true);
+    setErr(undefined);
+    setMsg(undefined);
+    try {
+      const res = await api<{ processed: number; skipped: { code: string; reason: string }[] }>(
+        `/admin/guidelines/${guidelineId}/rules/decision`,
+        { method: "POST", body: JSON.stringify({ action, rule_ids: all ? null : targets.map((r) => r.id) }) },
+      );
+      const done = action === "approve" ? "disetujui" : "diverifikasi";
+      setMsg(
+        `${res.processed} aturan ${done}.` +
+          (res.skipped.length ? ` Dilewati: ${res.skipped.map((x) => `${x.code} (${x.reason})`).join(", ")}.` : ""),
+      );
       setSelected(new Set());
-    });
+    } catch (e) {
+      setErr(errorMessage(e));
+    } finally {
+      setBusy(false);
+      reload();
+    }
   }
 
   if (error) return <ErrorBox>{errorMessage(error)}</ErrorBox>;
@@ -187,6 +213,11 @@ function RulesTab({
         </select>
         <span className="text-sm text-muted">{shown.length} aturan</span>
         <div className="ml-auto flex gap-2">
+          {canReview && selected.size === 0 && pending.length - notFound > 0 && (
+            <Button size="sm" variant="primary" disabled={busy} onClick={() => bulk("approve", true)}>
+              Setujui semua ({pending.length - notFound})
+            </Button>
+          )}
           {canReview && selected.size > 0 && (
             <>
               <Button size="sm" disabled={busy} onClick={() => bulk("verify")}>Verifikasi terpilih ({selected.size})</Button>

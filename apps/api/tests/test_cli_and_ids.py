@@ -33,8 +33,9 @@ def test_seed_org_idempotent(db):
     # 8 prodi FMIPA (7 S1 + D3 Manajemen Informatika), 4 prodi FKP, 1 prodi FH, dan 4 prodi FT
     assert sorted(x for x in created if x.startswith("study_program")) == sorted(
         f"study_program {c}" for c in ("S1-INF", "S1-FAR", "S1-BIO", "S1-KIM", "S1-FIS", "S1-MAT", "S1-STA", "D3-MI",
-                                       "S1-BDP", "S1-IK", "S1-PSP", "S1-THP", "S1-HK", "S1-TI", "S1-TK", "S1-TM", "D3-TL"))
-    assert "faculty FH" in created and "faculty FT" in created
+                                       "S1-BDP", "S1-IK", "S1-PSP", "S1-THP", "S1-HK", "S1-TI", "S1-TK", "S1-TM", "D3-TL",
+                                       "S1-PDG"))
+    assert "faculty FH" in created and "faculty FT" in created and "faculty FKG" in created
     assert seed_org(db, data) == []
     uni = db.scalar(select(University))
     assert uni.name == "Universitas Syiah Kuala"

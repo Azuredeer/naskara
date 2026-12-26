@@ -123,6 +123,19 @@
               "degree_title": "Ahli Madya"
             }
           ]
+        },
+        {
+          "code": "FKG",
+          "name": "Fakultas Kedokteran Gigi",
+          "departments": [],
+          "study_programs": [
+            {
+              "code": "S1-PDG",
+              "name": "Pendidikan Dokter Gigi",
+              "degree_level": "S1",
+              "degree_title": "Sarjana Kedokteran Gigi"
+            }
+          ]
         }
       ]
     }

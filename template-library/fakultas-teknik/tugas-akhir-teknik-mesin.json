@@ -13,7 +13,7 @@
     "is_dummy": false,
     "layout_pack": {
       "name": "basic",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     "guideline": {
       "id": "FT-USK-TM",
@@ -632,7 +632,7 @@
         "page": 36,
         "quote": "Margin atas = 4 cm (bila ada judul bab, 5 cm)",
         "inherited_from": null,
-        "note": "ISU TM-I3: halaman bertajuk bab bermargin atas 5 cm; layout pack memakai 4 cm untuk semua halaman"
+        "note": null
       }
     },
     "page.orientation": {
@@ -701,7 +701,7 @@
         "page": 37,
         "quote": "Nomor-nomor halaman ini di tempatkan dibagian kanan atas, 3 spasi diatas margin atas",
         "inherited_from": null,
-        "note": "ISU TM-I3: halaman bertajuk bab di tengah bawah belum dapat dibentuk; proposal (hlm. 6) di tengah bawah"
+        "note": "ISU TM-I3: proposal (hlm. 6) bernomor di tengah bawah"
       }
     },
     "pagination.main_matter_style": {
@@ -989,6 +989,31 @@
         "quote": "Jarak antara baris isi tulisan 1,5 spasi",
         "inherited_from": null,
         "note": null
+      }
+    },
+    "page.chapter_margin_top": {
+      "value": {
+        "amount": 5,
+        "unit": "cm"
+      },
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TM-R083",
+        "page": 36,
+        "quote": "Margin atas = 4 cm (bila ada judul bab, 5 cm)",
+        "inherited_from": null,
+        "note": "Halaman bertajuk (judul bab dan lembaran pembukaan/penutup) 5 cm"
+      }
+    },
+    "pagination.chapter_page_position": {
+      "value": "bottom_center",
+      "status": "extracted",
+      "source": {
+        "guideline_rule_id": "FT-USK-TM-R084",
+        "page": 37,
+        "quote": "halaman pembukaan/bab ditempatkan ditengah-tengah bawah",
+        "inherited_from": null,
+        "note": "Halaman bertajuk bab bernomor di tengah bawah"
       }
     }
   },
